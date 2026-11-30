@@ -9,7 +9,7 @@ Personal agent instructions, reusable skills, and a local context management fra
 - `context/templates/` contains empty templates for private local work records.
 - `templates/USER.md` is a blank profile the installer copies to `~/.agents/USER.md` when that file is missing.
 - `scripts/validate-skills.py` checks skill metadata and local references in `skills/`.
-- `model-policy.yaml` and `scripts/model-policy.py` configure and resolve model choices for supported workflows.
+- `model-policy.yaml` lists the default models and options agents read when selecting a model.
 
 ## Day-to-day usage
 
@@ -139,7 +139,7 @@ Set `CLAUDE_HOME`, `CODEX_HOME` or `CURSOR_HOME` to use other locations. The ins
 
 T3 Code runs the Codex and Claude Code harnesses, so it needs no separate flag: connect the harness you select in T3 Code.
 
-The model-policy resolver requires Python 3 and PyYAML. Review the model choices in `model-policy.yaml` for your providers and available models before using delegation.
+Agents read [model-policy.yaml](model-policy.yaml) directly and confirm the selected model and options in the active harness's catalog. Review the defaults for your providers before using delegation.
 
 Validate the repository with:
 
