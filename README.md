@@ -204,7 +204,7 @@ The agent asks before registering or merging workspaces, and it keeps secrets ou
 
 ## Install external skills
 
-The global instructions use `rpi` for substantial work and `agent-memory-repo` for global memory. Install these separately before using those workflows. Other external skills are optional. Review third-party skills before installing them; `npx skills` records their source and supports later updates.
+The global instructions use `rpi` when requested, when a consequential design decision is open, or when work needs an agreed sequence of stages. They use `agent-memory-repo` for optional global memory. Install these separately before using those workflows. Other external skills are optional. Review third-party skills before installing them; `npx skills` records their source and supports later updates.
 
 ```bash
 # Research, implementation workflow, and global memory

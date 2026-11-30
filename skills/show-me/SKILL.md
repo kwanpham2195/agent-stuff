@@ -1,6 +1,6 @@
 ---
 name: show-me
-description: "Explain technical work or prepare developer review artifacts with diagrams, structural diffs, short code, pseudocode, and concrete contracts."
+description: "Explain technical work or prepare developer review artifacts with diagrams, structural diffs, short code, pseudocode, and concrete contracts. Build charts and mockups as self-contained HTML."
 ---
 
 Make the subject at hand easier to grasp with a visual. Lead with the view rather than an introduction, and keep the text around it short. Pick whichever format is smallest while still carrying the main point.
@@ -165,7 +165,12 @@ export const toSlug = (title: string) =>
   title.trim().toLowerCase().replace(/\s+/g, "-")
 ```
 
-- Build one focused HTML page when the topic is a UI, a layout, a side-by-side of states, or an idea too dense for plain text. For a chat reply in T3 Code, publish it as in-chat HTML; it stays in the chat. For a saved artifact, use [visual-explainer](../visual-explainer/SKILL.md) and save the page with the work item's `review/` files or the repository's docs. Borrow the product's palette, type, spacing and components, fill the page with real labels and data, and check that it holds up on both desktop and mobile.
+- Build one self-contained HTML page for a chart, simulation, data explorer, UI mockup or
+  side-by-side layout. For chat, follow [in-chat figures](references/in-chat.md). If the host
+  provides `visualize`, use it only on the user's explicit request. For a saved artifact, use
+  [visual-explainer](../visual-explainer/SKILL.md) and the authorized review or docs destination.
+  Use the product's visual conventions and realistic data. Check the layout at narrow and wide
+  widths.
 
 ## Planning reviews and code walkthroughs
 
