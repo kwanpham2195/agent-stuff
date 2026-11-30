@@ -3,7 +3,10 @@ name: delegated-execution
 description: "Use when deciding whether to delegate, coordinating subagents, or consulting an advisor on a consequential decision. Defines execution choices, delegation authority, ownership, review, and recovery requirements."
 ---
 
-In a top-level thread, delegate hands-on work to subagents by default; this is the user's standing request. Work inline when the user says not to delegate, or when a step costs less than a subagent round trip. Subagents and delegates do their brief without delegating further unless it allows. Within those rules, choose the approach likely to complete and verify the task efficiently. Direct work, tool batching or code mode when supported by the harness, and subagents are all options. Consider expected elapsed time, context and token cost, coordination overhead, and the value of independent evidence. Keep tightly coupled work in one place, inline or with one worker.
+Use the Tools and delegation section of [AGENTS.md](../../AGENTS.md) to decide when to delegate
+or work inline. Keep tightly coupled work with one owner and choose a route whose time, context
+and coordination costs fit the task. Scheduled runs delegate only when their contract permits
+it. Their children share the run's allowance.
 
 When supported, code mode can batch tool calls, filter results, or process data without another agent. Follow the harness's tool contracts, sequence dependent actions, and preserve permission and verification gates. Tool parallelism does not provide an independent review. Honor explicit requests and workflow requirements for independent reviewers.
 
@@ -19,13 +22,17 @@ Before dispatch or resume, read [model policy](references/model-policy.md) and [
 
 Read [work-lifecycle](../references/work-lifecycle.md) for feedback, checkpoint, resume, and acceptance rules. Include its absolute path in worker briefs that span sessions or implement a plan. Pass the entry and its linked current state (or the legacy current owner), and tell the worker which records it owns. Use [shared audience placement](../references/context-routing.md#place-context-and-artifacts) for warranted durable reports. Runtime output bindings still own the actual report paths, and required report formats remain intact.
 
-For a parent-owned queue or dependency frontier, read [queue orchestration](references/queue-orchestration.md). For bounded unattended completion, read [autonomous runs](references/autonomous-runs.md). For worktree inventory or cleanup planning, read [worktree cleanup](references/worktree-cleanup.md). These references extend this skill's ownership and recovery rules. They do not grant remote, merge, or deletion authority.
+For a parent-owned queue or dependency frontier, read [queue orchestration](references/queue-orchestration.md). For worktree inventory or cleanup planning, read [worktree cleanup](references/worktree-cleanup.md). These references extend this skill's ownership and recovery rules. They do not grant remote, merge, or deletion authority.
+
+Before dispatch, read the [model policy](references/model-policy.md) and
+[tool routing](references/tools.md). Existing runs and schedules keep their contracts. For
+unattended work, check [autonomous runs](references/autonomous-runs.md) for readiness and stop conditions.
 
 ## Outcome and delegation authority
 
 Apply [role applicability and resumption](../references/work-lifecycle.md#role-applicability-and-resumption) before task-thread requirements. Helpers return to their assigning parent. In a direct session, the main agent is the execution task owner. A task thread asks and reports to the user directly in its own thread. Do not require T3 identifiers or probe T3 in a standalone session. T3 mechanics separately require [current session identity](references/t3-routing.md#confirm-the-current-session).
 
-Keep one accountable task owner per outcome. Substantial project research, investigation, implementation, or verification goes to the outcome's task thread, not the Desk. Execution helpers and independent reviewers belong under that owner.
+Keep one accountable task owner per outcome. Substantial project research, investigation, implementation, or verification goes to the outcome's task owner. Execution helpers and independent reviewers belong under that owner.
 
 For an existing outcome, reconcile and resume its saved owner and never duplicate it. Before dispatching a new outcome, settle source scope, task or top-level thread permission, acceptance, and reporting. The task owner records and announces its finite cumulative effort and launch reservations. Missing nonbudget authority blocks dispatch. A missing effort estimate calls for owner notification and never an approval question.
 
@@ -63,6 +70,11 @@ Each exploration leaf gets a narrow question bounded to its sources, no writes, 
 
 ## Scope and ownership
 
+Before splitting a repeated edit across workers, see whether a script can apply the same change
+to each file. Edit one file by hand, run the script against its original content and compare
+the two results before applying the script to the rest. If workers share a procedure, give them
+one reference outside their write scopes with the steps, checks and paths to leave alone.
+
 - Include the relevant agreed acceptance criteria, their authoritative location, and the required evidence in each brief. Workers report pending criteria and evaluated results (passed, failed, blocked, or awaiting human review). They may propose contract changes but cannot silently redefine success. If the assignment is to clarify ambiguous intent, pass [define-outcome](../define-outcome/SKILL.md).
 - Give each worker one bounded task with exact paths, acceptance criteria, verification commands, out-of-scope items, and a numeric size ceiling. Stop and report if it grows beyond that ceiling.
 - Pass relevant repository constraints and known baseline results. Do not invent counts or assume the child inherited instructions. Default to no further delegation. Only an explicit depth and slot reservation under the T3 exploration-nesting contract permits exploration leaves.
@@ -77,7 +89,7 @@ Resolve these paths relative to this skill directory, then pass only those the a
 
 - Code implementation in any language: [coding-standards](../coding-standards/SKILL.md).
 - Naming or changing code: [write-discoverable-code](../write-discoverable-code/SKILL.md). Use repository standards for other language-specific concerns.
-- Bug investigation: [work-lifecycle](../references/work-lifecycle.md#plan-act-verify-accept) for evidence and verification, plus the actual `browser` or `terminal` owner for live reproduction. Pass the original scenario and the surface and profile. Include implementation skills if fixing.
+- Bug investigation: [work-lifecycle](../references/work-lifecycle.md#plan-act-verify-accept) for evidence and verification, plus the applicable browser or terminal skill for live reproduction. Pass the original scenario and the surface and profile. Include implementation skills if fixing.
 - Explicit research or deeper investigation of a consequential uncertainty: the research steps of [rpi](../rpi/SKILL.md), with subagents launched under [RPI local rules](../references/rpi-local.md#subagents-and-models).
 - Human-facing artifacts, including any file saved under a workspace `review/` folder: [Writing reviewable artifacts](../references/writing.md) and [unslop](../unslop/SKILL.md).
 - Authorized commits: [commit](../commit/SKILL.md). Authorized PR work: [pr](../pr/SKILL.md), which routes to PR writing standards.
@@ -132,6 +144,7 @@ Apply [human contact and direct steering](../references/work-lifecycle.md#human-
 - At a required human review, follow [the review pause](../references/work-lifecycle.md#pause-for-human-review). Ask the user directly in the task thread with the exact question, the artifact and evidence, and the reviewed revision. Then end the turn. Do not replace human acceptance with agent review. Stop new dependent dispatches and bring affected running workers to safe checkpoints through the harness. Preserve authorized independent work and the pending-review state explicitly.
 - Inspect the actual diff and verification output before accepting work. Check changed assertions, suppressions, call sites, failure handling, and possible data loss.
 - Compare the result with the original request and each acceptance criterion. Accept only when evidence satisfies the required criteria and checks. Return unmet criteria for correction or report a blocker. A worker's completion report alone is not acceptance. For read-only work, inspect cited sources and resulting findings instead of requiring a diff.
+- Before committing work written by a Sonnet subagent, get an independent review on a different model under [review pairing](references/model-policy.md#review-pairing).
 - For a regression claim, prove the test catches the original bug when feasible, using an isolated copy or safely reversible patch. For pure moves, compare removed and added code and run existing tests unchanged.
 - Send corrections to the original worker when it is resumable, within the same remaining outcome budget. Repeated corrections or timeouts call for a smaller task. Preserve partial work and follow the harness recovery protocol before any authorized retry. A replacement or new turn does not reset cumulative usage.
 - Check the result fields above against the actual evidence. Pending or unsupported required criteria prevent acceptance. Request the missing evidence rather than assuming an omitted field passed.

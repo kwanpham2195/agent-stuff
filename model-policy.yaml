@@ -46,8 +46,8 @@ t3:
       provider: claudeAgent
       model: claude-sonnet-5-5
       options: {effort: high}
-  # Fallback order when a role's selected model is unavailable or out of quota: the role's own model,
-  # then each entry below in order, then ask the user. Skip an entry whose model is the one that failed.
+  # Fallback order for an unavailable model or exhausted quota when the user authorized fallback.
+  # Skip the failed model and entries the harness cannot run.
   # Keep the role's effort value and pass it under the entry's effort_option. claude-sonnet-5-5 on
   # claudeAgent accepts only effort and rejects fastMode.
   fallbacks:

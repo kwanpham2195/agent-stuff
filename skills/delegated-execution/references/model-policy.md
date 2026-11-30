@@ -10,7 +10,10 @@ For confirmed T3 Code work, resolve general tasks through the difficulty procedu
 
 For an explicit Opus request without a harness choice, construct a complete T3 candidate using the existing `claude-default` binding and the live Claude Code Opus model ID. Preserve explicit effort choices through the native `effort` option; otherwise use the configured Opus effort in `t3.difficulties.hardest`, validated against current native descriptors. Use `direct.claude` only for applicable role defaults, not to replace an explicit model choice. Never carry options from another harness into Claude Code or enable fast mode without a request. Validate the complete candidate through the resolver and check task/project constraints. Model selection grants no helper launch, additional spend or permission.
 
-Do not silently choose a quota fallback. Ask the user to confirm one before using it. An explicit Opus request selects Claude Code as above and does not itself authorize an automatic quota fallback. Invalid config, unavailable models, stale bindings and project conflicts never trigger fallback. Carry no prior model options and report the actual reason when an authorized fallback is used.
+An unavailable model or exhausted quota requires a report before any fallback. Use the configured
+fallback order only if the user authorizes fallback for the task. Skip the failed model and
+unsupported entries. Carry only the configured effort under the fallback provider's option name.
+Invalid configuration, stale bindings and project conflicts need resolution before dispatch.
 
 ### Resolve task and project choices
 
@@ -42,6 +45,14 @@ Classify task-owned helpers as `exploration` or `implementation`, and specialist
 - Specialist classification is independent of thread level. Recurring jobs retain their own selections and effort contracts.
 - Size each brief to the resolved model. `gpt-6.1-terra` often stops with nothing done when a brief has several steps. Give it one step per brief, such as one commit, one draft, one publish or one probe, with exact files and a stop condition. `gpt-6.2-sol` completes multi-file changes, several review fixes or a long review in one brief.
 - When an explicit choice puts Terra on work that resolves to Sol, keep Terra and split the work into ordered single-step briefs. Do not send the whole task in one brief.
+
+## Review pairing
+
+Use a different model for an independent reviewer. If the review role resolves to the author's
+model, select the first supported different model from `t3.fallbacks` in T3 Code.
+In a direct harness, use its supported model catalog. Preserve the review role's effort and
+honor the active host's launch rules. If the user specifies the author's model for an independent
+review, ask them to resolve the conflict.
 
 ## Concurrent subagents
 
@@ -84,7 +95,7 @@ Optional adversarial synthesis uses existing evidence, or later independent roun
 
 1. Check the authorized outcome and source scope and the consumed and remaining cumulative delegation allowance. If no effort or launch reservation exists, the assigning parent sets and records a finite bound, informs the user, and proceeds within otherwise authorized scope and fixed caps. Extensions preserve cumulative usage and follow the same notification rule. For children, check the role capacity above. For top-level tasks, check the authorized conversation scope and the fixed concurrency and runtime limits alongside owner-set launch reservations, and do not apply subagent caps. Read the selected harness's configuration and discover its supported models and thinking and effort controls. Follow its required launch protocol.
 2. Run the resolver with the role, execution context, explicitly routed workspace, complete task/project inputs and fresh capability evidence. Retain its winning source/key, input hashes, requested selection and emitted native arguments. Re-resolve if any input changes before launch. Check launch authority and limits separately. Copy native model/options arguments exactly; `{}` must clear inherited options. A prompt does not configure the model.
-3. If the model or requested level is unavailable, unsupported, or cannot be selected through the permitted launch path, stop that dispatch and ask before substituting. Do not switch execution modes to work around the limitation.
+3. If the model or requested level is unavailable, unsupported, or cannot be selected through the permitted launch path, stop that dispatch. Apply the authorized fallback rule above or ask before substituting. Do not switch execution modes to work around the limitation.
 4. Report role, winning source/key and selected model/options at launch. Run the resolver's runtime comparison on returned metadata. Report mismatch and follow the harness recovery protocol without automatically launching a duplicate. Missing metadata means requested but unverified. This is workflow control, not native enforcement.
 5. On resume, check the stored run contract. If it differs from the intended selection and cannot be changed, ask before starting a replacement run.
 
