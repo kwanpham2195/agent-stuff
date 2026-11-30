@@ -12,8 +12,7 @@ from typing import Any
 
 ROOT = Path(__file__).resolve().parents[1]
 STABLE_SKILLS = ROOT / "skills"
-EXPERIMENTAL_SKILLS = ROOT / "experimental" / "skills"
-SKILLS_DIRS = (STABLE_SKILLS, EXPERIMENTAL_SKILLS)
+SKILLS_DIRS = (STABLE_SKILLS,)
 # Skills installed from other sources; links to them cannot resolve inside this repository.
 EXTERNAL_SKILLS = {"rpi", "visual-pr", "agent-memory-repo", "confluence"}
 LONG_DESCRIPTION_LIMIT = 350
@@ -88,24 +87,14 @@ def looks_like_local_ref(token: str) -> bool:
 
 def is_external_skill_ref(skill_path: Path, resolved: Path) -> bool:
     resolved = Path(os.path.normpath(resolved))
-    for root in (STABLE_SKILLS, EXPERIMENTAL_SKILLS):
-        if resolved.is_relative_to(root):
-            parts = resolved.relative_to(root).parts
-            return bool(parts) and parts[0] in EXTERNAL_SKILLS
+    if resolved.is_relative_to(STABLE_SKILLS):
+        parts = resolved.relative_to(STABLE_SKILLS).parts
+        return bool(parts) and parts[0] in EXTERNAL_SKILLS
     return False
 
 
 def resolve_ref(skill_path: Path, token: str) -> Path:
-    resolved = resolve_literal_ref(skill_path, token)
-    if resolved.exists() or is_external_skill_ref(skill_path, resolved):
-        return resolved
-    # The installer flattens experimental skills into the stable skills directory,
-    # so links from an experimental skill resolve against both trees.
-    if skill_path.is_relative_to(EXPERIMENTAL_SKILLS):
-        installed = STABLE_SKILLS / os.path.relpath(resolved, EXPERIMENTAL_SKILLS)
-        if installed.exists():
-            return installed
-    return resolved
+    return resolve_literal_ref(skill_path, token)
 
 
 def resolve_literal_ref(skill_path: Path, token: str) -> Path:

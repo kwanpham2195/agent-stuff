@@ -6,10 +6,9 @@ Personal agent instructions, reusable skills, and a local context management fra
 
 - `AGENTS.md` contains the global operating rules.
 - `skills/` contains the stable workflows and reference material loaded when a task needs them.
-- `experimental/skills/` contains skills that depend on T3 Code and the context folders. The installer skips them unless you pass `--experimental`; see [Experimental skills](#experimental-skills).
 - `context/templates/` contains empty templates for private local work records.
 - `templates/USER.md` is a blank profile the installer copies to `~/.agents/USER.md` when that file is missing.
-- `scripts/validate-skills.py` checks skill metadata and local references in `skills/` and `experimental/skills/`.
+- `scripts/validate-skills.py` checks skill metadata and local references in `skills/`.
 - `model-policy.yaml` and `scripts/model-policy.py` configure and resolve model choices for supported workflows.
 
 ## Day-to-day usage
@@ -112,24 +111,6 @@ The package contains the stable skills below. Each skill is loaded when its task
 
 The repository does not contain workspace records, session transcripts, credentials, or authentication data. Keep context created from the templates under `~/.agents/context/` and out of Git unless you intentionally publish a specific artifact.
 
-## Experimental skills
-
-[`experimental/skills/`](experimental/skills) holds skills that are still changing and that only work in one environment. They are not part of the stable catalog and the installer skips them by default.
-
-- [`desk`](experimental/skills/desk/SKILL.md) runs a T3 Code thread as a desk that starts work, answers what needs attention, triages and changes rules.
-- [`agent-pickup`](experimental/skills/agent-pickup/SKILL.md) runs planned tasks unattended in T3 Code through packets, a dispatcher thread and lane threads in worktrees.
-- [`scrum-master`](experimental/skills/scrum-master/SKILL.md) runs an assigned T3 Code check of workflow progress and nudges task owners.
-
-They need T3 Code for threads and scheduling, and the context folders from [`context/templates/`](context/templates) for work records (see the [context model](#context-model)). They also rely on the stable skills: once installed they sit beside them in `~/.agents/skills`, so their relative links resolve there, not in the repository tree. Stable skills mention them only as optional.
-
-Install them with the stable set:
-
-```bash
-./scripts/install --experimental
-```
-
-It checks the experimental destinations for collisions like the others and stops before writing when one exists.
-
 ## Install
 
 Review `AGENTS.md` and the skills before installing them. These files encode personal workflow and permission choices that you may want to change.
@@ -140,9 +121,9 @@ Run the installer from a clone:
 ./scripts/install
 ```
 
-Options: `--claude`, `--codex` and `--cursor` connect those harnesses ([below](#connect-your-harness)), and `--experimental` adds the [experimental skills](#experimental-skills). Run `./scripts/install --help` for usage.
+Options: `--claude`, `--codex` and `--cursor` connect those harnesses ([below](#connect-your-harness)). Run `./scripts/install --help` for usage.
 
-The installer copies the global instructions and stable skills into `~/.agents`. `--experimental` adds the [experimental skills](#experimental-skills). It also copies `templates/USER.md` to `~/.agents/USER.md` unless that file exists; fill it in with your name, languages, time zone and writing preferences. It stops when another destination already exists. Move or remove an existing destination only after reviewing it.
+The installer copies the global instructions and stable skills into `~/.agents`. It also copies `templates/USER.md` to `~/.agents/USER.md` unless that file exists; fill it in with your name, languages, time zone and writing preferences. It stops when another destination already exists. Move or remove an existing destination only after reviewing it.
 
 ### Connect your harness
 
@@ -156,7 +137,7 @@ The installer writes to `~/.agents`. Each harness needs to find the instructions
 
 Set `CLAUDE_HOME`, `CODEX_HOME` or `CURSOR_HOME` to use other locations. The installer stops instead of replacing an existing `CLAUDE.md`, `AGENTS.md`, `agents.mdc` or `skills` path there. To connect a harness after installing, create the same links by hand once you have reviewed the existing files, for example `ln -s ~/.agents/AGENTS.md ~/.codex/AGENTS.md`.
 
-T3 Code runs the Codex and Claude Code harnesses, so it needs no separate flag: connect the harness you select in T3 Code. The [experimental skills](#experimental-skills) also need the T3 Code tools and the context folders, and a registered workspace.
+T3 Code runs the Codex and Claude Code harnesses, so it needs no separate flag: connect the harness you select in T3 Code.
 
 The model-policy resolver requires Python 3 and PyYAML. Review the model choices in `model-policy.yaml` for your providers and available models before using delegation.
 
@@ -170,7 +151,7 @@ python3 scripts/validate-skills.py
 
 Skills provide instructions; the tools they drive must be installed separately.
 
-- The [experimental skills](#experimental-skills) (`desk`, `agent-pickup`, `scrum-master`) need T3 Code and the context folders. Create the folders from [`context/templates/`](context/templates) (see the [context model](#context-model)); they read and write work records there and use T3 Code threads and scheduling. `triage-work` also reads those work records.
+- `triage-work` reads work records from the context folders. Create the folders from [`context/templates/`](context/templates) (see the [context model](#context-model)).
 - `apple-notes` and `apple-reminders` need macOS, with the [`memo`](https://github.com/antoniorodr/memo) and [`remindctl`](https://github.com/steipete/remindctl) command-line tools.
 - `orbstack` needs macOS with [OrbStack](https://orbstack.dev).
 - `mermaid-png` needs Node.js.

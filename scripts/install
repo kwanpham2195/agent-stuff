@@ -2,14 +2,12 @@
 set -eu
 
 usage() {
-  printf 'Usage: %s [--claude] [--codex] [--cursor] [--experimental]\n' "$0"
-  printf '  --claude        also link Claude Code to the shared instructions and skills\n'
-  printf '  --codex         also link Codex to the shared instructions\n'
-  printf '  --cursor        also add the shared instructions as a Cursor global rule\n'
-  printf '  --experimental  also install the skills under experimental/skills\n'
+  printf 'Usage: %s [--claude] [--codex] [--cursor]\n' "$0"
+  printf '  --claude  also link Claude Code to the shared instructions and skills\n'
+  printf '  --codex   also link Codex to the shared instructions\n'
+  printf '  --cursor  also add the shared instructions as a Cursor global rule\n'
 }
 
-install_experimental=false
 install_claude=false
 install_codex=false
 install_cursor=false
@@ -18,7 +16,6 @@ for arg in "$@"; do
     --claude) install_claude=true ;;
     --codex) install_codex=true ;;
     --cursor) install_cursor=true ;;
-    --experimental) install_experimental=true ;;
     -h|--help) usage; exit 0 ;;
     *) usage >&2; exit 2 ;;
   esac
@@ -61,9 +58,6 @@ check_destination "$agent_home/model-policy.yaml"
 check_destination "$agent_home/scripts/model-policy.py"
 check_destination "$agent_home/scripts/find-sessions.py"
 check_tree_entries "$repo_dir/skills" "$agent_home/skills"
-if [ "$install_experimental" = true ]; then
-  check_tree_entries "$repo_dir/experimental/skills" "$agent_home/skills"
-fi
 check_tree_entries "$repo_dir/context/templates" "$context_templates"
 
 if [ "$install_claude" = true ]; then
@@ -94,9 +88,6 @@ cp "$repo_dir/model-policy.yaml" "$agent_home/model-policy.yaml"
 cp "$repo_dir/scripts/model-policy.py" "$agent_home/scripts/model-policy.py"
 cp "$repo_dir/scripts/find-sessions.py" "$agent_home/scripts/find-sessions.py"
 cp -R "$repo_dir"/skills/* "$agent_home/skills/"
-if [ "$install_experimental" = true ]; then
-  cp -R "$repo_dir"/experimental/skills/* "$agent_home/skills/"
-fi
 cp "$repo_dir"/context/templates/* "$context_templates/"
 
 if [ "$install_claude" = true ]; then
