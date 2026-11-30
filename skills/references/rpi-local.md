@@ -85,11 +85,15 @@ questions. Check these sources to resume.
 
 ## Subagents and models
 
-Choose execution under [delegated execution](../delegated-execution/SKILL.md); RPI's exploration and
-implementation subagent steps do not require spawning children. The task owner may follow their
-prompt instructions inline or use supported tool batching or code mode when more efficient, while
-retaining RPI's stage order, artifacts, and verification requirements. Explicit independent-review
-requirements still apply.
+Choose execution under [delegated execution](../delegated-execution/SKILL.md). Two steps require
+subagents:
+
+- When research covers two or more independent areas, assign one read-only child to each area.
+- Send reviews of research, designs, outlines and implementations to a child with fresh context.
+  Give the child the artifact and its sources without the conversation that produced it.
+
+Other steps may run inline, such as locating code for one question or implementing a small phase.
+Keep RPI's stage order, artifacts and verification requirements for inline work.
 
 When delegation is useful, RPI's subagents are prompt files, not installed agents, in every harness.
 Use RPI's fallback for unavailable named subagents:
