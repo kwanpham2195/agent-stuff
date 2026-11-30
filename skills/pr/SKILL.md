@@ -7,27 +7,39 @@ description: "Create, update, inspect, fix, watch, or land pull requests. Use fo
 
 This skill prepares and publishes a pull request for the current branch. It owns creating a PR and ordinary updates to one. Maintenance and landing run in the modes below.
 
+## Tool routing
+
+Use the PR and CI tools the active harness provides. In T3 Code, follow the host's PR tool,
+linking and monitoring instructions. For GitHub on the CLI route, use `gh pr view`,
+`gh pr list`, `gh pr create` and `gh pr edit` for their corresponding operations.
+
 ## Modes
 
 - `inspect`: read the repository, PR, base, head, checks, reviews, and findings at their exact identities, then return a bounded report.
 - `fix`: change only the branch that owns the code, and only after the user authorizes the specific finding. Record a reproduction that could fail, or proof from the source.
 - `watch`: observe checks and review state on the active forge. Do not change code, review threads, or merge state. In T3, use the parent-owned watch and unwatch controls described in maintenance. A request to monitor does not authorize fixes or landing.
-- `land`: only on an explicit request to land. Follow [landing](references/landing.md). A `watch` result or a passing check never triggers it.
+- `land`: only on an explicit request to land. Follow [landing](references/landing.md). A `watch` result or a passing check never triggers it. A PR lands when its changes reach the base branch by merge or rebase.
 
 Read [maintenance](references/maintenance.md) for the boundaries of these modes, evidence tied to the exact head, finding triage, bounded reruns, and how to preserve human notes. Read [landing](references/landing.md) only when the user explicitly asks to land. The installed `gh-stack` skill owns stacked PR topology. Do not use Graphite or any outside orchestrator.
 
 The standards for PR titles, descriptions, release notes, API changes, change tables, and preserving human notes live in `../write-pr/SKILL.md`. Apply them.
+
+## Branch and PR setup
+
+Read the repository instructions, check `git status -sb` and confirm the base. Follow the
+repository's branch names and required ticket IDs. Ask once if a required ID is missing.
+Pull or fast-forward only when requested or required by the workflow.
 
 ## Workflow
 
 1. Collect context.
    - The current branch: run `git branch --show-current`.
    - Uncommitted changes: run `git status --short`.
-   - An existing PR for this branch: run `gh pr view --json number,title,url 2>/dev/null`.
+   - An existing PR for this branch: read its number, title and URL through the active PR tool.
    - The commits on the branch: run `git log <base-branch>..HEAD --oneline 2>/dev/null || git log -3 --oneline`. Use the repository's configured base branch, or the existing PR's base.
-2. Look for overlapping work before you add to the pile.
-   - List open PRs with `gh pr list --state open --json number,title,url,author,headRefName,updatedAt`. Search for related ones with `gh pr list --search "<keywords>" --state open`.
-   - Read the file list of each candidate with `gh pr view <number> --json files --jq '.files[].path'`. Overlap means touching the same code, not only sharing a filename.
+2. If no PR exists yet, check for overlapping work.
+   - List open PRs and search for related ones through the active tool.
+   - Read the file list of each candidate. Overlap means touching the same code, not only sharing a filename.
    - When someone already has a PR for the same goal, build on it instead of racing it. Offer to base your branch on theirs, add a review or follow-up commit, or give them your changes. Open a competing PR only when the two approaches really differ. In that case, link to theirs and say how yours differs so reviewers can choose easily.
    - If the overlap is significant, tell the user what you found before you continue.
 3. Get the branch ready.
@@ -41,9 +53,9 @@ The standards for PR titles, descriptions, release notes, API changes, change ta
    - Do the comments the diff adds read well? Sweep them using the comment sweep section of `../write-pr/SKILL.md`. On a long-lived branch, an update picks up most of the comments added since the PR opened.
    - Fix what is clearly worth fixing so the human review starts from a strong diff. When a finding needs a product or design decision, take it to the user and do not guess.
    - Commit and push fixes from this pass only if that is within the PR scope the user requested. Never force push.
-5. If there is no PR yet, create one with `gh pr create`. In a T3 thread, link each PR you open to the thread right away, using its URL or its repository and number. That includes every layer of a stack. A delegated creator returns the PR identity at once so its parent can register it before any further PR work. The delegate does not monitor. If the result of a create or link call is uncertain, check the actual state before you retry, so you do not open a duplicate.
-6. If a PR already exists, read its title, labels, and number with `gh pr view --json title,labels,number`. When you need the body, fetch it through the REST API. Get the changed files with `gh pr view --json files --jq '.files[].path'`.
-7. Edit the title or body with `gh pr edit` whenever the PR no longer matches the current diff or the `write-pr` standards.
+5. If there is no PR yet, create one through the active PR tool. In a T3 thread, follow [T3 registration](references/maintenance.md#t3-registration-and-monitoring). That includes every layer of a stack. A delegated creator returns the PR identity at once so its parent can register it before any further PR work. The delegate does not monitor. If the result of a create or link call is uncertain, check the actual state before you retry, so you do not open a duplicate.
+6. If a PR already exists, read its title, labels and number through the active route. Read its body or changed files when needed.
+7. Edit the title or body through the active route whenever the PR no longer matches the current diff or the `write-pr` standards.
 8. Look for related issues and link them in the description with `Closes #123` or `Relates to #123` as fits.
 9. Give the user the PR URL. In T3, keep the right thread's PR links accurate as ownership or PR identity changes. Unlink only a link that is wrong or obsolete. Unlinking never allows you to close or delete a PR. If the user asked for monitoring, follow the [T3 watch protocol](references/maintenance.md#t3-registration-and-monitoring).
 
