@@ -8,7 +8,11 @@ The Claude Code system prompt identifies the harness. `ListAgents` lists the ses
 
 ## Launch and continue children
 
-Use the `Agent` tool for a child helper. For a read-only explorer that locates code, use the `Explore` type. When the child must read files in full, review, or audit, use `general-purpose`. Resolve `direct.claude` for the assigned role immediately before launch under [resolver usage](model-policy-configuration.md), with verified native model/effort and inheritance evidence. Copy emitted `model` and `effort`, set `subagent_type`, and retain source/key and hashes. Compare exposed returned settings; missing metadata means requested but unverified. Set `run_in_background` for work that should not block the turn. Do not use `isolation: "worktree"` or `EnterWorktree`, because worktrees are not allowed in any harness.
+Use the native `Agent` tool for a child helper. Use `Explore` for a read-only helper that locates code. Use `general-purpose` when the child must read files in full, review or audit.
+
+Read the assigned role under `direct.claude.roles` in [model-policy.yaml](../../../model-policy.yaml). Confirm the model and options against the current Claude Code tool contract. Pass them through its supported settings and set `subagent_type`. Follow the [dispatch checks](model-policy.md#apply-before-dispatch) to record and verify the settings.
+
+Set `run_in_background` for work that should not block the turn. Keep shared checkout writes serial. For authorized parallel writers, use T3 isolation only when the active host supports it, under [worktree routing](tools.md#worktrees-and-schedules).
 
 Continue a child with `SendMessage` to its id or name. Stop it with `TaskStop` when stopping is authorized. A stop request does not release the child's capacity until the child is confirmed stopped.
 

@@ -1,16 +1,10 @@
 # Delegation tool routing
 
-Read the [model policy](model-policy.md) before choosing a model. Use the active harness's tool
-instructions to start, wait for and recover a child. A tool failure grants no authority to switch
-runners.
+Use [model policy](model-policy.md) to choose a model. Follow the active harness's tool contract to launch, wait for and recover a child. A tool failure grants no authority to switch harnesses.
 
-- **T3 Code:** Confirm the current session under [T3 routing](t3-routing.md). Follow the host's
-  rules for native delegation and `delegate_task`. Pass the selected provider, model and options,
-  retain the task ID and follow the returned `next` action. Use the native wait for native children.
-- **Claude Code:** Follow [Claude Code routing](claude-code-routing.md) for the native `Agent` tool
-  and its supported settings. Read the result or wait for its completion notification.
-- **Codex:** Use native `spawn_agent` when the harness supports the role and settings. Wait through
-  the native agent tool and inspect the result.
+- **T3 Code.** [Confirm the current session](t3-routing.md#confirm-the-current-session), then [choose the launch tool](t3-routing.md#choose-the-operation). For `delegate_task`, pass the selected provider, model and options. Keep the task ID and follow the returned `next`. Use the native wait for native children.
+- **Claude Code.** Use the native `Agent` tool with the approved brief and supported settings. Follow [Claude Code routing](claude-code-routing.md#launch-and-continue-children) and read the result or wait for the completion notification.
+- **Codex.** Use native `spawn_agent` when the harness supports the role and settings. Pass the policy's `reasoningEffort` as `reasoning_effort` when the tool supports that argument. Wait through the native agent tool and inspect the result.
 
 ## Worktrees and schedules
 

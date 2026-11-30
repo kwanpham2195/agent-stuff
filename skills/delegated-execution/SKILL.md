@@ -14,19 +14,15 @@ Execution task owners may delegate exploration, independent review, or implement
 
 Explicit task restrictions and human gates take precedence. Advisors keep their separate consent policy. The active harness owns launch, permission, resume, and failure protocols.
 
-For each new general T3 work item, classify its difficulty under [model policy](references/model-policy.md#general-top-level-tasks) and pass it to the resolver for the task assignment. Choose helpers and specialists independently by role or explicit choice; never inherit the parent's difficulty automatically. Mixed items retain separate selections and approvals, and the existing parent model is not changed by resolving a candidate.
+For each new general T3 work item, classify its difficulty under [model policy](references/model-policy.md#general-top-level-tasks). Choose helpers and specialists independently by role or explicit choice. Choose models and check authority separately for each item in a mixed assignment.
 
 At a task checkpoint, record the source and version of tool guidance, the relevant invocation and limitations, and the evidence checked. After compaction or resume, reuse unchanged guidance from that checkpoint. Re-read that guidance source when the operation or version changes, evidence is missing, or an error requires detail. Before dispatch, check current availability, permissions, model, and capacity. A checkpoint does not show that these remain available.
-
-Before dispatch or resume, read [model policy](references/model-policy.md) and [resolver usage](references/model-policy-configuration.md). Resolve future launches immediately before dispatch, retaining winning source/key, hashes and native arguments; compare returned runtime settings. Existing runs and schedules retain their contracts. Check permission, capacity and budgets separately. When using T3 Code orchestration, read [T3 routing](references/t3-routing.md) for task identities, completion and timeout evidence, and independent review rounds. When working in Claude Code, read [Claude Code routing](references/claude-code-routing.md) for confirming the session, launching and continuing children, completion, cross-session reports, schedules, and the per-session permission boundary. Neither routing reference grants additional authority.
 
 Read [work-lifecycle](../references/work-lifecycle.md) for feedback, checkpoint, resume, and acceptance rules. Include its absolute path in worker briefs that span sessions or implement a plan. Pass the entry and its linked current state (or the legacy current owner), and tell the worker which records it owns. Use [shared audience placement](../references/context-routing.md#place-context-and-artifacts) for warranted durable reports. Runtime output bindings still own the actual report paths, and required report formats remain intact.
 
 For a parent-owned queue or dependency frontier, read [queue orchestration](references/queue-orchestration.md). For worktree inventory or cleanup planning, read [worktree cleanup](references/worktree-cleanup.md). These references extend this skill's ownership and recovery rules. They do not grant remote, merge, or deletion authority.
 
-Before dispatch, read the [model policy](references/model-policy.md) and
-[tool routing](references/tools.md). Existing runs and schedules keep their contracts. For
-unattended work, check [autonomous runs](references/autonomous-runs.md) for readiness and stop conditions.
+Read [model policy](references/model-policy.md#apply-before-dispatch) and [tool routing](references/tools.md) before dispatch. Existing runs and schedules keep their contracts. For unattended work, check [readiness and stop conditions](references/autonomous-runs.md).
 
 ## Outcome and delegation authority
 

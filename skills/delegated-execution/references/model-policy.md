@@ -1,55 +1,42 @@
 # Delegation model policy
 
-Explicit user choices for the assignment take precedence. Model selection grants no launch or runtime change.
+Follow the user's explicit model choices first. Read [model-policy.yaml](../../../model-policy.yaml) for defaults. Choose a complete entry in this order: explicit task choice, registered workspace override, approved project default, global default. Apply project requirements to every choice. Resolve unclear requirements or conflicting choices before dispatch.
 
-Versioned [model-policy.yaml](../../../model-policy.yaml) is the sole authority for model preferences. This reference owns permissions, fallback conditions, concurrency, budgets and recovery. Read [resolver usage](model-policy-configuration.md) before dispatch. Changing preferences affects future dispatch only; current conversations, children, resumes and recurring jobs retain their stored contracts.
-
-## T3 Code defaults
-
-For confirmed T3 Code work, resolve general tasks through the difficulty procedure below and helpers/specialists through `t3.roles`. Retain the established account bindings and configured role models/effort. Explicit Opus requests select Claude Code by default. Retain explicit supported harness choices; reconcile requirements or unavailable selections before dispatch. Outside T3 Code, resolve only the active `direct.<harness>.roles` context.
-
-For an explicit Opus request without a harness choice, construct a complete T3 candidate using the existing `claude-default` binding and the live Claude Code Opus model ID. Preserve explicit effort choices through the native `effort` option; otherwise use the configured Opus effort in `t3.difficulties.hardest`, validated against current native descriptors. Use `direct.claude` only for applicable role defaults, not to replace an explicit model choice. Never carry options from another harness into Claude Code or enable fast mode without a request. Validate the complete candidate through the resolver and check task/project constraints. Model selection grants no helper launch, additional spend or permission.
-
-An unavailable model or exhausted quota requires a report before any fallback. Use the configured
-fallback order only if the user authorizes fallback for the task. Skip the failed model and
-unsupported entries. Carry only the configured effort under the fallback provider's option name.
-Invalid configuration, stale bindings and project conflicts need resolution before dispatch.
-
-### Resolve task and project choices
-
-Resolve a complete selection in this order: explicit task choice, routed workspace override, approved project default, global. Project requirements constrain every level. Read applicable project instructions and classify existing declarations as defaults, requirements, or unresolved. Supply complete defaults and constraints to the resolver; it does not interpret prose or search workspaces. Block unresolved declarations and conflicts.
-
-Each override replaces the entire selection; there is no field merging. For partial human instructions, construct a complete candidate, retain the provider unless changed, and use live advertised defaults for unspecified model-dependent options. Never carry options blindly from another model. Ask when aliases, account identity, or required defaults are ambiguous. Preferences grant no launch, permission, capability or approval authority.
-
-## Direct harness use
-
-Use the active harness's native discovery and delegation path. Do not switch harnesses because of T3 preferences. Supply current native model/option/operation evidence to the resolver and verify that omitted options start from defaults. Direct adapters require this evidence; their presence alone does not establish native support. See [Claude Code routing](claude-code-routing.md) for that harness's protocol.
+- For helpers and specialist reviews or advice, use the assigned role in `t3.roles` or `direct.<harness>.roles`. Use `exploration` or `implementation` for execution helpers and `review` or `advisor` for general specialist work. Use a named review role when its skill calls for one.
+- For general top-level T3 tasks, use `t3.difficulties`. A registered workspace or approved project choice for `task-research` or `task-implementation` takes precedence over the difficulty entry. Use the difficulty entry as the global default.
+- A registered workspace can keep a sibling `model-policy.yaml` beside its index. Read it only for the workspace that owns the task. Each supplied role replaces a complete entry. Use the next applicable default for omitted roles.
 
 ## General top-level tasks
 
-Classify bounded research, synthesis and coordination as `task-research`; implementation and broader technical work as `task-implementation`. For each new T3 work item, classify task difficulty as `low`, `medium`, `high` or `hardest` before choosing its task model. Use the item's reasoning, uncertainty and consequences, not conversation length or the parent's model. Report the classification and brief reason; ask only when a consequential ambiguity cannot be resolved from the accepted scope. Resolve with `--difficulty` immediately before an authorized launch and verify returned runtime settings under [apply before dispatch](#apply-before-dispatch). The global `t3.difficulties` mapping owns these defaults; no difficulty is inferred from the current model.
+Use `task-research` for bounded research, synthesis and coordination. Use `task-implementation` for implementation and broader technical work. Classify each new general T3 item by the reasoning it needs, its uncertainty and its consequences.
 
-Difficulty is a task default below complete explicit task, workspace and approved project selections. Project requirements still constrain it. The resolver blocks general T3 task selection when both difficulty and an overriding selection are absent. Helpers and specialist reviews/advisors retain their independently chosen role selections; do not pass a parent's difficulty to them or automatically assign the hardest task's model to every helper. A helper's complete explicit choice still takes precedence.
+- `low` covers routine work with clear steps.
+- `medium` covers bounded work with some investigation.
+- `high` covers complex work with significant uncertainty.
+- `hardest` covers work that requires deep reasoning or has costly consequences.
 
-Resolve every new item independently, including mixed difficulties in one long conversation. Record item scope, difficulty, winning source/key and requested/resolved settings with its existing work state or bounded inline contract. A choice or approval for one item never authorizes another. Existing parent and child runs keep their recorded models. Resolution emits a candidate for future execution; it does not switch this conversation. If an item needs another runtime, use only an already-authorized supported launch path or ask for the missing authority; never create a thread, helper or paid probe merely to match a difficulty. Inline work on an existing parent must report its actual runtime separately from the recommended candidate. No automatic quota fallback is authorized by difficulty selection.
-
-These defaults do not override specialist review, specialist advisor, or task-owned subagent policy below. Recurring jobs keep their separately selected provider and model and their current run effort contract. Codex Luna for cron work is not a universal effort assignment. Editing this policy does not change existing threads or scheduler settings.
-
-## Subagents and specialists
-
-Classify task-owned helpers as `exploration` or `implementation`, and specialist assignments as `review` or `advisor` regardless of thread level. Resolve their complete configuration entry for the worker's execution context. For other roles retain configured defaults and report migration coverage; do not invent new assignments.
+Record the item's difficulty and why it fits. Choose models for helpers and specialist roles independently. For work done inline, distinguish the model running the current conversation from any model selected for a future launch.
 
 ## Resolve models and roles
 
-- Resolve configured IDs and aliases through the active harness's live catalog. A short catalog is incomplete; use targeted lookup before claiming a model unavailable. Bind logical providers explicitly to current instance IDs and expected drivers; never guess an account or substitute another provider account.
-- Specialist classification is independent of thread level. Recurring jobs retain their own selections and effort contracts.
-- Size each brief to the resolved model. `gpt-6.1-terra` often stops with nothing done when a brief has several steps. Give it one step per brief, such as one commit, one draft, one publish or one probe, with exact files and a stop condition. `gpt-6.2-sol` completes multi-file changes, several review fixes or a long review in one brief.
-- When an explicit choice puts Terra on work that resolves to Sol, keep Terra and split the work into ordered single-step briefs. Do not send the whole task in one brief.
+Confirm the selected provider, model and option values in `orchestrator_capabilities` or the active harness's catalog. In T3, the table's `provider` is the provider instance ID. If the instance is missing, report it before considering another account. If the short catalog omits the model, look it up by its exact ID. Use the active harness's native discovery and launch path for direct roles.
+
+For an explicit Opus request in T3 without a harness choice, confirm the Claude Code provider instance and the supported Opus model in the catalog. Use the requested effort or the effort in `t3.difficulties.hardest`. For other partial choices, keep the user's explicit values and use the selected model's advertised defaults for unspecified options. Ask if the provider instance, model alias or required default is ambiguous. Enable fast mode only when asked.
+
+Give Terra one step with exact scope and a stop condition. Use Sol for multi-file implementation under the configured defaults. If the user chooses Terra for a larger task, split the work into ordered one-step briefs. Reuse findings and give independent reviewers fresh context.
+
+## Fallback order
+
+If the selected provider or model is unavailable or out of quota, report it. In T3, switch only when the user has authorized fallback for the task. In a direct harness, ask before replacing a model or provider the user explicitly selected.
+
+When fallback is authorized, try the configured entries in order. Skip the failed entry and entries the active harness cannot run. Preserve the configured effort under the fallback entry's `effort_option`. Report which fallback ran and why.
+
+A registered workspace can define its own `fallbacks` order. Use it in that workspace in place of the global order.
 
 ## Review pairing
 
 Use a different model for an independent reviewer. If the review role resolves to the author's
-model, select the first supported different model from `t3.fallbacks` in T3 Code.
+model, select the first supported different model in the configured fallback order in T3 Code.
 In a direct harness, use its supported model catalog. Preserve the review role's effort and
 honor the active host's launch rules. If the user specifies the author's model for an independent
 review, ask them to resolve the conflict.
@@ -93,10 +80,10 @@ Optional adversarial synthesis uses existing evidence, or later independent roun
 
 ## Apply before dispatch
 
-1. Check the authorized outcome and source scope and the consumed and remaining cumulative delegation allowance. If no effort or launch reservation exists, the assigning parent sets and records a finite bound, informs the user, and proceeds within otherwise authorized scope and fixed caps. Extensions preserve cumulative usage and follow the same notification rule. For children, check the role capacity above. For top-level tasks, check the authorized conversation scope and the fixed concurrency and runtime limits alongside owner-set launch reservations, and do not apply subagent caps. Read the selected harness's configuration and discover its supported models and thinking and effort controls. Follow its required launch protocol.
-2. Run the resolver with the role, execution context, explicitly routed workspace, complete task/project inputs and fresh capability evidence. Retain its winning source/key, input hashes, requested selection and emitted native arguments. Re-resolve if any input changes before launch. Check launch authority and limits separately. Copy native model/options arguments exactly; `{}` must clear inherited options. A prompt does not configure the model.
-3. If the model or requested level is unavailable, unsupported, or cannot be selected through the permitted launch path, stop that dispatch. Apply the authorized fallback rule above or ask before substituting. Do not switch execution modes to work around the limitation.
-4. Report role, winning source/key and selected model/options at launch. Run the resolver's runtime comparison on returned metadata. Report mismatch and follow the harness recovery protocol without automatically launching a duplicate. Missing metadata means requested but unverified. This is workflow control, not native enforcement.
-5. On resume, check the stored run contract. If it differs from the intended selection and cannot be changed, ask before starting a replacement run.
+1. Check the authorized outcome, source scope, remaining effort and launch reservations. If no bound exists, the assigning parent records a finite bound and informs the user. For children, check the role and total capacity above. For top-level tasks, check the authorized conversation scope and applicable runtime limits.
+2. Read the applicable role or difficulty entry just before launch. Confirm the model and its options in the current catalog. Pass the selected settings through [tool routing](tools.md), using the tool's argument names. Use explicit empty options in T3 when the selection calls for clearing inherited options. If the tool would inherit settings for omitted options, pass the catalog defaults for those options.
+3. If the permitted launch path cannot select the model or options, stop that dispatch. Apply the authorized fallback rule or ask before substituting.
+4. Record the role or difficulty, the policy source and entry, and the requested model and options. Compare them with the returned runtime settings. Report any mismatch and reconcile the original run before considering a replacement. If the tool omits runtime settings, report that the request could not be verified.
+5. On resume, check the stored run contract. Ask before starting a replacement if its selection differs from the requested one and the existing run cannot be changed.
 
-YAML is the sole preference authority at cutover. The resolver launches nothing. Native configuration and runtime evidence establish whether a request is applied. Future dispatch re-reads configuration without a watcher; existing runs and schedules are never rewritten.
+Policy edits apply to future launches. Existing conversations, children and recurring jobs keep their stored contracts.
