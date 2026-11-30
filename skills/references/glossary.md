@@ -55,7 +55,6 @@ Words that change what an agent does. Say one of them and the agent knows the sc
 | **Now / next / later** | The priority you set on an issue. Only you set it. |
 | **Drop** | An issue you will not do, with a one-line reason. |
 | **Promote** | A local issue moved to a real tracker. |
-| **Broadcast** | One rule message sent to every running task thread. |
 | **What needs me?** | A short list of decisions waiting on you, with links. |
 | **Settle** | You close out the briefs you have read. |
 

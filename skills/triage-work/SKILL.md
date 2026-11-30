@@ -13,7 +13,7 @@ Read applicable instructions and the actual view or list definition. Enumerate t
 
 Record the original count, selected paths, source dates and observation time. Keep that original cohort stable as decisions change rows; distinguish it from a later verified view count and from any new triage record. Disclose malformed metadata, missing sources and unavailable live-view verification. Filesystem results describe saved records, not the app's cache or current task activity.
 
-Confirm read, write, messaging and delegation scope separately. Cross-workspace metadata triage needs explicit source scope; an explicit request to the assigned coordinator to triage that board supplies it. Triage grants no cross-workspace execution or owner-file writes. Preserve direct-user-owned exceptions. Do not load private memory repositories, raw conversation histories, secrets or project code unless the task explicitly includes those sources. Read existing authority before creating a triage record; keep a decision list inline for short sessions, otherwise in the authorized task checkpoint.
+Triage one workspace at a time. Confirm read, write, messaging and delegation scope separately. Triage grants no cross-workspace execution or owner-file writes. Preserve direct-user-owned exceptions. Do not load private memory repositories, raw conversation histories, secrets or project code unless the task explicitly includes those sources. Read existing authority before creating a triage record; keep a decision list inline for short sessions, otherwise in the authorized task checkpoint.
 
 Separate bounded tasks from standing scheduled jobs. Completing a setup task does not disable its schedule. Synthetic records can be useful tests and are not automatically disposable.
 
