@@ -15,7 +15,7 @@
 | Creating a work item or project record     | [Check for related work](#check-for-related-work)                 |
 | Grouping outcomes under a project          | [Projects and bounded work](#projects-and-bounded-work)           |
 | Writing work and project records           | [Work metadata and overview](#work-metadata-and-overview)         |
-| Recording decision provenance              | [Decisions and evidence](#decisions-and-evidence)                 |
+| Saving evidence receipts                  | [Evidence](#evidence)                                             |
 | Migrating, relocating or promoting records | [Record authority and promotion](#record-authority-and-promotion) |
 
 ## Context and artifact routing
@@ -96,11 +96,34 @@ private context. A plan alone grants no approval to create an issue.
 
 ## Accepted decisions
 
-Record a decision in the work or project record’s `decisions/` when it explains a change. For
-decisions spanning projects, use the workspace’s registered memory repo when one exists. Otherwise
-use `knowledge/decisions/<yyyymmdd>-<slug>.md` within the workspace. Follow the
-[decision rules](#decisions-and-evidence) below. Reuse and link any existing repository or shared
-decision authority. Promotion to a shared authority requires permission.
+Record the user’s decision in the workspace’s `decisions.md` when the user makes it, without
+asking, if all three conditions hold:
+
+1. The decision will still apply after the task ends.
+2. A future reader would otherwise question, revisit or undo it.
+3. The user chose between real alternatives.
+
+Use the workspace log for new entries. Read relevant legacy `decisions/` files when they exist.
+Record decisions that future repository maintainers need in the repository’s design records.
+Keep the private approval and a link in the workspace log. Record preferences that apply to every
+workspace in [global memory](#global-memory). Promotion to a shared authority requires permission.
+
+The parent records decisions. Subagents propose them. Use this entry format:
+
+```text
+### <yyyy-mm-dd>: <short title>
+
+<One to three sentences explaining the context, decision and reason.>
+
+- Rejected: <alternatives worth remembering, if any>
+- Replaces: <title of any older entry this decision overrides>
+- Approved by: <approver, or “delegated by the user” when the user delegated the choice>
+- Evidence: <commit, work record or thread link>
+```
+
+Use commit messages to describe what changed. Append each entry at the end and preserve the text
+and order of existing entries. Treat any entry named under `Replaces` as history. Once the log
+exceeds about 150 entries, move replaced entries to `decisions-archive.md`.
 
 ## Place context and artifacts
 
@@ -115,6 +138,7 @@ require a work record.
    authoritative artifact owner take precedence; surface conflicts before writing.
 3. For local durable context, use `workspaces/<workspace-id>/` within the configured context root.
    The workspace `index.md` holds identity, routing, approvals and links, not parallel progress.
+   The workspace `decisions.md` holds [accepted decisions](#accepted-decisions).
    Group related outcomes under the project layout below; within `work/<work-id>/`, use the work
    record layout. Route reusable knowledge beyond project references through workspace memory
    registration; use `knowledge/` when no memory repo is registered. Root `templates/` supplies
@@ -167,7 +191,6 @@ These links grant no dispatch or ownership authority.
 ```text
 work/<yyyymmdd>-<slug>/
   index.md     # properties, intent, sources and closure
-  decisions/   # one file per decision that explains a change
   review/      # artifacts for the user
   evidence/    # receipts and ignored raw captures
 ```
@@ -191,14 +214,7 @@ Read progress, next actions, blockers, update times, commits, pull requests, CI 
 activity and work lists from the systems that own them. Review requests and unanswered questions
 stay in the owner thread. Use [recall](../recall/SKILL.md) to find them.
 
-#### Decisions and evidence
-
-Only the parent records decisions. `approved_by` names the actual approver, or “delegated by
-the user” when the user delegated the choice. Subagents propose decisions and leave acceptance to the
-parent. Record what changed, why and which alternatives were rejected. Decision files are immutable.
-A later decision identifies its predecessor in `supersedes`. Use the decision that no later decision
-supersedes. Put decisions future repository maintainers need in the repository’s design records.
-Link that record and keep only the private approval locally.
+#### Evidence
 
 Save a small Markdown or JSON receipt per claim in `evidence/<yyyymmdd>-<slug>/`. Include the check,
 input revision or digest, result and time. Put logs and other raw captures in the Git-ignored `raw/`
@@ -208,8 +224,8 @@ them.
 Commit when adding a decision, review artifact, receipt, source or closure. Legacy owners in
 `agent/state.md` or indexes with progress fields remain valid and keep their old fields until
 converted. Use the new contract for new records. Convert a legacy record the next time its owner
-edits it: move intent, done-when and sources to `index.md`, write a decision file for each decision
-that explains a change, and delete `agent/state.md`.
+edits it: move intent, done-when and sources to `index.md`, add qualifying decisions to the
+workspace `decisions.md`, and delete `agent/state.md`.
 
 ### Record authority and promotion
 

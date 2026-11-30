@@ -15,6 +15,10 @@ Save as `workspaces/<workspace-id>/index.md`. Record directory hints and stable 
 - Repository identities:
 - Host project (for example a T3 project):
 
+## Decisions
+
+[Workspace decision log](decisions.md). Create it from the `decisions.md` template.
+
 ## Project memory
 
 Fill in only when the owner approves memory setup; otherwise write "Not registered".

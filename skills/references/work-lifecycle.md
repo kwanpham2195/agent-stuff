@@ -282,7 +282,8 @@ version and stated next actions, not unrelated changes. Material changes to revi
 scope, or acceptance need another review unless the user explicitly delegates that decision; routine
 corrections within accepted feedback do not need repeated approval.
 
-Once the user answers, record a decision only when it explains a change. Resume only the authorized
+Once the user answers, record the decision if it meets the
+[accepted decision criteria](context-routing.md#accepted-decisions). Resume only the authorized
 dependent steps.
 
 ## Route feedback
@@ -312,8 +313,9 @@ On first-time setup, initialize one Git repo at the context root, stage only rev
 never add a remote. Each workspace folder `workspaces/<id>/` then becomes its own private repo,
 ignored by the root repo. For a new workspace, once the user approves registering it:
 
-1. Create `workspaces/<id>/index.md` from the root's `templates/workspace.md`, and run `git init` in
-   that folder.
+1. In `workspaces/<id>/`, create `index.md` from the [workspace template](../../context/templates/workspace.md)
+   and `decisions.md` from the [decision log template](../../context/templates/decisions.md).
+   Run `git init` in that folder.
 2. Copy the root's ignore rules into the workspace's `.gitignore`, with paths relative to the
    workspace.
 3. Set up any repository hooks the user requires.
@@ -341,9 +343,9 @@ earlier changes.
 
 ## Resume and hand off
 
-1. Start with `index.md`, `decisions/` and any linked task thread through
-   [recall](../recall/SKILL.md). Read the current legacy owner when the record has yet to be
-   converted.
+1. Start with the workspace `decisions.md`, the work `index.md`, any legacy `decisions/` folder
+   and any linked task thread. Follow [recall](../recall/SKILL.md). Read the current legacy owner
+   when the record has yet to be converted.
 2. Check the current worktree, tracker and relevant external state. Reconcile any status edit with
    evidence and granted permissions before acting. Ask before dependent work if intent remains
    unclear.

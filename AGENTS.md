@@ -5,7 +5,8 @@ the task.
 Top-level threads run startup before their first read or write in any workspace and when scope
 changes. Read [global memory](skills/references/context-routing.md#global-memory)
 (the `MEMORY.md` in an optional global memory repository), then [first-task routing](skills/references/first-task-routing.md),
-then the workspace index. Skip startup for answers from general knowledge or this conversation.
+then the workspace index and its `decisions.md`. Skip startup for answers from general knowledge or
+this conversation.
 
 Subagents use the workspace and sources in their brief. Scheduled jobs use their job contract. Run
 workspace startup for either only if the assignment requires it. Only an explicit assignment or
@@ -56,8 +57,9 @@ When work needs planning, review, handoff, costly-to-reconstruct findings or two
 of one issue, read `skills/references/work-lifecycle.md`. Read it too before a substantial handback
 or consequential recommendation. Save findings worth keeping to the workspace context record without
 asking, including during read-only requests. Do not write agent memory during read-only requests.
-Other writes during read-only requests need permission. If you own a work item, save decisions,
-review artifacts, receipts, sources and closure as they are added.
+Other writes during read-only requests need permission. Record the user’s lasting decisions in the
+workspace [decision log](skills/references/context-routing.md#accepted-decisions) when the user makes
+them. If you own a work item, save review artifacts, receipts, sources and closure as they are added.
 
 Verify against the agreed outcome and evidence. Ask with the harness's question tool when it has
 one. Use chat otherwise. Collect secrets through the harness's secret dialog when available. Keep

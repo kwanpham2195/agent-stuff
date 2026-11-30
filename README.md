@@ -173,8 +173,11 @@ The installer copies the empty templates to `~/.agents/context/templates/`. Then
    cp "$HOME/.agents/context/templates/index.md" "$HOME/.agents/context/index.md"
    ```
 
-2. Start an agent session in a repository. On the first task the agent checks the root index for a workspace that owns the directory. If none does, it asks whether to create and register one, associate the directory with an existing workspace, or continue without one. Answer once; it creates `workspaces/<id>/index.md` from the `workspace.md` template and adds a link to the root index.
+2. Start an agent session in a repository. On the first task the agent checks the root index for a workspace that owns the directory. If none does, it asks whether to create and register one, associate the directory with an existing workspace, or continue without one. Once you approve a new workspace, the agent creates `workspaces/<id>/index.md` and `workspaces/<id>/decisions.md` from the templates and adds a link to the root index.
 3. Durable work then lives under `workspaces/<id>/work/<work-id>/`, using the `work.md` template. `project.md` and `research.md` are used for larger efforts and saved findings.
+
+The agent reads the workspace index and decision log at startup. It records lasting decisions in
+`decisions.md` using the [accepted decision criteria](skills/references/context-routing.md#accepted-decisions).
 
 The agent asks before registering or merging workspaces, and it keeps secrets out of context files.
 
