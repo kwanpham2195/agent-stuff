@@ -35,12 +35,12 @@ The user types `ayo` with a situation, such as "ayo, agent seems lost" or "ayo, 
 | Checking the agent understands a long or drifting task | [in-your-own-words](../in-your-own-words/SKILL.md) | The goal restated for the user to check |
 | The last answer is hard to read | [bro](../bro/SKILL.md) | A short plain-language restatement |
 | Upstream dependency or repository source | [librarian](../librarian/SKILL.md) | A cached local copy to read |
-| Creating or revising a skill | [writing-for-agents](../writing-for-agents/SKILL.md) | One skill-creator owner and its validation |
+| Writing agent instructions | [Write rules for agents](../references/agent-instructions.md) | A rule with a clear trigger and action. For skills, use one skill-creator and its validator. |
 | Reusable project verification | [create-verification-skill](../create-verification-skill/SKILL.md) or [maintain-verification-skill](../maintain-verification-skill/SKILL.md) | A verification skill, when requested or agreed |
 
 Typing `ayo` with a situation counts as asking for that row's skill, including an explicit-only one. Each skill keeps its own rules and permissions. If a required tool is unavailable or fails, report the missing evidence and stop dependent work; do not substitute another agent runner.
 
-When the work item records a `workflow` (`oneshot`, `rpi`, `prd` or `freeform`), `rpi` owns stage order and artifacts; the playbooks guide work inside an implementation stage. For larger work, read [work lifecycle](../references/work-lifecycle.md) for scope, planning, acceptance and pauses. When the harness has a task list, copy the chosen playbook's numbered steps into it before task-specific items, and keep a skipped step as `skip: <reason>`.
+When the work item records a `workflow` (`oneshot`, `rpi`, `prd` or `freeform`), `rpi` owns stage order and artifacts; the playbooks guide work inside an implementation stage. For larger work, read [work lifecycle](../references/work-lifecycle.md) for scope, planning, acceptance and pauses. When the harness has a task list, track the task's outcomes, real gates and acceptance evidence in it; the playbook's steps guide the work and need not be copied.
 
 Typing `ayo` also allows saving investigation and discussion notes to the workspace context record, under [context routing](../references/context-routing.md), when the lifecycle's durability triggers apply. "Chat only; save nothing" or "no writes" turns that off. Reaching a playbook through `rpi` adds no such permission.
 

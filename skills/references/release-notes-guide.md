@@ -19,7 +19,7 @@ Write for someone deciding whether to upgrade. Include a change when it affects 
 ### What to leave out
 
 - Performance work that nobody can observe.
-- Fixes for bugs that were introduced and fixed within the same release cycle.
+- Fixes for bugs introduced in the same release cycle, unless users need to know about the fix.
 - Internal details that do not touch the public API.
 - Cleanups that change code quality but not behavior.
 
@@ -61,7 +61,6 @@ Skip any change carrying a label that the project treats as non-release work. Ty
 Also skip:
 
 - Reverts, unless the revert fixes something users can see.
-- Fixes for bugs from the same release cycle, unless users can see the fix and it deserves a mention.
 
 If a change is reverted and its entry is still in the unreleased notes, delete that entry.
 

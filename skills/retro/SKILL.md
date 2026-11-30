@@ -8,7 +8,7 @@ Use this workflow when explicitly requested, including invocation by an explicit
 
 ## Steps
 
-1. Read [writing-for-agents](../writing-for-agents/SKILL.md). Use [preference-review](references/preference-review.md) when a candidate concerns a user preference.
+1. Read [Write rules for agents](../references/agent-instructions.md). Use [preference-review](references/preference-review.md) when a candidate concerns a user preference.
 
 2. Begin with the named canonical work record and its acceptance criteria. Read [evidence sources](references/evidence-sources.md) for the active harness. Use [recall](../recall/SKILL.md) for bounded history lookup. Exclude private thinking, unrelated workspaces, secrets and image payloads.
 

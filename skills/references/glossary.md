@@ -6,11 +6,11 @@ Words that change what an agent does. Say one of them and the agent knows the sc
 
 | Say | You get |
 | --- | --- |
-| **Read-only** | Investigation only. Nothing is written. |
+| **Read-only** | Investigate. Save durable findings only in the authorized workspace context. |
 | **Draft only** | The artifact, then a stop for your decision. |
 | **Authorized for X** | Exactly action X. Anything outside it needs a new yes. |
 | **Non-goal** | A named thing the work must not touch. |
-| **Reversible / irreversible** | Irreversible actions (push, delete, send, publish) get a question first. |
+| **Reversible / irreversible** | Ask before an irreversible action unless the user already authorized it. |
 | **Gate** | A point where the agent stops and waits for you. |
 
 ## Say what done looks like
@@ -45,7 +45,7 @@ Words that change what an agent does. Say one of them and the agent knows the sc
 | **Show me** | A diagram or contract instead of prose. |
 | **Unslop** | Writing with the AI-sounding phrasing removed. |
 
-## Run the backlog (Desk)
+## Run the backlog
 
 | Say | You get |
 | --- | --- |

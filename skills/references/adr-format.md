@@ -1,8 +1,6 @@
 # ADR Format
 
-ADRs live in `docs/adr/` and use sequential numbering: `0001-slug.md`, `0002-slug.md`, etc.
-
-Create the `docs/adr/` directory lazily — only when the first ADR is needed.
+Save architecture decision records (ADRs) in `docs/adr/`. Create the directory when you write the first record.
 
 ## Template
 
@@ -24,7 +22,7 @@ Only include these when they add genuine value. Most ADRs won't need them.
 
 ## Numbering
 
-Scan `docs/adr/` for the highest existing number and increment by one.
+Start with `0001-slug.md`. For each new record, increment the highest existing number.
 
 ## When to offer an ADR
 

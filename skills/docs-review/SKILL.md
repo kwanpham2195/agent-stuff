@@ -5,7 +5,7 @@ description: "Review a documentation draft or change before it is shown to the u
 
 # Docs review
 
-Review a draft against its sources, the previous version and the writing standards before anyone reads it as finished. A fact check alone is not a review. Run every pass below, fix what you can, and report the rest.
+Review a draft against its sources, the previous version and the writing standards before anyone reads it as finished. A fact check alone is not a review. Run every pass below. Fix findings in files you are authorized to edit, and report the rest.
 
 ## Inputs
 
