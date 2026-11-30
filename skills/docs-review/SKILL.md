@@ -7,6 +7,22 @@ description: "Review a documentation draft or change before it is shown to the u
 
 Review a draft against its sources, the previous version and the writing standards before anyone reads it as finished. A fact check alone is not a review. Run every pass below. Fix findings in files you are authorized to edit, and report the rest.
 
+## Who runs each pass
+
+For a new document or a change beyond about one paragraph, assign passes 1–3 to a read-only child
+with fresh context. Review smaller edits inline. The parent handles passes 4 and 5.
+
+- **Brief.** Give the child this skill, the draft, the previous version, the sources and any
+  maintenance guide. Exclude the drafting conversation.
+- **Model.** Use the model policy’s `docs-review` role. Use `review` when the active harness
+  has no `docs-review` entry. If the role selects the author’s model, follow
+  [review pairing](../delegated-execution/references/model-policy.md#review-pairing).
+- **Findings.** Ask the child to name the line, pass and rule, quote the text and suggest a fix.
+  Ask the child to mark any claim it cannot trace to its source.
+- **Parent response.** Check untraced claims yourself. Fix each finding or give a reason for
+  rejecting it. Include rejected findings and their reasons in the report.
+- **Second round.** Request another review only when the fixes rewrite whole sections.
+
 ## Inputs
 
 Collect these before reviewing. If one is missing, say which pass it limits.
@@ -61,4 +77,4 @@ After publishing, report the link, the version and the rendering check you ran.
 
 ## Delegated drafts
 
-Name this skill and the maintenance guide in the delegate's brief. Run every pass on the returned draft yourself. Do not accept a draft because its facts check out.
+Name this skill and the maintenance guide in the delegate's brief. Review the returned draft using [Who runs each pass](#who-runs-each-pass). Assign any child review to someone other than the draft’s author.

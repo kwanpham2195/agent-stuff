@@ -41,8 +41,11 @@ t3:
       provider: claudeAgent
       model: claude-opus-5-5
       options: {effort: high}
-    # Goldfish reviewers only; other reviews use `review`.
     goldfish:
+      provider: claudeAgent
+      model: claude-sonnet-5-5
+      options: {effort: high}
+    docs-review:
       provider: claudeAgent
       model: claude-sonnet-5-5
       options: {effort: high}
@@ -78,6 +81,9 @@ direct:
       advisor:
         model: gpt-6.2-sol
         options: {reasoningEffort: medium}
+      docs-review:
+        model: gpt-6.1-terra
+        options: {reasoningEffort: high}
   claude:
     roles:
       task-research:
@@ -99,6 +105,9 @@ direct:
         model: opus
         options: {effort: high}
       goldfish:
+        model: sonnet
+        options: {effort: high}
+      docs-review:
         model: sonnet
         options: {effort: high}
   opencode:
