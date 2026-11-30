@@ -192,6 +192,9 @@ The global instructions use `rpi` when requested, when a consequential design de
 npx skills add humanlayer/skills -g --skill rpi
 npx skills add AgentMemoryRepo/agentmemoryrepo -g --skill agent-memory-repo
 
+# Writing checks for reviewable artifacts
+npx skills add vercel-labs/agent-skills -g --skill writing-guidelines
+
 # Browser automation and visual PR evidence
 npx skills add vercel-labs/agent-browser -g --skill agent-browser
 npx skills add vercel-labs/agent-desktop -g --skill agent-desktop
