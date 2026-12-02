@@ -36,6 +36,10 @@ Fill in when the owner chooses a destination; otherwise write "Not set; ask at t
 - Creation policy: create directly, or draft for review first.
 - Approval: who approved it, and when.
 
+## Workspace verification
+
+Link combined procedures in `verification/<flow-slug>.md` or an integration repository that owns cross-repository checks. Otherwise write "Not set".
+
 ## Projects
 
 Links to `projects/<project-id>/index.md`, with each owner thread.

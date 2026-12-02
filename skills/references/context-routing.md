@@ -218,7 +218,8 @@ stay in the owner thread. Use [recall](../recall/SKILL.md) to find them.
 #### Evidence
 
 Save a small Markdown or JSON receipt per claim in `evidence/<yyyymmdd>-<slug>/`. Include the check,
-input revision or digest, result and time. Put logs and other raw captures in the Git-ignored `raw/`
+input revision or digest, result and time. When verification spans two or more repositories, record
+the pinned revision bundle under [workspace verification](workspace-verification.md). Put logs and other raw captures in the Git-ignored `raw/`
 below that folder. At closure, prune raw captures unless an open review or recovery still needs
 them.
 

@@ -186,7 +186,7 @@ Skills provide instructions; the tools they drive must be installed separately.
 
 ## Context model
 
-The framework treats a workspace as the boundary for related repositories, work records, and reusable local knowledge. [`skills/references/context-routing.md`](skills/references/context-routing.md) defines how an agent selects that workspace. [`skills/references/work-lifecycle.md`](skills/references/work-lifecycle.md) defines checkpoints, review pauses, acceptance, and resumption. [`skills/references/lifecycle-phases.md`](skills/references/lifecycle-phases.md) maps software delivery phases, owners, and post-land handoffs.
+The framework treats a workspace as the boundary for related repositories, work records, and reusable local knowledge. [`skills/references/context-routing.md`](skills/references/context-routing.md) defines how an agent selects that workspace. [`skills/references/work-lifecycle.md`](skills/references/work-lifecycle.md) defines checkpoints, review pauses, acceptance, and resumption. [`skills/references/lifecycle-phases.md`](skills/references/lifecycle-phases.md) maps software delivery phases, owners, and post-land handoffs. [`skills/references/workspace-verification.md`](skills/references/workspace-verification.md) defines cross-repository verification procedures and combined revision receipts.
 
 The context folder is a plain directory of Markdown files, `~/.agents/context/` by default, kept out of this repository. You can point to another path in `~/.agents/USER.md`, and you may track the context folder in its own private Git repository. Small tasks remain in the conversation. Repository documentation, issue trackers, and accepted decision records remain authoritative when they already own the information.
 

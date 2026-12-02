@@ -15,6 +15,7 @@ Layout:
         ├── decisions.md  # lasting decisions for this workspace
         ├── memory/       # optional reusable project knowledge (plain folder)
         ├── projects/     # optional long-lived goals that group work
+        ├── verification/ # optional cross-repository verification procedures
         └── work/         # one folder per bounded outcome
 ```
 
