@@ -11,10 +11,11 @@ Layout:
 ├── scripts/          # optional shared validators and pre-commit checks
 └── workspaces/
     └── <workspace-id>/
-        ├── index.md  # identity, routing hints, approvals and links
-        ├── memory/   # optional reusable project knowledge (plain folder)
-        ├── projects/ # optional long-lived goals that group work
-        └── work/     # one folder per bounded outcome
+        ├── index.md      # identity, routing hints, approvals and links
+        ├── decisions.md  # lasting decisions for this workspace
+        ├── memory/       # optional reusable project knowledge (plain folder)
+        ├── projects/     # optional long-lived goals that group work
+        └── work/         # one folder per bounded outcome
 ```
 
 - The root is its own Git repository. It holds the shared tools: `index.md`, templates, hooks, validators and lint settings.

@@ -1,4 +1,5 @@
-Read `USER.md` in this directory for facts about the user and their preferences. Follow any additional user
+Read `USER.md` beside the real `AGENTS.md` (follow symlinks when loaded through a harness link) for
+facts about the user and their preferences. Follow any additional user
 profile instructions from the host. When the user says "make a note", edit this guide and continue
 the task.
 
@@ -30,7 +31,7 @@ stage order and artifacts. [ayo](skills/ayo/SKILL.md) playbooks guide implementa
 
 Skills own tool workflows. Install external skills with `npx skills`. If a mentioned skill is absent
 from the listed skills, look in project-local skills first, then `~/.agents/skills/`. Resolve
-relative links in this file from its directory.
+relative links in this file from the real directory of `AGENTS.md` after following symlinks.
 
 Before drafting, reviewing, or materially revising any artifact a person reviews, the user included,
 read and apply [Writing reviewable artifacts](skills/references/writing.md).

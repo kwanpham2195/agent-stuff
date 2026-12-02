@@ -13,3 +13,7 @@ Agents read this file for facts about you and your preferences. Fill in what you
 ## Writing and presentation
 
 <!-- How you want replies written and shown: length, tone, terms to avoid, preferred formats for plans, reviews and diagrams. -->
+
+## Context root
+
+<!-- Leave empty to use the `context/` folder beside the installed `AGENTS.md`. Set a path only if you store local context elsewhere. -->

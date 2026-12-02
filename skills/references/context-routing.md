@@ -21,7 +21,8 @@
 ## Context and artifact routing
 
 When [AGENTS.md](../../AGENTS.md) calls for workspace startup, use the configured context root's `index.md` and
-repository identity to resolve the workspace. A registered workspace can contain several
+repository identity to resolve the workspace. Unless `USER.md` sets another path, the context root
+is the `context/` folder beside the real `AGENTS.md`. A registered workspace can contain several
 repositories. The current directory may be any descendant.
 
 - If one workspace clearly owns the directory, use only that workspace's context.
