@@ -19,6 +19,8 @@ agreed outcome + evidence ─► the lightest steps that fit ─► verify: each
   [define-outcome](../define-outcome/SKILL.md); its template owns the fields.
 - Put it in the request document, or inline in chat for small work. Reuse criteria an issue or
   earlier document already holds.
+- Use [grill-for-unknowns](../grill-for-unknowns/SKILL.md) to frame questions for the user and check
+  for missed constraints during research and design. Keep the existing stage order.
 - Ask the user to confirm proposed criteria. Pause research or design that depends on the user's decision.
   Continue authorized fact-finding that can proceed independently.
 

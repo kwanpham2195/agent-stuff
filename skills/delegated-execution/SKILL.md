@@ -110,6 +110,9 @@ Reporting: the parent for a helper; the user in the task thread for a task threa
 Restrictions: no further delegation unless T3 exploration-only reservations of depth, slots, and effort are supplied; commits and pushes only if explicitly authorized
 ```
 
+For complex or unfamiliar work, include [unknowns and deviations](#unknowns-and-deviations) in the
+brief.
+
 Require the worker to return this result structure, with evidence rather than expected results:
 
 ```text
@@ -133,6 +136,21 @@ A task thread reports meaningful milestones, blockers, decisions needed, scope c
 Sending does not prove processing. Check the thread for the message before an uncertain retry, and preserve uncertainty instead of duplicating a report. Do not send every-tool updates or create acknowledgment-only turns.
 
 Apply [human contact and direct steering](../references/work-lifecycle.md#human-contact-and-direct-steering). The user's direct steering is recorded in the task checkpoint like any other decision.
+
+## Unknowns and deviations
+
+Use [grill-for-unknowns](../grill-for-unknowns/SKILL.md) before a long delegated run or when the
+work depends on unfamiliar docs, APIs or code. Put the following in the brief.
+
+- Established facts with supporting evidence and decisions the user already made.
+- Open questions, proposed defaults and gaps the worker must investigate before editing.
+- Design criteria taken from prototypes or references, when applicable.
+- The rules for deviating from the plan and where to record a deviation.
+
+For a local issue with low risk, take the conservative option, record the deviation and continue.
+Stop and ask before a deviation that changes architecture, data migration, security, cost or
+user-facing behavior. If the docs or source contradict the plan, update the plan to reflect the
+evidence within the agreed scope and stop conditions.
 
 ## Review and recovery
 

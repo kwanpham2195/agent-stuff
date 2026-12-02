@@ -25,8 +25,10 @@ needs an objective, one A row, and K rows only for behavior it could break.
    `Objective` line: outcome, evidence, and scope bounds. Reject pure activity goals such as "make
    progress," "keep investigating," or "improve X" until they are sharpened into a verifiable
    outcome. Name the stop condition: what should make the agent stop and ask instead of grinding.
-   Ask only questions requiring user intent or judgment. Do not invent users, targets, constraints,
-   or approval to fill the template.
+   Ask only questions requiring user intent or judgment. For complex or unfamiliar work, use
+   [grill-for-unknowns](../grill-for-unknowns/SKILL.md) to find assumptions that could change
+   the criteria and decide which questions to ask. Do not invent users, targets, constraints, or
+   approval to fill the template.
 3. Describe observable scenarios with starting conditions, action, and expected result. Write each
    behavior the change must keep as a K row. Then run a short pre-mortem: assume the change shipped
    and failed, and ask why. For a guard, cache, validator, or limit, also ask how input could bypass
