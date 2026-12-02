@@ -28,3 +28,5 @@ within the task. Read linked sections when their trigger applies.
   record immediately before updating the fields assigned to you.
 - If issue routing is missing, follow
   [workspace issue tracker setup](context-routing.md#workspace-issue-tracker-setup).
+- For a new codebase or an existing one with no recorded onboarding baseline yet, use
+  [onboard-project](../onboard-project/SKILL.md).

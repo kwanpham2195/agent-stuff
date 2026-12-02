@@ -40,6 +40,10 @@ Fill in when the owner chooses a destination; otherwise write "Not set; ask at t
 
 Link combined procedures in `verification/<flow-slug>.md` or an integration repository that owns cross-repository checks. Otherwise write "Not set".
 
+## Onboarding baseline
+
+Record for a new project: agreed first outcome and planned runnable check. Record for an existing project: user entry point, documented check command, observed result with date and commit SHA, and blockers.
+
 ## Projects
 
 Links to `projects/<project-id>/index.md`, with each owner thread.
