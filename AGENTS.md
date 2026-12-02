@@ -1,7 +1,8 @@
 Read `USER.md` beside the real `AGENTS.md` (follow symlinks when loaded through a harness link) for
 facts about the user and their preferences. Follow any additional user
-profile instructions from the host. When the user says "make a note", edit this guide and continue
-the task.
+profile instructions from the host. When the user asks to switch reply style (`brief`, `teach`, or a
+standing reply rule), follow [response styles](skills/references/response-styles.md). When the user
+says "make a note", edit this guide and continue the task.
 
 Top-level threads run startup before their first read or write in any workspace and when scope
 changes. Read [global memory](skills/references/context-routing.md#global-memory)

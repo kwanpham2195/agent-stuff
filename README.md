@@ -81,6 +81,8 @@ Then resume with:
 
 The agent may ask you to register or select a workspace before saving. Small tasks can stay in chat. "Read-only" requests need separate permission to save notes; see the [context model](#context-model).
 
+To change how an agent replies mid-session, ask in plain language using the same wording across Claude Code, Codex, Cursor, and T3 Code: `"brief: what broke?"`, `"teach for this thread"`, `"for this thread, end every reply with the decision I need to make"`, or `"reset style"`. Requests apply to one reply unless you say `"for this thread"`. See [`skills/references/response-styles.md`](skills/references/response-styles.md).
+
 ### When to name a skill
 
 Name a skill when you want its specific method or deliverable, for example: "Use show-me to explain this flow" or "Use code-review to review this branch". Some skills require an explicit request or agreement. Use your agent's skill invocation mechanism when needed; command syntax and available tools depend on the agent. Naming one skill does not require listing every supporting skill it uses.

@@ -35,6 +35,7 @@ The user types `ayo` with a situation, such as "ayo, agent seems lost" or "ayo, 
 | The task prompt needs sharper methods or proof | [sharpen](../sharpen/SKILL.md) | A revised prompt, with the task unstarted |
 | Checking the agent understands a long or drifting task | [in-your-own-words](../in-your-own-words/SKILL.md) | The goal restated for the user to check |
 | The last answer is hard to read | [bro](../bro/SKILL.md) | A short plain-language restatement |
+| Switching reply style (`brief`, `teach`, or a standing reply rule) | [response styles](../references/response-styles.md) | Upcoming replies follow the requested style or rule for one turn or for this thread |
 | Upstream dependency or repository source | [librarian](../librarian/SKILL.md) | A cached local copy to read |
 | Writing agent instructions | [Write rules for agents](../references/agent-instructions.md) | A rule with a clear trigger and action. For skills, use one skill-creator and its validator. |
 | Reusable project verification | [create-verification-skill](../create-verification-skill/SKILL.md) or [maintain-verification-skill](../maintain-verification-skill/SKILL.md) | A verification skill, when requested or agreed |

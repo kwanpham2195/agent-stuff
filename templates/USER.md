@@ -13,6 +13,7 @@ Agents read this file for facts about you and your preferences. Fill in what you
 ## Writing and presentation
 
 <!-- How you want replies written and shown: length, tone, terms to avoid, preferred formats for plans, reviews and diagrams. -->
+<!-- Optional: define extra named reply styles (such as `detailed` or `review`) or a default standing reply note. -->
 
 ## Context root
 
