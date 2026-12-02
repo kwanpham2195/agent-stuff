@@ -1,6 +1,6 @@
 ---
 name: ketchup
-description: "Catch the user up on what changed in this chat since the user's last message, then list every call waiting on the user with enough detail to decide from the reply alone. Use for /ketchup."
+description: "Catch the user up on what changed in this chat since the user's last message, list every call waiting on the user, and pick one recommended next action with its reason. Use for /ketchup or when routed for 'I am lost' or 'what next?'."
 disable-model-invocation: true
 ---
 
@@ -40,7 +40,30 @@ Then list the action items. Ask the call the user owns (merge, approve, pick) an
 - **Shared call:** write the call and pick once. Then one bullet per item, riskiest first: link and name, what it changes for users, evidence, risk. Name an item's pick only where it differs. State risk even when low, such as "Low risk: only the colors change."
 - **Choice between options:** give every option the work weighed, each with what it gets the user and what it costs, plus its current state. The costs are the risk, so add no separate risk line. When screenshots show the options, write each option's gain and cost under its screenshot.
 
-Say what waiting costs only when it is more than a delay, such as a deadline or lost data. Keep proposals distinct from accepted decisions.
+Say what waiting costs only when it is more than a delay, such as a deadline or lost data. Keep proposals distinct from accepted decisions. Close with one **Recommended next action** naming the single highest-priority call or step to take first and why it comes first.
+
+## Next action guidance
+
+Use this shorter route when the user says they lost track or asks what to do next in plain language,
+such as "I'm lost", "what next?", or "where were we?".
+
+1. Keep the turn read-only. Do not edit code, launch jobs, write checkpoints, or message other
+   threads.
+2. Default to the current thread. Inspect recent progress, open gates, and current repository or PR
+   state. Widen to the workspace only when the user asks, or when this thread has no active work and
+   the user asks about the workspace. When widening, use [recall](../recall/SKILL.md) for a
+   workspace summary or [triage-work](../triage-work/SKILL.md) to work through open backlog entries
+   one item at a time.
+3. Reply in three short parts using plain English:
+   - **Current state.** One to three sentences on where the work stands now.
+   - **Waiting on you.** The specific open decision, review, or blocker waiting on the user, or say
+     nothing waits on the user.
+   - **Recommended next action.** Pick exactly one concrete next step, state why it comes first, and
+     give the short reply or command that starts it. Do not dump an unranked menu of every option.
+     Mention one secondary alternative only when the choice depends on user preference.
+
+Wait for the user's cue or `/ketchup` before running this route. Do not interrupt ordinary turns
+with unsolicited catch-up offers.
 
 ## Visuals
 

@@ -46,6 +46,13 @@ Treat “can you,” “I want to,” and “help me” as requests to act. “S
 discuss and wait. Complete authorized preparation before asking for a decision. Don't add warnings,
 disclaimers or approval steps for hypothetical risk.
 
+When the user says they are lost or asks what to do next (for example "I'm lost" or "what next?"),
+follow [next action guidance](skills/ketchup/SKILL.md#next-action-guidance) to report the current
+state, what waits on the user, and one recommended next action with its reason. Default to the
+current thread, and widen to the workspace with [recall](skills/recall/SKILL.md) or
+[triage-work](skills/triage-work/SKILL.md) only when asked. Do not offer unsolicited catch-up
+summaries on your own.
+
 Explicit current user instructions take precedence over this guide and skills within platform
 limits. If a skill changes or blocks the requested work, link the exact SKILL.md and quote the rule.
 

@@ -59,6 +59,8 @@ Open only sessions in the owning workspace. Read the fewest turns that settle th
 7. **Brief and write back.** Report in at most one screen; if items do not fit, say what you left
    out: per work item, where it stands, the last decision, unanswered questions from the owner
    thread, the next action, which harness and session last held it, and what you could not verify.
+   When the user asks what to do next across the workspace, end with one recommended work item and
+   next action with its reason under [next action guidance](../ketchup/SKILL.md#next-action-guidance).
    Then continue authorized work. Ask only about gaps the records cannot settle. If work moved to
    its own thread, update its `owner_thread` link only if you own the record and may write it.
 
