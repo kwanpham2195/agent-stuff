@@ -132,13 +132,13 @@ Options: `--claude`, `--codex`, `--cursor`, and `--link-only` ([below](#connect-
 
 The installer copies the global instructions, `model-policy.yaml`, `scripts/find-sessions.py`, and stable skills into `~/.agents`. When missing, it also creates `~/.agents/USER.md` from `templates/USER.md`, creates `~/.agents/context/workspaces/`, and creates `~/.agents/context/index.md` from `context/templates/index.md`. It never overwrites existing files. If another destination already exists, the installer stops and prints the collisions so you can review them first.
 
-If you already installed into `~/.agents` and want to connect another harness later, run `./scripts/install --link-only` with `--claude`, `--codex`, or `--cursor`.
+If you already installed into `~/.agents` and want to connect another harness later, run `./scripts/install --link-only` with `--claude`, `--codex`, or `--cursor`. `--link-only` also creates `~/.agents/context/index.md` and `~/.agents/context/workspaces/` when they are missing. It does not update the installed skills.
 
 ### 2. Verify skill discovery
 
-1. In T3 Code, start a new thread or run **Restart agent session** from the command palette so the provider reloads your installed skills. In standalone Claude Code, Codex, or Cursor, start a new session.
+1. Start a new thread in T3 Code, or a new session in standalone Claude Code, Codex, or Cursor, so the provider loads your installed skills.
 2. Open any sample repository folder.
-3. In T3 Code, type `$` in the composer (or `/` when **Settings -> Chat -> Show skills in slash menu** is enabled) and confirm that a named skill such as `define-outcome` or `bro` appears. On Claude Code in T3 Code, send explicit-only skills (`disable-model-invocation: true`, such as `bro` or `ketchup`) one per message.
+3. Confirm that a named skill such as `define-outcome` or `bro` is available. Per the public T3 Code docs (not yet verified in a fresh T3 Code profile), typing `$` in the composer lists skills, or `/` when **Settings -> Chat -> Show skills in slash menu** is enabled. Those docs also state that Claude Code in T3 Code expects explicit-only skills (`disable-model-invocation: true`, such as `bro` or `ketchup`) one per message.
 
 ### 3. Register a sample workspace
 
@@ -166,17 +166,6 @@ Set `CLAUDE_HOME` (or `CLAUDE_CONFIG_DIR`, which T3 Code uses for separate Claud
 
 Agents read [model-policy.yaml](model-policy.yaml) directly and confirm the selected model and options in the active harness's catalog. Review the defaults for your providers before using delegation.
 
-### Re-checking the new-user path
-
-Whenever a change touches `scripts/install`, startup instructions in `AGENTS.md`, or provider connection steps in this guide, run these checks before merging:
-
-```bash
-python3 scripts/validate-skills.py
-HOME="$(mktemp -d)" ./scripts/install --claude --codex --cursor
-```
-
-When a provider changes how it discovers instructions or skills, also re-walk the four setup steps above in a clean profile with one provider signed in and record any steps that required outside help.
-
 ## Skill requirements
 
 Skills provide instructions; the tools they drive must be installed separately.
@@ -198,7 +187,11 @@ The installer copies the empty templates to `~/.agents/context/templates/` and c
 
 ```bash
 mkdir -p "<context-root>/workspaces"
-cp "$HOME/.agents/context/templates/index.md" "<context-root>/index.md"
+if [ -e "<context-root>/index.md" ] || [ -L "<context-root>/index.md" ]; then
+  printf 'Kept the existing index.md\n'
+else
+  cp "$HOME/.agents/context/templates/index.md" "<context-root>/index.md"
+fi
 ```
 
 Then:
@@ -249,6 +242,19 @@ The instructions also name `rex` for servers, watchers, logs and background term
 The `skill-creator` skill is supplied by Codex as a system skill in this setup, so this repository does not install a separate copy.
 
 Install and configure the applications a skill drives only when you use that workflow.
+
+## Maintaining this repository
+
+### Re-checking the new-user path
+
+Whenever a change touches `scripts/install`, startup instructions in `AGENTS.md`, or provider connection steps in this guide, run these checks before merging:
+
+```bash
+python3 scripts/validate-skills.py
+HOME="$(mktemp -d)" ./scripts/install --claude --codex --cursor
+```
+
+When a provider changes how it discovers instructions or skills, also re-walk the four setup steps under [Install](#install) in a clean profile with one provider signed in and record any steps that required outside help.
 
 ## License
 

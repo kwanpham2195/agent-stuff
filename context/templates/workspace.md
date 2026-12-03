@@ -42,7 +42,7 @@ Link combined procedures in `verification/<flow-slug>.md` or an integration repo
 
 ## Onboarding baseline
 
-Record for a new project: agreed first outcome and planned runnable check. Record for an existing project: user entry point, documented check command, observed result with date and commit SHA, and blockers.
+Record for a new project: agreed first outcome and planned runnable check. Record for an existing project: user entry point, exact check command, environment, `HEAD` commit SHA, exit status, observed result with date, and blockers.
 
 ## Projects
 

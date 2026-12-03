@@ -32,9 +32,5 @@ owning repository. Follow the `workspace-verification` reference when running th
 
 ## Run order
 
-1. Pin branch, full `HEAD` SHA, and clean or dirty status for every repository above.
-2. Run each repository's own required checks.
-3. Launch and doctor each service in dependency order on its isolated port and data directory.
-4. Drive the combined user flow above and capture action, response, and downstream side effects.
-5. Save `cross-repo-receipt.md` in the owning work item's `evidence/<yyyymmdd>-<slug>/` folder.
-6. Stop only processes and sessions started by this run, and verify the receipt remains intact.
+Run the [workspace verification procedure](../../skills/references/workspace-verification.md#procedure).
+List here only the launch order when it differs from the table above.

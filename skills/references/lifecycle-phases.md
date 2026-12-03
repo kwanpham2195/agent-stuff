@@ -1,7 +1,7 @@
 # Lifecycle phases and handoffs
 
 Read this reference when checking which skill owns a software delivery phase, tracing evidence across
-handoffs, or handling the steps after a pull request lands. Each rule stays in its owning skill. This
+handoffs, or reporting the steps after a pull request lands. Each rule stays in its owning skill. This
 map links those owners in order and records the boundaries that no skill owns.
 
 ## Phase ownership and handoffs
@@ -19,47 +19,14 @@ map links those owners in order and records the boundaries that no skill owns.
 | Operations and maintenance | Target repository runbooks for deploy, rollback, and monitoring. [maintain-verification-skill](../maintain-verification-skill/SKILL.md), [diagnostics](../ayo/references/diagnostics.md), [triage-work](../triage-work/SKILL.md), [correct](../correct/SKILL.md), [optimize-metric](../optimize-metric/SKILL.md) | Observed health against operations criteria, verification-map audits, incident reproductions, or backlog dispositions | Intake (for regressions) or Retrospective | No skill in this repository owns live deployment, rollback execution, or production telemetry checks. |
 | Retrospective | [retro](../retro/SKILL.md), [preserve reusable project knowledge](work-lifecycle.md#preserve-reusable-project-knowledge), [correct](../correct/SKILL.md) | Work item closure line, up to three saved lessons, improvement records, or repository prevention checks | Future Intake and startup via [first-task routing](first-task-routing.md) | `retro` and `correct` require explicit invocation. |
 
-## End-to-end trace
-
-This trace shows how one finished behavior change moves from intake through closure and highlights
-where repository runbooks take over from skills.
-
-1. **Intake.** The user requests a filter that persists in the URL. `first-task-routing` resolves the
-   workspace and checks related work. `define-outcome` writes the objective, A1 for URL persistence,
-   K1 for existing filters, and F1 for malformed query parameters.
-2. **Discovery.** `grill-for-unknowns` checks the router, existing URL parser, and browser history
-   behavior. It records one open question about back-button behavior and leaves settled choices in
-   the workspace `decisions.md`.
-3. **Design.** `show-me` sketches the URL state flow and edge cases. The user approves the behavior.
-4. **Planning.** `rpi-local` maps A1, K1, and F1 to a validation plan naming unit tests and one live
-   browser check. Because the change is small, the plan stays an inline checklist.
-5. **Implementation.** The `ayo` feature playbook guides the code change under `coding-standards`.
-   `commit` records verified local commits on the feature branch.
-6. **Verification.** `work-lifecycle` runs the unit tests and drives the live URL reload and back
-   navigation check. `define-outcome` marks A1, K1, and F1 passed with command output and a saved
-   receipt in `evidence/`.
-7. **Review.** `code-review` checks Standards and Spec axes separately. `pr` opens the pull request
-   linked to the issue and runs the comment sweep. The user approves the pull request.
-8. **Release.** On the user's explicit request to land, `pr/references/landing.md` confirms the exact
-   head, required checks, and review state, then merges to the base branch. `update-changelog` adds
-   the user-visible entry when the repository keeps a changelog. Deployment beyond the merge hands
-   off to the repository's release runbook under separate authorization.
-9. **Operations and maintenance.** If the change deploys to a live environment, the repository's
-   runbook and any operations criteria from `define-outcome` govern the monitoring window and
-   rollback trigger. If a live failure appears, `issue` and `ayo/references/diagnostics.md` open a
-   new intake and diagnosis cycle.
-10. **Retrospective.** Once all agreed criteria pass, the work item closes in `work/<id>/index.md`
-    with date, evidence, and approver. `work-lifecycle` saves up to three reusable lessons if memory
-    writes are authorized. If friction stood out, the user may invoke `retro` or `correct`.
-
 ## Post-land handoff
 
 Follow these steps after [PR landing](../pr/references/landing.md) confirms that changes reached the
 base branch:
 
-1. **Changelog and release notes.** If user-visible behavior changed and the repository keeps a
-   changelog, update it with [update-changelog](../update-changelog/SKILL.md) under the repository's
-   timing and authorship rules.
+1. **Changelog check.** The changelog entry belongs in the pull request before it lands. After
+   landing, report whether the landed change included the entry. If the entry is missing, report the
+   gap and offer a follow-up pull request. Do not commit to the base branch as part of landing.
 2. **Deployment and live checks.** Merging does not authorize deployment, database migrations,
    feature-flag changes, or rollback. Read the target repository's release or operations runbook and
    wait for explicit user authorization before running any release or production command.

@@ -32,7 +32,7 @@ title: <title>
 type: bug | feature | example | task
 status: open | started | done | dropped | promoted
 priority: now | next | later
-work: <link to the work item's index.md once started>
+work: <link to the work item's index.md once started; keep an existing agent/state.md link until that record is converted>
 workspace: <workspace-id>
 affected_repositories: [<stable repository identities when known>]
 dependencies: [<issue-id or URL>]

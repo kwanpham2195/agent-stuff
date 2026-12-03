@@ -28,8 +28,11 @@ public repository. See the local-path rule in [AGENTS.md](../../AGENTS.md#code-q
 
 ## Procedure
 
-When starting workspace verification for a workspace that has none, pilot it on one real change that
-spans two repositories before adding more flows.
+When a workspace has no combined flow yet, start with one flow for one real change that spans two
+repositories. Add more flows only after the first flow has a saved receipt.
+
+If a step fails or is blocked, stop driving the flow. Go to step 5 and record `failed` or `blocked`
+with the step that stopped, then run step 6.
 
 1. **Pin exact revisions before running.** For every participating repository, record its repository
    identity, branch, full `HEAD` commit SHA (`git rev-parse HEAD`), and clean or dirty status
@@ -49,8 +52,9 @@ spans two repositories before adding more flows.
 5. **Save the combined revision receipt.** Write `cross-repo-receipt.md` (or `.json`) under
    `evidence/<yyyymmdd>-<slug>/` using the shape below, and place raw logs, snapshots, or traces in
    the Git-ignored `raw/` folder beside it.
-6. **Clean up without deleting evidence.** Stop only the processes, browser sessions, and terminal
-   sessions that this run started. Confirm the receipt and raw captures remain on disk afterward.
+6. **Clean up on every exit, without deleting evidence.** Run this step even when an earlier step
+   failed. Stop only the processes, browser sessions, and terminal sessions that this run started.
+   Confirm the receipt and raw captures remain on disk afterward.
 
 ## Combined revision receipt
 
@@ -60,6 +64,7 @@ spans two repositories before adding more flows.
 - Flow: <workspace verification procedure link or flow name>
 - Timestamp: <YYYY-MM-DDTHH:MM:SSZ>
 - Result: passed | failed | blocked
+- Stopped at: <none, or the step that failed or blocked>
 
 ## Revisions
 

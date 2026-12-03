@@ -31,12 +31,14 @@ permission boundaries, verification honesty, or required human review pauses.
 
 - **One reply (default).** A style or injected rule applies only to the current reply, for example
   "brief: what broke?", "teach: how does this lock work?", or "end this reply with the decision I
-  need to make". Return to the `USER.md` default on the next turn.
+  need to make". On the next turn, return to the active thread style, or to the `USER.md` default
+  when no thread style is set.
 - **Current thread.** A style or injected rule stays active until reset when the user explicitly
   says "for this thread" (or "until I say otherwise"), for example "brief for this thread" or "for
   this thread, end every reply with the decision I need to make".
-- **Reset.** Phrases such as "default style", "reset style", or "drop the standing reply rule"
-  restore `USER.md` defaults immediately.
+- **Reset.** "Default style" or "reset style" clears the thread style and every standing reply rule,
+  and returns to the `USER.md` default. "Drop the standing reply rule" clears only that rule and
+  keeps the thread style.
 - **Lasting preferences.** Style switches do not edit `USER.md`. Update `USER.md` only when the
   user explicitly asks to make the change permanent across sessions.
 
@@ -44,10 +46,11 @@ permission boundaries, verification honesty, or required human review pauses.
 
 - Use [bro](../bro/SKILL.md) to rewrite the previous reply in simpler everyday words. Use this
   reference to set the style of upcoming replies.
-- Do not rely on harness-specific style commands for mid-thread switches. Claude Code moved output
-  styles from `/output-style` to `/config`, where switching requires `/clear` or a new session and
-  is not exposed mid-thread in T3 Code. Codex has no mid-session style switch (`config.toml` applies
-  at session start only). Plain-language requests in chat work the same way across harnesses.
+- Use plain-language requests for these switches, not harness style commands. Claude Code's
+  [output styles](https://code.claude.com/docs/en/output-styles) switch through `/output-style`
+  (v2.1.269 or later) or `/config`, and apply from the next message (v2.1.251 or later). A switch is
+  saved to the project's `.claude/settings.local.json`, so it does not fit a one-reply or
+  one-thread style. Codex has no equivalent.
 
 ## Guardrails
 

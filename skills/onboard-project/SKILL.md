@@ -1,12 +1,12 @@
 ---
 name: onboard-project
-description: "Onboard a new (greenfield) or existing (brownfield) codebase into a workspace: confirm workspace mapping and issue tracking, then agree the first runnable check for a new project or record the entry point, existing check, observed result, and blockers for an existing one."
+description: "Onboard a new or existing codebase when the user asks to set up or onboard a project. Records the workspace mapping, the issue tracker choice and one documented check. Not for ordinary tasks in a repository that has no onboarding baseline yet."
 ---
 
 # Onboard project
 
-Establish a working starting point for a new codebase or for an existing codebase an agent meets
-for the first time. Both paths end with three recorded outputs: a workspace mapping, an issue
+Establish a working starting point for a new codebase or for an existing codebase when the user asks
+to set up or onboard a project. Both paths end with three outputs: a workspace mapping, an issue
 tracker choice, and one documented check of a user outcome.
 
 ## Shared setup
@@ -17,6 +17,8 @@ Complete these steps first on both paths:
    [context routing](../references/context-routing.md#context-and-artifact-routing). Ask before
    creating or attaching a workspace. If the user approves a new workspace with Git history, follow
    [initialize local context history](../references/work-lifecycle.md#initialize-local-context-history).
+   If the user continues session-only, skip every step that writes workspace records. Give the
+   baseline in the [report](#report) in chat instead.
 2. **Issue tracking.** Set or defer the issue destination under
    [workspace issue tracker setup](../references/context-routing.md#workspace-issue-tracker-setup)
    and record it in the workspace `index.md`.
@@ -69,11 +71,12 @@ Establish an observed baseline of what already builds, runs, and passes before c
    commands with external side effects. Record the exact command, environment, `HEAD` commit SHA
    (`git rev-parse HEAD`), exit status, and observed result. When the check fails or cannot run,
    record the exact blocker instead of guessing or weakening the check.
-3. **Record the baseline.** Save the entry point, existing check command, observed result (with date
-   and commit SHA), and blockers in the workspace `index.md` under `Onboarding baseline`, or in an
-   initial work record `work/<yyyymmdd>-onboard/index.md` when the findings need more room. When the
-   workspace spans multiple repositories, note the cross-repository boundary and whether a combined
-   flow exists under [workspace verification](../references/workspace-verification.md).
+3. **Record the baseline.** Save the user entry point, exact check command, environment, `HEAD`
+   commit SHA, exit status, observed result with date, and blockers in the workspace `index.md`
+   under `Onboarding baseline`, or in an initial work record `work/<yyyymmdd>-onboard/index.md` when
+   the findings need more room. When the workspace spans multiple repositories, note the
+   cross-repository boundary and whether a combined flow exists under
+   [workspace verification](../references/workspace-verification.md).
 4. **Surface missing setup as separate options.** If the repository has no documented verification
    check or no `AGENTS.md`, report the gap. Offer
    [create-verification-skill](../create-verification-skill/SKILL.md) when scripted live
@@ -90,5 +93,5 @@ End with a compact summary covering all three outputs:
 - **Tracker choice:** approved issue destination or explicitly deferred.
 - **Documented check:**
   - New project: agreed first outcome, planned runnable check, and next authorized step.
-  - Existing project: user entry point, existing check command, observed result at the recorded
-    commit SHA, and any blockers.
+  - Existing project: user entry point, exact check command, environment, `HEAD` commit SHA, exit
+    status, observed result with date, and any blockers.
