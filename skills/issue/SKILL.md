@@ -21,7 +21,7 @@ Use [issue writing standards](references/writing.md) for title and content stand
 
 ## Local issue record
 
-Store a local issue at `~/.agents/context/workspaces/<workspace-id>/issues/<slug>.md`, where the slug is a short lowercase hyphenated form of the title (`skeleton-get-status-api.md`). Generate a stable collision-resistant `id` for the frontmatter (a UUID-derived value is sufficient). Check that the destination does not exist and never overwrite; on a collision, add a short suffix to the slug. A path-owned session must first have an authorized workspace association.
+Store a local issue at `workspaces/<workspace-id>/issues/<slug>.md` under the context root, where the slug is a short lowercase hyphenated form of the title (`skeleton-get-status-api.md`). Generate a stable collision-resistant `id` for the frontmatter (a UUID-derived value is sufficient). Check that the destination does not exist and never overwrite; on a collision, add a short suffix to the slug. A path-owned session must first have an authorized workspace association.
 
 Use only metadata the issue needs:
 
