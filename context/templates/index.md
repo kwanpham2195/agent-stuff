@@ -10,5 +10,22 @@ Small work stays inline.
 Add one link per registered workspace:
 
 ```md
-- [workspace-name](workspaces/workspace-id/index.md) - directory hint: `$HOME/path/to/workspace`; repository identity: `github.com/owner/repository`
+- [workspace-name](workspaces/workspace-id/index.md) - repository identity: `github.com/owner/repository`
 ```
+
+## Machine-local workspace data
+
+Add one section per workspace. Keep this index in the private context root.
+
+```md
+### <workspace-id>
+- Registered directories:
+  - `/absolute/path`
+- Host project:
+- Grants: push after commit (yes/no); issue creation (destination, policy); memory scope; run workspace verification (yes/no)
+- Claims:
+  - `<work-id>`: <session or job>
+- Private notes: `notes/<workspace-id>/`
+```
+
+Record only grants the current user approved. A missing grant requires a question before acting.

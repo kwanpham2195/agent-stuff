@@ -10,27 +10,42 @@ import argparse
 from datetime import datetime, timezone
 import itertools
 import json
+import os
 from pathlib import Path
 import re
 import sqlite3
 import sys
 
 HOME = Path.home()
-CONTEXT = HOME / ".agents/context"
+CONTEXT = Path(os.environ.get("AGENT_HOME") or HOME / ".agents") / "context"
 HEAD_LINES = 400
 TITLE_LIMIT = 100
 
 
-def workspace_directories(workspace, context=CONTEXT):
-    """Read explicit singular registrations and plural lists, in source order.
+def machine_local_section(text, workspace):
+    in_machine_local = False
+    in_workspace = False
+    for line in text.splitlines():
+        heading = re.fullmatch(r"(#{1,6})[ \t]+(.+?)\s*", line)
+        if heading:
+            level, title = heading.groups()
+            if len(level) <= 2:
+                if in_workspace:
+                    return
+                in_machine_local = level == "##" and title == "Machine-local workspace data"
+            elif in_machine_local and level == "###":
+                if in_workspace:
+                    return
+                in_workspace = title == workspace
+        elif in_workspace:
+            yield line
 
-    Associated targets and other backticked paths do not register directories.
-    """
-    index = context / "workspaces" / workspace / "index.md"
-    text = index.read_text(encoding="utf-8")
+
+def registered_directories(lines):
+    """Read explicit registrations in source order."""
     directories = []
     list_indent = None
-    for line in text.splitlines():
+    for line in lines:
         registration = re.fullmatch(
             r"([ \t]*)(?:- )?Registered (directory|directories):[ \t]*(.*)", line)
         if registration:
@@ -45,6 +60,18 @@ def workspace_directories(workspace, context=CONTEXT):
             else:
                 list_indent = None
     return list(dict.fromkeys(directories))
+
+
+def workspace_directories(workspace, context=CONTEXT):
+    root_index = context / "index.md"
+    if root_index.is_file():
+        text = root_index.read_text(encoding="utf-8")
+        directories = registered_directories(machine_local_section(text, workspace))
+        if directories:
+            return directories
+
+    index = context / "workspaces" / workspace / "index.md"
+    return registered_directories(index.read_text(encoding="utf-8").splitlines())
 
 
 def inside(cwd, directories):
