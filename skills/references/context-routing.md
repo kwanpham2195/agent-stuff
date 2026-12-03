@@ -106,7 +106,8 @@ missing. Keep requested drafts as drafts and honor required draft review. Use th
 verify remote access. If access is unavailable, report it and ask before switching destinations.
 
 Drafting grants no approval to publish. Neither drafting nor creating an issue authorizes
-assignment, status changes, implementation or sharing private context. A plan alone grants no approval to create an issue.
+assignment, status changes, implementation or sharing private context. A plan alone grants no
+approval to create an issue.
 
 ## Accepted decisions
 
@@ -137,10 +138,10 @@ The parent records decisions. Subagents propose them. Use this entry format:
 - Evidence: <commit, work record or public URL>
 ```
 
-Set `Status` on every new shared decision and use People handles without `@`. Members
-set `Status: proposed`. To accept a proposal, an owner appends an entry with `Status: accepted`, their handle under
-`Approved by` and the proposal under `Accepts`. The proposal stays open until an owner accepts or
-supersedes it. Flag a mismatch between the approver handle and commit author. Verify the author
+Set `Status` on every new shared decision and use People handles without `@`. Members set `Status:
+proposed`. To accept a proposal, an owner appends an entry with `Status: accepted`, their handle
+under `Approved by` and the proposal under `Accepts`. The proposal stays open until an owner accepts
+or supersedes it. Flag a mismatch between the approver handle and commit author. Verify the author
 against a known identity before relying on the decision.
 
 Entries without `Status` count as accepted only if they predate sharing or belong to an unshared
