@@ -21,4 +21,4 @@ logger.error("User lookup failed", {
 // Avoid JSON.stringify(cause) or logging unknown cause.message without classification.
 ```
 
-Telemetry projections must emit approved fields under shared policy. Inspect framework HTTP spans/reporters at their capture owner, including URLs, redirects, headers, bodies, and causes.
+Telemetry projections must emit approved fields under shared policy. Inspect framework HTTP spans/reporters at their capture owner, including URLs, redirects, headers, bodies, and causes; [Effect HTTP clients](effect-http-clients.md) supplies library detail when applicable.

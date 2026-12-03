@@ -10,4 +10,4 @@ function parseInvoiceRow(row: InvoiceRow): Result<Invoice, InvalidStoredInvoice>
 // Avoid passing InvoiceRow directly as Invoice or service input.
 ```
 
-Use schema-inferred row/insert/update DTOs where supported and named storage projections, such as `UserStorage.toRow(user)`, distinct from `UserHttp.toPublicJson(user)`. Database reconstruction is not proof of native eviction/alarm recovery.
+Use schema-inferred row/insert/update DTOs where supported and named storage projections, such as `UserStorage.toRow(user)`, distinct from `UserHttp.toPublicJson(user)`. Effect codecs follow [schema/data](effect-schema-and-data.md); cache mechanisms follow [Effect caching](effect-caching.md). Runtime-backed Durable Object/Alchemy ownership follows [Effect Alchemy](effect-alchemy.md). Database reconstruction is not proof of native eviction/alarm recovery.

@@ -2,7 +2,7 @@
 
 Apply the [shared ownership and deletion test](../../coding-standards/references/modules-and-dependencies.md). The roles below describe responsibilities; they do not require particular TypeScript constructs or folder layouts.
 
-Domain logic may be plain functions, immutable value classes, or static-style classes. A service with dependencies in plain TypeScript gets an interface plus an implementation class that receives its collaborators as service objects through the constructor; capabilities tied to a single operation remain explicit arguments.
+Domain logic may be plain functions, immutable value classes, or static-style classes. A service with dependencies in plain TypeScript gets an interface plus an implementation class that receives its collaborators as service objects through the constructor; capabilities tied to a single operation remain explicit arguments. For Effect services, tags, `make`, layers, and requirements, see [Effect services](effect-services.md).
 
 ## Naming capabilities
 
