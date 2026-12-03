@@ -22,6 +22,20 @@ try {
   process.exit(1);
 }
 
+// An .html output keeps Pele's CSS variables and maps them to the chat's theme variables,
+// so the diagram follows light and dark themes in an in-chat HTML frame.
+if (output.endsWith(".html")) {
+  const map = {
+    "--pele-bg": "transparent", "--pele-fg": "var(--foreground)", "--pele-muted": "var(--muted-foreground)",
+    "--pele-line": "var(--foreground)", "--pele-surface": "var(--card)", "--pele-surface-alt": "var(--secondary)",
+    "--pele-border": "var(--border)", "--pele-accent": "var(--chart-1)", "--pele-radius": "6px",
+    "--pele-font": "var(--font-sans)", "--pele-font-mono": "var(--font-mono)",
+  };
+  const vars = Object.entries(map).map(([k, v]) => `${k}:${v}`).join(";");
+  writeFileSync(output, `<!doctype html><html><head><meta charset="utf-8"><style>.diagram{${vars}}.diagram svg{display:block;width:100%;height:auto}</style></head><body><div class="diagram">${svg}</div></body></html>\n`);
+  process.exit(0);
+}
+
 // A value may hold one level of nested parentheses, such as var(--pele-bg,#fff).
 const value = String.raw`(?:[^;"()]|\([^()]*(?:\([^()]*\))?[^()]*\))+`;
 const props = { ...theme };

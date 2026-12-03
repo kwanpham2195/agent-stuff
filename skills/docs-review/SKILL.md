@@ -1,6 +1,6 @@
 ---
 name: docs-review
-description: "Review a documentation draft or change before it is shown to the user or published: facts, regressions, writing standards, structure and rendering. Use for docs, Confluence pages, READMEs, QA or test plans, Postman or API guides and diagrams, including drafts a delegate wrote."
+description: "Review a documentation draft or change before it is shown to the user or published: facts, regressions, writing standards, structure and rendering. Use for docs, Confluence pages, READMEs, QA or test plans and diagrams, including drafts a delegate wrote."
 ---
 
 # Docs review
@@ -9,19 +9,14 @@ Review a draft against its sources, the previous version and the writing standar
 
 ## Who runs each pass
 
-For a new document or a change beyond about one paragraph, assign passes 1–3 to a read-only child
-with fresh context. Review smaller edits inline. The parent handles passes 4 and 5.
+The agent that wrote or briefed the draft does not review it: it reads what it meant, not what it wrote, and trusts its own claims. For a new document or a change beyond about one paragraph, run passes 1–3 in a read-only child with fresh context. Run small edits, such as a typo or one changed sentence, inline.
 
-- **Brief.** Give the child this skill, the draft, the previous version, the sources and any
-  maintenance guide. Exclude the drafting conversation.
-- **Model.** Use the model policy’s `docs-review` role. Use `review` when the active harness
-  has no `docs-review` entry. If the role selects the author’s model, follow
-  [review pairing](../delegated-execution/references/model-policy.md#review-pairing).
-- **Findings.** Ask the child to name the line, pass and rule, quote the text and suggest a fix.
-  Ask the child to mark any claim it cannot trace to its source.
-- **Parent response.** Check untraced claims yourself. Fix each finding or give a reason for
-  rejecting it. Include rejected findings and their reasons in the report.
-- **Second round.** Request another review only when the fixes rewrite whole sections.
+- **Brief.** Give the child this skill, the draft, the current version, the sources and the maintenance guide. Leave out the conversation that produced the draft. Take the child's model from the model policy's `docs-review` role, or `review` where it is missing. When that model wrote the draft, take the first different model in the policy's fallback order.
+- **Findings.** The child edits nothing. Each finding names the line, the pass and rule, the quoted text and a suggested fix. When a source is too heavy to hand over, such as a live build, the child marks those claims "not traced".
+- **Answer every finding.** Fix it or reject it with a reason, and list rejected findings in the report. Check claims marked "not traced" yourself.
+- **Second round.** Review again only when the fixes rewrote whole sections.
+
+Passes 4 and 5 stay with you, because they need the publishing tools and your decisions.
 
 ## Inputs
 
@@ -50,14 +45,14 @@ Diff the draft against the current version.
 
 ## 3. Writing
 
-Apply the maintenance guide, [reviewable writing and its clarity rules](../references/writing.md) and [unslop](../unslop/SKILL.md). Check these failures by name, because they survive a quick read:
+Apply the maintenance guide, [reviewable writing and its clarity rules](../references/writing.md) and the external `writing-guidelines` skill when available. Check these failures by name, because they survive a quick read:
 
 - **Walls of prose.** A paragraph that carries several cases, steps or conditions becomes a list, a table or several paragraphs.
 - **Hidden sequence.** Steps a reader performs in order are a numbered list.
 - **Parallel items in prose.** Fields, cases, options or outcomes that share a shape go in a table or bullets.
 - **Test cases.** Each case states its setup, action and expected result separately, so a tester can mark pass or fail without rereading.
 - **Lead.** Each page and section opens with what the reader needs, not background.
-- **Slop.** Run the unslop scan and self-audit on every revision, including revisions a delegate wrote.
+- **Writing guidelines.** Check every revision against the writing-guidelines rules, including revisions a delegate wrote.
 
 ## 4. Format and rendering
 
@@ -77,4 +72,4 @@ After publishing, report the link, the version and the rendering check you ran.
 
 ## Delegated drafts
 
-Name this skill and the maintenance guide in the delegate's brief. Review the returned draft using [Who runs each pass](#who-runs-each-pass). Assign any child review to someone other than the draft’s author.
+Name this skill and the maintenance guide in the delegate's brief. Review the returned draft as [Who runs each pass](#who-runs-each-pass) says; the delegate does not review its own draft. Do not accept a draft because its facts check out.

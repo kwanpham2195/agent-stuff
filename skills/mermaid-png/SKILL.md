@@ -14,7 +14,10 @@ Write the Mermaid source to a `.mmd` file, then run:
 ```sh
 mermaid-png diagram.mmd              # writes and prints diagram.png
 mermaid-png diagram.mmd out/flow.png # choose the output path
+mermaid-png diagram.mmd flow.html     # themed page for in-chat HTML
 ```
+
+An `.html` output keeps the diagram as SVG and maps its colors to the chat's theme variables, so it follows light and dark themes. It needs no `rsvg-convert`.
 
 If `mermaid-png` is not on PATH, run `scripts/mermaid-png` from this skill's folder.
 
@@ -26,7 +29,8 @@ Open the PNG and look at it before you show it. Fix clipped labels, crossed line
 
 | Surface | Where the files go | How to show it |
 | --- | --- | --- |
-| Chat and T3 threads | The work's context folder, or a new `/tmp` folder when there is none | Markdown image with the PNG's absolute path |
+| Chat with in-chat HTML, such as T3 Code | A new `/tmp` folder | The `.html` output, previewed and shown as in-chat HTML under [in-chat figures](../show-me/references/in-chat.md) |
+| Other chat | The work's context folder, or a new `/tmp` folder when there is none | Markdown image with the PNG's absolute path |
 | `review/` folders and other saved Markdown | An `assets/` folder beside the document, with the `.mmd` source | Markdown image with a relative path |
 | Repository docs | Beside the doc, with the `.mmd` source committed so others can edit it | Markdown image with a relative path |
 | PR descriptions and comments | A local file only | Upload it with `gh pr edit --attach` or `gh pr comment --attach`, as the `before-and-after` skill does |

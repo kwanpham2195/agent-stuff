@@ -56,6 +56,8 @@ Name capabilities for stable domain/operational meaning, such as UserStore or Em
 
 Follow these categories alongside the deletion test. A private concrete client remains legitimate until a separate capability earns ownership.
 
+Before adding a package dependency, check its recent releases, recent commits and adoption.
+
 ## Complexity and discoverability
 
 Use active complexity policy without hiding domain decisions or effect order. Extract one owned calculation, translation, persistence operation, or policy, retaining exact inputs, failures, dependency requirements, transaction scope, resource lifetime, and ordering. Fewer branches do not justify forwarding helpers, generic machinery, option bags, or dispatch indirection.

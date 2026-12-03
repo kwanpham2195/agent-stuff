@@ -2,7 +2,7 @@
 
 Add an Outcome section to the existing canonical work record only when there is something worth learning. Link detailed JSON receipts under its existing evidence directory. The work record retains status and authority; receipts add no backlog or Context Home schema.
 
-Each candidate has a stable ID within the work item, original evidence IDs/ranges, failure class, observed acceptance and its authority, mechanism, owning source/check, permitted outcome/write scope/budget and regression gates. Preserve rejected and inconclusive candidates with reasons. Use states observed, proposed, authorized-for-trial, evaluated, deployed, followed-up, rejected or inconclusive. State transitions require evidence, not a renamed label.
+Each candidate has a stable ID within the work item, original evidence IDs/ranges, failure class, observed acceptance and its authority, mechanism, owning source/check, permitted outcome, write scope and regression gates. Preserve rejected and inconclusive candidates with reasons. Use states observed, proposed, authorized-for-trial, evaluated, deployed, followed-up, rejected or inconclusive. State transitions require evidence, not a renamed label.
 
 Record source revision, actual loaded paths/digests, provider/model/options and available tools for each attempt. Link frozen fixture/rubric hashes, outputs and trial validity. Provider failures, incomplete outputs, changed scoring or invalid exposure invalidate a trial; they are not low reasoning scores. Acceptance needs criterion-level evidence, separately from human acceptance where required.
 

@@ -10,21 +10,19 @@ Catch the user up on what changed in this chat since the last message the user w
 
 Use the voice of [bro](../bro/SKILL.md) and the preferences in `USER.md` (writing and presentation): plain English. Say what changed for the user, not how you did it. Say "the tests pass", not "CI is green". Leave out hashes, file paths, commands, build numbers and test counts unless the user needs one to act. Name each PR, branch, thread or agent by a name the user would know, not a label you invented. Apply [unslop](../unslop/SKILL.md).
 
-This skill applies to a task thread.
-
 ## Gather what changed
 
 Keep the turn read-only. Do not change code, start an app or job, post anything, write a checkpoint, message another thread, or spawn a helper. Collect:
 
 - your own work since the user's last message, subagent reports, and messages from anyone else in this chat;
 - the current state of each PR, CI run, thread and agent this chat touched;
-- the task's `brief_attention` in its work state, when the thread owns one, so asks raised before the user's last message still show. Read the frontmatter only. If it disagrees with the chat, report both and say the state needs reconciling at the next checkpoint. Do not edit it.
+- unanswered questions in this thread, including questions raised before the user’s last message. Leave the record untouched.
 
 Check each number you show against its source, and say so when you correct one.
 
 An action item is a call or step only the user can take: a product choice, an approval, an irreversible action, access you lack, or a human gate from [work lifecycle](../references/work-lifecycle.md). Include every one still waiting, even if raised before the user's last message. Work you can do yourself is not an action item. Never invent a call to fill the reply. Silence, a closed review UI or a helper's recommendation is not an answer, so keep that ask open. A step the user did not ask for and the work does not need is not an action item. If such a step is irreversible and waiting on the user, give it one line and no visual.
 
-One call can cover many items, such as each PR in a set awaiting merge. For each item collect its link, what it changes for users, the evidence behind your pick, its risk, and your pick. Write "unknown" for a fact the call needs and you lack. Leave out a link you do not have.
+One call can cover many items, such as each PR in a set awaiting merge. When one decision settles a whole group, such as many fields with the same fix, give the group one bullet and list its members inline. For each item collect its link, what it changes for users, the evidence behind your pick, its risk, and your pick. Write "unknown" for a fact the call needs and you lack. Leave out a link you do not have.
 
 ## Write the reply
 

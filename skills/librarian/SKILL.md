@@ -62,6 +62,10 @@ bash checkout.sh <repo> --force-update --path-only
 
 Prefer not to edit directly in the shared cache. Copy from the cached checkout for task-specific modifications; do not create worktrees.
 
+## Staging upstream files
+
+To bring upstream files into a task, stage them in `/tmp/` and then cherry-pick what is needed. Never overwrite tracked files with upstream copies.
+
 ## Notes
 
 - `owner/repo` defaults to `github.com`.

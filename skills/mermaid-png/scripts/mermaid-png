@@ -1,11 +1,12 @@
 #!/bin/sh
 # Render a Mermaid source file to a PNG, so readers see a picture instead of Mermaid text.
 # Pele draws the SVG without a browser; rsvg-convert turns it into a PNG.
-# Usage: mermaid-png <input.mmd> [output.png]   (default output: input path with .png)
+# Usage: mermaid-png <input.mmd> [output.png|output.html]   (default output: input path with .png)
+# An .html output is a themed page for in-chat HTML; it needs no rsvg-convert.
 set -eu
 
 if [ $# -lt 1 ] || [ $# -gt 2 ]; then
-  echo "usage: mermaid-png <input.mmd> [output.png]" >&2
+  echo "usage: mermaid-png <input.mmd> [output.png|output.html]" >&2
   exit 2
 fi
 
@@ -20,6 +21,14 @@ if [ ! -f "$pele_home/node_modules/pele/package.json" ]; then
   mkdir -p "$pele_home"
   npm install --silent --no-audit --no-fund --prefix "$pele_home" "pele@$pele_version" >&2
 fi
+
+case $output in
+  *.html)
+    node "$here/mermaid-png.mjs" "$pele_home/node_modules/pele/dist/pele.js" "$input" "$output"
+    echo "$output"
+    exit 0
+    ;;
+esac
 
 command -v rsvg-convert >/dev/null || { echo "mermaid-png: rsvg-convert not found (brew install librsvg)" >&2; exit 1; }
 

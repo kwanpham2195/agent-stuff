@@ -65,7 +65,7 @@ belongs to the workspace, and read the fewest turns that settle a question.
    Then continue authorized work. Ask only about gaps the records cannot settle. If work moved to
    its own thread, update its `owner_thread` link.
 
-## What did the user miss
+## What the user may have missed
 
 Use when the user asks what they missed or have yet to review over a window that spans other sessions or
 a compaction. Run steps 1-6 over that window, then report: (1) work landed or published, (2)
