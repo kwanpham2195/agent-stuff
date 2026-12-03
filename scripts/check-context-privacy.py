@@ -15,28 +15,41 @@ MAX_BYTES = 1_000_000
 ALLOW_MARKER = "privacy-check: allow"
 
 RULES = {
-    "posix-path": re.compile(r"""(?:^|[\s`"'(=:{<>\[,;])/(?![/\s>])[^/\s<>`"')\]]+"""),
+    "posix-path": re.compile(
+        r"""(?:^|[\s`"'‘’“”*_&\[(=:{,;])"""
+        r"/(?:Users|home|root|private|tmp|Volumes|mnt|opt|etc|srv|run|media"
+        r"|var/(?:folders|private|tmp|log|lib)|usr/(?:local|bin|sbin|lib))"
+        r"""/(?=[^\s<>`"'‘’“”*)\]])"""
+    ),
     "home-path": re.compile(r"(?:~/|\$(?:HOME\b|\{HOME\}))"),
-    "windows-path": re.compile(r"(?<![\w/])[a-z]:[\\/][^\s]", re.I),
+    "windows-path": re.compile(
+        r"(?<![\w/])(?:[a-z]:|%(?:USERPROFILE|APPDATA|LOCALAPPDATA|HOMEPATH|TEMP|TMP)%"
+        r"|%HOMEDRIVE%%HOMEPATH%)[\\/][^\s]", re.I,
+    ),
     "file-link": re.compile(r"\bfile://", re.I),
     "thread-link": re.compile(
         r"\b(?:[\w.+-]+-)?(?:thread|session|conversation)s?://"
         r"|\b(?:t3|codex|claude)://(?:threads?|sessions?|conversations?|chat)/"
-        r"|\bhttps?://(?:(?:chatgpt\.com|chat\.openai\.com)/(?:c|share)|claude\.ai/(?:chat|share)"
-        r"|[^/\s]+/(?:threads?|sessions?|conversations?))/",
+        r"|\bhttps?://(?:(?:chatgpt\.com|chat\.openai\.com)/(?:c|share)"
+        r"|claude\.ai/(?:chat|share)"
+        r"|[^/\s]+/(?:threads?|sessions?|conversations?))/"
+        r"|\bhttps?://claude\.ai/code/session[_/-]",
         re.I,
     ),
-    "harness-path": re.compile(r"(?<![\w.-])\.(?:agents|claude|codex|cursor|opencode|pi|t3)/"),
+    "harness-path": re.compile(r"(?<![\w.-])\.(?:agents|claude|codex|cursor|opencode|pi|t3)(?![\w.-])"),
     "secret": re.compile(
         r"-----BEGIN [A-Z ]*PRIVATE KEY-----"
         r"|\b(?:gh[pousr]_[A-Za-z0-9]{20,}|github_pat_[A-Za-z0-9_]{20,}"
         r"|(?:AKIA|ASIA)[A-Z0-9]{16}|(?:sk-|xox[baprs]-)[A-Za-z0-9_-]{16,}"
+        r"|(?:glpat-|npm_|sk_(?:live|test)_)[A-Za-z0-9_-]{12,}"
         r"|AIza[A-Za-z0-9_-]{35})\b"
         r"|\beyJ[A-Za-z0-9_-]{6,}\.[A-Za-z0-9_-]{6,}\.[A-Za-z0-9_-]{8,}\b"
         r"|\bBearer\s+[A-Za-z0-9._~+/=-]{8,}"
-        r"""|\b[\w-]{0,80}(?:password|passwd|secret|(?:api|access|private)[_-]?key|token)[\w-]{0,80}\b["']?"""
-        r"""\s*[:=]\s*["']?[A-Za-z0-9_+./@-][^\s`"']{3,}"""
-        r"|\b[a-z][a-z0-9+.-]*://[^/\s:@]+:[^/\s@]+@",
+        r"""|\b(?:[a-z0-9]+[_-]){0,4}(?:password|passwd|(?:client)?secret|(?:api|auth|access|refresh)?token|(?:api|access|private)[_-]?key)"""
+        r"""(?:[_-](?:token|key|access|secret)){0,3}\b["']?\s*[:=]\s*"""
+        r"""(?:["'][A-Za-z0-9_+./@=-]{12,}["']|["']?(?=[A-Za-z0-9_+./@=-]{8,})"""
+        r"""(?=[A-Za-z0-9_+./@=-]*[a-z])[A-Za-z0-9_+./@=-]*[0-9_+/@=-][A-Za-z0-9_+./@=-]*)"""
+        r"|\b[a-z][a-z0-9+.-]*://[^/\s:@]*:[^/\s@]+@",
         re.I,
     ),
 }
@@ -75,15 +88,19 @@ def frontmatter(data):
     for number, line in enumerate(lines[1:], 2):
         if line == "---":
             return fields
-        match = re.fullmatch(r"(shared|schema|min_check_version):[ \t]*([^#]*)(?:#.*)?", line)
+        match = re.fullmatch(r"(shared|schema|min_check_version)[ \t]*:[ \t]*([^#]*)(?:#.*)?", line)
         if match:
             key, value = match.groups()
-            fields[key] = (number, value.strip())
+            fields[key] = (number, "" if key == "shared" and key in fields else value.strip())
     return {}
 
 
 def is_shared(fields):
     return fields.get("shared", (0, ""))[1] == "true"
+
+
+def invalid_shared(fields):
+    return "shared" in fields and fields["shared"][1] not in ("true", "false")
 
 
 def version_findings(fields):
@@ -113,6 +130,10 @@ def check_file(path, data, allowlist):
             yield path, 1, "binary", "contains a NUL byte"
         if len(data) > MAX_BYTES:
             yield path, 1, "large", f"{len(data)} bytes exceeds {MAX_BYTES}"
+    yield from check_lines(path, data)
+
+
+def check_lines(path, data):
     for number, line in enumerate(data.decode("utf-8", errors="replace").splitlines(), 1):
         if ALLOW_MARKER not in line:
             yield from check_text(path, number, line)
@@ -120,7 +141,9 @@ def check_file(path, data, allowlist):
 
 def scan(read_file, read_names, allow, shared_only):
     fields = frontmatter(read_file("index.md"))
-    if is_shared(fields):
+    if invalid_shared(fields):
+        yield "index.md", fields["shared"][0], "shared", "use true or false"
+    elif is_shared(fields):
         yield from version_findings(fields)
     elif shared_only:
         return
@@ -163,12 +186,14 @@ def pushed_findings(shared_only):
             # A shared branch exposes its outgoing history, including ancestors
             # written before the workspace index had a shared flag.
             candidates = commits + ([remote_commit] if remote_commit else [])
-            if not any(is_shared(frontmatter(blob(commit, "index.md")))
-                       for commit in candidates):
+            fields = [frontmatter(blob(commit, "index.md")) for commit in candidates]
+            if not any(is_shared(index) or invalid_shared(index) for index in fields):
                 continue
         for commit in commits:
             if commit not in scanned:
                 scanned.add(commit)
+                message = git("show", "--no-notes", "--no-show-signature", "-s", "--format=%B", commit)
+                yield from check_lines(f"commit/{commit}/message", message)
                 yield from scan(lambda path: blob(commit, path),
                                 lambda: changed_in_commit(commit),
                                 blob(commit, ".privacy-allow"), False)
@@ -188,12 +213,11 @@ def run(args):
         yield from pushed_findings(args.shared_only)
         return
 
-    allow = blob("HEAD", ".privacy-allow")
     if args.staged:
         yield from scan(lambda path: blob("", path), lambda: paths(git(
             "diff", "--cached", "--no-ext-diff", "--no-renames",
             "--diff-filter=AMT", "--name-only", "-z",
-        )), allow, args.shared_only)
+        )), blob("", ".privacy-allow"), args.shared_only)
         return
 
     def names():
@@ -208,7 +232,7 @@ def run(args):
             return b""
         return worktree_file(path)
 
-    yield from scan(read_file, names, allow, args.shared_only)
+    yield from scan(read_file, names, blob("HEAD", ".privacy-allow"), args.shared_only)
 
 
 def main():
