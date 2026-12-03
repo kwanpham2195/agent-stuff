@@ -358,7 +358,9 @@ If history is missing later, stop and ask before recreating it.
 2. Fill in the [private root index](../../context/templates/index.md#machine-local-workspace-data)
    and your handle in `USER.md`. Check People and the decision log.
 3. Install or update the [privacy check and hooks](context-privacy-check.md). For a custom context
-   root, copy the installed hooks into its `hooks/` directory. In the clone, run
+   root, copy the installed hooks into its `hooks/` directory. In the clone, check
+   `git config core.hooksPath` first. Move any existing hooks from a custom path into the
+   `hooks/` folder under `git rev-parse --git-common-dir` so they keep running. Then run
    `git config core.hooksPath "<context root>/hooks"` with the absolute path to that directory.
 4. Run the privacy check with `--all` in the clone. Use the [work record to resume](#resume-and-hand-off).
 
