@@ -399,8 +399,8 @@ Follow [commit](../commit/SKILL.md) for a nonempty staged change. Use
 shared templates or rules. Exclude Obsidian state and unnecessary personal data. Leave mixed-owner
 files and unrelated staged changes untouched until ownership is resolved. For a shared workspace,
 follow [Shared workspace sync](#shared-workspace-sync) and push only with your user's authorization
-for that workspace's context repository. If blocked, preserve the record and report the pending commit. Read back uncertain results before considering
-another attempt. Read the current record on resume and consult scoped history only to explain
+for that workspace's context repository. If blocked, preserve the record and report the pending
+commit. Read back uncertain results before considering another attempt. Read the current record on resume and consult scoped history only to explain
 earlier changes.
 
 ## Resume and hand off

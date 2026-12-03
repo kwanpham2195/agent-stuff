@@ -16,8 +16,8 @@ ALLOW_MARKER = "privacy-check: allow"
 
 RULES = {
     "posix-path": re.compile(
-        r"""(?:^|[\s`"'‘’“”*_&\[(=:{,;])"""
-        r"/(?:Users|home|root|private|tmp|Volumes|mnt|opt|etc|srv|run|media"
+        r"""(?:^|[\s`"'‘’“”*_&\[(=:{,;<>|])"""
+        r"/(?:Users|home|root|private|tmp|Volumes|mnt|opt|etc|srv|run|media|workspace|Library|Applications"
         r"|var/(?:folders|private|tmp|log|lib)|usr/(?:local|bin|sbin|lib))"
         r"""/(?=[^\s<>`"'‘’“”*)\]])"""
     ),
@@ -36,7 +36,7 @@ RULES = {
         r"|\bhttps?://claude\.ai/code/session[_/-]",
         re.I,
     ),
-    "harness-path": re.compile(r"(?<![\w.-])\.(?:agents|claude|codex|cursor|opencode|pi|t3)(?![\w.-])"),
+    "harness-path": re.compile(r"(?<![\w.-])\.(?:agents|claude|codex|cursor|opencode|pi|t3)(?![\w-]|\.\w)"),
     "secret": re.compile(
         r"-----BEGIN [A-Z ]*PRIVATE KEY-----"
         r"|\b(?:gh[pousr]_[A-Za-z0-9]{20,}|github_pat_[A-Za-z0-9_]{20,}"
@@ -81,16 +81,17 @@ def paths(output):
 
 
 def frontmatter(data):
-    lines = data.decode("utf-8", errors="replace").splitlines()
+    lines = data.decode("utf-8", errors="replace").lstrip("\ufeff").splitlines()
     if not lines or lines[0] != "---":
         return {}
     fields = {}
     for number, line in enumerate(lines[1:], 2):
         if line == "---":
             return fields
-        match = re.fullmatch(r"(shared|schema|min_check_version)[ \t]*:[ \t]*([^#]*)(?:#.*)?", line)
+        match = re.fullmatch(r"[ \t]*(shared|schema|min_check_version)[ \t]*:[ \t]*([^#]*)(?:#.*)?", line, re.I)
         if match:
             key, value = match.groups()
+            key = key.lower()
             fields[key] = (number, "" if key == "shared" and key in fields else value.strip())
     return {}
 

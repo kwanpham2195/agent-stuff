@@ -75,6 +75,10 @@ refresh_file() (
     printf 'Cannot replace a directory with a managed file: %s\n' "$target_file" >&2
     exit 1
   fi
+  if [ -f "$target_file" ] && [ ! -L "$target_file" ] && cmp -s -- "$source_file" "$target_file"; then
+    chmod "$file_mode" "$target_file"
+    exit 0
+  fi
   temporary=$(mktemp "${target_file}.XXXXXXXX")
   trap 'rm -f -- "$temporary"' 0
   install -m "$file_mode" "$source_file" "$temporary"
@@ -119,6 +123,21 @@ refresh_tree() (
     fi
   done
 )
+
+# Find every blocking symlink before --update writes anything, so a failure never leaves a partial update.
+preflight_tree() {
+  for entry in "$1"/* "$1"/.[!.]* "$1"/..?*; do
+    [ -e "$entry" ] || continue
+    target="$2/${entry##*/}"
+    if [ -d "$entry" ]; then
+      if [ -L "$target" ]; then
+        record_collision "$target"
+      elif [ -d "$target" ]; then
+        preflight_tree "$entry" "$target"
+      fi
+    fi
+  done
+}
 
 check_tree_entries() {
   source_dir=$1
@@ -176,6 +195,19 @@ else
 fi
 
 if [ "$update" = true ]; then
+  collisions=
+  for pair in "skills:$agent_home/skills" "context/templates:$context_templates" "context/hooks:$context_hooks"; do
+    if [ -L "${pair#*:}" ]; then
+      record_collision "${pair#*:}"
+    elif [ -d "${pair#*:}" ]; then
+      preflight_tree "$repo_dir/${pair%%:*}" "${pair#*:}"
+    fi
+  done
+  if [ -n "$collisions" ]; then
+    printf '%s\n' 'Update stopped before writing because these managed directories are symlinks:' >&2
+    printf '%s\n' "$collisions" >&2
+    exit 1
+  fi
   refresh_tree "$repo_dir/skills" "$agent_home/skills"
   refresh_tree "$repo_dir/context/templates" "$context_templates"
   refresh_tree "$repo_dir/context/hooks" "$context_hooks" true
