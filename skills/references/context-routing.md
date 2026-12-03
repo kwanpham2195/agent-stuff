@@ -82,8 +82,10 @@ one active writer before updating it.
 
 ## Workspace memory registration
 
-If the workspace index lists **Project memory**, read its `MEMORY.md` at workspace startup and when
-scope changes. Follow only links relevant to the task. Use memory for reusable project knowledge.
+If the workspace index lists **Project memory**, check it at startup and when scope changes. For
+a shared workspace, read `MEMORY.md` and relevant topics only within the current user's read grant
+in the private root index. Ask before reading any part without a grant. For an unshared workspace,
+read the registered `MEMORY.md` and follow relevant links. Use memory for reusable project knowledge.
 Check consequential claims against the authoritative source, and keep plans, evidence, and active
 work in the workspace records.
 
@@ -102,8 +104,10 @@ approved destination, repository routing, creation policy, and approver in the w
 policy in the workspace index and the user's approved destination and creation policy in the private
 root index. If the grant is missing, ask before creating an issue.
 
-For each request, use the named destination or the approved default. Ask if neither is available or
-the scope conflicts. Keep requested drafts as drafts. Use the `issue` skill to verify access before
+For an unshared workspace, use the named destination or approved default. For a shared workspace,
+use the destination and creation policy from the current user's private grant. Ask if
+authorization is missing or the scope conflicts. Keep requested drafts as drafts. Use the
+`issue` skill to verify access before
 writing to a remote tracker. If access is unavailable, report it and ask before switching
 destinations.
 
@@ -135,17 +139,23 @@ The parent records decisions. Subagents propose them. Use this entry format:
 - Replaces: <title of any older entry this decision overrides>
 - Status: <proposed or accepted>
 - Approved by: <handle, once accepted>
+- Accepts: <proposal date and title, when approving an earlier proposal>
 - Evidence: <commit, work record or public URL>
 ```
 
-In shared workspaces, use the handle from `## People` without an `@`. A member records a decision as
-`proposed`. Only a workspace owner can approve it and set the status to `accepted`. Keep proposals
-open until approval. A missing status means accepted for older entries. Flag an approval whose
-handle does not match the commit author. Verify the author against a known identity before relying
-on the decision. Unshared workspaces can continue using their existing approver format.
+Every new entry in a shared workspace needs a `Status`. Use the handle from `## People` without an
+`@`. A member records a decision as `proposed`. To accept it, a workspace owner appends a new entry
+with `Status: accepted`, `Approved by: <owner handle>` and `Accepts: <proposal date and title>`.
+Keep the original proposal intact. It stays open until an owner accepts or supersedes it. Flag an
+approval whose handle does not match the commit author. Verify the author against a known identity
+before relying on the decision.
 
-Use commit messages to describe what changed. Append each entry at the end and preserve the text
-and order of existing entries. Treat any entry named under `Replaces` as history. Once the log
+Only entries written before sharing and entries in unshared workspaces count as accepted without
+a `Status`. In an unshared workspace, use the approver's name or “delegated by the user” when the
+user delegated the choice.
+
+Use commit messages to describe what changed. Append entries at the end and preserve existing text
+and order. Treat any entry named under `Replaces` as history. In an unshared workspace, once the log
 exceeds about 150 entries, move replaced entries to `decisions-archive.md`.
 
 ## Place context and artifacts

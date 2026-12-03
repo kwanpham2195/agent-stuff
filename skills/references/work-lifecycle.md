@@ -347,7 +347,7 @@ If history is missing later, stop and ask before recreating it.
 4. Fill in `## People`, `## Sync` and repository identities. Set `shared: true`, `schema: 1` and
    `min_check_version: 1` in the workspace index. Record owners and use their handles on decisions.
 5. Set up the hooks as in [Join a shared workspace](#join-a-shared-workspace). Stage the snapshot,
-   run the [privacy check](../../README.md#privacy-check) with `--staged`, and have a person review
+   run the [privacy check](context-privacy-check.md) with `--staged`, and have a person review
    the staged file list and contents before the first publication. Check for private details the
    patterns cannot recognize.
 6. Commit the reviewed snapshot. Add the private remote to the workspace repository and publish
@@ -361,7 +361,7 @@ If history is missing later, stop and ask before recreating it.
 2. Register your checkouts, host project and approved grants under your workspace in the
    [private root index](../../context/templates/index.md#machine-local-workspace-data). Set your
    own handle in `USER.md`. Check the workspace's People list and the decision log.
-3. Install or update the [privacy check and hooks](../../README.md#privacy-check). If you use a
+3. Install or update the [privacy check and hooks](context-privacy-check.md). If you use a
    custom context root, copy the installed hooks into its `hooks/` directory. From inside the
    workspace clone, run `git config core.hooksPath "<context root>/hooks"` with the absolute path
    to that directory. Git does not copy this setting when you clone.

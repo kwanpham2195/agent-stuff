@@ -54,8 +54,8 @@ belongs to the workspace, and read the fewest turns that settle a question.
    branch and checkout). Check live thread activity in T3. Verify thread links, issue IDs and paths
    against their owning sources.
    - **Latest decision wins.** Follow `Replaces` in `decisions.md`, or `supersedes` in legacy
-     decision files, to identify the current decision. A reversed decision is history, not current
-     behavior.
+     decision files, to identify the current decision. Use an accepted entry's `Accepts` field
+     to connect it to its proposal. A proposal stays open until an owner accepts or supersedes it.
    - **Citations.** For each decision or rule you rely on, open the cited line or section and
      confirm it states the claim. Existence of the file is not enough. Move an unconfirmed claim to
      "unverified".
@@ -64,6 +64,8 @@ belongs to the workspace, and read the fewest turns that settle a question.
    verification gaps. For unshared items, include the last harness and session when known.
    When the user asks what to do next across the workspace, end with one recommended work item and
    next action, using the [next action reply format](../references/next-action.md#reply-format).
+   In a shared workspace, save findings drawn from transcripts in the
+   [private notes area](../references/context-routing.md#place-context-and-artifacts).
    Then continue authorized work. Ask only about gaps the records cannot settle. If work moved to
    its own thread in an unshared workspace, update its `owner_thread` only if you own the record
    and may write it. A read-only status request leaves the record intact.

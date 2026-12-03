@@ -218,23 +218,9 @@ in the private root index. Keep local paths, personal grants and claims there. U
 
 ### Privacy check
 
-Run `python3 "<agent home>/scripts/check-context-privacy.py" --all` from a workspace repository to
-check tracked files in the working tree. Pass paths to check specific files or `--staged` to check
-staged Git blobs. The `--push` mode reads Git's pre-push ref updates from standard input and checks
-changes in outgoing commits. The command returns 0 for a clean check, 1 for findings and 2 if the
-command cannot run. Findings include the path, line, rule and excerpt. Secret excerpts are redacted.
-
-Shared workspaces set `shared: true`, `schema: 1` and `min_check_version: 1` in the workspace index.
-Set `core.hooksPath` to the context root's `hooks/` directory. The installed hooks run the check for
-shared workspaces, then run any executable hook of the same name under Git's common directory
-(`git rev-parse --git-common-dir`) in `hooks/`. They pass through arguments and input and skip a hook
-that resolves to the same file. A direct check also works in unshared workspaces.
-
-The check flags machine paths, private links, harness paths, common secret patterns, tracked raw
-evidence, NUL bytes and files over 1 MB. A line marked `privacy-check: allow` skips its text checks.
-For reviewed binary files, large files or raw evidence, commit path globs in the root
-`.privacy-allow` file, one per line. Other checks still apply. A person reviews the full file list
-and contents before the first publication.
+The installer ships a privacy checker and Git hooks for shared workspaces. See the
+[privacy check reference](skills/references/context-privacy-check.md) for commands, exemptions and
+how the hooks run existing repository hooks.
 
 ### Optional pieces
 

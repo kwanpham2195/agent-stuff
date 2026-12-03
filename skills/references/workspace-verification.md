@@ -28,6 +28,9 @@ public repository. See the local-path rule in [AGENTS.md](../../AGENTS.md#code-q
 
 ## Procedure
 
+In a shared workspace, check the current user's grant in the private root index before running
+workspace verification. Ask if the grant is missing or the procedure exceeds its scope.
+
 When a workspace has no combined flow yet, start with one flow for one real change that spans two
 repositories. Add more flows only after the first flow has a saved receipt.
 

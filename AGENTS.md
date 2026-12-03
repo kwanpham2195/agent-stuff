@@ -89,10 +89,10 @@ that appears intentional.
 
 ## Git and PRs
 
-`git status`, `git diff`, and `git log` are safe by default. Push only when asked or when the user's private root index records a standing push grant for that
-workspace's context repository. The grant covers that context repository only. Unattended runs
-never push. Branch changes
-require user consent. Do not create worktrees yourself; serialize writers, or isolate parallel
+`git status`, `git diff`, and `git log` are safe by default. Push only when asked or when the
+user's private root index records a standing push grant for that workspace's context repository.
+The grant covers that context repository only. Unattended runs never push. Branch changes require
+user consent. Do not create worktrees yourself; serialize writers, or isolate parallel
 writers under [delegated-execution](skills/delegated-execution/SKILL.md). A typed command such as
 "pull and push" grants consent for that command.
 
