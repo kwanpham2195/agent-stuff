@@ -75,8 +75,9 @@ workflow, implement directly.
 
 ## Work state
 
-Use `index.md` for the chosen workflow, `review/` for its artifacts and the owner thread for pending
-questions. Check these sources to resume.
+Use `index.md` for the workflow and `review/` for artifacts. In shared workspaces, resume from the
+work record, its commits, its owner and any Handoff. In unshared workspaces, use the owner thread
+for pending questions.
 
 | RPI flow                               | `workflow` |
 | -------------------------------------- | ---------- |

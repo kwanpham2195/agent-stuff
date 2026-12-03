@@ -21,7 +21,7 @@ Complete these steps first on both paths:
    baseline in the [report](#report) in chat instead.
 2. **Issue tracking.** Set or defer the issue destination under
    [workspace issue tracker setup](../references/context-routing.md#workspace-issue-tracker-setup)
-   and record it in the workspace `index.md`.
+   and record it where the issue tracker setup directs.
 3. **Choose the path.**
    - Use [New project](#new-project) when the folder has no working product code yet, or holds only
      an empty repository or starter scaffold.
@@ -30,6 +30,11 @@ Complete these steps first on both paths:
    - When the workspace spans two or more repositories, apply the matching path to each repository
      and note the shared boundary for
      [workspace verification](../references/workspace-verification.md).
+
+For shared workspaces, keep checkout paths in the
+[private root index](../../context/templates/index.md#machine-local-workspace-data). Use portable
+commands and paths in baseline records, and check the user's grant before running workspace
+verification.
 
 ## New project
 

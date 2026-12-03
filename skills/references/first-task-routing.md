@@ -9,6 +9,8 @@ within the task. Read linked sections when their trigger applies.
    fallback evidence. Load
    [registered workspace memory](context-routing.md#workspace-memory-registration) within its
    approved scope.
+   For shared workspaces, read checkout paths and personal grants from the private root index.
+   Apply [shared workspace sync](work-lifecycle.md#shared-workspace-sync) to determine freshness.
 2. When resuming after compaction, a harness or model change, or a handoff, run
    [recall](../recall/SKILL.md) first to reconcile the owner, current evidence, pending gates and
    uncertain operations.

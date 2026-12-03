@@ -4,6 +4,7 @@ workspace: <workspace-id>
 id: <project-id>
 title: <short title>
 status: open
+owner: <handle>
 ---
 
 # <title>
@@ -21,6 +22,16 @@ Done when: <observable criteria>
 ## Children
 
 - <work item link>
+
+<!-- Add Handoff only when explicitly requested. Remove the comment when filling it in.
+
+## Handoff
+
+- Next action: <next authorized step>
+- Waiting on: <handle and open question>
+- Evidence: <portable link to evidence>
+
+-->
 
 ## Closure
 
