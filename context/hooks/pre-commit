@@ -1,0 +1,11 @@
+#!/bin/sh
+set -eu
+
+checker=${AGENT_HOME:-$HOME/.agents}/scripts/check-context-privacy.py
+python3 "$checker" --staged --shared-only
+
+common_dir=$(git rev-parse --git-common-dir)
+repo_hook=$(CDPATH= cd -- "$common_dir" && pwd -P)/hooks/pre-commit
+if [ -f "$repo_hook" ] && [ -x "$repo_hook" ] && ! [ "$repo_hook" -ef "$0" ]; then
+  exec "$repo_hook" "$@"
+fi

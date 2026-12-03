@@ -1,0 +1,17 @@
+#!/bin/sh
+set -eu
+
+# Both checks need the same original pre-push stream.
+updates=$(mktemp "${TMPDIR:-/tmp}/context-pre-push.XXXXXXXX")
+trap 'rm -f -- "$updates"' EXIT
+trap 'exit 1' HUP INT TERM
+cat > "$updates"
+
+checker=${AGENT_HOME:-$HOME/.agents}/scripts/check-context-privacy.py
+python3 "$checker" --push --shared-only < "$updates"
+
+common_dir=$(git rev-parse --git-common-dir)
+repo_hook=$(CDPATH= cd -- "$common_dir" && pwd -P)/hooks/pre-push
+if [ -f "$repo_hook" ] && [ -x "$repo_hook" ] && ! [ "$repo_hook" -ef "$0" ]; then
+  "$repo_hook" "$@" < "$updates"
+fi
