@@ -1,13 +1,8 @@
----
-name: write-pr
-description: Standards for PR titles, descriptions, and added comments. Supporting guidance for PR workflows; use pr to create or update a PR.
----
-
 # Writing pull requests
 
-Before you draft or substantially revise a PR's prose, read and apply [Writing reviewable artifacts](../references/writing.md).
+Before you draft or substantially revise a PR's prose, read and apply [Writing reviewable artifacts](../../references/writing.md).
 
-Apply [unslop](../unslop/SKILL.md) every time you write or revise a PR title or description. Before you show a draft or publish an update, scan your own text, rewrite what needs it, and audit the result. Keep quoted evidence and the human notes described below exactly as they are.
+Apply [unslop](../../unslop/SKILL.md) every time you write or revise a PR title or description. Before you show a draft or publish an update, scan your own text, rewrite what needs it, and audit the result. Keep quoted evidence and the human notes described below exactly as they are.
 
 ## Write for the reviewer
 
@@ -120,7 +115,7 @@ How to fill it in:
 
 ### Change outline
 
-- When a structural outline would help, read [references/show-me.md](references/show-me.md) and [references/change-outline.md](references/change-outline.md).
+- When a structural outline would help, read [show-me](../../show-me/SKILL.md) and [the change outline template](change-outline.md).
 - Keep the outline compact and structural. Do not write a file-by-file story. Include only what helps: schema or endpoint contracts, pseudocode, a shallow file tree, a component tree, or a call, control, or data flow. Use `diff` blocks for shapes that already exist and full code blocks for shapes that are mostly new.
 
 ### Test plan

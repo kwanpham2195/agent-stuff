@@ -1,6 +1,6 @@
 # Implementation handoff to an issue destination
 
-Use when the user asks to queue, split, or transfer scoped work for later implementation. Read [work-lifecycle](../references/work-lifecycle.md), the destination rules in [issue](SKILL.md), and [write-issue](../write-issue/SKILL.md). This mode includes technical context; request-intake restrictions on implementation breadcrumbs do not apply.
+Use when the user asks to queue, split, or transfer scoped work for later implementation. Read [work-lifecycle](../references/work-lifecycle.md), the destination rules in [issue](SKILL.md), and [issue writing standards](references/writing.md). This mode includes technical context; request-intake restrictions on implementation breadcrumbs do not apply.
 
 ## Prepare and split
 

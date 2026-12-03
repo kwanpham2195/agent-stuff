@@ -65,7 +65,7 @@ Read all matching references:
 - Behavior, public contracts/inference, tests: [testing](testing.md).
 - Exports, comments, public text, rendered errors: [documentation](documentation.md).
 - Naming or renaming symbols, files, errors, doc comments:
-  [discoverable code](../../write-discoverable-code/SKILL.md).
+  [discoverable code](discoverable-code.md).
 
 Complete when applicable shared and language rules are checked, every concern has an owner, new
 abstractions have existing-owner/deletion-test evidence, checks pass or have concrete blockers,

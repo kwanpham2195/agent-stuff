@@ -1,15 +1,10 @@
----
-name: write-issue
-description: Reference standards for writing and maintaining local or remote issues. Use when another skill needs issue title, body, type, or triage guidance.
----
-
 # Writing and maintaining issues
 
-Before you draft or substantially revise an issue's prose, read and apply [Writing reviewable artifacts](../references/writing.md).
+Before you draft or substantially revise an issue's prose, read and apply [Writing reviewable artifacts](../../references/writing.md).
 
-Also apply [unslop](../unslop/SKILL.md) to every issue title and body you write or revise. Before you show a draft or save the issue, scan your own text, rewrite what needs it, and audit the result. Leave the user's own words and any quoted evidence exactly as given.
+Also apply [unslop](../../unslop/SKILL.md) to every issue title and body you write or revise. Before you show a draft or save the issue, scan your own text, rewrite what needs it, and audit the result. Leave the user's own words and any quoted evidence exactly as given.
 
-These standards cover local and remote issues alike. Types, labels, milestones, and automation depend on the tracker, so use them only where the tracker offers them. Local mode follows the metadata and lifecycle in the [issue skill](../issue/SKILL.md). It never needs GitHub, `gh`, or a network connection.
+These standards cover local and remote issues alike. Types, labels, milestones, and automation depend on the tracker, so use them only where the tracker offers them. Local mode follows the metadata and lifecycle in the [issue skill](../SKILL.md). It never needs GitHub, `gh`, or a network connection.
 
 ## Titles
 

@@ -22,7 +22,7 @@ linking and monitoring instructions. For GitHub on the CLI route, use `gh pr vie
 
 Read [maintenance](references/maintenance.md) for the boundaries of these modes, evidence tied to the exact head, finding triage, bounded reruns, and how to preserve human notes. Read [landing](references/landing.md) only when the user explicitly asks to land. The installed `gh-stack` skill owns stacked PR topology. Do not use Graphite or any outside orchestrator.
 
-The standards for PR titles, descriptions, release notes, API changes, change tables, and preserving human notes live in `../write-pr/SKILL.md`. Apply them.
+The standards for PR titles, descriptions, release notes, API changes, change tables, and preserving human notes live in `references/writing.md`. Apply them.
 
 ## Branch and PR setup
 
@@ -50,12 +50,12 @@ Pull or fast-forward only when requested or required by the workflow.
    - Does the change solve the stated problem end to end, or does it only hide a symptom?
    - Is the codebase better afterward, with clear names, no dead or duplicated code, and no unrelated regressions?
    - Would a reviewer flag an odd abstraction, speculative generality, or code that is not needed? If so, pick the smaller and more direct version.
-   - Do the comments the diff adds read well? Sweep them using the comment sweep section of `../write-pr/SKILL.md`. On a long-lived branch, an update picks up most of the comments added since the PR opened.
+   - Do the comments the diff adds read well? Sweep them using the comment sweep section of `references/writing.md`. On a long-lived branch, an update picks up most of the comments added since the PR opened.
    - Fix what is clearly worth fixing so the human review starts from a strong diff. When a finding needs a product or design decision, take it to the user and do not guess.
    - Commit and push fixes from this pass only if that is within the PR scope the user requested. Never force push.
 5. If there is no PR yet, create one through the active PR tool. In a T3 thread, follow [T3 registration](references/maintenance.md#t3-registration-and-monitoring). That includes every layer of a stack. A delegated creator returns the PR identity at once so its parent can register it before any further PR work. The delegate does not monitor. If the result of a create or link call is uncertain, check the actual state before you retry, so you do not open a duplicate.
 6. If a PR already exists, read its title, labels and number through the active route. Read its body or changed files when needed.
-7. Edit the title or body through the active route whenever the PR no longer matches the current diff or the `write-pr` standards.
+7. Edit the title or body through the active route whenever the PR no longer matches the current diff or the PR writing standards.
 8. Look for related issues and link them in the description with `Closes #123` or `Relates to #123` as fits.
 9. Give the user the PR URL. In T3, keep the right thread's PR links accurate as ownership or PR identity changes. Unlink only a link that is wrong or obsolete. Unlinking never allows you to close or delete a PR. If the user asked for monitoring, follow the [T3 watch protocol](references/maintenance.md#t3-registration-and-monitoring).
 
@@ -69,6 +69,6 @@ Never bypass hooks or force push.
 
 ## Rules
 
-- Apply `../write-pr/SKILL.md` to everything that goes into a PR.
+- Apply `references/writing.md` to everything that goes into a PR.
 - Leave AI attribution out of commit messages, PR titles, and PR descriptions.
 - Do not list yourself or an AI tool as a co-author.

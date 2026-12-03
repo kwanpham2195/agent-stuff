@@ -17,7 +17,7 @@ Before any create, the destination and workspace/repository scope must be explic
 
 Read the workspace index's `Issue tracking` section for its approved destination, repository routing, and creation policy. Follow [workspace issue tracker setup](../references/context-routing.md#workspace-issue-tracker-setup) when the default is missing or deferred. Honor required draft review before creation; an explicit draft request never authorizes publication.
 
-Use [write-issue](../write-issue/SKILL.md) for title and content standards. Its GitHub API, types, and labels apply only to GitHub mode; use the configured integration for another remote tracker. Local mode never runs tracker commands and requires no network, repository, plan, or work directory.
+Use [issue writing standards](references/writing.md) for title and content standards. Its GitHub API, types, and labels apply only to GitHub mode; use the configured integration for another remote tracker. Local mode never runs tracker commands and requires no network, repository, plan, or work directory.
 
 ## Local issue record
 

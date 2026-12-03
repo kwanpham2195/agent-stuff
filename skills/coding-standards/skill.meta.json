@@ -29,7 +29,8 @@
     "references/workflows-transactions-and-idempotency.md",
     "references/sensitive-data-and-observability.md",
     "references/testing.md",
-    "references/documentation.md"
+    "references/documentation.md",
+    "references/discoverable-code.md"
   ],
   "role": "overlay",
   "schema_version": 1,
