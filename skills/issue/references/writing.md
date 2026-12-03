@@ -44,6 +44,7 @@ Set the type through the GitHub GraphQL API after you create the issue. The `--t
 | --------- | ---------------------------------------- |
 | `Bug`     | Behavior that differs from what is expected |
 | `Feature` | A new capability or an improvement       |
+| `Example` | A request for a new sample or demo, where the project has such a type |
 | `Task`    | Internal work or a chore                 |
 
 ## GitHub labels
@@ -56,6 +57,7 @@ Labels carry metadata, not categories. Give an issue one or two.
 | ------------------ | ------------------------------------------ |
 | `good first issue` | A well-scoped issue a newcomer can take    |
 | `More Info Needed` | The report lacks details needed to act     |
+| `sdk`              | Touches the published library or SDK       |
 | `accessibility`    | Affects users of assistive technology      |
 | `performance`      | Speed or resource use                      |
 | `api`              | Changes a public interface                 |
@@ -94,6 +96,13 @@ Do not apply these by hand: `keep`, `stale`, snapshot-update or package-publish 
 2. The proposal: how should it work?
 3. Alternatives you considered.
 4. Use cases.
+
+### Requests for an example
+
+1. Which API or pattern the example should demonstrate.
+2. Why people would find it useful.
+3. A suggested way to build it.
+4. The category of examples it belongs in.
 
 ### Request-intake issues
 

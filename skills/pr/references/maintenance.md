@@ -27,7 +27,7 @@ Bound retries. For a flaky or infrastructure failure, run at most one fresh buil
 Apply only when the caller is running in a T3 thread with the supported app controls. This adds no publication, launch, code-fix, landing, or human-note authority. [Tool routing](../../delegated-execution/references/tools.md) owns child identities and independent review rounds; PR watch is a separate parent-owned app operation.
 
 1. Follow the host's linking rules as soon as a PR is created, for every stack layer. A T3
-   creation tool may link it automatically. A subagent returns the PR identity to the parent
+   creation tool may link it automatically. Keep the links on the parent thread that is accountable for the PR. A subagent returns the PR identity to that parent
    for registration and leaves monitoring to the parent. Reconcile uncertain links before
    retrying. Use `unlink_pull_request` to remove a mistaken link without closing the PR.
 2. For requested monitoring, first inspect the exact current head, existing comments/reviews, checks and conflicts. Handle them under `inspect`/`fix` authority or preserve blockers; watch reports comments posted after watch registration, so it does not replace that initial inspection. Do not assume monitoring authorizes existing-comment fixes or resolution.
@@ -37,4 +37,4 @@ Apply only when the caller is running in a T3 thread with the supported app cont
 
 If T3 watch controls are unavailable, report that limitation and use only an already authorized supported non-T3 observation path. Never install tools or create another task/thread/watcher as a fallback. Monitoring does not change stacked topology or bypass leading human-note preservation.
 
-For stacked PRs, route frontier and topology decisions to the installed `gh-stack` owner. Never create a duplicate Graphite or orchestration queue. A changed head invalidates prior verdicts and review evidence as required by the landing owner. Report checks, finding classifications, commands or forge actions actually performed, exact identity, remaining blockers, and the permission needed for the next mutation.
+For stacked PRs, make frontier and topology decisions through the `gh stack` extension, after reading the skill in its upstream repository through the librarian skill. Never create a duplicate Graphite or orchestration queue. A changed head invalidates prior verdicts and review evidence as required by the landing owner. Report checks, finding classifications, commands or forge actions actually performed, exact identity, remaining blockers, and the permission needed for the next mutation.

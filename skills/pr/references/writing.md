@@ -202,7 +202,7 @@ Leave these alone, or trim them lightly: diagrams, case lists where the list is 
 
 An author may put a personal note at the top of the PR description. Readers trust that block because a person wrote it.
 
-A human note is the author's own text at the very top of the body, set apart from the rest. The most reliable sign is a block that ends with a `---` rule. A paragraph the author labelled as a note also counts. If you cannot tell whether the opening text is a note, treat it as one, and ask the user if it matters.
+A human note is the author's own text at the very top of the body, set apart from the rest. Authors often open it with a person emoji, such as 🅯 or 👨, so a leading paragraph that starts that way is a note. A block that ends with a `---` rule is another sign, and so is a paragraph the author labelled as a note. If you cannot tell whether the opening text is a note, treat it as one, and ask the user if it matters.
 
 - When you update an existing description that starts with a human note, keep that note byte for byte. Do not reword, reflow, retitle, or tidy it.
 - If the note ends with a `---` rule, the note includes everything up to and including that rule. Without a rule, the note is just the opening paragraph.

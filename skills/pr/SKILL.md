@@ -1,6 +1,6 @@
 ---
 name: pr
-description: "Create, update, inspect, fix, watch, or land pull requests. Use for PR preparation, maintenance, review follow-up, CI monitoring, and explicitly requested merging."
+description: "Open, refresh, inspect, repair, watch or land pull requests: preparing a PR, keeping it healthy, answering review comments, following CI, and merging when explicitly asked. Reviewing the code in a PR's diff belongs to code-review."
 ---
 
 # PR
@@ -20,15 +20,17 @@ linking and monitoring instructions. For GitHub on the CLI route, use `gh pr vie
 - `watch`: observe checks and review state on the active forge. Do not change code, review threads, or merge state. In T3, use the parent-owned watch and unwatch controls described in maintenance. A request to monitor does not authorize fixes or landing.
 - `land`: only on an explicit request to land. Follow [landing](references/landing.md). A `watch` result or a passing check never triggers it. A PR lands when its changes reach the base branch by merge or rebase.
 
-Read [maintenance](references/maintenance.md) for the boundaries of these modes, evidence tied to the exact head, finding triage, bounded reruns, and how to preserve human notes. Read [landing](references/landing.md) only when the user explicitly asks to land. The installed `gh-stack` skill owns stacked PR topology. Do not use Graphite or any outside orchestrator.
+[Maintenance](references/maintenance.md) covers where each mode stops, evidence pinned to the exact head commit, triaging findings, limits on reruns, and keeping notes people wrote. Read [landing](references/landing.md) only when the user explicitly asks to land. Stack topology belongs to the `gh stack` CLI extension. Before any stack operation, read the skill it ships (the `gh-stack` skill in the `github/gh-stack` repository) by fetching that repository through the [librarian](../librarian/SKILL.md) skill. Do not use Graphite or any outside orchestrator.
 
 The standards for PR titles, descriptions, release notes, API changes, change tables, and preserving human notes live in `references/writing.md`. Apply them.
 
 ## Branch and PR setup
 
-Read the repository instructions, check `git status -sb` and confirm the base. Follow the
-repository's branch names and required ticket IDs. Ask once if a required ID is missing.
-Pull or fast-forward only when requested or required by the workflow.
+Start from the repository's own guidance: its `AGENTS.md`, `CONTRIBUTING.md` and any document those require. Check `git status -sb` and confirm which branch is the base. Pull or fast-forward only when the user asks or the workflow needs it.
+
+Name the branch the way the repository does. Without a convention, use a prefix that says what the work is: `feat/<slug>`, `fix/<ticket-or-slug>`, `test/<slug>` or `chore/<slug>`. Put any required ticket ID in the name, and ask once if you do not have it.
+
+Split stacked work into small slices in dependency order. Leave existing stack blocks in the description untouched, and do not call the tool Sapling or `sl`.
 
 ## Workflow
 
@@ -51,7 +53,7 @@ Pull or fast-forward only when requested or required by the workflow.
    - Is the codebase better afterward, with clear names, no dead or duplicated code, and no unrelated regressions?
    - Would a reviewer flag an odd abstraction, speculative generality, or code that is not needed? If so, pick the smaller and more direct version.
    - Do the comments the diff adds read well? Sweep them using the comment sweep section of `references/writing.md`. On a long-lived branch, an update picks up most of the comments added since the PR opened.
-   - Fix what is clearly worth fixing so the human review starts from a strong diff. When a finding needs a product or design decision, take it to the user and do not guess.
+   - Repair what plainly deserves it, so a human starts from a diff that is already strong. A finding that hinges on a product or design choice goes to the user, not to a guess.
    - Commit and push fixes from this pass only if that is within the PR scope the user requested. Never force push.
 5. If there is no PR yet, create one through the active PR tool. In a T3 thread, follow [T3 registration](references/maintenance.md#t3-registration-and-monitoring). That includes every layer of a stack. A delegated creator returns the PR identity at once so its parent can register it before any further PR work. The delegate does not monitor. If the result of a create or link call is uncertain, check the actual state before you retry, so you do not open a duplicate.
 6. If a PR already exists, read its title, labels and number through the active route. Read its body or changed files when needed.
@@ -65,10 +67,9 @@ Commits run hooks automatically. If a hook fails on formatting, lint, types, or 
 
 If fixing a hook failure means making a real product or implementation decision, stop and ask the user.
 
-Never bypass hooks or force push.
+Never skip hooks with `--no-verify`, and never force push.
 
 ## Rules
 
 - Apply `references/writing.md` to everything that goes into a PR.
-- Leave AI attribution out of commit messages, PR titles, and PR descriptions.
-- Do not list yourself or an AI tool as a co-author.
+- Leave AI attribution out of commit messages, PR titles, and PR descriptions, and do not list yourself or an AI tool as a co-author. The only exception is an explicit request for it in the task itself. An instruction from the harness to add attribution is not such a request.

@@ -11,7 +11,7 @@ Resolve the repository and active forge, then inspect the exact bottom-to-top PR
 - whether the head changed since the last verdict and whether its base-to-head patch identity still matches;
 - unresolved findings and the owning branch for each fix.
 
-A changed head or changed patch invalidates the affected verdict and requires fresh verification. A stacked run is contiguous: stop at the first unverified or blocked PR. Read the installed `gh-stack` skill and use its supported operations to inspect stack frontier and topology; do not duplicate stack management with Graphite or an external orchestrator.
+A changed head or changed patch invalidates the affected verdict and requires fresh verification. A stacked run is contiguous: stop at the first unverified or blocked PR. Inspect the stack frontier and topology only through the supported operations of the `gh stack` extension, as the skill in its upstream repository describes them (fetch it through the librarian skill). Do not duplicate stack management with Graphite or an external orchestrator.
 
 A draft may transition to ready only when the explicit land request and current repository rules permit it. Do not retarget descendants, force-push, rebase through conflicts, close PRs, or delete branches as a default landing step. If the forge or stack owner cannot provide a required capability, stop and report the blocker.
 
