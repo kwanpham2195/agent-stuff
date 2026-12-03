@@ -36,6 +36,14 @@ Fill in when the owner chooses a destination; otherwise write "Not set; ask at t
 - Creation policy: create directly, or draft for review first.
 - Approval: who approved it, and when.
 
+## Workspace verification
+
+Link combined procedures in `verification/<flow-slug>.md` or an integration repository that owns cross-repository checks. Otherwise write "Not set".
+
+## Onboarding baseline
+
+Record for a new project: agreed first outcome and planned runnable check. Record for an existing project: user entry point, exact check command, environment, `HEAD` commit SHA, exit status, observed result with date, and blockers.
+
 ## Projects
 
 Links to `projects/<project-id>/index.md`, with each owner thread.

@@ -1,6 +1,8 @@
-Read `USER.md` in this directory for facts about the user and their preferences. Follow any additional user
-profile instructions from the host. When the user says "make a note", edit this guide and continue
-the task.
+Read `USER.md` beside the real `AGENTS.md` (follow symlinks when loaded through a harness link) for
+facts about the user and their preferences. Follow any additional user
+profile instructions from the host. When the user asks to switch reply style (`brief`, `teach`, or a
+standing reply rule), follow [response styles](skills/references/response-styles.md). When the user
+says "make a note", edit this guide and continue the task.
 
 Top-level threads run startup before their first read or write in any workspace and when scope
 changes. Read [global memory](skills/references/context-routing.md#global-memory)
@@ -30,7 +32,7 @@ stage order and artifacts. [ayo](skills/ayo/SKILL.md) playbooks guide implementa
 
 Skills own tool workflows. Install external skills with `npx skills`. If a mentioned skill is absent
 from the listed skills, look in project-local skills first, then `~/.agents/skills/`. Resolve
-relative links in this file from its directory.
+relative links in this file from the real directory of `AGENTS.md` after following symlinks.
 
 Before drafting, reviewing, or materially revising any artifact a person reviews, the user included,
 read and apply [Writing reviewable artifacts](skills/references/writing.md).
@@ -44,6 +46,10 @@ When a figure would explain the point faster, use [show-me](skills/show-me/SKILL
 Treat “can you,” “I want to,” and “help me” as requests to act. “Shall we?” and “should we?” mean
 discuss and wait. Complete authorized preparation before asking for a decision. Don't add warnings,
 disclaimers or approval steps for hypothetical risk.
+
+When the user has lost track of ongoing work, for example "I'm lost" or "where were we?", follow
+[next action](skills/references/next-action.md). A question about how to do a specific task is an
+ordinary request.
 
 Explicit current user instructions take precedence over this guide and skills within platform
 limits. If a skill changes or blocks the requested work, link the exact SKILL.md and quote the rule.

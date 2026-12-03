@@ -13,7 +13,9 @@ The user types `ayo` with a situation, such as "ayo, agent seems lost" or "ayo, 
 | Resuming after compaction, a model or harness change, or a new thread | [recall](../recall/SKILL.md) | Work state rebuilt from records, with stored claims checked against the current state |
 | The agent seems lost or states things it cannot back | [recall](../recall/SKILL.md), then cite evidence | Each claim tied to a file and line or command output; the rest marked as guesses |
 | The user is back and needs what changed | [ketchup](../ketchup/SKILL.md) | Changes since their last message and every decision still waiting |
+| The user has lost track of ongoing work | [next action](../references/next-action.md) | Current state, what waits on the user, and one recommended next action |
 | The goal, scope or acceptance is unclear | [define-outcome](../define-outcome/SKILL.md) | An agreed outcome with observable criteria |
+| The user asks to set up or onboard a project | [onboard-project](../onboard-project/SKILL.md) | Workspace mapping, tracker choice, and one documented check of a user outcome |
 | An unclear idea or work with stages | `rpi` | Research, plan and implementation, one open choice at a time |
 | Adding or changing user-visible behavior | [feature playbook](references/feature.md) | Six steps from outcome to review |
 | Improving structure without changing behavior | [refactoring playbook](references/refactoring.md) | Baseline, sketch, slice and before-and-after comparison |
@@ -34,6 +36,7 @@ The user types `ayo` with a situation, such as "ayo, agent seems lost" or "ayo, 
 | The task prompt needs sharper methods or proof | [sharpen](../sharpen/SKILL.md) | A revised prompt, with the task unstarted |
 | Checking the agent understands a long or drifting task | [in-your-own-words](../in-your-own-words/SKILL.md) | The goal restated for the user to check |
 | The last answer is hard to read | [bro](../bro/SKILL.md) | A short plain-language restatement |
+| Switching reply style (`brief`, `teach`, or a standing reply rule) | [response styles](../references/response-styles.md) | Upcoming replies follow the requested style or rule for one turn or for this thread |
 | Upstream dependency or repository source | [librarian](../librarian/SKILL.md) | A cached local copy to read |
 | Writing agent instructions | [Write rules for agents](../references/agent-instructions.md) | A rule with a clear trigger and action. For skills, use one skill-creator and its validator. |
 | Reusable project verification | [create-verification-skill](../create-verification-skill/SKILL.md) or [maintain-verification-skill](../maintain-verification-skill/SKILL.md) | A verification skill, when requested or agreed |

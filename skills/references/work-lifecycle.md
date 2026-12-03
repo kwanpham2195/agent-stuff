@@ -27,6 +27,8 @@ authorization determine permitted actions.
 | Setting up local context Git history         | [Initialize local context history](#initialize-local-context-history)         |
 | Committing local context changes             | [Commit local context changes](#commit-local-context-changes)                 |
 | Resuming or handing off existing work        | [Resume and hand off](#resume-and-hand-off)                                   |
+| Checking phase owners and post-land handoffs | [Lifecycle phases and handoffs](lifecycle-phases.md)                          |
+| Verifying a change across repositories       | [Workspace verification](workspace-verification.md)                           |
 
 ## Collaboration defaults
 
@@ -187,14 +189,17 @@ materially revising human-facing artifacts.
 4. Execute an authorized slice. Revise the plan when evidence refutes it. Confirm scope changes with
    the decision owner.
 5. Run required repository and behavior checks. For live bugs, reproduce and verify on the relevant
-   surface and profile. Record commands, results and limits. Distinguish source evidence from
+   surface and profile. When a change spans two or more repositories in the same workspace, also run
+   [workspace verification](workspace-verification.md) and record which revisions passed together.
+   Record commands, results and limits. Distinguish source evidence from
    runtime proof. If a consequential decision trail is doubtful, check entries against the
    authorized transcript and record missing pivots or corrections.
 6. Compare results with the original need and agreed criteria. Passing tests alone do not establish
    that the intended problem was solved. Report each evaluated criterion as passed, failed, blocked
    or awaiting human review, with evidence. Finish only when all required evidence and acceptance
    are present. Otherwise correct the work or report partial completion. Keep the agreed contract
-   when implementation falls short.
+   when implementation falls short. After a pull request lands, report the open steps under
+   [post-land handoff](lifecycle-phases.md#post-land-handoff).
 
 Close research when its scope and acceptance are met. Missing evidence can answer a bounded research
 question. Otherwise report the blocker. Close planning or discussion when requested decisions are

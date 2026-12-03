@@ -21,7 +21,8 @@
 ## Context and artifact routing
 
 When [AGENTS.md](../../AGENTS.md) calls for workspace startup, use the configured context root's `index.md` and
-repository identity to resolve the workspace. A registered workspace can contain several
+repository identity to resolve the workspace. Unless `USER.md` sets another path, the context root
+is the `context/` folder beside the real `AGENTS.md`. A registered workspace can contain several
 repositories. The current directory may be any descendant.
 
 - If one workspace clearly owns the directory, use only that workspace's context.
@@ -217,7 +218,8 @@ stay in the owner thread. Use [recall](../recall/SKILL.md) to find them.
 #### Evidence
 
 Save a small Markdown or JSON receipt per claim in `evidence/<yyyymmdd>-<slug>/`. Include the check,
-input revision or digest, result and time. Put logs and other raw captures in the Git-ignored `raw/`
+input revision or digest, result and time. When verification spans two or more repositories, record
+the pinned revision bundle under [workspace verification](workspace-verification.md). Put logs and other raw captures in the Git-ignored `raw/`
 below that folder. At closure, prune raw captures unless an open review or recovery still needs
 them.
 

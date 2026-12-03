@@ -1,0 +1,97 @@
+---
+name: onboard-project
+description: "Onboard a new or existing codebase when the user asks to set up or onboard a project. Records the workspace mapping, the issue tracker choice and one documented check. Not for ordinary tasks in a repository that has no onboarding baseline yet."
+---
+
+# Onboard project
+
+Establish a working starting point for a new codebase or for an existing codebase when the user asks
+to set up or onboard a project. Both paths end with three outputs: a workspace mapping, an issue
+tracker choice, and one documented check of a user outcome.
+
+## Shared setup
+
+Complete these steps first on both paths:
+
+1. **Workspace mapping.** Resolve or register the workspace under
+   [context routing](../references/context-routing.md#context-and-artifact-routing). Ask before
+   creating or attaching a workspace. If the user approves a new workspace with Git history, follow
+   [initialize local context history](../references/work-lifecycle.md#initialize-local-context-history).
+   If the user continues session-only, skip every step that writes workspace records. Give the
+   baseline in the [report](#report) in chat instead.
+2. **Issue tracking.** Set or defer the issue destination under
+   [workspace issue tracker setup](../references/context-routing.md#workspace-issue-tracker-setup)
+   and record it in the workspace `index.md`.
+3. **Choose the path.**
+   - Use [New project](#new-project) when the folder has no working product code yet, or holds only
+     an empty repository or starter scaffold.
+   - Use [Existing project](#existing-project) when the codebase already exists and this workspace
+     has no recorded onboarding baseline yet.
+   - When the workspace spans two or more repositories, apply the matching path to each repository
+     and note the shared boundary for
+     [workspace verification](../references/workspace-verification.md).
+
+## New project
+
+Reach one agreed first user outcome and one runnable check before writing product code.
+
+1. **Agree the first outcome.** Use [define-outcome](../define-outcome/SKILL.md) to settle the
+   smallest observable first user outcome (Objective, A1, and its verification evidence). Run
+   [grill-for-unknowns](../grill-for-unknowns/SKILL.md) when the stack, target environment, or
+   constraints carry material unknowns.
+2. **Pick the first runnable check.** Choose one concrete check that fails before the first slice
+   exists and passes once it works, such as a build and test command, a CLI smoke run, or a local
+   endpoint check. If the first outcome crosses repositories, name the combined check under
+   [workspace verification](../references/workspace-verification.md).
+3. **Record the starting point.** Save the workspace mapping, tracker choice, and planned first
+   outcome check in the workspace `index.md` under `Onboarding baseline`. Record lasting stack or
+   architecture choices in the workspace `decisions.md` under
+   [accepted decisions](../references/context-routing.md#accepted-decisions). Draft a short
+   repository `AGENTS.md` under [AGENTS.md files](../writing-for-agents/references/agents-md.md)
+   only when repository setup is authorized, and include only verified commands and real constraints.
+4. **Pause or hand off.** Onboarding alone does not authorize implementing the application. If the
+   user did not authorize building yet, pause for confirmation. Otherwise hand off to
+   [RPI local rules](../references/rpi-local.md) when design choices stay open, or to the
+   [feature playbook](../ayo/references/feature.md) when the first slice is ready to build.
+
+## Existing project
+
+Establish an observed baseline of what already builds, runs, and passes before changing behavior.
+
+1. **Map the entry points read-only.** Read `README.md`, `AGENTS.md` (or `CLAUDE.md`),
+   `CONTRIBUTING.md`, build or package manifests, CI configuration, and any project-local
+   `.agents/skills/verify-*/`. Identify three facts:
+   - How a user reaches the app (UI, CLI, API, or library).
+   - Which documented command builds or checks the repository locally.
+   - What external services, environment variables, credentials, or seed data the app needs.
+   Keep exploration bounded under
+   [keep working context bounded](../references/work-lifecycle.md#keep-working-context-bounded).
+2. **Run one existing check.** Run the repository's documented build, test, or smoke check when it
+   is local and safe. Ask before installing dependencies, starting shared services, or running
+   commands with external side effects. Record the exact command, environment, `HEAD` commit SHA
+   (`git rev-parse HEAD`), exit status, and observed result. When the check fails or cannot run,
+   record the exact blocker instead of guessing or weakening the check.
+3. **Record the baseline.** Save the user entry point, exact check command, environment, `HEAD`
+   commit SHA, exit status, observed result with date, and blockers in the workspace `index.md`
+   under `Onboarding baseline`, or in an initial work record `work/<yyyymmdd>-onboard/index.md` when
+   the findings need more room. When the workspace spans multiple repositories, note the
+   cross-repository boundary and whether a combined flow exists under
+   [workspace verification](../references/workspace-verification.md).
+4. **Surface missing setup as separate options.** If the repository has no documented verification
+   check or no `AGENTS.md`, report the gap. Offer
+   [create-verification-skill](../create-verification-skill/SKILL.md) when scripted live
+   verification would help, or a draft `AGENTS.md` following
+   [AGENTS.md files](../writing-for-agents/references/agents-md.md). Do not edit the repository
+   without authorization.
+
+## Report
+
+End with a compact summary covering all three outputs:
+
+- **Workspace mapping:** workspace ID, directory hints, and repository identities, or session-only
+  if the user declined registration.
+- **Tracker choice:** approved issue destination or explicitly deferred.
+- **Documented check:**
+  - New project: agreed first outcome, planned runnable check, and next authorized step.
+  - Existing project: user entry point, exact check command, environment, `HEAD` commit SHA, exit
+    status, observed result with date, and any blockers.

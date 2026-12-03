@@ -45,3 +45,5 @@ Run its own instructions end to end once: launch, doctor, drive ONE mapped featu
 ## 5. Offer the maintenance loop
 
 Point the user at `/skill:maintain-verification-skill` for keeping the map honest as the app changes. Suggest a cadence only if they ask.
+
+When a user flow spans two or more repositories in the same workspace, keep each repository's launch, doctor, drive, and cleanup commands in its own verification skill and compose the end-to-end check under [workspace verification](../references/workspace-verification.md).

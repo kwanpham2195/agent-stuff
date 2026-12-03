@@ -81,6 +81,8 @@ Then resume with:
 
 The agent may ask you to register or select a workspace before saving. Small tasks can stay in chat. "Read-only" requests need separate permission to save notes; see the [context model](#context-model).
 
+To change how an agent replies mid-session, ask in plain language using the same wording across Claude Code, Codex, Cursor, and T3 Code: `"brief: what broke?"`, `"teach for this thread"`, `"for this thread, end every reply with the decision I need to make"`, or `"reset style"`. Requests apply to one reply unless you say `"for this thread"`. See [`skills/references/response-styles.md`](skills/references/response-styles.md).
+
 ### When to name a skill
 
 Name a skill when you want its specific method or deliverable, for example: "Use show-me to explain this flow" or "Use code-review to review this branch". Some skills require an explicit request or agreement. Use your agent's skill invocation mechanism when needed; command syntax and available tools depend on the agent. Naming one skill does not require listing every supporting skill it uses.
@@ -91,7 +93,7 @@ The package contains the stable skills below. Each skill is loaded when its task
 
 ### Planning, collaboration, and review
 
-[`define-outcome`](skills/define-outcome/SKILL.md), [`delegated-execution`](skills/delegated-execution/SKILL.md), [`docs-review`](skills/docs-review/SKILL.md), [`egm`](skills/egm/SKILL.md), [`grill-for-unknowns`](skills/grill-for-unknowns/SKILL.md), [`in-your-own-words`](skills/in-your-own-words/SKILL.md), [`ketchup`](skills/ketchup/SKILL.md), [`ayo`](skills/ayo/SKILL.md), [`prototype`](skills/prototype/SKILL.md), [`recall`](skills/recall/SKILL.md), [`retro`](skills/retro/SKILL.md), [`sharpen`](skills/sharpen/SKILL.md), [`show-me`](skills/show-me/SKILL.md), [`triage-work`](skills/triage-work/SKILL.md), and [`walkthrough`](skills/walkthrough/SKILL.md).
+[`define-outcome`](skills/define-outcome/SKILL.md), [`delegated-execution`](skills/delegated-execution/SKILL.md), [`docs-review`](skills/docs-review/SKILL.md), [`egm`](skills/egm/SKILL.md), [`grill-for-unknowns`](skills/grill-for-unknowns/SKILL.md), [`in-your-own-words`](skills/in-your-own-words/SKILL.md), [`ketchup`](skills/ketchup/SKILL.md), [`ayo`](skills/ayo/SKILL.md), [`onboard-project`](skills/onboard-project/SKILL.md), [`prototype`](skills/prototype/SKILL.md), [`recall`](skills/recall/SKILL.md), [`retro`](skills/retro/SKILL.md), [`sharpen`](skills/sharpen/SKILL.md), [`show-me`](skills/show-me/SKILL.md), [`triage-work`](skills/triage-work/SKILL.md), and [`walkthrough`](skills/walkthrough/SKILL.md).
 
 ### Implementation and verification
 
@@ -115,37 +117,54 @@ The repository does not contain workspace records, session transcripts, credenti
 
 Review `AGENTS.md` and the skills before installing them. These files encode personal workflow and permission choices that you may want to change.
 
-Run the installer from a clone:
+Follow these four steps to go from a fresh clone to a first verified task. You do not need delegation, `rpi`, workflows, schedules, or optional external tools (`agent-browser`, `rex`, `Portless`) for first use.
+
+### 1. Install and connect your harness
+
+Run the installer from a clone and pass the flag for each harness you use. T3 Code drives your Claude Code or Codex provider, so pass `--claude`, `--codex`, or both. Other T3 Code providers are not wired by this installer.
 
 ```bash
-./scripts/install
+# Example for T3 Code with both Claude Code and Codex
+./scripts/install --claude --codex
 ```
 
-Options: `--claude`, `--codex` and `--cursor` connect those harnesses ([below](#connect-your-harness)). Run `./scripts/install --help` for usage.
+Options: `--claude`, `--codex`, `--cursor`, and `--link-only` ([below](#connect-your-harness)). Run `./scripts/install --help` for usage.
 
-The installer copies the global instructions and stable skills into `~/.agents`. It also copies `templates/USER.md` to `~/.agents/USER.md` unless that file exists; fill it in with your name, languages, time zone and writing preferences. It stops when another destination already exists. Move or remove an existing destination only after reviewing it.
+The installer copies the global instructions, `model-policy.yaml`, `scripts/find-sessions.py`, and stable skills into `~/.agents`. When missing, it also creates `~/.agents/USER.md` from `templates/USER.md`, creates `~/.agents/context/workspaces/`, and creates `~/.agents/context/index.md` from `context/templates/index.md`. It never overwrites existing files. If another destination already exists, the installer stops and prints the collisions so you can review them first.
+
+If you already installed into `~/.agents` and want to connect another harness later, run `./scripts/install --link-only` with `--claude`, `--codex`, or `--cursor`. `--link-only` also creates `~/.agents/context/index.md` and `~/.agents/context/workspaces/` when they are missing. It does not update the installed skills.
+
+### 2. Verify skill discovery
+
+1. Start a new thread in T3 Code, or a new session in standalone Claude Code, Codex, or Cursor, so the provider loads your installed skills.
+2. Open any sample repository folder.
+3. Confirm that a named skill such as `define-outcome` or `bro` is available. Per the public T3 Code docs (not yet verified in a fresh T3 Code profile), typing `$` in the composer lists skills, or `/` when **Settings -> Chat -> Show skills in slash menu** is enabled. Those docs also state that Claude Code in T3 Code expects explicit-only skills (`disable-model-invocation: true`, such as `bro` or `ketchup`) one per message.
+
+### 3. Register a sample workspace
+
+Send your first task inside the sample repository folder. On startup, the agent reads `~/.agents/context/index.md`, finds no workspace owning the folder, and asks whether to register a new workspace, associate the folder with an existing workspace, or continue for this session without registration. For a new workspace, it also asks where issues should live. Once you approve, the agent creates `workspaces/<id>/index.md` and `decisions.md` and adds the mapping to `index.md`.
+
+### 4. Finish one useful task
+
+Try one small, self-contained prompt that needs no external tools:
+
+> Register this folder as a workspace with local issues, then inspect README.md and report any broken links. Do not edit files.
+
+Once that works, fill in `~/.agents/USER.md` with your name, languages, time zone, and writing preferences, and review `~/.agents/AGENTS.md` to adjust tool defaults for your machine.
 
 ### Connect your harness
 
-The installer writes to `~/.agents`. Each harness needs to find the instructions and skills there. Pass the flags on the first install, because the installer stops when `~/.agents` already has these files.
+The installer writes shared files to `~/.agents`. Each harness needs to find the instructions and skills there.
 
 | Harness | Flag | What it links |
 | --- | --- | --- |
 | Claude Code | `--claude` | `~/.claude/CLAUDE.md` to `~/.agents/AGENTS.md`, and `~/.claude/skills` to `~/.agents/skills`. Claude Code (v2.1.277 or later) reads a project's `AGENTS.md` itself when the project has no `CLAUDE.md`, but its only user-level instruction file is `~/.claude/CLAUDE.md`, and it reads user skills only from `~/.claude/skills`, so both links are still needed |
-| Codex | `--codex` | `~/.codex/AGENTS.md` to `~/.agents/AGENTS.md`; Codex reads user skills from `~/.agents/skills` itself |
+| Codex | `--codex` | `~/.codex/AGENTS.md` to `~/.agents/AGENTS.md`. Codex reads user skills from `~/.agents/skills` itself |
 | Cursor | `--cursor` | Writes `~/.cursor/rules/agents.mdc` as an always-apply rule that tells the agent to read `~/.agents/AGENTS.md`. Cursor reads user skills from `~/.agents/skills` itself. Cursor has no global `AGENTS.md` file, and the rule points to the file instead of copying it, so edits to `AGENTS.md` apply without re-running the installer |
 
-Set `CLAUDE_HOME`, `CODEX_HOME` or `CURSOR_HOME` to use other locations. The installer stops instead of replacing an existing `CLAUDE.md`, `AGENTS.md`, `agents.mdc` or `skills` path there. To connect a harness after installing, create the same links by hand once you have reviewed the existing files, for example `ln -s ~/.agents/AGENTS.md ~/.codex/AGENTS.md`.
-
-T3 Code runs the Codex and Claude Code harnesses, so it needs no separate flag: connect the harness you select in T3 Code.
+Set `CLAUDE_HOME` (or `CLAUDE_CONFIG_DIR`, which T3 Code uses for separate Claude accounts), `CODEX_HOME`, or `CURSOR_HOME` to use other locations. Set `AGENT_HOME` to install outside `~/.agents`. The installer stops instead of replacing an existing `CLAUDE.md`, `AGENTS.md`, `agents.mdc`, or `skills` path there. To connect another harness after an initial install, run `./scripts/install --link-only` with the harness flag, or create the links by hand after reviewing existing files.
 
 Agents read [model-policy.yaml](model-policy.yaml) directly and confirm the selected model and options in the active harness's catalog. Review the defaults for your providers before using delegation.
-
-Validate the repository with:
-
-```bash
-python3 scripts/validate-skills.py
-```
 
 ## Skill requirements
 
@@ -158,23 +177,27 @@ Skills provide instructions; the tools they drive must be installed separately.
 
 ## Context model
 
-The framework treats a workspace as the boundary for related repositories, work records, and reusable local knowledge. `skills/references/context-routing.md` defines how an agent selects that workspace. `skills/references/work-lifecycle.md` defines checkpoints, review pauses, acceptance, and resumption.
+The framework treats a workspace as the boundary for related repositories, work records, and reusable local knowledge. [`skills/references/context-routing.md`](skills/references/context-routing.md) defines how an agent selects that workspace. [`skills/references/work-lifecycle.md`](skills/references/work-lifecycle.md) defines checkpoints, review pauses, acceptance, and resumption. [`skills/references/lifecycle-phases.md`](skills/references/lifecycle-phases.md) maps software delivery phases, owners, and post-land handoffs. [`skills/references/workspace-verification.md`](skills/references/workspace-verification.md) defines cross-repository verification procedures and combined revision receipts.
 
-The context folder is a plain directory of Markdown files, `~/.agents/context/`, kept out of this repository. You may track it in its own private Git repository. Small tasks remain in the conversation. Repository documentation, issue trackers, and accepted decision records remain authoritative when they already own the information.
+The context folder is a plain directory of Markdown files, `~/.agents/context/` by default, kept out of this repository. You can point to another path in `~/.agents/USER.md`, and you may track the context folder in its own private Git repository. Small tasks remain in the conversation. Repository documentation, issue trackers, and accepted decision records remain authoritative when they already own the information.
 
 ### Set up your context folder
 
-The installer copies the empty templates to `~/.agents/context/templates/`. Then:
+The installer copies the empty templates to `~/.agents/context/templates/` and creates `~/.agents/context/workspaces/` and `~/.agents/context/index.md` when they are missing. If you choose a custom context root in `~/.agents/USER.md`, initialize it manually:
 
-1. Create the root index and the workspaces folder:
+```bash
+mkdir -p "<context-root>/workspaces"
+if [ -e "<context-root>/index.md" ] || [ -L "<context-root>/index.md" ]; then
+  printf 'Kept the existing index.md\n'
+else
+  cp "$HOME/.agents/context/templates/index.md" "<context-root>/index.md"
+fi
+```
 
-   ```bash
-   mkdir -p "$HOME/.agents/context/workspaces"
-   cp "$HOME/.agents/context/templates/index.md" "$HOME/.agents/context/index.md"
-   ```
+Then:
 
-2. Start an agent session in a repository. On the first task the agent checks the root index for a workspace that owns the directory. If none does, it asks whether to create and register one, associate the directory with an existing workspace, or continue without one. Once you approve a new workspace, the agent creates `workspaces/<id>/index.md` and `workspaces/<id>/decisions.md` from the templates and adds a link to the root index.
-3. Durable work then lives under `workspaces/<id>/work/<work-id>/`, using the `work.md` template. `project.md` and `research.md` are used for larger efforts and saved findings.
+1. Start an agent session in a repository. On the first task the agent checks the root index for a workspace that owns the directory. If none does, it asks whether to create and register one, associate the directory with an existing workspace, or continue without one. Once you approve a new workspace, the agent creates `workspaces/<id>/index.md` and `workspaces/<id>/decisions.md` from the templates and adds a link to the root index. For Git-backed context history, follow [Initialize local context history](skills/references/work-lifecycle.md#initialize-local-context-history). For full greenfield or brownfield project setup after registration, use [`onboard-project`](skills/onboard-project/SKILL.md).
+2. Durable work then lives under `workspaces/<id>/work/<work-id>/`, using the `work.md` template. `project.md` and `research.md` are used for larger efforts and saved findings.
 
 The agent reads the workspace index and decision log at startup. It records lasting decisions in
 `decisions.md` using the [accepted decision criteria](skills/references/context-routing.md#accepted-decisions).
@@ -219,6 +242,19 @@ The instructions also name `rex` for servers, watchers, logs and background term
 The `skill-creator` skill is supplied by Codex as a system skill in this setup, so this repository does not install a separate copy.
 
 Install and configure the applications a skill drives only when you use that workflow.
+
+## Maintaining this repository
+
+### Re-checking the new-user path
+
+Whenever a change touches `scripts/install`, startup instructions in `AGENTS.md`, or provider connection steps in this guide, run these checks before merging:
+
+```bash
+python3 scripts/validate-skills.py
+HOME="$(mktemp -d)" ./scripts/install --claude --codex --cursor
+```
+
+When a provider changes how it discovers instructions or skills, also re-walk the four setup steps under [Install](#install) in a clean profile with one provider signed in and record any steps that required outside help.
 
 ## License
 
