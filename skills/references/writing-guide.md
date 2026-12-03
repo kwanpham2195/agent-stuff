@@ -1,6 +1,6 @@
 # Writing examples reference
 
-Optional companion for wording choices: tone, sentence repair, and how to lay out code samples. Open only the section that matches the problem in front of you. Every before-and-after pair here is an illustration kept for comparison. Where this page and [Writing reviewable artifacts](writing.md) or [unslop](../unslop/SKILL.md) disagree, those two decide.
+Optional companion for wording choices: tone, sentence repair, and how to lay out code samples. Open only the section that matches the problem in front of you. Every before-and-after pair here is an illustration kept for comparison. Where this page and [Writing reviewable artifacts](writing.md) or the external `writing-guidelines` skill when it is available disagree, those two decide.
 
 All samples describe an invented job-queue library called Taskline and an invented expense-tracking web app called Ledgerly. Neither exists.
 

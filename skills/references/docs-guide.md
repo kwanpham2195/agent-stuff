@@ -2,7 +2,7 @@
 
 Optional reference for writing docs: how to open a page, order the material, show code, and link between pages. It also covers short technical articles. Read only the sections that apply to the document at hand.
 
-The examples here are kept for comparison. If this guide disagrees with [Writing reviewable artifacts](writing.md) or [unslop](../unslop/SKILL.md), those two win. The [writing examples](./writing-guide.md) are optional reading, not a prerequisite.
+The examples here are kept for comparison. If this guide disagrees with [Writing reviewable artifacts](writing.md) or the external `writing-guidelines` skill when it is available, those two win. The [writing examples](./writing-guide.md) are optional reading, not a prerequisite.
 
 ## Page structure
 
@@ -172,4 +172,4 @@ When reviewing documentation, ask:
 - [ ] **Links.** Do related concepts link to each other?
 - [ ] **Scannability.** Are paragraphs short and headings clear?
 
-For more sentence-level examples, see the relevant part of the [writing examples](./writing-guide.md). Apply the standards in [Writing reviewable artifacts](writing.md) and [unslop](../unslop/SKILL.md).
+For more sentence-level examples, see the relevant part of the [writing examples](./writing-guide.md). Apply the standards in [Writing reviewable artifacts](writing.md), and check the prose against the external `writing-guidelines` skill when it is available.

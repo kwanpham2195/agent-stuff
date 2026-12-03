@@ -167,7 +167,7 @@ export const toSlug = (title: string) =>
 
 - Build one self-contained HTML page for a chart, simulation, data explorer, UI mockup or
   side-by-side layout. For chat, follow [in-chat figures](references/in-chat.md). If the host
-  provides `visualize`, use it only on the user's explicit request. For a saved artifact, use
+  has an in-chat HTML renderer, use it only on the user's explicit request. For a saved artifact, use
   [visual-explainer](../visual-explainer/SKILL.md) and the authorized review or docs destination.
   Use the product's visual conventions and realistic data. Check the layout at narrow and wide
   widths.
