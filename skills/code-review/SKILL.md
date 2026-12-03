@@ -24,8 +24,10 @@ Before dispatch, read [delegated execution](../delegated-execution/SKILL.md) and
 ### 1. Select the review source
 
 Use the source the user supplied. A pull request already supplies a base and a head: resolve both,
-review at the PR head SHA (check it out or fetch its head ref), and do not ask the user to repeat
-them. A committed review uses the named commit, branch, tag, or merge-base. A WIP review includes
+review the exact PR head SHA, and do not ask the user to repeat them. Inspect it through the forge
+or Git objects: `git fetch` the head ref, then `git show` and `git diff` on the fetched refs. Check
+out the PR head only with the user's explicit consent, because a checkout changes files under any
+other agent sharing the checkout. A committed review uses the named commit, branch, tag, or merge-base. A WIP review includes
 the working tree even when no committed base was supplied.
 
 For a named fixed point, preserve the requested comparison semantics. The default committed-range

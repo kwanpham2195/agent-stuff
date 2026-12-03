@@ -63,7 +63,8 @@ belongs to the workspace, and read the fewest turns that settle a question.
    When the user asks what to do next across the workspace, end with one recommended work item and
    next action, using the [next action reply format](../references/next-action.md#reply-format).
    Then continue authorized work. Ask only about gaps the records cannot settle. If work moved to
-   its own thread, update its `owner_thread` link.
+   its own thread, update its `owner_thread` link only if you own the record and may write it. A
+   read-only status request never changes `owner_thread`.
 
 ## What the user may have missed
 

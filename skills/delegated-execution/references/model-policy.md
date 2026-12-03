@@ -42,6 +42,9 @@ workspace.
 A reviewer always uses a different model from the work it reviews. When the review role's model
 matches the author's, take the first model in the fallback order that differs, with the review
 role's effort. This substitution is not an outage fallback and needs no separate authorization.
+The fallback order exists only under `t3`. In a direct harness, such as plain Codex where one model
+both implements and reviews, pick a different supported reviewer model from the active harness's
+own catalog.
 
 ## Concurrent subagents
 
