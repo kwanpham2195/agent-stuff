@@ -42,7 +42,7 @@ def machine_local_section(text, workspace):
 
 
 def registered_directories(lines):
-    """Read explicit registrations in source order."""
+    """Read explicit directory registrations in source order."""
     directories = []
     list_indent = None
     for line in lines:

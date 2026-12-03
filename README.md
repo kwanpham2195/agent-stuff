@@ -111,7 +111,7 @@ The package contains the stable skills below. Each skill is loaded when its task
 
 [`apple-notes`](skills/apple-notes/SKILL.md), [`apple-reminders`](skills/apple-reminders/SKILL.md), [`optimize-metric`](skills/optimize-metric/SKILL.md), [`orbstack`](skills/orbstack/SKILL.md), [`prepare-system-design-interview`](skills/prepare-system-design-interview/SKILL.md), and [`bro`](skills/bro/SKILL.md).
 
-The repository does not contain workspace records, session transcripts, credentials, or authentication data. Keep context created from the templates in the private context root. A reviewed workspace can use its own private remote.
+Keep workspace records and session transcripts in the private context root. Keep credentials and authentication data out of this repository.
 
 ## Install
 
@@ -128,15 +128,17 @@ Run the installer from a clone and pass the flag for each harness you use. T3 Co
 ./scripts/install --claude --codex
 ```
 
-Options include `--claude`, `--codex`, `--cursor`, `--link-only` and `--update`. Run `./scripts/install --help` for usage.
+Run `./scripts/install --help` for flags.
 
-The installer copies the global instructions, `model-policy.yaml`, skills, scripts and context hooks into the agent home. When missing, it also creates `~/.agents/USER.md` from `templates/USER.md`, creates `~/.agents/context/workspaces/`, and creates `~/.agents/context/index.md` from `context/templates/index.md`. On a fresh install, the installer stops and prints any destination collisions.
+The installer copies the instructions, model policy, skills, scripts, context templates and hooks
+into the agent home. It creates a missing `USER.md`, `context/index.md` and `context/workspaces/`.
+A fresh install stops and lists destination collisions.
 
 If you already installed into `~/.agents` and want to connect another harness later, run `./scripts/install --link-only` with `--claude`, `--codex`, or `--cursor`. `--link-only` also creates `~/.agents/context/index.md` and `~/.agents/context/workspaces/` when they are missing. It does not update the installed skills.
 
-Run `./scripts/install --update` to refresh installed skills, context templates, hooks and shipped
-scripts. The installer prints each replaced file. It preserves your instructions, profile, model
-policy and workspace data.
+Run `./scripts/install --update` to refresh skills, context templates, hooks and shipped scripts.
+The installer lists replacements and preserves your instructions, profile, model policy and
+workspace data.
 
 ### 2. Verify skill discovery
 
@@ -200,7 +202,10 @@ fi
 
 Then:
 
-1. Start an agent session in a repository. On the first task the agent checks the root index for a workspace that owns the directory. If none does, it asks whether to create and register one, associate the directory with an existing workspace, or continue without one. Once you approve a new workspace, the agent creates `workspaces/<id>/index.md` and `workspaces/<id>/decisions.md` from the templates and registers the workspace and its directories in the private root index. For Git-backed context history, follow [Initialize local context history](skills/references/work-lifecycle.md#initialize-local-context-history). For full greenfield or brownfield project setup after registration, use [`onboard-project`](skills/onboard-project/SKILL.md).
+1. Start an agent session in a repository. The agent follows
+   [workspace routing](skills/references/context-routing.md#context-and-artifact-routing).
+   For a new workspace, follow [context setup](skills/references/work-lifecycle.md#initialize-local-context-history).
+   To set up a project after registration, use [onboard-project](skills/onboard-project/SKILL.md).
 2. Durable work then lives under `workspaces/<id>/work/<work-id>/`, using the `work.md` template. `project.md` and `research.md` are used for larger efforts and saved findings.
 
 The agent reads the workspace index and decision log at startup. It records lasting decisions in
@@ -210,22 +215,17 @@ The agent asks before registering or merging workspaces, and it keeps secrets ou
 
 ### Share a workspace
 
-The context root has no remote. Each shared workspace has its own private remote and a
-[reviewed snapshot](skills/references/work-lifecycle.md#share-a-workspace) as its initial history.
-Each member [registers their own checkout](skills/references/work-lifecycle.md#join-a-shared-workspace)
-in the private root index. Keep local paths, personal grants and claims there. Use the work record's
-`owner`, commits and any Handoff to resume.
+[Share a reviewed snapshot](skills/references/work-lifecycle.md#share-a-workspace) through a private
+remote. Each member [registers their checkout](skills/references/work-lifecycle.md#join-a-shared-workspace).
 
 ### Privacy check
 
-The installer ships a privacy checker and Git hooks for shared workspaces. See the
-[privacy check reference](skills/references/context-privacy-check.md) for commands, exemptions and
-how the hooks run existing repository hooks.
+The installer ships the [privacy checker and Git hooks](skills/references/context-privacy-check.md).
 
 ### Optional pieces
 
 - **Overview board.** You can build an Obsidian Base (a Kanban view over the work notes' properties) for a cross-workspace overview. This repository does not ship one. Without it, agents read the work notes directly. The `obsidian-markdown` and `obsidian-bases` skills help build one; install them separately.
-- **Formatting and writing checks.** Add these in the workspace repository if needed.
+- **Formatting and writing checks.** Add them to the workspace repository as needed.
 
 ## Install external skills
 

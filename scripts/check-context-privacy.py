@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Check workspace records for private paths, links, credentials and raw files."""
+"""Check workspace records for private data."""
 
 import argparse
 from fnmatch import fnmatchcase
@@ -69,7 +69,7 @@ def git(*args, optional=False):
 
 
 def blob(revision, path):
-    # Resolve first so an absent optional file differs from an unreadable object.
+    # Distinguish a missing optional file from an unreadable object.
     object_id = git("rev-parse", "--verify", "--quiet", f"{revision}:{path}", optional=True)
     if object_id is None:
         return b""
@@ -184,8 +184,7 @@ def pushed_findings(shared_only):
     scanned = set()
     for remote_commit, commits in outgoing_ranges(sys.stdin):
         if shared_only:
-            # A shared branch exposes its outgoing history, including ancestors
-            # written before the workspace index had a shared flag.
+            # The push also exposes ancestors written before the workspace was shared.
             candidates = commits + ([remote_commit] if remote_commit else [])
             fields = [frontmatter(blob(commit, "index.md")) for commit in candidates]
             if not any(is_shared(index) or invalid_shared(index) for index in fields):
@@ -240,10 +239,10 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     mode = parser.add_mutually_exclusive_group()
     mode.add_argument("--staged", action="store_true", help="check staged Git blobs")
-    mode.add_argument("--push", action="store_true", help="read outgoing ref updates from stdin")
+    mode.add_argument("--push", action="store_true", help="check outgoing commits from ref updates on stdin")
     mode.add_argument("--all", action="store_true", help="check tracked files in the working tree")
     parser.add_argument("--shared-only", action="store_true", help=argparse.SUPPRESS)
-    parser.add_argument("paths", nargs="*", help="check explicit files")
+    parser.add_argument("paths", nargs="*", help="files to check")
     args = parser.parse_args()
     if bool(args.paths) == bool(args.staged or args.push or args.all):
         parser.error("choose --staged, --push, --all or explicit paths")

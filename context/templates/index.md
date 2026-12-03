@@ -15,7 +15,7 @@ Add one link per registered workspace:
 
 ## Machine-local workspace data
 
-Add one section per workspace. Keep this index in the private context root.
+Add one section per workspace in this private index.
 
 ```md
 ### <workspace-id>
@@ -28,4 +28,4 @@ Add one section per workspace. Keep this index in the private context root.
 - Private notes: `notes/<workspace-id>/`
 ```
 
-Record only grants the current user approved. A missing grant requires a question before acting.
+Record only user-approved grants. See Context and artifact routing in the context-routing reference.

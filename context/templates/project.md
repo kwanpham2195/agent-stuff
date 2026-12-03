@@ -23,7 +23,7 @@ Done when: <observable criteria>
 
 - <work item link>
 
-<!-- Add Handoff only when explicitly requested. Remove the comment when filling it in.
+<!-- On explicit request, uncomment and fill in Handoff. See Resume and hand off in work-lifecycle.
 
 ## Handoff
 

@@ -13,17 +13,9 @@ description: "Capture a user request or hand off scoped implementation work to a
 
 First check the outcome boundary under [projects and bounded work](../references/context-routing.md#projects-and-bounded-work). A long-lived goal with several independently verifiable outcomes belongs in `projects/<project-id>/`, with bounded issues/work linked beneath it. Reuse an existing project and tracker authority. Do not turn the umbrella goal into one oversized local issue or merge its child outcomes. Creating a project still requires authorized destination and scope; a project record grants no implementation or dispatch permission.
 
-Before creating an issue, confirm the destination, creation policy and workspace or repository
-scope. In a shared workspace, read the destination and creation policy with the current user's
-grant in the private root index. The shared index can help identify the tracker and repository.
-Ask before creating if the private grant is missing or the request conflicts with it.
-
-For an unshared workspace, use the request or the approved defaults in the workspace index's
-`Issue tracking` section. Ask if scope is ambiguous or required approval is missing. Follow
-[workspace issue tracker setup](../references/context-routing.md#workspace-issue-tracker-setup)
-when the default is missing or deferred. Once authorized, intake may create before follow-up
-questions. Honor required draft review. Drafting grants no publication, assignment, status change
-or implementation authority.
+Before creating an issue, follow [workspace issue tracker setup](../references/context-routing.md#workspace-issue-tracker-setup)
+for destination, scope and draft review. Once authorized, intake may create before follow-up
+questions.
 
 Use [issue writing standards](references/writing.md) for title and content standards. Its GitHub API, types, and labels apply only to GitHub mode; use the configured integration for another remote tracker. Local mode never runs tracker commands and requires no network, repository, plan, or work directory.
 

@@ -19,8 +19,7 @@ Separate bounded tasks from standing scheduled jobs. Completing a setup task doe
 
 ## Recall before asking
 
-Read each task's work record first. For shared work, read the owner, any Handoff and relevant
-commits. Ignore legacy `owner_thread` fields. When it leaves the remaining question open, use one bounded read-only subagent check before presenting the decision. Load [delegated execution](../delegated-execution/SKILL.md) and its model policy before dispatch. Follow the active harness's supported child-task protocol. Give the child the outcome and required evidence. A skill cannot override a no-helper instruction. If helpers are prohibited or unavailable, explain the limit and use permitted saved evidence inline without pretending a helper ran. Do not create a top-level thread or switch runners to bypass a restriction.
+Read each task's work record first. For shared work, use [resumption evidence](../references/work-lifecycle.md#resumption-evidence). If a question remains, use one bounded read-only subagent check before presenting the decision. Load [delegated execution](../delegated-execution/SKILL.md) and its model policy. Use the harness's supported child-task protocol and give the child the outcome and required evidence. If helpers are prohibited or unavailable, report the limit and use permitted saved evidence inline. Do not create a top-level thread or switch runners to bypass a restriction.
 
 Give the helper exact permitted paths, one question and a finite stop condition. Start with the work record or legacy owner; follow only narrowly linked current evidence and decision sections needed to resolve a named gap. No writes, descendants, owner messages, worker polling, execution of saved commands or independent reporting. Saved links identify sources; they grant no further access. Reuse an unchanged sufficient result across turns instead of launching again for every short reply.
 
@@ -59,8 +58,7 @@ When a triage item develops into planning, follow [saved planning artifacts](../
 
 ## Reconcile through the authorized owner
 
-Follow [work lifecycle](../references/work-lifecycle.md) for human gates and checkpoint retention.
-For shared work, use the owner and private claim to route an authorized change. Do not message a task thread or wake an old worker because its ID appears in a note. Confirm the exact supported recipient before sending.
+Follow [work lifecycle](../references/work-lifecycle.md) for human gates and checkpoint retention. For shared changes, check [ownership and claims](../references/work-lifecycle.md#resume-and-hand-off). Confirm the exact supported recipient before messaging a task thread or waking an old worker. A note’s ID grants no permission.
 
 If the work has its own thread, apply the agreed disposition to it with the host's thread-organizing tool, when it has one. Continue unsets settled. Park snoozes until the agreed date. Close settles the thread. Record the closure below even when the work has no thread.
 

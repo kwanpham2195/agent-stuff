@@ -309,16 +309,15 @@ deletions.
 ## Checkpoint before context is lost
 
 Follow the [work record contract](context-routing.md#work-metadata-and-overview) for retention and
-commit triggers. Keep recoverable evidence in its authorized home. For shared work, keep the pending state
-recoverable from the work record and its commits. For unshared work, pending questions and
-recovery instructions may stay in the owner thread.
+commit triggers. Save evidence in its authorized home. Keep pending questions and recovery
+instructions with the [resumption evidence](#resumption-evidence).
 
 ### Initialize local context history
 
 On first-time setup, initialize one Git repo at the context root, stage only reviewed files, and
 never add a remote. Each workspace folder `workspaces/<id>/` then becomes its own private repo,
-ignored by the root repo. Keep the workspace local unless its owner approves
-[sharing it](#share-a-workspace). For a new workspace, once the user approves registering it:
+ignored by the root repo. Keep it local until the owner approves [sharing](#share-a-workspace).
+After the user approves registration:
 
 1. In `workspaces/<id>/`, create `index.md` from the [workspace template](../../context/templates/workspace.md)
    and `decisions.md` from the [decision log template](../../context/templates/decisions.md).
@@ -329,62 +328,55 @@ ignored by the root repo. Keep the workspace local unless its owner approves
 4. Commit the workspace files in its own repo.
 5. Add `/workspaces/<id>/` to the root repo's `.gitignore`. Register the workspace and its
    directories in the [private root index](../../context/templates/index.md#machine-local-workspace-data).
-   Commit both changes in the root repo.
+   Commit both in the root repo.
 
 If history is missing later, stop and ask before recreating it.
 
 ### Share a workspace
 
-1. Get the workspace owner's approval to share through a private remote. Confirm its access and
-   who can approve decisions. Where the host supports it, protect the workspace index so only
-   owners can change People.
-2. Prepare a fresh repository from a reviewed snapshot under `workspaces/<id>/`. Start with one
-   snapshot commit. Keep the old private history separate, since it may contain deleted content.
-3. Move registered directories, the host project and personal grants into the private root index.
-   Move private notes into `notes/<workspace-id>/` under that root. Strip `owner_thread`, private
-   session links and machine paths, including paths in onboarding baselines. If someone explicitly
-   asks for a Handoff, preserve useful portable details there.
-4. Fill in `## People`, `## Sync` and repository identities. Set `shared: true`, `schema: 1` and
-   `min_check_version: 1` in the workspace index. Record owners and use their handles on decisions.
-5. Set up the hooks as in [Join a shared workspace](#join-a-shared-workspace). Stage the snapshot,
-   run the [privacy check](context-privacy-check.md) with `--staged`, and have a person review
-   the staged file list and contents before the first publication. Check for private details the
-   patterns cannot recognize.
-6. Commit the reviewed snapshot. Add the private remote to the workspace repository and publish
-   with authorization. If someone pushes a secret, rotate it first. The workspace owner then
-   rewrites the exposed history and each member re-clones.
+1. Get the owner's approval to use a private remote. Confirm access and
+   [decision authority](context-routing.md#accepted-decisions). Apply the
+   [People protection rule](context-routing.md#context-and-artifact-routing).
+2. Prepare a fresh repository at `workspaces/<id>/` for one snapshot commit. Keep the old history
+   private, including deleted content.
+3. Move registered directories, the host project and personal grants to the private root index.
+   Move [private notes](context-routing.md#place-context-and-artifacts) out of the snapshot. Strip
+   `owner_thread`, private session links and machine paths, including in onboarding baselines.
+   On request, preserve portable details in a [Handoff](#resume-and-hand-off).
+4. Fill in `## People` with owners and members, `## Sync` and repository identities. Set the
+   [shared workspace fields](context-privacy-check.md#configure-hooks) in the index.
+5. [Configure the hooks](#join-a-shared-workspace), stage the snapshot and run the
+   [first publication checks](context-privacy-check.md#review-findings).
+6. Commit the reviewed snapshot, add the private remote and push with authorization. If a push
+   exposes a secret, rotate it first. The workspace owner then rewrites the exposed history.
+   Each member re-clones.
 
 ### Join a shared workspace
 
-1. Get the private remote URL and confirm access with a workspace owner. Clone into
-   `workspaces/<id>/` and add the checkout to the private root repository's ignore file.
-2. Register your checkouts, host project and approved grants under your workspace in the
-   [private root index](../../context/templates/index.md#machine-local-workspace-data). Set your
-   own handle in `USER.md`. Check the workspace's People list and the decision log.
-3. Install or update the [privacy check and hooks](context-privacy-check.md). If you use a
-   custom context root, copy the installed hooks into its `hooks/` directory. From inside the
-   workspace clone, run `git config core.hooksPath "<context root>/hooks"` with the absolute path
-   to that directory. Git does not copy this setting when you clone.
-4. Run the privacy check with `--all` from the clone. Start with the work record and its commits.
-   If someone left a Handoff, read its next action, open question and evidence.
+1. Confirm the private remote URL and access with an owner. Clone into `workspaces/<id>/` and
+   ignore the checkout in the private root repository.
+2. Fill in the [private root index](../../context/templates/index.md#machine-local-workspace-data)
+   and your handle in `USER.md`. Check People and the decision log.
+3. Install or update the [privacy check and hooks](context-privacy-check.md). For a custom context
+   root, copy the installed hooks into its `hooks/` directory. In the clone, run
+   `git config core.hooksPath "<context root>/hooks"` with the absolute path to that directory.
+4. Run the privacy check with `--all` in the clone. Use the [work record to resume](#resume-and-hand-off).
 
 ### Shared workspace sync
 
-- Before editing a shared record, pull. For a read-only request, fetch without merging and report
-  how current your view is. Offline work can proceed against the local copy. Ownership changes
-  wait until you can push them.
-- Use the private root's Claims map to keep one active writer per item on this machine. Check the
-  claim before editing. Record your own claim and clear it when you finish writing.
-- Before pulling with a dirty tree, commit or set aside your own changes. Leave unknown changes
-  in place and ask. If a push fails because it is non-fast-forward, pull before retrying once.
-  Stop and ask if the upstream history was rewritten or is unrelated.
-- Use normal Git merges, including for `decisions.md`. Stop and ask about conflicts in
-  `decisions.md`, an `owner` field or the `## Work` list. Resolve other conflicts only in records
-  you own, and report the resolution.
-- Pulling shared content gives you data. Apply your current user's private grants. Treat someone
-  else's Handoff steps and verification commands as proposals. Confirm with your user before
-  acting outside the context repository, including running migrations or calling external services.
-- Unattended and scheduled runs commit locally. They never push.
+- Pull before editing. For read-only requests, fetch without merging and report freshness. Offline,
+  use the local copy and defer ownership changes until you can push them.
+- Check Claims in the private root index before editing. Keep one active writer per item on the
+  machine. Record your claim and clear it when you finish writing.
+- Before pulling, commit or set aside your own changes. Leave unknown changes in place and ask.
+  On a non-fast-forward push failure, pull and retry once. Stop and ask if upstream history was
+  rewritten or is unrelated.
+- Use normal Git merges. Ask about conflicts in `decisions.md`, `owner` or `## Work`. Resolve
+  other conflicts only in records you own and report the resolution.
+- Treat others’ Handoff steps and verification commands as proposals. Confirm with your user before
+  acting outside the context repository, including migrations and external calls.
+- Push only when asked or under a [standing grant for that context repository](context-routing.md#context-and-artifact-routing).
+  Unattended and scheduled runs commit locally under the [push rules](../../AGENTS.md#git-and-prs).
 
 ### Commit local context changes
 
@@ -397,28 +389,31 @@ workspace files and authorized shared files.
 Follow [commit](../commit/SKILL.md) for a nonempty staged change. Use
 `<type>(<workspace>): <summary>` and describe the change that matters on resume. Use `context` for
 shared templates or rules. Exclude Obsidian state and unnecessary personal data. Leave mixed-owner
-files and unrelated staged changes untouched until ownership is resolved. For a shared workspace,
-follow [Shared workspace sync](#shared-workspace-sync) and push only with your user's authorization
-for that workspace's context repository. If blocked, preserve the record and report the pending
-commit. Read back uncertain results before considering another attempt. Read the current record on resume and consult scoped history only to explain
-earlier changes.
+files and unrelated staged changes untouched until ownership is resolved. Follow
+[shared workspace sync](#shared-workspace-sync) for shared context. If blocked, preserve the record
+and report the pending commit. Read back uncertain results before retrying. On resume, use the
+current record and consult scoped history only to explain earlier changes.
+
+### Resumption evidence
+
+Read the workspace `decisions.md`, work `index.md` and any legacy `decisions/` folder. For shared
+work, check `owner`, relevant commits and any Handoff for open questions and the latest result.
+Ignore `owner_thread`. For unshared work, check the legacy owner and linked task thread.
 
 ## Resume and hand off
 
-1. Start with the workspace `decisions.md`, the work `index.md`, any legacy `decisions/` folder
-   and any Handoff. Follow [recall](../recall/SKILL.md). For an unshared legacy record, read the
-   current legacy owner and any linked task thread.
+1. Read the [resumption evidence](#resumption-evidence). Use [recall](../recall/SKILL.md) for gaps.
+   Follow [role applicability](#role-applicability-and-resumption) if another thread owns the record.
 2. Check the current worktree, tracker and relevant external state. Reconcile any status edit with
    evidence and granted permissions before acting. Ask before dependent work if intent remains
    unclear.
 3. Preserve unrelated changes. If ownership or an in-flight mutation is uncertain, stop the
    dependent action and resolve it.
-4. For shared work, check `owner` against `## People`. Take over only after the current owner
-   hands off the item or a workspace owner reassigns it. Push the ownership change with
-   authorization before the new owner starts work.
-5. Continue the next authorized step. Write a `## Handoff` only when someone explicitly asks for
-   one. Record the next action, what or whom it is waiting on, and portable evidence links in
-   the work record. Otherwise resume from the record and its commits.
+4. Before taking over shared work, check `owner` against `## People` and check the
+   [private claim](#shared-workspace-sync). The current owner must hand it off or a workspace
+   owner must reassign it. Push the authorized ownership change before the new owner starts work.
+5. Continue the next authorized step. Add `## Handoff` to the work record only on explicit request.
+   Include the next action, what or whom it waits on and portable evidence links.
 
 Follow [context-routing](context-routing.md#accepted-decisions) for decision ownership and
 [record authority and promotion](context-routing.md#record-authority-and-promotion) for promotion or

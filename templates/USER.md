@@ -8,7 +8,7 @@ Agents read this file for facts about you and your preferences. Fill in what you
 
 ## Handle
 
-<!-- Your GitHub login or the short name your team agreed to use in shared workspaces. -->
+<!-- Your GitHub login or agreed team handle for shared workspaces. -->
 
 ## Languages and time zone
 

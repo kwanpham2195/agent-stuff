@@ -4,10 +4,9 @@ Read only the named task and authorized workspace. Canonical work records own sc
 
 ## Orchestrator threads
 
-Confirm the active session and supported tools through the harness routing contract (for example, T3 Code in delegated-execution) before runtime access. For a shared workspace, start with the work record, its owner, any Handoff and its commits. If
-you need session evidence, search the harness by work ID or title. Keep transcript findings in the
-[private notes area](../../references/context-routing.md#place-context-and-artifacts). For an
-unshared record, begin with its exact owner thread when available. Retro the whole thread by default: start at its first item (`afterPosition=-1`) and cover every run, not only the current session, the period since the last compaction, or the most recent day. Narrow the range only when the user names one. Child threads are part of the scope through their results in the parent; open a child thread only when its result is missing or disputed. Read public messages and selected tool results with the harness thread-read tool (for example, `t3_thread_read`). Preserve threadId, runId, itemId, item position and text range for each cited event.
+Confirm the active session and supported tools through the harness routing contract (for example, T3 Code in delegated-execution) before runtime access. Start with [resumption evidence](../../references/work-lifecycle.md#resumption-evidence). For shared work, search the harness by work ID or title if session evidence is needed. Follow [artifact placement](../../references/context-routing.md#place-context-and-artifacts) for transcript findings.
+
+Review the whole thread by default. Start at `afterPosition=-1` and cover every run. Narrow the range only when the user names one. Use child results in the parent and open a child thread only if its result is missing or disputed. Read public messages and selected tool results with the harness thread-read tool (for example, `t3_thread_read`). Preserve threadId, runId, itemId, item position and text range for each cited event.
 
 Follow item pagination using the returned nextPosition while hasMore is true. Separately expand each relevant truncated item's text using its itemId and nextTextOffset until the required text is complete. Keep original IDs across pages; deduplicate by threadId/runId/itemId plus range. A truncated result is incomplete evidence. Record the selected range and gaps rather than calling a bounded read exhaustive.
 

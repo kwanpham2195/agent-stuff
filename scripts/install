@@ -4,7 +4,7 @@ set -eu
 usage() {
   printf 'Usage: %s [--link-only | --update] [--claude] [--codex] [--cursor]\n' "$0"
   printf '  --link-only  connect harnesses to an existing %s install without updating installed skills\n' '${AGENT_HOME:-~/.agents}'
-  printf '  --update     refresh installed skills, context templates, hooks, and scripts\n'
+  printf '  --update     refresh skills, context templates, hooks and scripts\n'
   printf '  --claude     link Claude Code to the shared instructions and skills\n'
   printf '  --codex      link Codex to the shared instructions\n'
   printf '  --cursor     add the shared instructions as a Cursor global rule\n'
@@ -72,7 +72,7 @@ refresh_file() (
   target_file=$2
   file_mode=$3
   if [ -d "$target_file" ]; then
-    printf 'Cannot replace a directory with a managed file: %s\n' "$target_file" >&2
+    printf 'Cannot replace directory with file: %s\n' "$target_file" >&2
     exit 1
   fi
   if [ -f "$target_file" ] && [ ! -L "$target_file" ] && cmp -s -- "$source_file" "$target_file"; then
@@ -124,7 +124,7 @@ refresh_tree() (
   done
 )
 
-# Find every blocking symlink before --update writes anything, so a failure never leaves a partial update.
+# Reject blocking symlinks before writing any updates.
 preflight_tree() {
   for entry in "$1"/* "$1"/.[!.]* "$1"/..?*; do
     [ -e "$entry" ] || continue
@@ -204,7 +204,7 @@ if [ "$update" = true ]; then
     fi
   done
   if [ -n "$collisions" ]; then
-    printf '%s\n' 'Update stopped before writing because these managed directories are symlinks:' >&2
+    printf '%s\n' 'Update blocked by symlinks in managed directories:' >&2
     printf '%s\n' "$collisions" >&2
     exit 1
   fi

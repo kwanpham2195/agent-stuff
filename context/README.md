@@ -1,7 +1,7 @@
 # Local and shared context
 
-Keep the context root in a private directory outside any public repository. The root has its own
-Git history and never has a remote.
+Keep the private context root outside public repositories. See
+[local history setup](../skills/references/work-lifecycle.md#initialize-local-context-history).
 
 ```text
 <context root>/
@@ -12,9 +12,7 @@ Git history and never has a remote.
 └── workspaces/    # each subdirectory has its own Git history
 ```
 
-The root repository ignores each `workspaces/<id>/` checkout. Run Git from the repository that owns
-the file. Workspaces stay private and local by default. A workspace owner can approve sharing the
-workspace through a private remote after a privacy review.
+Run Git from the repository that owns the file.
 
 ```text
 workspaces/<id>/
@@ -26,10 +24,6 @@ workspaces/<id>/
 ├── verification/  # optional cross-repository check procedures
 └── work/          # one folder per bounded outcome
 ```
-
-For a shared workspace, keep checkout paths, host projects, grants and active claims in the private
-root index. Keep personal memory and notes drawn from transcripts, profiles or other workspaces
-under `notes/<workspace-id>/` in the root.
 
 - [Register a local workspace](../skills/references/work-lifecycle.md#initialize-local-context-history)
 - [Share a workspace](../skills/references/work-lifecycle.md#share-a-workspace)
