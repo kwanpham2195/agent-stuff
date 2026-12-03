@@ -71,7 +71,15 @@ def workspace_directories(workspace, context=CONTEXT):
             return directories
 
     index = context / "workspaces" / workspace / "index.md"
-    return registered_directories(index.read_text(encoding="utf-8").splitlines())
+    lines = index.read_text(encoding="utf-8").splitlines()
+    if lines and lines[0] == "---":
+        for line in lines[1:]:
+            if line == "---":
+                break
+            shared = re.fullmatch(r"shared[ \t]*:[ \t]*([^#]*)(?:#.*)?", line)
+            if shared and shared[1].strip() != "false":
+                return []
+    return registered_directories(lines)
 
 
 def inside(cwd, directories):
@@ -208,6 +216,8 @@ def main():
     if args.workspace:
         directories += workspace_directories(args.workspace)
     if not directories:
+        if args.workspace:
+            parser.error("no registered directories; use the private root index or --dir")
         parser.error("give --workspace or --dir")
     sessions = find(directories, args.since, args.subagents)[: args.limit]
     if args.json:
