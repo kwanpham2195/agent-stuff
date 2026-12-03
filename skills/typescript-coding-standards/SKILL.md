@@ -15,8 +15,8 @@ Then read in full each file below that matches the work.
 | Comments, exported symbols, public text | [JSDoc](references/comments-and-jsdoc.md) |
 | Environment, resources, time, randomness, globals | [configuration](references/configuration-and-resources.md) |
 | IDs, units, constrained values, inputs, lifecycle states | [domain types](references/domain-types-and-state.md) |
-| Effect code | [Effect](references/effect.md), which indexes its branches; check APIs against the installed package |
-| Alchemy infrastructure and runtime composition | [Effect Alchemy](references/effect-alchemy.md) |
+| Effect code | [Effect](references/effect.md), which indexes its branches; check each API against the source of the pinned package version |
+| Alchemy Workers, Durable Objects, Workflows, bindings, and two-phase composition | [Effect Alchemy](references/effect-alchemy.md) |
 | Expected failures and absent values | [errors](references/errors.md) |
 | Imports, exports, file names, helper placement | [imports and files](references/imports-exports-and-files.md) |
 | Lint configuration, custom rules, cleanup tools | [lint policy](references/lint-and-policy.md) |

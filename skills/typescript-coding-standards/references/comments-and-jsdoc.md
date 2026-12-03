@@ -1,6 +1,6 @@
 # Comments and JSDoc
 
-The [shared documentation rules](../../coding-standards/references/documentation.md) cover audience and tone. TypeScript adds the points below.
+The [shared documentation rules](../../coding-standards/references/documentation.md) cover audience and tone, and they also govern documentation of non-obvious internals. TypeScript adds the points below.
 
 ## Documenting fields
 

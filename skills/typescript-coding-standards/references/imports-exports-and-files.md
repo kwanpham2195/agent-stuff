@@ -19,6 +19,7 @@ Business or application policy stays with the domain or service that owns it. It
 - Import from the module that defines the symbol. Barrels and re-exports belong at entrypoints that are intentionally public.
 - Prefer named imports when the name explains the operation. Namespace imports are acceptable for a module with an established canonical API that groups related domain ownership.
 - Use `import type` and `export type` for edges that carry only types.
+- Static imports are the normal default.
 - Dynamic `import()` is for lazy, optional, plugin, or code-split boundaries. It is not a tool for ordering loads or breaking cycles.
 - Group application code with ES modules; reserve TypeScript `namespace` for interop.
 
