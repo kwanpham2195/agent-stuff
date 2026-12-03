@@ -16,23 +16,23 @@ the write-back in step 7 and findings saved to the work record.
 
 One workspace. Resolve it with
 [context routing](../references/context-routing.md#context-and-artifact-routing); never pull records
-or sessions from another workspace. Session transcripts can hold unrelated material and secrets.
-Open only sessions in the owning workspace. Read the fewest turns that settle the question.
+or sessions from another workspace. Reading another workspace's sessions needs the user's explicit
+say-so. Session transcripts hold unrelated material and secrets: open only sessions whose directory
+belongs to the workspace, and read the fewest turns that settle a question.
 
 ## Steps
 
-1. **Identify.** Confirm the current thread and harness. In T3 Code, follow
-   [T3 session confirmation](../delegated-execution/references/t3-routing.md#confirm-the-current-session). Find the workspace and its registered
+1. **Identify.** Confirm the current thread and harness. Find the workspace and its registered
    directories in `workspaces/<ws>/index.md`.
 2. **Read the current task.** Start from the named work index. Otherwise, in a task thread, find the
    open `work/*/index.md` record whose `owner_thread` names this thread. In a workspace or project
    main thread, list the open records for that workspace or project, including records without
    `owner_thread`; a record with `owner_thread` belongs to the thread it names. Ask if task
-   ownership remains ambiguous. Read the workspace `decisions.md` if present, the work `index.md`,
-   any relevant legacy `decisions/` files and any linked task thread. In T3, use
-   `t3_thread_read` and read enough turns to check which questions are still unanswered. Follow
-   sources for the current task. For a legacy record, read its existing owner and relevant history.
-   For workspace-wide recall, read only records relevant to the question.
+   ownership remains ambiguous. Read the workspace `decisions.md`, the work `index.md`, any legacy
+   `decisions/` folder and any linked task thread; in T3, use `t3_thread_read` and read enough turns
+   to check which questions are still unanswered. Follow sources for the current task. For a legacy
+   record, read its existing owner and relevant history. For workspace-wide recall, read only
+   records relevant to the question.
 3. **Expand only for a gap.** Name the unresolved question before expanding. First follow the
    current record's evidence links within this workspace. If those settle the question, skip session
    discovery. Otherwise run the installed [session finder](../../scripts/find-sessions.py) with
@@ -51,8 +51,9 @@ Open only sessions in the owning workspace. Read the fewest turns that settle th
 6. **Verify.** Check the claims you will act on against the repository (`git status`, `git log`,
    branch and checkout). Check live thread activity in T3. Verify thread links, issue IDs and paths
    against their owning sources.
-   - **Latest decision wins.** Follow `Replaces` in `decisions.md` or `supersedes` in legacy
-     decision files to identify the decision that still applies.
+   - **Latest decision wins.** Follow `Replaces` in `decisions.md`, or `supersedes` in legacy
+     decision files, to identify the current decision. A reversed decision is history, not current
+     behavior.
    - **Citations.** For each decision or rule you rely on, open the cited line or section and
      confirm it states the claim. Existence of the file is not enough. Move an unconfirmed claim to
      "unverified".
@@ -62,14 +63,15 @@ Open only sessions in the owning workspace. Read the fewest turns that settle th
    When the user asks what to do next across the workspace, end with one recommended work item and
    next action, using the [next action reply format](../references/next-action.md#reply-format).
    Then continue authorized work. Ask only about gaps the records cannot settle. If work moved to
-   its own thread, update its `owner_thread` link only if you own the record and may write it.
+   its own thread, update its `owner_thread` link.
 
-## What the user may have missed
+## What did the user miss
 
 Use when the user asks what they missed or have yet to review over a window that spans other sessions or
 a compaction. Run steps 1-6 over that window, then report: (1) work landed or published, (2)
-findings and reports with no recorded action, (3) decisions waiting on the user, and (4) other
-open gates. Label items with no evidence of review "not recorded as reviewed". Group items that share one decision.
+findings and reports with no recorded action, (3) decisions waiting on the user, (4) other open gates.
+Records do not track what the user read: label items "not recorded as reviewed", never "not
+reviewed", unless a record says they reviewed it. Group items that share one decision.
 
 ## Limits
 

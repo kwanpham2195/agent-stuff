@@ -17,16 +17,15 @@ review, pause. A reviewer assignment never allows code edits, publishing, or mes
 else.
 
 Before dispatch, read [delegated execution](../delegated-execution/SKILL.md) and its current
-[model policy](../delegated-execution/references/model-policy.md). For T3-owned reviews, follow
-[T3 routing](../delegated-execution/references/t3-routing.md).
+[model policy](../delegated-execution/references/model-policy.md).
 
 ## Process
 
 ### 1. Select the review source
 
 Use the source the user supplied. A pull request already supplies a base and a head: resolve both,
-review the exact PR head SHA. Inspect it through the available forge or Git objects. Switch
-branches only with authorization. A committed review uses the named commit, branch, tag, or merge-base. A WIP review includes
+review at the PR head SHA (check it out or fetch its head ref), and do not ask the user to repeat
+them. A committed review uses the named commit, branch, tag, or merge-base. A WIP review includes
 the working tree even when no committed base was supplied.
 
 For a named fixed point, preserve the requested comparison semantics. The default committed-range
@@ -76,40 +75,54 @@ Scaffolding, that applies even when a repo documents nothing. Two rules bind it:
 
 Each smell reads _what it is_ → _how to fix_; match it against the diff:
 
-- **Mysterious Name** — a function, variable, or type whose name doesn't reveal what it does or holds. → rename it; if no honest name comes, the design's murky.
-- **Duplicated Code** — the same logic shape appears in more than one hunk or file in the change. → extract the shared shape, call it from both.
-- **Feature Envy** — a method that reaches into another object's data more than its own. → move the method onto the data it envies.
-- **Data Clumps** — the same few fields or params keep travelling together (a type wanting to be born). → bundle them into one type, pass that.
-- **Primitive Obsession** — a primitive or string standing in for a domain concept that deserves its own type. → give the concept its own small type.
-- **Repeated Switches** — the same `switch`/`if`-cascade on the same type recurs across the change. → replace with polymorphism, or one map both sites share.
-- **Shotgun Surgery** — one logical change forces scattered edits across many files in the diff. → gather what changes together into one module.
-- **Divergent Change** — one file or module is edited for several unrelated reasons. → split so each module changes for one reason.
-- **Speculative Generality** — abstraction, parameters, or hooks added for needs the spec doesn't have. → delete it; inline back until a real need shows.
-- **Message Chains** — long `a.b().c().d()` navigation the caller shouldn't depend on. → hide the walk behind one method on the first object.
-- **Middle Man** — a class or function that mostly just delegates onward. → cut it, call the real target direct.
-- **Refused Bequest** — a subclass or implementer that ignores or overrides most of what it inherits. → drop the inheritance, use composition.
+- **Mysterious Name** — a function, variable, or type whose name doesn't reveal what it does or
+  holds. → rename it; if no honest name comes, the design's murky.
+- **Duplicated Code** — the same logic shape appears in more than one hunk or file in the change. →
+  extract the shared shape, call it from both.
+- **Feature Envy** — a method that reaches into another object's data more than its own. → move the
+  method onto the data it envies.
+- **Data Clumps** — the same few fields or params keep travelling together (a type wanting to be
+  born). → bundle them into one type, pass that.
+- **Primitive Obsession** — a primitive or string standing in for a domain concept that deserves its
+  own type. → give the concept its own small type.
+- **Repeated Switches** — the same `switch`/`if`-cascade on the same type recurs across the change.
+  → replace with polymorphism, or one map both sites share.
+- **Shotgun Surgery** — one logical change forces scattered edits across many files in the diff. →
+  gather what changes together into one module.
+- **Divergent Change** — one file or module is edited for several unrelated reasons. → split so each
+  module changes for one reason.
+- **Speculative Generality** — abstraction, parameters, or hooks added for needs the spec doesn't
+  have. → delete it; inline back until a real need shows.
+- **Needless Scaffolding** — a test, check, validator or metadata file the change adds that nothing
+  would miss if it were deleted. → delete it, or name the behavior it protects.
+- **Message Chains** — long `a.b().c().d()` navigation the caller shouldn't depend on. → hide the
+  walk behind one method on the first object.
+- **Middle Man** — a class or function that mostly just delegates onward. → cut it, call the real
+  target direct.
+- **Refused Bequest** — a subclass or implementer that ignores or overrides most of what it
+  inherits. → drop the inheritance, use composition.
 
 ### 4. Run the review axes
 
-Treat a change as small if it fits in one pass, changes about 150 lines or fewer across about
-five files or fewer, and has no material correctness, security, privacy, compatibility or
-concurrency risk. Use these dispatch rules:
+**Size the review.** A change is small when the diff is roughly 150 changed lines or fewer across
+about 5 files or fewer, the spec and standards sources are short enough to read in one pass, and it
+carries no material correctness, security, privacy, compatibility, or concurrency risk. For a small
+change use one read-only reviewer (or the task owner inline) that covers both axes. Give it both
+prompts below, and have it return `## Standards` and `## Spec` sections separately; the axes stay
+separate in the report. Use two reviewers when the change is larger, the context read is large, or
+the user asks for independent axes.
 
-1. If delegation is unavailable or unauthorized, the task owner reviews each available axis
-   inline and keeps the evidence and findings separate.
-2. For a small change, use one read-only reviewer for the available axes or review them inline.
-   If the user requests independent axes, assign one reviewer per available axis.
-3. For a larger change, assign one read-only reviewer per available axis.
-
-The [code-review exception](../delegated-execution/references/model-policy.md#code-review-exception)
-allows the two axis reviewers to run concurrently. Serialize them when a lower limit applies.
-Reserve capacity for the full subtree under the
-[model policy](../delegated-execution/references/model-policy.md#concurrent-subagents).
-Each reviewer gets the exact changed head, diff, criteria, source scope, remaining budget,
-required evidence and stop conditions. Reviewers may use read-only exploration help only when
-their brief and the root reservation allow it under
-[T3 exploration nesting](../delegated-execution/SKILL.md#t3-exploration-nesting).
-The reviewer owns the verdict. The requester owns acceptance.
+Otherwise use exactly one read-only reviewer per available axis, up to two concurrently under the
+[code-review exception](../delegated-execution/references/model-policy.md#code-review-exception).
+Each receives its axis, exact changed-head source/diff, criteria, source scope, required evidence
+and stop conditions. Reviewers cannot edit, send independent messages, accept the change or spawn
+other reviewers. A reviewer may start read-only explorers only when its brief allows it, under
+[T3 exploration nesting](../delegated-execution/SKILL.md#t3-exploration-nesting); the verdict stays
+with the reviewer. Follow the concurrency caps in
+[model policy](../delegated-execution/references/model-policy.md#concurrent-subagents), including
+descendants, and serialize the axes if a lower limit allows only one reviewer. Without permitted
+dispatch, the task owner performs the available axes one after the other inline, keeping each axis's
+evidence and findings separate. The prompts and evidence stay the same in either mode.
 
 **Standards sub-agent prompt** — include:
 
@@ -134,14 +147,15 @@ For consequential safety or compatibility assumptions, or an explicit impact rev
 [impact analysis](references/impact-analysis.md). Include its evidence in the applicable Standards
 or Spec axis and preserve unverified risks as such.
 
-**Optional adversarial review** — when the user requests it or the change carries a material risk named above, read [adversarial review](references/adversarial-review.md) after the axis runs finish.
+**Optional adversarial review** — when the user requests it or the change carries one of the risks
+above, read [adversarial review](references/adversarial-review.md) after the axis runs finish.
 
 When the user asks an agent to review and also change the work, follow
 [review and fix](../delegated-execution/references/review-and-fix.md). Its edits are proposals until
 the parent reads the diff and reruns the checks.
 
 Route added-comment checks to the comment sweep in
-[PR writing standards](../write-pr/SKILL.md#the-comment-sweep); do not duplicate that sweep
+[PR writing standards](../pr/references/writing.md#the-comment-sweep); do not duplicate that sweep
 here.
 
 ### 5. Aggregate

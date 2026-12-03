@@ -1,16 +1,25 @@
-# Delegation tool routing
+# Delegation tools
 
-Use [model policy](model-policy.md) to choose a model. Follow the active harness's tool contract to launch, wait for and recover a child. A tool failure grants no authority to switch harnesses.
+Use [model policy](model-policy.md) to choose a model, then use the current harness’s tool contract.
 
-- **T3 Code.** [Confirm the current session](t3-routing.md#confirm-the-current-session), then [choose the launch tool](t3-routing.md#choose-the-operation). For `delegate_task`, pass the selected provider, model and options. Keep the task ID and follow the returned `next`. Use the native wait for native children.
-- **Claude Code.** Use the native `Agent` tool with the approved brief and supported settings. Follow [Claude Code routing](claude-code-routing.md#launch-and-continue-children) and read the result or wait for the completion notification.
-- **Codex.** Use native `spawn_agent` when the harness supports the role and settings. Pass the policy's `reasoningEffort` as `reasoning_effort` when the tool supports that argument. Wait through the native agent tool and inspect the result.
+| T3 Code  | Procedure                                                                                                                                                                                                                                                                                                                                             |
+| -------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Identity | Treat the session as T3 only when the host context or a T3 tool response ties this caller to a current T3 thread. Installed skills, paths, tool names and pasted thread links do not prove it. If it stays unclear, pause T3 operations and tell the user.                                                                                             |
+| Start    | Follow T3’s tool instructions to choose native delegation or `delegate_task`. For `delegate_task`, pass the selected provider, model, and options and keep the task ID.                                                                                                                                                                               |
+| Result   | Wait through the native agent tool for native children. For `delegate_task`, follow its returned `next` and let completion wake the parent when directed.                                                                                                                                                                                             |
+| Schedule | Use `schedule_task` when the user asks for a schedule.                                                                                                                                                                                                                                                                                                 |
+| Worktree | Use `isolation: "worktree"` when the user requests a separate checkout or when authorized parallel writers would share one checkout. The child returns its branch and head SHA. The parent reviews and integrates the change. Before deleting a worktree, audit its path, branch, uncommitted work and running processes, then get the user’s approval. |
 
-## Worktrees and schedules
+| Claude Code | Procedure                                                                         |
+| ----------- | --------------------------------------------------------------------------------- |
+| Start       | Use the native `Agent` tool with the approved brief and supported model settings. |
+| Result      | Read the tool result or wait for the background completion notification.          |
+| Schedule    | Use a supported scheduler only when the user asks.                                 |
+| Worktree    | Keep shared checkout writes serial. Use T3 isolation for parallel writers.        |
 
-Keep writes serial in a shared checkout. When a separate checkout is authorized, use the active
-host's supported isolation. In T3 Code, follow its worktree rules for `isolation: "worktree"`.
-Have the child return the branch and head SHA. The parent verifies and integrates the work.
-Before removal, follow [worktree cleanup](worktree-cleanup.md).
-
-Schedule only on request. In T3 Code, use `schedule_task` under the host's scheduling rules.
+| Codex    | Procedure                                                                           |
+| -------- | ----------------------------------------------------------------------------------- |
+| Start    | Use native `spawn_agent` when the harness supports the requested role and settings. |
+| Result   | Wait through the native agent tool and inspect the child's result.                  |
+| Schedule | Use a supported scheduler only when the user asks.                                   |
+| Worktree | Keep shared checkout writes serial. Use T3 isolation for parallel writers.          |

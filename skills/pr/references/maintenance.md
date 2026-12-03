@@ -24,7 +24,7 @@ Bound retries. For a flaky or infrastructure failure, run at most one fresh buil
 
 ## T3 registration and monitoring
 
-Apply only when the caller is running in a T3 thread with the supported app controls. This adds no publication, launch, code-fix, landing, or human-note authority. [T3 routing](../../delegated-execution/references/t3-routing.md) owns child identities and independent review rounds; PR watch is a separate parent-owned app operation.
+Apply only when the caller is running in a T3 thread with the supported app controls. This adds no publication, launch, code-fix, landing, or human-note authority. [Tool routing](../../delegated-execution/references/tools.md) owns child identities and independent review rounds; PR watch is a separate parent-owned app operation.
 
 1. Follow the host's linking rules as soon as a PR is created, for every stack layer. A T3
    creation tool may link it automatically. A subagent returns the PR identity to the parent

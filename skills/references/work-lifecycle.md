@@ -60,7 +60,7 @@ independently authorized work.
 
 Revocation ends future role actions in scope. Reconcile existing workers, pending delivery and
 ownership before replacement or another consequential action. Confirm T3 identity through
-[T3 routing](../delegated-execution/references/t3-routing.md) when T3 operations matter.
+[tool routing](../delegated-execution/references/tools.md) when T3 operations matter.
 
 ## Human contact and direct steering
 

@@ -19,10 +19,10 @@ The user can choose:
 
 - **Off:** no advisor and no unsolicited offers within the stated scope.
 - **Ask first:** offer before launching. This is the default when no preference is known.
-- **Automatic within scope:** launch for the decision triggers above without repeated approval, subject to granted scope and budgets. Announce the decision being examined.
+- **Automatic within scope:** launch for the decision triggers above without repeated approval, subject to granted scope. Announce the decision being examined.
 - The advisor, the model, and the reasoning level; inherited context or an independent fresh brief; the decision scope; time and cost limits; or a one-shot answer instead of dialogue.
 
-Do not make the user configure every option. Honor supplied choices, and otherwise use the advisor entry in [model policy](references/model-policy.md). Follow its capability checks, launch disclosure, and substitution rules. Ask before using an alternative execution mode. Use one advisor unless the user requests multiple perspectives or a council.
+Do not make the user configure every option. Honor supplied choices, and otherwise use the advisor entry in [model policy](references/model-policy.md). Follow its model selection and availability rules. Ask before using an alternative execution mode. Use one advisor unless the user requests multiple perspectives or a council.
 
 A preference applies only as broadly as the user stated. Do not turn a one-time approval into a standing rule, and ask before persisting a session preference globally. Record applicable preferences in an existing checkpoint when work spans sessions. The user can stop, redirect, or narrow the consultation at any time.
 
