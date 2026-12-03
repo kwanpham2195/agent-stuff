@@ -9,7 +9,7 @@ Run a flow from Google's [Elephant-Goldfish Model](https://github.com/google/ele
 
 ## 1. Load the upstream source
 
-1. Refresh the cache: `bash ~/.agents/skills/librarian/checkout.sh google/elephant-goldfish-model --path-only`. Call the printed path `EGM`, and record `git -C "$EGM" rev-parse --short=10 HEAD` in the work record.
+1. Refresh the cache: `bash ../librarian/checkout.sh google/elephant-goldfish-model --path-only`, with the path resolved from this skill's directory (the `checkout.sh` script in the installed [librarian](../librarian/SKILL.md) skill). Call the printed path `EGM`, and record `git -C "$EGM" rev-parse --short=10 HEAD` in the work record.
 2. Pick the flow from the user's words. If they name none, ask which one.
 
    | User wants | Upstream skill |

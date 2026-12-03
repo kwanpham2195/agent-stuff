@@ -37,9 +37,9 @@ relative links in this file from the real directory of `AGENTS.md` after followi
 Before drafting, reviewing, or materially revising any artifact a person reviews, the user included,
 read and apply [Writing reviewable artifacts](skills/references/writing.md).
 
-When a figure would explain the point faster, use [show-me](skills/show-me/SKILL.md). Use
-`visualize` only when the user invokes it and the host provides it. Follow
-[in-chat figures](skills/show-me/references/in-chat.md#check-then-show) when showing it in chat.
+When a figure would explain the point faster, use [show-me](skills/show-me/SKILL.md). Use the
+host's in-chat HTML renderer, when it has one, and follow
+[in-chat figures](skills/show-me/references/in-chat.md#check-then-show) when showing a figure in chat.
 
 ## Initiative and follow-through
 

@@ -11,7 +11,7 @@ Review a draft against its sources, the previous version and the writing standar
 
 The agent that wrote or briefed the draft does not review it: it reads what it meant, not what it wrote, and trusts its own claims. For a new document or a change beyond about one paragraph, run passes 1–3 in a read-only child with fresh context. Run small edits, such as a typo or one changed sentence, inline.
 
-- **Brief.** Give the child this skill, the draft, the current version, the sources and the maintenance guide. Leave out the conversation that produced the draft. Take the child's model from the model policy's `docs-review` role, or `review` where it is missing. When that model wrote the draft, take the first different model in the policy's fallback order.
+- **Brief.** Give the child this skill, the draft, the current version, the sources and the maintenance guide. Leave out the conversation that produced the draft. Take the child's model from the model policy's `docs-review` role, or `review` where it is missing. When that model wrote the draft, choose a different model under [review pairing](../delegated-execution/references/model-policy.md#review-pairing).
 - **Findings.** The child edits nothing. Each finding names the line, the pass and rule, the quoted text and a suggested fix. When a source is too heavy to hand over, such as a live build, the child marks those claims "not traced".
 - **Answer every finding.** Fix it or reject it with a reason, and list rejected findings in the report. Check claims marked "not traced" yourself.
 - **Second round.** Review again only when the fixes rewrote whole sections.
@@ -56,7 +56,7 @@ Apply the maintenance guide, [reviewable writing and its clarity rules](../refer
 
 ## 4. Format and rendering
 
-- Run the target format's checks. For Confluence, use the `confluence` skill, if installed, and validate storage when editing several pages.
+- Run the target format's checks. When the target is Confluence, use an installed Confluence export or validation workflow, when one exists.
 - Render the result the way readers see it: the Confluence page after publish, the Markdown preview, or the PNG for a diagram. Check headings, tables, lists, code blocks, images and unexpected blank gaps or line breaks.
 
 ## 5. Report
