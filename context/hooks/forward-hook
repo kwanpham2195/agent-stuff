@@ -1,0 +1,11 @@
+# Source this file from a context hook, then pass that hook's path and arguments.
+forward_repo_hook() {
+  shared_hook=$1
+  shift
+  common_dir=$(git rev-parse --git-common-dir) || return
+  hook_dir=$(CDPATH= cd -- "$common_dir" && pwd -P) || return
+  repo_hook=$hook_dir/hooks/${shared_hook##*/}
+  if [ -f "$repo_hook" ] && [ -x "$repo_hook" ] && ! [ "$repo_hook" -ef "$shared_hook" ]; then
+    "$repo_hook" "$@"
+  fi
+}

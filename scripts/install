@@ -79,6 +79,16 @@ refresh_file() (
   trap 'rm -f -- "$temporary"' 0
   install -m "$file_mode" "$source_file" "$temporary"
   if [ -e "$target_file" ] || [ -L "$target_file" ]; then
+    if [ "${4:-false}" = true ]; then
+      backup="$target_file.bak"
+      number=1
+      while [ -e "$backup" ] || [ -L "$backup" ]; do
+        backup="$target_file.$number.bak"
+        number=$((number + 1))
+      done
+      cp -pP -- "$target_file" "$backup"
+      printf 'Backed up %s to %s\n' "$target_file" "$backup"
+    fi
     mv -f -- "$temporary" "$target_file"
     printf 'Replaced %s\n' "$target_file"
   else
@@ -89,6 +99,7 @@ refresh_file() (
 refresh_tree() (
   src=$1
   dst=$2
+  back_up=${3:-false}
   if [ -L "$dst" ]; then
     printf 'Cannot update a managed directory through a symlink: %s\n' "$dst" >&2
     exit 1
@@ -98,13 +109,13 @@ refresh_tree() (
     [ -e "$entry" ] || continue
     target="$dst/${entry##*/}"
     if [ -d "$entry" ]; then
-      refresh_tree "$entry" "$target"
+      refresh_tree "$entry" "$target" "$back_up"
     else
       mode=644
       if [ -x "$entry" ]; then
         mode=755
       fi
-      refresh_file "$entry" "$target" "$mode"
+      refresh_file "$entry" "$target" "$mode" "$back_up"
     fi
   done
 )
@@ -167,7 +178,7 @@ fi
 if [ "$update" = true ]; then
   refresh_tree "$repo_dir/skills" "$agent_home/skills"
   refresh_tree "$repo_dir/context/templates" "$context_templates"
-  refresh_tree "$repo_dir/context/hooks" "$context_hooks"
+  refresh_tree "$repo_dir/context/hooks" "$context_hooks" true
   install -d "$agent_home/scripts"
   for name in $shipped_scripts; do
     refresh_file "$repo_dir/scripts/$name" "$agent_home/scripts/$name" 755
