@@ -1,6 +1,6 @@
 # TypeScript async work and workflows
 
-Apply [shared work ownership and workflow safety](../../coding-standards/references/workflows-transactions-and-idempotency.md). Effect code uses native scopes/concurrency and [scheduling/retry](effect-scheduling-and-retry.md), not Promise orchestration mixed into core workflows.
+Apply [shared work ownership and workflow safety](../../coding-standards/references/workflows-transactions-and-idempotency.md). Effect code uses native scopes, concurrency and schedules, not Promise orchestration mixed into core workflows.
 
 Plain TypeScript cancellable interfaces accept a final options object with `signal?: AbortSignal`. Propagate it through fetch, retry, sleep, and adapters. Do not replace it with hidden AbortController lifetimes. For uncancellable dependencies check before/after and document the limitation.
 
@@ -17,7 +17,7 @@ await mapConcurrentBounded(users, { concurrency: emailProviderConcurrency }, sen
 // Avoid: users.map(sendEmail); void sendEmail(user); // unowned promises
 ```
 
-Detached work uses a runtime/project owner such as `ctx.waitUntil` or `runDetached`, with rejection handling and observability. Cloudflare/Alchemy durable workflows and two-phase runtime composition follow [Effect Alchemy](effect-alchemy.md).
+Detached work uses a runtime/project owner such as `ctx.waitUntil` or `runDetached`, with rejection handling and observability.
 
 ## When the outcome is unknown
 

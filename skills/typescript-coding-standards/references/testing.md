@@ -14,7 +14,7 @@ expect(emailAdapter.sentEmails).toContainEqual({ to: email, template: "reset" })
 
 Write property tests with `fast-check`; in Effect code, prefer Effect's FastCheck support and arbitraries derived from schemas. Keep `.test.ts` and `.test.tsx` files, and domain `.arbitrary.ts` files, beside the code unless the repository lays things out differently. Arbitraries for valid data should build values with the production parsers. Corrupt boundary fixtures are written separately, as the shared rules describe.
 
-In Vite+ projects use `vp test` and ordinary APIs from `vite-plus/test` unless Effect-specific testing applies. In non-Effect Vitest property tests use established Fast-Check integration such as `@fast-check/vitest`. Effect tests follow [Effect testing](effect-testing.md).
+In Vite+ projects use `vp test` and ordinary APIs from `vite-plus/test` unless Effect-specific testing applies. In non-Effect Vitest property tests use established Fast-Check integration such as `@fast-check/vitest`.
 
 For Drizzle persistence not depending on Cloudflare semantics, use in-memory `better-sqlite3`, real migrations, and the production service-facing adapter. Cloudflare D1, Durable Objects, Agents, bindings, workerd serialization, Workers APIs, alarms, WebSockets, or runtime-specific behavior require `@cloudflare/vitest-pool-workers` and relevant local bindings/runtime. Node-only evidence does not prove workerd behavior. These are scoped implementation choices, not permission to add dependencies outside the task.
 

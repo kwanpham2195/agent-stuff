@@ -26,7 +26,6 @@ The user types `ayo` with a situation, such as "ayo, agent seems lost" or "ayo, 
 | A throwaway check of logic or appearance | [prototype](../prototype/SKILL.md) | An answer from a disposable experiment |
 | A diagram or contract would settle a review question | [show-me](../show-me/SKILL.md) | The flow, structure or input and output shown |
 | Repeated improvement of one measured outcome | [optimize-metric](../optimize-metric/SKILL.md) | Measured, reviewed iterations |
-| A GitHub issue to implement | [take](../take/SKILL.md) | The issue implemented, verified and opened as a PR |
 | A request or handoff to file | [issue](../issue/SKILL.md) | A local or tracker issue |
 | PR fixes, CI or review follow-up | [pr](../pr/SKILL.md) and its [maintenance reference](../pr/references/maintenance.md) | Bounded fixes; [landing](../pr/references/landing.md) only on an explicit request |
 | A backlog or stale checkpoints | [triage-work](../triage-work/SKILL.md) | One decision at a time with verified owner updates |

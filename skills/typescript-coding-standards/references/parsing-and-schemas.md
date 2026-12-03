@@ -14,7 +14,7 @@ Do not export generic `isRecord`, `isObject`, or `isArray` guards in place of co
 
 ## Provenance
 
-Use a typed decoder only for input that is already assignable to its encoded type. Do not widen or cast just to qualify. For decoder selection in Effect, see [decoder selection and public parsers](effect-schema-and-data.md#pick-the-decoder-by-the-input-you-hold).
+Use a typed decoder only for input that is already assignable to its encoded type. Do not widen or cast just to qualify. In Effect, pick the decoder by the input you hold.
 
 ```ts
 const raw: unknown = JSON.parse(text);

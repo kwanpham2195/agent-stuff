@@ -4,7 +4,7 @@ Follow the [shared rules on failures and defects](../../coding-standards/referen
 
 ## Defining errors
 
-Extend `Error`, extend `better-result`'s `TaggedError`, or use the [schema-based error class](effect-schema-and-data.md#errors) from Effect. Give each class a stable `as const` tag, safe structured fields, a helpful fixed message, and an optional `cause: unknown`.
+Extend `Error`, extend `better-result`'s `TaggedError`, or use your Effect version's schema-based error class. Give each class a stable `as const` tag, safe structured fields, a helpful fixed message, and an optional `cause: unknown`.
 
 ```ts
 export class PaymentGatewayDown extends Error {
