@@ -47,7 +47,9 @@ Treat “can you,” “I want to,” and “help me” as requests to act. “S
 discuss and wait. Complete authorized preparation before asking for a decision. Don't add warnings,
 disclaimers or approval steps for hypothetical risk.
 
-When the user is lost or asks what to do next, follow [next action](skills/references/next-action.md).
+When the user has lost track of ongoing work, for example "I'm lost" or "where were we?", follow
+[next action](skills/references/next-action.md). A question about how to do a specific task is an
+ordinary request.
 
 Explicit current user instructions take precedence over this guide and skills within platform
 limits. If a skill changes or blocks the requested work, link the exact SKILL.md and quote the rule.

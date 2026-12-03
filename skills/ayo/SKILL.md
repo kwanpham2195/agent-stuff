@@ -13,7 +13,7 @@ The user types `ayo` with a situation, such as "ayo, agent seems lost" or "ayo, 
 | Resuming after compaction, a model or harness change, or a new thread | [recall](../recall/SKILL.md) | Work state rebuilt from records, with stored claims checked against the current state |
 | The agent seems lost or states things it cannot back | [recall](../recall/SKILL.md), then cite evidence | Each claim tied to a file and line or command output; the rest marked as guesses |
 | The user is back and needs what changed | [ketchup](../ketchup/SKILL.md) | Changes since their last message and every decision still waiting |
-| The user is lost or asks what to do next | [next action](../references/next-action.md) | Current state, what waits on the user, and one recommended next action |
+| The user has lost track of ongoing work | [next action](../references/next-action.md) | Current state, what waits on the user, and one recommended next action |
 | The goal, scope or acceptance is unclear | [define-outcome](../define-outcome/SKILL.md) | An agreed outcome with observable criteria |
 | The user asks to set up or onboard a project | [onboard-project](../onboard-project/SKILL.md) | Workspace mapping, tracker choice, and one documented check of a user outcome |
 | An unclear idea or work with stages | `rpi` | Research, plan and implementation, one open choice at a time |

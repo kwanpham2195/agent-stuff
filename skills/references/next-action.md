@@ -1,13 +1,15 @@
 # Next action
 
-Read this reference when the user says they lost track or asks what to do next, such as "I'm lost",
-"what next?", or "where were we?". Wait for the user's cue before running this route. Do not
+Read this reference when the user has lost track of ongoing work and asks where things stand or what
+to do next, such as "I'm lost", "what next?", or "where were we?". A question about how to do a
+specific task is an ordinary request. Wait for the user's cue before running this route. Do not
 interrupt ordinary turns with unsolicited catch-up summaries.
 
 ## Stay read-only
 
 Keep the turn read-only. Do not edit code, launch jobs, write checkpoints, update work records, or
-message other threads.
+message other threads. This rule applies to this route only. Skills that link the reply format keep
+their own write rules.
 
 ## Scope
 

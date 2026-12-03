@@ -35,7 +35,7 @@ The parent checks the cited consequential evidence and retains responsibility fo
 
 ## Discuss one task at a time
 
-Use short, plain sentences. Explain what the task did before asking whether it is done. Give a recommendation when the evidence supports one. Keep detailed audit language in the report rather than repeating it in every turn. When the user asks where to start or what to do next across the backlog, pick the single highest-priority or most-ready item first with one sentence explaining why, following [next action](../references/next-action.md).
+Use short, plain sentences. Explain what the task did before asking whether it is done. Give a recommendation when the evidence supports one. Keep detailed audit language in the report rather than repeating it in every turn. When the user asks where to start or what to do next across the backlog, pick the single highest-priority or most-ready item first with one sentence explaining why, using the [next action reply format](../references/next-action.md#reply-format).
 
 Example:
 

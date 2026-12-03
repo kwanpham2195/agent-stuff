@@ -198,9 +198,8 @@ materially revising human-facing artifacts.
    that the intended problem was solved. Report each evaluated criterion as passed, failed, blocked
    or awaiting human review, with evidence. Finish only when all required evidence and acceptance
    are present. Otherwise correct the work or report partial completion. Keep the agreed contract
-   when implementation falls short. After a pull request lands, follow
-   [post-land handoff](lifecycle-phases.md#post-land-handoff) for release boundaries, closure, and
-   reusable lessons.
+   when implementation falls short. After a pull request lands, report the open steps under
+   [post-land handoff](lifecycle-phases.md#post-land-handoff).
 
 Close research when its scope and acceptance are met. Missing evidence can answer a bounded research
 question. Otherwise report the blocker. Close planning or discussion when requested decisions are

@@ -98,6 +98,9 @@ if [ -n "$collisions" ]; then
   exit 1
 fi
 
+# Create the context root on every run, including --link-only, before copying managed files.
+install -d "$agent_home/context/workspaces"
+
 if [ "$link_only" = false ]; then
   install -d "$agent_home/skills" "$agent_home/scripts" "$context_templates"
   cp "$repo_dir/AGENTS.md" "$agent_home/AGENTS.md"
@@ -110,8 +113,7 @@ if [ "$link_only" = false ]; then
   cp "$repo_dir"/context/templates/* "$context_templates/"
 fi
 
-# Create the context root on every run, including --link-only, but never replace existing files.
-install -d "$agent_home/context/workspaces"
+# Never replace an existing index.
 if [ ! -e "$agent_home/context/index.md" ] && [ ! -L "$agent_home/context/index.md" ]; then
   cp "$repo_dir/context/templates/index.md" "$agent_home/context/index.md"
   printf 'Created %s\n' "$agent_home/context/index.md"

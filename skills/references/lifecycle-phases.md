@@ -21,8 +21,8 @@ map links those owners in order and records the boundaries that no skill owns.
 
 ## Post-land handoff
 
-Follow these steps after [PR landing](../pr/references/landing.md) confirms that changes reached the
-base branch:
+Report these steps after [PR landing](../pr/references/landing.md) confirms that changes reached the
+base branch. Do not start a step that needs a separate request:
 
 1. **Changelog check.** The changelog entry belongs in the pull request before it lands. After
    landing, report whether the landed change included the entry. If the entry is missing, report the
@@ -30,18 +30,19 @@ base branch:
 2. **Deployment and live checks.** Merging does not authorize deployment, database migrations,
    feature-flag changes, or rollback. Read the target repository's release or operations runbook and
    wait for explicit user authorization before running any release or production command.
-3. **Production observation and rollback.** When an outcome includes live release criteria, verify
+3. **Production observation and rollback.** When an outcome includes live release criteria, report
    the healthy state, monitoring window, failure threshold, and rollback trigger recorded under
-   [define-outcome](../define-outcome/SKILL.md#evidence-defaults-by-kind-of-work). If live checks
-   fail, follow the repository's rollback runbook only with explicit authorization, then capture the
-   failure under [issue](../issue/SKILL.md) and [diagnostics](../ayo/references/diagnostics.md).
-4. **Work item closure.** Mark `work/<id>/index.md` as `done` (with date, evidence link, and
-   approver) only when every agreed criterion is satisfied. If acceptance requires a live check after
-   deployment, keep the work item `open` until that check finishes.
-5. **Lessons and follow-up.** Apply
-   [preserve reusable project knowledge](work-lifecycle.md#preserve-reusable-project-knowledge) at
-   closure. Offer [retro](../retro/SKILL.md) or [correct](../correct/SKILL.md) only when observed
-   friction or a repeated repository mistake warrants it.
+   [define-outcome](../define-outcome/SKILL.md#evidence-defaults-by-kind-of-work) that remain open.
+   If live checks fail after deployment, follow the repository's rollback runbook only with explicit
+   authorization, then capture the failure under [issue](../issue/SKILL.md) and
+   [diagnostics](../ayo/references/diagnostics.md).
+4. **Work item closure.** Report whether every agreed criterion is met and whether the work item can
+   close. Close it only when the user or the owning workflow asks. If acceptance needs a live check
+   after deployment, report that the item stays `open` until that check finishes.
+5. **Lessons and follow-up.** Report any lesson worth keeping under
+   [preserve reusable project knowledge](work-lifecycle.md#preserve-reusable-project-knowledge).
+   Offer [retro](../retro/SKILL.md) or [correct](../correct/SKILL.md) only when observed friction or
+   a repeated repository mistake warrants it.
 
 ## Open boundaries
 

@@ -32,5 +32,5 @@ owning repository. Follow the `workspace-verification` reference when running th
 
 ## Run order
 
-Run the [workspace verification procedure](../../skills/references/workspace-verification.md#procedure).
-List here only the launch order when it differs from the table above.
+Run the procedure in the `workspace-verification` reference (Procedure section) in the installed skills
+references directory. List here only the launch order when it differs from the table above.
