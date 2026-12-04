@@ -94,7 +94,7 @@ const r = await fetch("http://127.0.0.1:18931/<file>", { targetAddressSpace: "lo
 fd.append("file", new Blob([await r.arrayBuffer()], { type: "<mime>" }), "<file>");
 ```
 
-Copy only the files to upload into a fresh directory first; the server exposes everything in it. Stop the server as soon as the upload finishes.
+Copy only the files to upload into a fresh directory first; the server exposes every file in it except dotfiles. Stop the server as soon as the upload finishes.
 
 ## 5. Verify, then report
 
