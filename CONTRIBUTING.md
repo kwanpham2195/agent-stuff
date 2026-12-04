@@ -15,8 +15,9 @@
 
 Use the same Python environment as `scripts/check` and have the selected harness CLIs on your PATH.
 Run `scripts/eval` to check both Claude Code and Codex twice per probe. For a single check, run
-`scripts/eval --harness claude --probe user-profile --runs 1`. The runner prints a results table and
-the location of the raw answers and error logs. Any failed run gives the command a nonzero exit status.
+`scripts/eval --harness claude --probe user-profile --runs 1`. Use `--model HARNESS=MODEL` to override
+a selected harness's model. The runner prints each model in the results table and gives the location
+of the raw answers and error logs. Any failed run gives the command a nonzero exit status.
 
 The runner installs the checkout and a fictional user profile into a temporary home.
 Authentication uses the harness, such as an API key already in the environment. If a saved login
