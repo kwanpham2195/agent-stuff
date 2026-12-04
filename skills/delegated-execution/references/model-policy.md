@@ -6,7 +6,7 @@ Use the user’s explicit model choices first. Read the global
 - For helpers and specialist reviews or advice, use the role in `t3.roles` or
   `direct.<harness>.roles`.
 - For general top-level T3 tasks, select from `t3.difficulties`. A workspace `task-research` or
-  `task-implementation` entry overrides it; the global `t3.roles` entries of those names do not.
+  `task-implementation` entry takes precedence.
 - A registered workspace can keep a sibling `model-policy.yaml` beside its index. Each listed role
   replaces its full global entry. Use global defaults for omitted roles.
 
