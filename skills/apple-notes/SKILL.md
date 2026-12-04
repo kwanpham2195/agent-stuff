@@ -20,7 +20,7 @@ Use `memo` to manage Apple Notes directly from the terminal. Notes sync across A
 ## Prerequisites
 
 - macOS with Notes.app and `memo`.
-- If the user requests installation, use `config-manager` if installed. The upstream command is `brew tap antoniorodr/memo && brew install antoniorodr/memo/memo`.
+- To install, run: `brew tap antoniorodr/memo && brew install antoniorodr/memo/memo`.
 - Grant Automation access to Notes.app when prompted (System Settings → Privacy → Automation).
 - Check `memo notes --help` before use; installed versions may differ.
 
