@@ -60,8 +60,8 @@ Reach one agreed first user outcome and one runnable check before writing produc
 Establish an observed baseline of what already builds, runs, and passes before changing behavior.
 
 1. **Map the entry points read-only.** Read `README.md`, `AGENTS.md` (or `CLAUDE.md`),
-   `CONTRIBUTING.md`, build or package manifests, CI configuration, and any project-local
-   `.agents/skills/verify-*/`. Identify three facts:
+   `CONTRIBUTING.md`, build or package manifests, CI configuration, and any `verify-*` skill in
+   the active harness's project-local skill directory. Identify three facts:
    - How a user reaches the app (UI, CLI, API, or library).
    - Which documented command builds or checks the repository locally.
    - What external services, environment variables, credentials, or seed data the app needs.

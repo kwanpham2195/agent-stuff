@@ -9,7 +9,7 @@ Personal agent instructions, reusable skills, and a local context management fra
 - `context/templates/` contains empty templates for private and shared workspace records.
 - `templates/USER.md` is a blank profile the installer copies to `~/.agents/USER.md` when that file is missing.
 - `scripts/check-context-privacy.py` and `context/hooks/` check shared workspace records for private data.
-- `scripts/validate-skills.py` checks metadata and selected file references in `SKILL.md` files. Check link anchors and separately installed skills on their own.
+- `scripts/validate-skills.py` checks metadata and selected file references in `SKILL.md` files. Use separate checks for link anchors and external skills.
 - `model-policy.yaml` lists the default models and options agents read when selecting a model.
 
 ## Day-to-day usage
@@ -70,7 +70,7 @@ You:   Use option A, preserve the public API, then implement and verify.
 Agent: Makes the agreed change and reports the checks and limitations.
 ```
 
-Agents delegate eligible work and commit completed, verified changes locally by default. State any limits in your request. Pushes need separate authorization. A proposal ends at review until you approve implementation.
+Agents delegate eligible work and commit completed, verified changes locally by default. State any limits in your request. Pushes need separate authorization. Agents wait for explicit approval to implement a proposal, even when you ask a follow-up question.
 
 For work that must survive another session:
 
@@ -87,6 +87,8 @@ To change how an agent replies mid-session, ask in plain language using the same
 ### When to name a skill
 
 Name a skill when you want its specific method or deliverable, for example: "Use show-me to explain this flow" or "Use code-review to review this branch". Some skills require an explicit request or agreement. Use your agent's skill invocation mechanism when needed; command syntax and available tools depend on the agent. Naming one skill does not require listing every supporting skill it uses.
+
+Use the [working vocabulary](skills/references/glossary.md) to specify scope, approval, or when to stop.
 
 ## Skills
 
@@ -144,8 +146,11 @@ Run `./scripts/install --update` to refresh skills, context templates, hooks and
 The installer lists type conflicts before updating, creates a missing context index and workspaces
 directory, and preserves your profile, model policy and workspace data.
 `--update` keeps your existing `AGENTS.md`. Compare it with the [repository guide](AGENTS.md) and
-merge the agent-home resolution, private instructions, and startup changes while keeping your
-customizations.
+merge the push and consent rules, agent-home resolution, private instructions, and startup changes.
+Keep your customizations.
+
+`--update` leaves files it no longer ships. From an earlier installation of this bundle, remove
+`mcp/`, `pptx/`, `video/`, and `extension.ts` from the installed `visual-explainer` skill directory.
 
 ### 2. Verify skill discovery
 
@@ -195,10 +200,14 @@ Skills provide instructions; the tools they drive must be installed separately.
 - `orbstack` needs macOS with [OrbStack](https://orbstack.dev).
 - `mermaid-png` needs Node.js, npm, and network access on first use. PNG output also needs
   `rsvg-convert` from librsvg. See [installation help](skills/mermaid-png/SKILL.md#when-it-fails).
+- Web development servers use Portless under the [tool defaults](AGENTS.md#tools-and-delegation).
+- `visual-explainer` needs Node.js to render HTML. Its browser check also needs `playwright-core`
+  and Chrome or Playwright's Chromium.
 - The CLI route for `pr` needs [GitHub CLI](https://cli.github.com/). For stacked PRs, run
   `gh extension install github/gh-stack`.
-- MP4 export uses the [upstream renderer](skills/visual-explainer/references/video.md#check-then-render).
-  Install ffmpeg, Playwright (`playwright-core`), and Chrome or Playwright's Chromium.
+- MP4 export needs ffmpeg and Chrome or Playwright's Chromium. The
+  [upstream renderer command](skills/visual-explainer/references/video.md#check-then-render)
+  includes Playwright (`playwright-core`).
 
 ## Context model
 
@@ -254,7 +263,7 @@ Install the skills your workflow requires.
 - `agent-browser` and `agent-desktop` for browser and native desktop work, respectively, under the
   global tool defaults. Use `terminal-control` when the user or workflow selects it.
 
-The other commands support optional workflows. Review each skill before installing it.
+The remaining skills in the block below support optional workflows. Review each skill before installing it.
 
 ```bash
 # Staged work, visual PRs, and global memory

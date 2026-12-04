@@ -6,7 +6,7 @@ disable-model-invocation: true
 
 # Create a verification skill
 
-Write a project-local skill an agent can follow to launch the app, exercise a user-facing feature, and capture proof.
+Write a project-local skill an agent can follow to launch the app, exercise a user-facing feature, and capture proof. Assume the agent has never seen the app.
 
 ## 1. Interview the repo, not the user
 
@@ -31,11 +31,11 @@ Set `name: verify-<app>` and a `description` naming the app, surface, and trigge
 | Codex | `.agents/skills/` | `$verify-<app>` |
 | Pi | `.agents/skills/` | `/skill:verify-<app>` |
 
-Fill in these sections with commands and evidence from the repository:
+Fill in these sections with real commands and evidence. Leave no placeholders.
 
 - **Launch:** the exact command that starts the app for verification, and how to tell it's ready (a log line, a prompt). Ready means usable from an empty data directory, including migrations and seed data; a process or port that answers is not enough. If the real app cannot safely start empty, say so. Include teardown. For a short-lived CLI or TUI there is no server to keep alive: launch means build the binary (or install deps) once, then start each drive in its own isolated terminal session or PTY.
 - **Doctor:** one read-only check that answers "is this instance worth driving?" — process up, right version/build, port owned by us, auth valid. An agent runs this first whenever anything looks off.
-- **Drive:** the harness recipe with real selectors/commands from this repo, not examples. Prefer stable handles (ARIA labels, data attributes, prompt strings, route paths) over coordinates and tab order. For browser work, use a named `AGENT_BROWSER_SESSION` and `agent-browser`; for interactive terminals, use a named terminal session; use `bash` for one-shot commands.
+- **Drive:** the harness recipe with real selectors/commands from this repo, not examples. Prefer stable handles (ARIA labels, data attributes, prompt strings, route paths) over coordinates and tab order. For browser work, use a named `AGENT_BROWSER_SESSION` and `agent-browser`; for interactive terminals, use a named terminal session; use `bash` for one-shot commands and plain HTTP for service endpoints.
 - **Evidence:** what to capture for a proof and where it goes. State the proof standards: exercise the real user path, not internal setters or test-only endpoints; capture the action and the resulting state, not just the final screen; verify side effects (files written, rows inserted, messages sent) alongside what's visible; mocks only where a production boundary already isolates the external system. When the safe path is a dry-run or test mode, verify what it actually skips by observing (files, network, git refs) rather than trusting its name: some dry-runs still touch the network or open a browser.
 - **Stand-ins and missing data:** when a fake, emulator or mock stands in for a real dependency, list the setup it performs that the real dependency will not; those steps stay unverified. When a feature's seed data is missing, report that feature as failed and record what is missing. Never weaken a drive to make it pass.
 - **Cleanup:** how to tear down instances the run created. Never kill by process name; close only the terminal or browser sessions this run owns, and stop only processes this run started. Cleanup removes instances and scratch state, never the evidence: proof artifacts survive the teardown, in a location the skill names.

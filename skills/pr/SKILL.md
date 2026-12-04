@@ -54,7 +54,7 @@ Split stacked work into small slices in dependency order. Leave existing stack b
    - Would a reviewer flag an odd abstraction, speculative generality, or code that is not needed? If so, pick the smaller and more direct version.
    - Do the comments the diff adds read well? Sweep them using the comment sweep section of `references/writing.md`. On a long-lived branch, an update picks up most of the comments added since the PR opened.
    - Repair what plainly deserves it, so a human starts from a diff that is already strong. A finding that hinges on a product or design choice goes to the user, not to a guess.
-   - Commit in-scope fixes from this pass. Apply the publication rule in step 3 before pushing.
+   - Commit in-scope fixes from this pass. Push only as step 3 allows.
 5. If there is no PR yet, create one through the active PR tool. In a T3 thread, follow [T3 registration](references/maintenance.md#t3-registration-and-monitoring). That includes every layer of a stack. A delegated creator returns the PR identity at once so its parent can register it before any further PR work. The delegate does not monitor. If the result of a create or link call is uncertain, check the actual state before you retry, so you do not open a duplicate.
 6. If a PR already exists, read its title, labels and number through the active route. Read its body or changed files when needed.
 7. Edit the title or body through the active route whenever the PR no longer matches the current diff or the PR writing standards.

@@ -4,8 +4,8 @@ Use for bugs, crashes, slow paths, leaks and traces. Follow the [entrypoint](../
 
 Follow [work lifecycle](../../references/work-lifecycle.md#plan-act-verify-accept) for diagnostic evidence and verification.
 Reproduce the original scenario and verify the fix on the same surface and profile. Follow the
-[tool defaults](../../../AGENTS.md#tools-and-delegation). Use `rex` for terminal work by default and
-`terminal-control` when the user or workflow selects it.
+[tool defaults](../../../AGENTS.md#tools-and-delegation). Use `terminal-control` when the user or
+workflow selects it.
 
 If a fault crosses repositories in the workspace, reproduce and verify through the combined
 [workspace procedure](../../references/workspace-verification.md). Distinguish observations from
