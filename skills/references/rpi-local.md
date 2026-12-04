@@ -1,7 +1,7 @@
 # RPI local rules
 
 Read before the first step of `rpi` or `visual-pr`. Install HumanLayer's skills unedited with
-`npx skills` at the revision in the installation manifest, such as `external-skills.json`, if configured. Follow the
+`npx skills` at their pinned revision, if one is recorded. Follow the
 upstream instructions except for the rules below.
 
 Give each delegated stage an outcome and acceptance evidence.
