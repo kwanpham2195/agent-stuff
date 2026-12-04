@@ -1,9 +1,13 @@
 ---
 name: agents-md
-description: Create, update or audit a repository AGENTS.md, at the root or in a subfolder. Use when writing agent instructions for a codebase, or when repository rules sit in a workspace index.
+description: Create, update or audit a repository AGENTS.md, at the root or in a subfolder. Use when asked to write agent instructions for a codebase, or to move repository rules out of a workspace index.
 ---
 
 # AGENTS.md
+
+Adapted from the [agents-md skill](https://github.com/agent-substrate/substrate/blob/main/.agents/skills/agents-md/SKILL.md)
+in agent-substrate/substrate under the Apache License 2.0 (see `LICENSE`). This file was changed for
+this repository.
 
 A repository `AGENTS.md` tells any agent or contributor how to work on that code. It is committed
 with the code, so it must read correctly to someone who has only the repository. Apply the general
@@ -21,16 +25,19 @@ code. [Context routing](../references/context-routing.md) owns the rules for the
 | Does it depend on one machine, a user's approvals or current work? | Workspace index or `decisions.md` |
 | Is it a finding or task state from one session?                    | The work record                   |
 
-When you find a repository rule in a workspace index, move it to the repository's `AGENTS.md`. Leave
-identity, routing, approvals and links in the index. Apply the
+When you find a repository rule in a workspace index, report it. Move it only when the user
+authorizes changes to both the index and the repository, as
+[context routing](../references/context-routing.md) requires for migrations. Then move the rule to
+the repository's `AGENTS.md` and leave identity, routing, approvals and links in the index. Apply the
 [local path rule](../../AGENTS.md#code-quality) to everything you move.
 
 ## Before you write
 
 1. Read the existing `AGENTS.md` or `CLAUDE.md` files at the root and in subfolders. Read
    `README.md`, `CONTRIBUTING.md`, the build manifests and the CI configuration.
-2. Run each build, test and lint command you plan to list. List only commands you ran or saw pass in
-   CI. Say which ones you could not run.
+2. List only build, test and lint commands with a passing result: an authorized local run or a CI run
+   that covers them. Ask before a run installs dependencies, starts shared services or has external
+   side effects. Report the commands you could not verify.
 3. If the repository needs a separate `CLAUDE.md` for Claude Code, start it with `@AGENTS.md` so the
    shared rules still load. Check the installed harness's discovery behavior before you change entry
    files.
@@ -41,8 +48,9 @@ Include only the sections that change what an agent does:
 
 - Rules for contributors: commits, PRs, review and writing style.
 - A project overview of two or three sentences.
-- The top-level folder layout and where new code goes.
-- Build, test and lint commands.
+- The top-level folder layout, where new code goes and how to find the code that owns existing
+  behavior.
+- Build, test and lint commands, and the checks a change must pass.
 - Code style rules that tools do not enforce.
 - Testing rules.
 - Security rules and the invariants a change must keep.
@@ -64,8 +72,8 @@ have helped you is missing, add it under `docs/` and link it. Update it when it 
   goes. Don't list individual files, option values, plugin inventories or load order. Point to a
   discovery step instead, such as an `rg` search or a command.
 - Write workflows as numbered steps.
-- When the code has several ways to do something, use a decision table. Mark cells with "Yes", not
-  symbols.
+- When the code has several ways to do something, use a decision table. Use "Yes" when a cell marks
+  which option applies, not a symbol.
 - Quote a snippet of up to 10 lines only when it shows a pattern to copy. Cite its file path.
 - Add only a few domain rules, such as "Use the money type for every amount".
 - Pair each "don't" with what to do instead.
@@ -88,10 +96,11 @@ moves. Write "Keymaps: search `vim.keymap.set` under `lua/`" instead.
 2. Check that every link resolves and every listed command was verified.
 3. Trace one normal task, such as adding a test, using only the repository. The reader must be able
    to act without your context.
-4. List every removed or changed rule in the PR description, as
-   [Write rules for agents](../references/agent-instructions.md) requires.
-5. Have [docs-review](../docs-review/SKILL.md) check the file against this skill, on a model
-   different from the author.
+4. List every removed or changed rule in the PR description, or in the handback when there is no
+   PR, as [Write rules for agents](../references/agent-instructions.md) requires.
+5. Before you commit, deliver or publish the file, pass the
+   [artifact review](../references/work-lifecycle.md#artifact-review) gate. Use
+   [docs-review](../docs-review/SKILL.md) with this skill as the standard.
 
 Good examples to read: the
 [agent-substrate/substrate AGENTS.md](https://github.com/agent-substrate/substrate/blob/main/AGENTS.md)
