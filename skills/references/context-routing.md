@@ -40,8 +40,9 @@ workspaces without a root registration, use the legacy workspace index.
 If `shared: true`, follow [shared workspace sync](work-lifecycle.md#shared-workspace-sync).
 Keep team policy in the shared index and personal grants in the private root index. Read those
 grants before pushing context, creating issues, accessing memory or running workspace verification.
-Ask if a grant is missing or the action exceeds it. Flag changes to `## People` for your user before relying on them. Where supported,
-protect the workspace index so only owners can change People.
+Ask if a grant is missing or the action exceeds it. Flag changes to `## People` for your user
+before relying on them. Where supported, protect the workspace index so only owners can change
+People.
 
 Read other notes only after resolving the owning workspace. Use the request and action skill to
 set the depth of the work. Look up small factual gaps directly.
@@ -95,10 +96,10 @@ Registration grants no additional write or sync permission.
 
 ## Workspace issue tracker setup
 
-During registration, ask where issues should live. The user may defer. Record the approved
-destination, repository routing, creation policy and approver under `Issue tracking` in the
-workspace index. For shared workspaces, follow [context and artifact routing](#context-and-artifact-routing)
-for team policy and personal grants.
+During registration, ask where issues should live. The user may defer. For an unshared workspace,
+record the approved destination, repository routing, creation policy and approver under
+`Issue tracking` in the workspace index. For a shared workspace, record team tracker policy there
+and the user's destination and creation policy in the private root index.
 
 Before creating an issue, resolve the workspace or repository scope. Use the requested destination
 or approved default. If the default is missing or deferred, follow the setup above. In shared
@@ -149,7 +150,7 @@ against a known identity before relying on the decision.
 Entries without `Status` count as accepted only if they predate sharing or belong to an unshared
 workspace. In unshared workspaces, name the approver or use “delegated by the user” when applicable.
 
-Describe changes in commit messages. Append entries in order and preserve earlier text.
+Append entries in order and preserve earlier text.
 Use the latest applicable accepted decision. Treat any entry named under `Replaces` as history.
 In an unshared workspace, once the log exceeds about 150 entries, move replaced entries to
 `decisions-archive.md`.

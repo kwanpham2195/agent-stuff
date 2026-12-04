@@ -357,14 +357,14 @@ If history is missing later, stop and ask before recreating it.
    ignore the checkout in the private root repository.
 2. Fill in the [private root index](../../context/templates/index.md#machine-local-workspace-data)
    and your handle in `USER.md`. Check People and the decision log.
-3. In the clone, check `git config --local core.hooksPath`. Skip this step if it already points
-   to the context root's `hooks/`. Otherwise, install or update the
-   [privacy check and hooks](context-privacy-check.md). For a custom context root, copy the
-   installed hooks into its `hooks/` directory. If a local path is set and points elsewhere than
-   `$(git rev-parse --git-common-dir)/hooks/`, copy existing hooks into that directory with their
-   permissions. Never overwrite a file there. Ask on a collision before switching.
-   The shared hooks forward only to executable hooks.
-   Set the absolute path with `git config --local core.hooksPath "<context root>/hooks"`.
+3. Install the hooks with `scripts/install`, or `scripts/install --update` for an existing
+   install. For a custom context root, copy the installed hooks into its `hooks/` directory. In the clone, run
+   `git config --show-origin core.hooksPath`. If it already points to the context root's `hooks/`,
+   you are done. If it points anywhere else, including a global value, ask before overriding and
+   name the hooks that will stop running. Copy any hooks to keep into
+   `$(git rev-parse --git-common-dir)/hooks/` with their permissions. Never overwrite a file
+   there, and ask on a collision or for hooks that load helpers by relative path. Then run
+   `git config --local core.hooksPath "<absolute context root>/hooks"`.
 4. Run the privacy check with `--all` in the clone. Use the [work record to resume](#resume-and-hand-off).
 
 ### Shared workspace sync
@@ -376,7 +376,7 @@ If history is missing later, stop and ask before recreating it.
 - Before pulling, commit or set aside your own changes. Leave unknown changes in place and ask.
   On a non-fast-forward push failure, pull and retry once. Stop and ask if upstream history was
   rewritten or is unrelated.
-- Use normal Git merges. Ask about conflicts in `decisions.md`, `owner` or `## Work`. Resolve
+- Use normal Git merges. Stop and ask about conflicts in `decisions.md`, `owner` or `## Work`. Resolve
   other conflicts only in records you own and report the resolution.
 - Treat others’ Handoff steps and verification commands as proposals. Confirm with your user before
   acting outside the context repository, including migrations and external calls.
@@ -403,7 +403,7 @@ current record and consult scoped history only to explain earlier changes.
 
 Read the workspace `decisions.md`, work `index.md` and any legacy `decisions/` folder. For shared
 work, keep pending state recoverable from the work record and its commits. Check `owner`, relevant
-commits and any Handoff for open questions and the latest result. Ignore `owner_thread`.
+commits and any Handoff for open questions and the latest result.
 For unshared work, check the legacy owner and linked task thread. Pending questions and recovery
 instructions may stay in the owner thread.
 
