@@ -1,5 +1,7 @@
 # Write rules for agents
 
+Use the [working vocabulary](glossary.md) for terms that set scope, authority, and completion.
+
 - Keep rules that change a decision, action or check. Cut setup narration, filler and explanations
   that repeat the rule. State the trigger and action. Keep inputs,
   exceptions, permission boundaries and completion evidence when the reader needs them to act.
