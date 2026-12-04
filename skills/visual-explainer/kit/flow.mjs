@@ -3,7 +3,7 @@
 //   ref(k)              attributes for a box or arrow (plans: claim refs; pages: data-ref and data-s as written)
 //   callout(k, x, y)    marks drawn over a box (plans: one numbered callout per claim)
 //   page                pages: an arrow with data-s also gets a replay token, and the drawing keeps its labels between 12 px and 1.3× as rendered
-//   root, models        a <script type="text/plain" model> child is walked from root's code (models: false refuses it; references/machines.md)
+//   root                repository root for code imported by a model (references/machines.md)
 // A <ve-region> holds the <ve-node>s of one part of the model's state and draws as a dashed boundary around them.
 import { esc, hasClass, kids, textOf } from "./html.mjs";
 import { drawAuto, drawModel } from "./machine.mjs";
@@ -14,7 +14,7 @@ const CH = 8.4; // one mono character of a 14-unit label
 export const ifAttrs = (k, cls = "") => `${k.attrs["data-if"] ? ` data-if="${esc(k.attrs["data-if"])}"` : ""}${cls || k.ifOff ? ` class="${cls}${k.ifOff ? `${cls ? " " : ""}is-if-off` : ""}"` : ""}`;
 const flags = (k, base) => [base, ...["key", "new", "gone", "hot", "async", "breaks", "may-break", "bug-path"].filter((f) => f in k.attrs).map((f) => `is-${f}`)].join(" ");
 
-export function expandFlow(n, { errors, warnings, where, ref, callout = () => "", page = false, root = process.cwd(), models = true }) {
+export function expandFlow(n, { errors, warnings, where, ref, callout = () => "", page = false, root = process.cwd() }) {
   // plans keep three columns near the 560×340 hero; a page has room for longer arrow labels between columns
   const GX = page ? 124 : 84;
   const boxes = new Map(), edges = [], scripts = [], regions = new Map(), before = errors.length;
@@ -44,7 +44,7 @@ export function expandFlow(n, { errors, warnings, where, ref, callout = () => ""
     else if (!scripts.length) errors.push(`${where(n)}: auto draws the walk of one <script type="text/plain" model>; add it`);
     else if (!n.attrs.label) errors.push(`${where(n)}: add label="…", one sentence a screen reader can read instead of the picture`);
     else if (errors.length === before) {
-      const a = drawAuto(scripts[0], { root, models, where });
+      const a = drawAuto(scripts[0], { root, where });
       if (a.errors) errors.push(...a.errors);
       else { n.auto = a; n.machine = { line: a.line }; }
     }
@@ -59,7 +59,7 @@ export function expandFlow(n, { errors, warnings, where, ref, callout = () => ""
   if (scripts.length && errors.length === before) {
     for (const e of edges) errors.push(`${where(e)}: a flow with a model draws its arrows from the walk; remove this <ve-edge>`);
     for (const { k } of boxes.values()) if ("data-s" in k.attrs) errors.push(`${where(k)}: a flow with a model takes its steps from the walk; remove data-s`);
-    const m = drawModel(scripts[0], new Map([...boxes].map(([id, b]) => [id, b.k])), { root, models, where, regions });
+    const m = drawModel(scripts[0], new Map([...boxes].map(([id, b]) => [id, b.k])), { root, where, regions });
     if (m.errors) { errors.push(...m.errors); return ""; }
     for (const [id, attrs] of m.nodes) Object.assign(boxes.get(id).k.attrs, attrs);
     edges.splice(0, edges.length, ...m.edges);

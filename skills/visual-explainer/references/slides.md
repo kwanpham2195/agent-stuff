@@ -33,8 +33,12 @@ Inventory every item in the source (sections, rows, decisions, details), map eac
 
 ## PPTX
 
-For a requested PowerPoint export, build the HTML deck and use
-`visual-explainer-pptx deck.html deck.pptx` from the [upstream package](../SKILL.md#optional-runtimes).
+For a requested PowerPoint export, build the HTML deck and run the pinned upstream exporter.
+
+```sh
+npx -y -p visual-explainer@0.15.0 visual-explainer-pptx deck.html deck.pptx
+```
+
 Keep the HTML source for animations, navigation, custom fonts, and live diagrams.
 
 `visual-explainer-pptx` reads each `section.slide`: headings, `.slide__subtitle`, lists, paragraphs, tables, and `pre`, so keep that structure semantic. It drops SVG, figures, and captions: when PPTX is requested, give each figure slide its claim in a `<p class="slide__body">` too.

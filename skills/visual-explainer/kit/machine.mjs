@@ -265,10 +265,9 @@ function regionView(w, drawn, regions, { at, where }) {
   };
 }
 
-/** The model loaded and walked, or { errors } that each start with the script's line (the MCP opt-in first). */
-function walked(script, { root, models, where }) {
+/** The model walk, or errors that include the script's line. */
+function walked(script, { root, where }) {
   const at = where(script);
-  if (!models) return { errors: [`${at}: model execution is disabled`] };
   const m = loadModel({ text: rawText(script), root });
   return m.errors.length ? { errors: m.errors.map((e) => `${at}: ${e}`) } : m;
 }
@@ -333,9 +332,9 @@ export function toMermaid(w, form, at = "") {
  *   steps: one caption per replay step · proof: the "walked from" line under the drawing · line: the machine's Page line.
  * The replay steps through the walk's depths (step k: what k − 1 events reach), then, when a rule breaks, one step that
  * lights the shortest path to it. */
-export function drawModel(script, drawn, { root, models, where, regions }) {
+export function drawModel(script, drawn, { root, where, regions }) {
   const at = where(script);
-  const m = walked(script, { root, models, where });
+  const m = walked(script, { root, where });
   if (m.errors.length) return { errors: m.errors };
   const w = m.walk;
   if (m.form === "flat" && regions.size) return { errors: [`${where([...regions.values()][0].k)}: a <ve-region> draws one part of state(), so state() must return an object of region → id`] };

@@ -276,8 +276,8 @@
     const commentSec = S.comments.length ? h("section", { class: "r-sec" }, h("p", { class: "ve-label caps" }, `Comments · ${S.comments.length}`),
       ...S.comments.map((c) => h("p", { class: "r-row" }, h("span", { class: "k" }, "›"), h("span", {}, c.text, h("small", {}, `${c.claim === "page" ? "page" : `claim ${c.claim}`}${c.quote ? ` · “${c.quote}”` : ""}`)),
         h("button", { type: "button", onclick: () => { S.comments = S.comments.filter((x) => x !== c); refresh(); openRespond(verdict); } }, "Remove")))) : null;
-    // sent, the dialog closes; copied, it stays open so the reader can still change the verdict
-    const send = async () => { if (await R.deliver({ kind: "plan", verdict, markdown: buildResponse(verdict) }) === "sent") R.close(); };
+    // Keep the dialog open so the reader can change the verdict after copying.
+    const onCopy = () => R.copyReply(buildResponse(verdict));
     const reset = h("button", { type: "button", class: "danger", onclick: () => {
       if (reset.dataset.armed !== "1") { reset.dataset.armed = "1"; reset.textContent = "Clear all answers?"; setTimeout(() => { reset.dataset.armed = ""; reset.textContent = "Reset"; }, 3000); return; }
       S.seen = {}; S.guesses = {}; S.comments = [];
@@ -287,7 +287,7 @@
       R.close(); refresh(); toast("Reset");
     } }, "Reset");
     update();
-    R.sheet({ title: "Your response", copy: "Copy response", body: [verdicts, decisions, guessSec, commentSec, warn], md, foot: reset, send });
+    R.sheet({ title: "Your response", copy: "Copy response", body: [verdicts, decisions, guessSec, commentSec, warn], md, foot: reset, onCopy });
   }
 
   const next = h("button", { type: "button", class: "next", hidden: true, onclick: nextAsk });

@@ -11,7 +11,7 @@ node "<skill-dir>/plan/render.mjs" "<name>.src.html" --root "<repo>" --open
 ```
 
 Use the source location from the [skill](../SKILL.md#deliver) and the structure in
-[the plan template](../templates/plan.html). Resolve errors and review warnings before delivery.
+[the plan template](../templates/plan.html). Fix every `✗` and each `⚠` you cannot defend.
 
 ## The page
 
