@@ -30,8 +30,9 @@ belongs to the workspace, and read the fewest turns that settle a question.
      Search the harness by work ID or title if a question remains.
    - For unshared work without a named record, match the current task thread to an open
      `work/*/index.md` whose `owner_thread` names it. In a workspace or project main thread,
-     list open records, including those without `owner_thread`. For legacy records, read relevant
-     history. In T3, use `t3_thread_read` to identify unanswered questions in relevant threads.
+     list open records, including those without `owner_thread`. A named thread remains the owner
+     until [resumption or handoff](../references/work-lifecycle.md#resume-and-hand-off) resolves ownership.
+     For legacy records, read relevant history.
    - Ask if ownership remains ambiguous. For workspace-wide recall, read only relevant records.
      Follow the current task’s sources.
 3. **Expand only for a gap.** Name the unresolved question before expanding. First follow the
@@ -54,13 +55,13 @@ belongs to the workspace, and read the fewest turns that settle a question.
    branch and checkout). Check live thread activity in T3. Verify thread links, issue IDs and paths
    against their owning sources.
    - **Current decision.** Use [accepted decisions](../references/context-routing.md#accepted-decisions)
-     and follow `supersedes` in legacy decision files.
+     to resolve replaced decisions.
    - **Citations.** For each decision or rule you rely on, open the cited line or section and
      confirm it states the claim. Existence of the file is not enough. Move an unconfirmed claim to
      "unverified".
 7. **Brief and write back.** In one screen, report each item’s state, last decision, open questions,
    next action and verification gaps. Name omissions. For unshared items, include the last harness
-   and session if known.
+   and session if known. Report unanswered questions found in the owner thread.
    When the user asks what to do next across the workspace, end with one recommended work item and
    next action, using the [next action reply format](../references/next-action.md#reply-format).
    Follow [artifact placement](../references/context-routing.md#place-context-and-artifacts)

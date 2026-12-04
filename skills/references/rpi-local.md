@@ -1,7 +1,8 @@
 # RPI local rules
 
-Read whenever the [rpi](../rpi/SKILL.md) or `visual-pr` skill runs, before its first step. `rpi` and
-`visual-pr` are HumanLayer's skills, installed separately through `npx skills`. Follow them as written, except for the points below.
+Read before the first step of `rpi` or `visual-pr`. Install HumanLayer's skills unedited with
+`npx skills` at the revision in the installation manifest, such as `external-skills.json`, if configured. Follow the
+upstream instructions except for the rules below.
 
 Give each delegated stage an outcome and acceptance evidence.
 

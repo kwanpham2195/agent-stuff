@@ -19,7 +19,7 @@ Use `remindctl` to manage Apple Reminders from the terminal. Reminders sync acro
 ## Prerequisites
 
 - macOS with Reminders.app and `remindctl`.
-- To install, run: `brew install steipete/tap/remindctl`.
+- If the user requests installation, use `config-manager` if installed. The upstream command is `brew install steipete/tap/remindctl`.
 - Grant Reminders permission when prompted.
 - Check permission with `remindctl status`; request it with `remindctl authorize` when needed for the user's task.
 - Check `remindctl <command> --help` before relying on version-specific options.

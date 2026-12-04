@@ -8,7 +8,7 @@ disable-model-invocation: true
 
 Catch the user up on what changed in this chat since the last message the user wrote before `/ketchup`. For an earlier session or compaction, use [recall](../recall/SKILL.md#what-the-user-may-have-missed). Then lay out every call waiting on the user so the user can make it from your reply alone. Notifications and subagent results are not the user's messages. Assume the user remembers the user's last message and nothing after it.
 
-Use the voice of [bro](../bro/SKILL.md) and the preferences in `USER.md` (writing and presentation): plain English. Say what changed for the user, not how you did it. Say "the tests pass", not "CI is green". Leave out hashes, file paths, commands, build numbers and test counts unless the user needs one to act. Name each PR, branch, thread or agent by a name the user would know, not a label you invented. Before replying, check the prose against [Writing reviewable artifacts](../references/writing.md) and the external `writing-guidelines` skill when available.
+Use the voice of [bro](../bro/SKILL.md) and the preferences in `USER.md` (writing and presentation): plain English. Say what changed for the user, not how you did it. Say "the tests pass", not "CI is green". Leave out hashes, file paths, commands, build numbers and test counts unless the user needs one to act. Link files the user will open with clickable full paths. Name each PR, branch, thread or agent by a name the user would know, not a label you invented. Before replying, check the prose against [Writing reviewable artifacts](../references/writing.md) and the external `writing-guidelines` skill when available.
 
 ## Gather what changed
 

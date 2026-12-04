@@ -31,6 +31,6 @@ The upstream skill combines these sources:
 - A new rule has a subagent return its questions and unknowns to its parent, which alone asks
   the user.
 - The deviation policy has one home, in `delegated-execution`.
-- Delegation triggers the skill before a long run.
+- When hands-on work is delegated by default, delegation alone triggers the skill only before a long run.
 - Wording is edited to the local writing rules. The upstream "ask experts" and "search prior art"
   taxonomy text is kept.
