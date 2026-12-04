@@ -148,6 +148,8 @@ first.
 Budget and exit rules:
 
 - Ask about five blocking questions per session. Ask the user before going past that.
+- Once no blocking question remains, present the remaining low-risk unknowns as one list of
+  assumptions for the user to veto.
 - If the user wants fewer questions or their replies turn short or impatient, stop asking about low-risk choices. Present the proposed
   defaults together so the user can correct them. Surface any decision that still blocks work.
 

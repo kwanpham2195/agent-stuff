@@ -150,7 +150,7 @@ against a known identity before relying on the decision.
 Entries without `Status` count as accepted only if they predate sharing or belong to an unshared
 workspace. In unshared workspaces, name the approver or use “delegated by the user” when applicable.
 
-Append entries in order and preserve earlier text.
+Append entries in order and preserve earlier text. Leave what changed to the commit message.
 Use the latest applicable accepted decision. Follow `Replaces` or legacy `supersedes` to identify the
 current decision. Treat replaced entries as history.
 In an unshared workspace, once the log exceeds about 150 entries, move replaced entries to
