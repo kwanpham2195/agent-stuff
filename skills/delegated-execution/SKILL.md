@@ -6,8 +6,8 @@ description:
   recovery requirements."
 ---
 
-AGENTS.md (Tools and delegation) sets when to delegate and when to work inline. Within those rules,
-choose the approach likely to complete and verify the task efficiently. Direct work, tool batching
+Work inline when the user asks, as AGENTS.md (Tools and delegation) says. Otherwise the task owner
+chooses the approach likely to complete and verify the task efficiently. Direct work, tool batching
 or code mode when supported by the harness, and subagents are all options. Consider expected elapsed
 time, context and token cost, coordination overhead, and the value of independent evidence. Keep
 tightly coupled work in one place, inline or with one worker.

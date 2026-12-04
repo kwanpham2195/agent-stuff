@@ -67,11 +67,9 @@ Do these yourself, in sequence, not in parallel. They fix the template, tone, de
 
 Commit after each document or coherent group: `docs: add {path}`.
 
-## Phase 3: draft the rest in parallel
+## Phase 3: draft the rest
 
-Choose inline or delegated drafting under [delegated execution](../delegated-execution/SKILL.md). Assign shared glossary edits to one coordinator so workers do not overwrite each other's additions.
-
-Once the exemplars exist, the remaining documents are independent. Draft them inline or one document or small cluster per subagent. Each agent's prompt is:
+Once the exemplars exist, the remaining documents are independent. Choose inline or delegated drafting under [delegated execution](../delegated-execution/SKILL.md). A subagent drafts one document or a small cluster. Assign shared glossary edits to one coordinator so workers do not overwrite each other's additions. Each drafter's prompt is:
 
 > Read `goal.md`, `README.md`, `glossary.md`, `{pilot}`, and `{the foundation document this feature depends on}`. Write `{area}/{feature}.md` on the same skeleton, at the same depth. Use the glossary's words; if you need a term it lacks, add it to `glossary.md` in the right section with a full definition rather than coining a synonym. Do not edit any other existing document. Do not modify the source repo. End with "## Open questions and verification" and the footer. Report what you could not determine from code and tests.
 
