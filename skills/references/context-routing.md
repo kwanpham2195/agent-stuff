@@ -151,7 +151,8 @@ Entries without `Status` count as accepted only if they predate sharing or belon
 workspace. In unshared workspaces, name the approver or use “delegated by the user” when applicable.
 
 Append entries in order and preserve earlier text.
-Use the latest applicable accepted decision. Treat any entry named under `Replaces` as history.
+Use the latest applicable accepted decision. Follow `Replaces` or legacy `supersedes` to identify the
+current decision. Treat replaced entries as history.
 In an unshared workspace, once the log exceeds about 150 entries, move replaced entries to
 `decisions-archive.md`.
 
@@ -234,7 +235,8 @@ Create folders as needed. An optional board can read the canonical index.
 | `workspace`, `id`, `title`                   | Workspace ID, record folder ID and short title                                         |
 | `status`                                     | `open`, `done` or `dropped`                                                            |
 | `owner`                                      | Handle of the person responsible for a shared work item or project.                     |
-| `owner_thread`                               | Optional legacy thread link. Ignore it in shared workspaces.                            |
+| `owner_thread`                               | Optional exact task thread link for unshared work. Ignore it in shared workspaces.    |
+| `job`                                        | Optional job ID for a scheduled record. Use it in place of `owner_thread` when there is no thread.                           |
 | `project`, `parent`, `related`, `supersedes` | Optional record references                                                             |
 | `workflow`                                   | Optional selected flow: `oneshot`, `rpi`, `prd` or `freeform`                          |
 

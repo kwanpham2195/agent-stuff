@@ -14,7 +14,7 @@ Preserve notes through phase changes, theme changes, resize, and supported expor
 
 ## Verify live behavior
 
-Use the existing [agent-browser](../../agent-browser/SKILL.md) workflow when available. Check for a sibling skill by name, then the environment's available skills. If unavailable, report the gap and agree on a suitable live browser method before claiming browser verification. This reference remains usable without that skill.
+Use the existing `agent-browser` workflow when available. Check for a sibling skill by name, then the environment's available skills. If unavailable, report the gap and agree on a suitable live browser method before claiming browser verification. This reference remains usable without that skill.
 
 Use real clicks and keyboard actions, not only script evaluation or screenshots. Test applicable controls, phase changes, navigation, diagram editing, lifecycle branches, notes, persistence, and exports. For diagrams, inspect labels, arrow direction and clipping in both themes and narrow layouts; verify that trace controls keep the diagram, explanation and selected state synchronized. Browser checks establish presentation and behavior, not architectural correctness; separately check the diagram against its contracts and scenario traces. Reproduce bugs before fixing them and retest the same interaction after a fix.
 
