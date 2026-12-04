@@ -6,8 +6,8 @@ description:
   recovery requirements."
 ---
 
-AGENTS.md (Tools and delegation) sets when to delegate and when to work inline. Within those rules,
-choose the approach likely to complete and verify the task efficiently. Direct work, tool batching
+Work inline when the user asks, as AGENTS.md (Tools and delegation) says. Otherwise the task owner
+chooses the approach likely to complete and verify the task efficiently. Direct work, tool batching
 or code mode when supported by the harness, and subagents are all options. Consider expected elapsed
 time, context and token cost, coordination overhead, and the value of independent evidence. Keep
 tightly coupled work in one place, inline or with one worker.
@@ -73,7 +73,8 @@ child owns. Keep exploration and review read-only unless the brief expressly aut
 
 ## Select skills for the assigned work
 
-Resolve these paths relative to this skill directory, then pass only those the assignment needs:
+For **Load first**, start from [what to load](../references/lifecycle-phases.md#what-to-load). Add
+these when the assignment needs them, resolving paths relative to this skill directory:
 
 - Code implementation in any language: [coding-standards](../coding-standards/SKILL.md).
 - Naming or changing code: [discoverable code](../coding-standards/references/discoverable-code.md).
@@ -103,8 +104,12 @@ Give the child the following information.
 - Outcome and evidence required for acceptance
 - Exact source revision, scope, checkout and allowed writes. Commit and push only if the brief
   allows.
-- Required instructions and accepted decisions. Include absolute skill paths, since the child does
-  not see the parent's skill catalog.
+- **Load first:** the skills and instruction files the child reads before starting, chosen from
+  [what to load](../references/lifecycle-phases.md#what-to-load). Give absolute paths, since the
+  child does not see the parent's skill catalog. A reviewer gets the author's list plus its review
+  skill. The child does not pick further task skills. It still follows the references that its
+  loaded files require.
+- Accepted decisions, and the user's instructions and limits that apply
 - Verification commands, expected observations and stop conditions
 - Reporting route and artifact ownership
 - The [deviation policy](#unknowns-and-deviations), with unknowns for complex or unfamiliar work
@@ -134,10 +139,10 @@ Inspect the diff or cited sources and the actual verification output. Check each
 criterion, including failure handling and effects outside the edited paths. For regression tests,
 show the test catches the original bug when feasible.
 
-Return unmet criteria for correction. Use an independent reviewer when required. Follow the
+Return unmet criteria for correction. Review every artifact under
+[artifact review](../references/work-lifecycle.md#artifact-review), whoever wrote it. Follow the
 [human review pause](../references/work-lifecycle.md#pause-for-human-review) when the user owns
-acceptance. Before committing work a Sonnet subagent wrote, get an independent review on a different
-model under [review pairing](references/model-policy.md#review-pairing).
+acceptance.
 
 Before retrying, confirm the child's state and preserve partial work. If a launch or write has an
 uncertain result, reconcile it before repeating the action. Narrow a task after repeated

@@ -31,7 +31,7 @@ Run a flow from Google's [Elephant-Goldfish Model](https://github.com/google/ele
 Each rule below replaces the upstream behaviour it names. Everything else runs as written.
 
 - **Plugin paths.** `${CLAUDE_PLUGIN_ROOT}`, `<plugin-root>` and skill-relative paths mean `$EGM`. Pass reviewers absolute paths into `$EGM`.
-- **Goldfish reviewers.** Run each Goldfish as a fresh subagent with no conversation history, following [delegated-execution](../delegated-execution/SKILL.md). Take its model from the model policy's `goldfish` role, or the `review` role where `goldfish` is missing (Codex runs it as `review`). Use a different model from the one that wrote the document when one is available. Brief each reviewer with:
+- **Goldfish reviewers.** Run each Goldfish as a fresh subagent with no conversation history, following [delegated-execution](../delegated-execution/SKILL.md). Take its model from the model policy's `goldfish` role, or the `review` role where `goldfish` is missing (Codex runs it as `review`). Pair it under [review pairing](../delegated-execution/references/model-policy.md#review-pairing). Brief each reviewer with:
   - its persona path, its standard path (if any) and the target range;
   - its context list and its report path;
   - read-only access to every repository;

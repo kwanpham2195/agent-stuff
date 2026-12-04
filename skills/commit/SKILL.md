@@ -8,9 +8,10 @@ description:
 ## Automatic local commits
 
 Global policy authorizes local commits for completed, verified slices of the current task. Commit
-each coherent slice after its required checks and acceptance criteria pass; do not wait for a
-separate commit request or accumulate a large finished task. This includes code, documentation,
-skills, and configuration. Explicit task restrictions and repository-specific rules take
+each coherent slice after its required checks, acceptance criteria and
+[artifact review](../references/work-lifecycle.md#artifact-review) pass; do not wait for a separate
+commit request or accumulate a large finished task. This includes code, documentation, skills, and
+configuration. Explicit task restrictions and repository-specific rules take
 precedence.
 
 Ask before committing when a file you must commit also holds changes you did not make, or when

@@ -70,7 +70,8 @@ You:   Use option A, preserve the public API, then implement and verify.
 Agent: Makes the agreed change and reports the checks and limitations.
 ```
 
-Agents delegate eligible work and commit completed, verified changes locally by default. State any limits in your request. Pushes need separate authorization. Agents wait for explicit approval to implement a proposal, even when you ask a follow-up question.
+Agents choose whether to work inline or delegate. A different model reviews each deliverable before
+the agent commits completed, verified changes locally by default. State any limits in your request. Pushes need separate authorization. Agents wait for explicit approval to implement a proposal, even when you ask a follow-up question.
 
 For work that must survive another session:
 

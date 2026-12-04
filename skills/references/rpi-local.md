@@ -88,14 +88,9 @@ Use `index.md` for the workflow and `review/` for artifacts. Check
 
 ## Subagents and models
 
-Choose execution under [delegated execution](../delegated-execution/SKILL.md). Two steps require
-subagents:
+Choose execution under [delegated execution](../delegated-execution/SKILL.md). Reviews of
+research, designs, outlines and implementations follow [artifact review](work-lifecycle.md#artifact-review).
 
-- When research covers two or more independent areas, assign one read-only child to each area.
-- Send reviews of research, designs, outlines and implementations to a child with fresh context.
-  Give the child the artifact and its sources without the conversation that produced it.
-
-Other steps may run inline, such as locating code for one question or implementing a small phase.
 Keep RPI's stage order, artifacts and verification requirements for inline work.
 
 When delegation is useful, RPI's subagents are prompt files, not installed agents, in every harness.

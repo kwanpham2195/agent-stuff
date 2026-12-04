@@ -21,6 +21,7 @@ authorization determine permitted actions.
 | Reporting results and choices                | [Help the user judge the result](#help-the-user-judge-the-result)             |
 | Saving an implementation outline or plan     | [Saved planning artifacts](#saved-planning-artifacts)                         |
 | Handling several items in one conversation   | [Switch items in a mixed conversation](#switch-items-in-a-mixed-conversation) |
+| Producing and reviewing an artifact          | [Artifact review](#artifact-review)                                           |
 | Requesting review and waiting for a decision | [Pause for human review](#pause-for-human-review)                             |
 | Acting on feedback                           | [Route feedback](#route-feedback)                                             |
 | Keeping decisions and evidence               | [Checkpoint before context is lost](#checkpoint-before-context-is-lost)       |
@@ -243,6 +244,37 @@ new thread or record.
 
 On return, reconcile the item's version, decisions and permissions. A brief yes settles only the
 unambiguous question asked. Ask before dependent action when its scope is unclear.
+
+## Artifact review
+
+An artifact is a deliverable someone will rely on: an acceptance contract, research note, design,
+plan, issue, code change, commit, PR text, doc, report or figure. A requested plan or report is an
+artifact even when it appears only in chat. These are not artifacts: read-only chat answers (status,
+lookups, catch-ups and sharpened prompts), work records, checkpoints, decision and memory entries,
+and a reviewer's findings. Their existing rules still apply.
+
+1. **Load.** Before producing an artifact, the task owner picks its instructions from
+   [what to load](lifecycle-phases.md#what-to-load). The author reads them first, whether the author
+   is the task owner or a subagent.
+2. **Produce.** The task owner writes it inline or delegates it. A subagent author returns its work
+   uncommitted. Its task owner arranges the review, then commits or resumes the author to commit.
+3. **Review.** A fresh agent on a different model, under
+   [review pairing](../delegated-execution/references/model-policy.md#review-pairing), reads the
+   same instructions plus the review skill in [what to load](lifecycle-phases.md#what-to-load). Give
+   it the request, accepted decisions, sources, the exact version and any open objections. Leave out
+   the author's conversation. It edits nothing.
+4. **Fix.** Fix accepted findings. If the work changed, run at most one targeted recheck. After it,
+   the task owner decides disputed findings and reports each rejection with its evidence. A
+   confirmed open defect holds the commit, publishing and dependent work; report it with the result.
+   After two failed corrections, use [iterate according to the question](#iterate-according-to-the-question).
+5. **Release.** Review comes before committing, delivering, publishing or starting dependent work.
+   One review covers the commits of one slice. Then continue within the user's authorization and
+   stop only at [human review](#pause-for-human-review) and the other approval rules.
+
+A request to work inline limits who produces the work. Of the user's requests, only a ban on helpers or subagents
+stops the reviewer. When no independent reviewer can run, for example with one model, no subagents, or a
+contract that forbids helpers, deliver local or chat output labelled "not independently reviewed".
+Hold commits, publishing and dependent work until a review runs or the user decides.
 
 ## Pause for human review
 

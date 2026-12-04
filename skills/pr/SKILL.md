@@ -48,7 +48,7 @@ Split stacked work into small slices in dependency order. Leave existing stack b
    - If you are on the base branch, create a descriptively named branch, but only if changing branches is within what the user asked for.
    - Commit only the relevant changes the user scoped. Never commit secrets or private content. A request that is only about PR text does not allow new code commits.
    - Push only with the user's authorization. Never force push.
-4. Review your own diff before any human sees it. For a large or complex diff, delegate to reviewers if delegation is available and authorized. Otherwise review it yourself. Read the diff against the configured base branch and turn clear findings into small fixes. Ask:
+4. Get [artifact review](../references/work-lifecycle.md#artifact-review) of the diff before any human sees it, and of the title and body before you publish them. Reuse a review of the same version. As the author's own check, read the diff against the configured base branch and turn clear findings into small fixes. Ask:
    - Does the change solve the stated problem end to end, or does it only hide a symptom?
    - Is the codebase better afterward, with clear names, no dead or duplicated code, and no unrelated regressions?
    - Would a reviewer flag an odd abstraction, speculative generality, or code that is not needed? If so, pick the smaller and more direct version.

@@ -117,7 +117,10 @@ one when none exists. Verify the terminal identity, process cwd and current comm
 input or stopping a process. Tool selection grants no installation, upgrade, shared-process stop or
 delegation bypass permission.
 
-A top-level thread is the task owner and delegates hands-on work (code changes, multi-file research,
-probes, browser work, test runs) to subagents under `delegated-execution` when the host supports
-subagents. Work inline when the user requests it or when the step costs less than a subagent round
-trip. Subagents follow their brief and delegate further only when it permits them to.
+A top-level thread is the task owner and the user's only contact. It works inline when the user
+asks. Otherwise it chooses inline work or delegation under `delegated-execution`, based on cost and
+the context needed. Follow [artifact review](skills/references/work-lifecycle.md#artifact-review):
+the author loads the governing instructions first, and an agent on a different model reviews the
+result before it is committed, delivered, published or relied on. The task owner arranges that
+review. Subagents follow their brief, return questions to their parent and delegate further only
+when it permits them to.

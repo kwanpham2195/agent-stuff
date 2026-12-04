@@ -20,7 +20,7 @@ Use when the user asks an agent to review work and also change it. The request a
 
 1. Read the full diff of every changed file. Treat each edit as a proposal. Check it against the source idea and the user's rules, and revert or ask about any edit that adds scope.
 2. Re-run the checks yourself. Do not rely on the child's report.
-3. Install and commit under the repository's commit rules, using explicit paths. Leave the user's other uncommitted work alone.
+3. The child's edits need [artifact review](../../references/work-lifecycle.md#artifact-review) by an agent other than the child. Then install and commit under the repository's commit rules, using explicit paths. Leave the user's other uncommitted work alone.
 4. Report to the user what the child found, what changed, what you left alone, and what remains unverified.
 
 A second round is a new delegation with a new brief.
