@@ -29,7 +29,7 @@ verification.
 ## Choose how to draw
 
 - **Charts, simulations, step-throughs, data explorers and UI mockups**: write self-contained HTML
-  and show it as described in [Check, then show](#check-then-show). Use the host's in-chat HTML renderer, when it has one. Use `visualize` only when installed and the user invokes it.
+  and show it as described in [Check, then show](#check-then-show). Use the host's in-chat HTML renderer, when it has one.
 - **Standard diagrams** (sequence, flowchart, state, ER, timeline): write Mermaid and render it with
   `mermaid-png <file>.mmd <file>.html`, as [mermaid-png](../../mermaid-png/SKILL.md) describes.
   Layout is automatic and the colors follow the theme.
@@ -52,15 +52,9 @@ around each branch, and the accent color on one or two messages at most.
 
 ## Check, then show
 
-**T3 Code.** Pass complete HTML to `html_preview`. For a requested `visualize` fragment, save it
-with the review artifact or in scratch space. Omit `window.openai` controls. Run
-`visualize-t3-page.py` if installed, or inline the fragment's required styles and scripts in a complete
-HTML page. Preview the page in both themes, and
+**T3 Code.** Pass complete HTML to `html_preview` directly. Preview the page in both themes, and
 again after the primary interaction (a pressed, selected or expanded state), because those states
 change fills and contrast. Check the screenshot and console, then show the page with `html_render`
 at the preview's content height.
-
-**Codex app.** When the user invokes `visualize`, use its content reference. Otherwise use the
-no-renderer fallback.
 
 **No HTML renderer.** Use a Markdown table, PNG diagram, or short text explanation.
