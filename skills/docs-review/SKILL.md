@@ -56,7 +56,9 @@ Apply the maintenance guide, [reviewable writing and its clarity rules](../refer
 
 ## 4. Format and rendering
 
-- Run the target format's checks. When the target is Confluence, use an installed Confluence export or validation workflow, when one exists.
+- Run the target format's checks. For Confluence, read the [format checks](../confluence/SKILL.md#confluence-format-checks).
+  When editing several pages, run [`validate_storage.py`](../confluence/scripts/validate_storage.py)
+  on the draft and original storage files.
 - Render the result the way readers see it: the Confluence page after publish, the Markdown preview, or the PNG for a diagram. Check headings, tables, lists, code blocks, images and unexpected blank gaps or line breaks.
 
 ## 5. Report

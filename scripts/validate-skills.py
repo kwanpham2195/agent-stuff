@@ -14,7 +14,7 @@ ROOT = Path(__file__).resolve().parents[1]
 STABLE_SKILLS = ROOT / "skills"
 SKILLS_DIRS = (STABLE_SKILLS,)
 # Skills installed from other sources; links to them cannot resolve inside this repository.
-EXTERNAL_SKILLS = {"rpi", "visual-pr", "agent-memory-repo", "confluence"}
+EXTERNAL_SKILLS = {"rpi", "visual-pr", "agent-memory-repo"}
 LONG_DESCRIPTION_LIMIT = 350
 DEAD_SKILL_NAMES = ("github-pr-workflow",)
 
