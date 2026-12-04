@@ -1,8 +1,8 @@
 #!/bin/sh
 set -eu
 
-checker=${AGENT_HOME:-$HOME/.agents}/scripts/check-context-privacy.py
+. "$(dirname -- "$0")/forward-hook"
+checker=$(privacy_checker "$0")
 python3 "$checker" --staged --shared-only
 
-. "$(dirname -- "$0")/forward-hook"
 forward_repo_hook "$0" "$@"

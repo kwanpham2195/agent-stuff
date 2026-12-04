@@ -36,7 +36,10 @@ RULES = {
         r"|\bhttps?://claude\.ai/code/session[_/-]",
         re.I,
     ),
-    "harness-path": re.compile(r"(?<![\w.-])\.(?:agents|claude|codex|cursor|opencode|pi|t3)(?![\w-]|\.\w)"),
+    "harness-path": re.compile(
+        r"(?<![\w.-])(?!(?<!/)\.agents/skills/[\w-]+/)"
+        r"\.(?:agents|claude|codex|cursor|opencode|pi|t3)(?![\w-])"
+    ),
     "secret": re.compile(
         r"-----BEGIN [A-Z ]*PRIVATE KEY-----"
         r"|\b(?:gh[pousr]_[A-Za-z0-9]{20,}|github_pat_[A-Za-z0-9_]{20,}"
@@ -68,16 +71,40 @@ def git(*args, optional=False):
     return result.stdout
 
 
-def blob(revision, path):
-    # Distinguish a missing optional file from an unreadable object.
-    object_id = git("rev-parse", "--verify", "--quiet", f"{revision}:{path}", optional=True)
-    if object_id is None:
-        return b""
-    return git("cat-file", "blob", object_id.decode().strip())
-
-
 def paths(output):
     return (os.fsdecode(path) for path in output.split(b"\0") if path)
+
+
+def index_entries(output, staged_only=True):
+    for entry in paths(output):
+        metadata, path = entry.split("\t", 1)
+        mode, object_id, stage = metadata.split()
+        if stage == "0" or not staged_only:
+            yield path, (mode, object_id)
+
+
+def blob(entry):
+    if entry is None or entry[0] == "160000":
+        return b""
+    return git("cat-file", "blob", entry[1])
+
+
+def snapshot_file(revision, path):
+    if not revision:
+        return blob(dict(index_entries(git("ls-files", "--stage", "-z", "--", path))).get(path))
+    entry = git("ls-tree", "-z", revision, "--", path)
+    if not entry:
+        return b""
+    mode, _, object_id = entry.partition(b"\t")[0].decode().split()
+    return blob((mode, object_id))
+
+
+def changed_entries(output):
+    records = iter(paths(output))
+    for metadata in records:
+        path = next(records)
+        _, mode, _, object_id, _ = metadata.split()
+        yield path, (mode, object_id)
 
 
 def frontmatter(data):
@@ -124,14 +151,16 @@ def check_text(path, number, line):
 def check_file(path, data, allowlist):
     yield from check_text(path, 1, path)
     allowed = any(fnmatchcase(path, pattern) for pattern in allowlist)
+    binary = b"\0" in data
     if not allowed:
         if RAW_EVIDENCE.search(path):
             yield path, 1, "raw-evidence", "tracked raw evidence"
-        if b"\0" in data:
+        if binary:
             yield path, 1, "binary", "contains a NUL byte"
         if len(data) > MAX_BYTES:
             yield path, 1, "large", f"{len(data)} bytes exceeds {MAX_BYTES}"
-    yield from check_lines(path, data)
+    if not binary:
+        yield from check_lines(path, data)
 
 
 def check_lines(path, data):
@@ -140,7 +169,7 @@ def check_lines(path, data):
             yield from check_text(path, number, line)
 
 
-def scan(fields, read_file, read_names, allow):
+def scan(fields, read_file, names, allow):
     if invalid_shared(fields):
         yield "index.md", fields["shared"][0], "shared", "use true or false"
     elif is_shared(fields):
@@ -149,7 +178,7 @@ def scan(fields, read_file, read_names, allow):
         line.strip() for line in allow.decode("utf-8").splitlines()
         if line.strip() and not line.lstrip().startswith("#")
     ]
-    for path in read_names():
+    for path in names:
         yield from check_file(path, read_file(path), allowlist)
 
 
@@ -169,9 +198,10 @@ def outgoing_ranges(updates):
 
 
 def changed_in_commit(commit):
-    return dict.fromkeys(paths(git(
+    return dict(changed_entries(git(
         "diff-tree", "--root", "-m", "-r", "--no-commit-id",
-        "--no-renames", "--diff-filter=AMT", "--name-only", "-z", commit,
+        "--no-renames", "--ignore-submodules=none", "--diff-filter=AMT",
+        "--raw", "--no-abbrev", "-z", commit,
     )))
 
 
@@ -182,10 +212,10 @@ def pushed_findings():
             scanned.add(commit)
             message = git("show", "--no-notes", "--no-show-signature", "-s", "--format=%B", commit)
             yield from check_lines(f"commit/{commit}/message", message)
-            yield from scan(frontmatter(blob(commit, "index.md")),
-                            lambda path: blob(commit, path),
-                            lambda: changed_in_commit(commit),
-                            blob(commit, ".privacy-allow"))
+            entries = changed_in_commit(commit)
+            yield from scan(frontmatter(snapshot_file(commit, "index.md")),
+                            lambda path: blob(entries[path]), entries,
+                            snapshot_file(commit, ".privacy-allow"))
 
 
 def worktree_file(path):
@@ -203,29 +233,37 @@ def run(args):
         return
 
     if args.staged:
-        fields = frontmatter(blob("", "index.md"))
+        fields = frontmatter(snapshot_file("", "index.md"))
         if args.shared_only and not (is_shared(fields) or invalid_shared(fields)):
-            if not is_shared(frontmatter(blob("HEAD", "index.md"))):
+            head = git("rev-parse", "--verify", "--quiet", "HEAD", optional=True)
+            if head is None or not is_shared(frontmatter(snapshot_file("HEAD", "index.md"))):
                 return
-        yield from scan(fields, lambda path: blob("", path), lambda: paths(git(
-            "diff", "--cached", "--no-ext-diff", "--no-renames",
-            "--diff-filter=AMT", "--name-only", "-z",
-        )), blob("", ".privacy-allow"))
+        entries = dict(changed_entries(git(
+            "diff", "--cached", "--no-ext-diff", "--no-renames", "--ignore-submodules=none",
+            "--diff-filter=AMT", "--raw", "--no-abbrev", "-z",
+        )))
+        yield from scan(fields, lambda path: blob(entries[path]), entries,
+                        snapshot_file("", ".privacy-allow"))
         return
 
-    def names():
-        if args.all:
-            # Deleted worktree files have no content to review.
-            return (path for path in paths(git("ls-files", "-z", "--cached"))
-                    if os.path.lexists(path))
-        return args.paths
+    gitlinks = set()
+    names = args.paths
+    if args.all:
+        entries = dict(index_entries(git("ls-files", "--stage", "-z"), staged_only=False))
+        gitlinks = {path for path, (mode, _) in entries.items() if mode == "160000"}
+        # Deleted worktree files have no content to review.
+        names = (path for path in entries if path in gitlinks or os.path.lexists(path))
 
     def read_file(path):
-        if path == "index.md" and not os.path.lexists(path) and path not in args.paths:
-            return b""
-        return worktree_file(path)
+        return b"" if path in gitlinks else worktree_file(path)
 
-    yield from scan(frontmatter(read_file("index.md")), read_file, names, blob("HEAD", ".privacy-allow"))
+    def read_metadata(path):
+        if not os.path.lexists(path) and path not in args.paths:
+            return b""
+        return read_file(path)
+
+    yield from scan(frontmatter(read_metadata("index.md")), read_file, names,
+                    read_metadata(".privacy-allow"))
 
 
 def main():
@@ -243,8 +281,11 @@ def main():
         parser.error("--shared-only requires --staged")
 
     try:
-        root = os.fsdecode(git("rev-parse", "--show-toplevel")).rstrip("\n")
-        args.paths = [os.path.relpath(path, root) for path in args.paths]
+        root = Path(os.fsdecode(git("rev-parse", "--show-toplevel")).rstrip("\n")).resolve()
+        args.paths = [
+            os.path.relpath(path.parent.resolve() / path.name, root)
+            for path in map(Path, args.paths)
+        ]
         if any(path == ".." or path.startswith("../") for path in args.paths):
             parser.error("explicit paths must be inside the repository")
         os.chdir(root)

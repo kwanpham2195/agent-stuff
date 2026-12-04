@@ -358,9 +358,10 @@ If history is missing later, stop and ask before recreating it.
 2. Fill in the [private root index](../../context/templates/index.md#machine-local-workspace-data)
    and your handle in `USER.md`. Check People and the decision log.
 3. Install the hooks with `scripts/install`, or `scripts/install --update` for an existing
-   install. For a custom context root, copy the installed hooks into its `hooks/` directory. In
-   the workspace repository, run `git config --show-origin core.hooksPath`. If it already points to
-   the context root's `hooks/`, you are done. If it is unset, proceed to the local setting below.
+   install. For a custom context root, copy the installed hooks into its `hooks/` directory.
+   If you use a custom agent home too, export its absolute path as `AGENT_HOME` when running Git.
+   In the workspace repository, run `git config --show-origin core.hooksPath`. If it points to
+   the context root's `hooks/`, you are done. If unset, proceed to the local setting below.
    If it points anywhere else, including a global value, ask before overriding and
    name the hooks that will stop running. Copy any hooks to keep into
    `$(git rev-parse --git-common-dir)/hooks/` with their permissions. Never overwrite a file

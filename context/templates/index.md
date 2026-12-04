@@ -22,7 +22,11 @@ Add one section per workspace in this private index.
 - Registered directories:
   - `/absolute/path`
 - Host project:
-- Grants: push after commit (yes/no); issue creation (destination, policy); memory scope; run workspace verification (yes/no)
+- Grants:
+  - Push after commit
+  - Create issues at the approved destination under its posting policy
+  - Read and write memory within the approved scope
+  - Run workspace verification
 - Claims:
   - `<work-id>`: <session or job>
 - Private notes: `notes/<workspace-id>/`

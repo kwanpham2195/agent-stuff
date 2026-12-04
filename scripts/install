@@ -124,17 +124,33 @@ refresh_tree() (
   done
 )
 
-# Reject blocking symlinks before writing any updates.
+preflight_destination() {
+  if [ -L "$1" ] ||
+    { [ -e "$1" ] && ! test "$2" "$1"; }; then
+    record_collision "$1"
+    return 1
+  fi
+}
+
+preflight_file() {
+  if [ ! -f "$1" ] || [ -L "$1" ]; then
+    record_collision "$1"
+  else
+    preflight_destination "$2" -f || :
+  fi
+}
+
 preflight_tree() {
+  if [ ! -d "$1" ] || [ -L "$1" ]; then
+    record_collision "$1"
+    return
+  fi
+  preflight_destination "$2" -d || return 0
   for entry in "$1"/* "$1"/.[!.]* "$1"/..?*; do
-    [ -e "$entry" ] || continue
-    target="$2/${entry##*/}"
-    if [ -d "$entry" ]; then
-      if [ -L "$target" ]; then
-        record_collision "$target"
-      elif [ -d "$target" ]; then
-        preflight_tree "$entry" "$target"
-      fi
+    if [ -d "$entry" ] && [ ! -L "$entry" ]; then
+      preflight_tree "$entry" "$2/${entry##*/}"
+    elif [ -e "$entry" ] || [ -L "$entry" ]; then
+      preflight_file "$entry" "$2/${entry##*/}"
     fi
   done
 }
@@ -149,7 +165,9 @@ check_tree_entries() {
 }
 
 if [ "$link_only" = true ] || [ "$update" = true ]; then
-  if [ ! -e "$agent_home/AGENTS.md" ] || [ ! -d "$agent_home/skills" ]; then
+  if [ ! -e "$agent_home/AGENTS.md" ] ||
+    { [ ! -e "$agent_home/skills" ] && [ ! -L "$agent_home/skills" ]; } ||
+    { [ "$link_only" = true ] && [ ! -d "$agent_home/skills" ]; }; then
     printf 'Agent setup is missing in %s. Run %s without --link-only or --update first.\n' "$agent_home" "$0" >&2
     exit 1
   fi
@@ -177,36 +195,35 @@ if [ "$install_cursor" = true ]; then
   check_destination "$cursor_home/rules/agents.mdc"
 fi
 
+if [ "$update" = true ]; then
+  preflight_tree "$repo_dir/skills" "$agent_home/skills"
+  if preflight_destination "$agent_home/context" -d; then
+    if [ ! -d "$agent_home/context/workspaces" ]; then
+      preflight_destination "$agent_home/context/workspaces" -d || :
+    fi
+    preflight_tree "$repo_dir/context/templates" "$context_templates"
+    preflight_tree "$repo_dir/context/hooks" "$context_hooks"
+  fi
+  if preflight_destination "$agent_home/scripts" -d; then
+    for name in $shipped_scripts; do
+      preflight_file "$repo_dir/scripts/$name" "$agent_home/scripts/$name"
+    done
+  fi
+fi
+
 if [ -n "$collisions" ]; then
-  printf '%s\n' 'Installation stopped because these destinations already exist:' >&2
+  if [ "$update" = true ]; then
+    printf '%s\n' 'Update stopped because these paths conflict:' >&2
+  else
+    printf '%s\n' 'Installation stopped because these destinations already exist:' >&2
+  fi
   printf '%s\n' "$collisions" >&2
   exit 1
 fi
 
 if [ "$update" = true ]; then
-  for directory in "$agent_home/context" "$agent_home/scripts"; do
-    if [ -L "$directory" ]; then
-      printf 'Cannot update a managed directory through a symlink: %s\n' "$directory" >&2
-      exit 1
-    fi
-  done
-else
-  install -d "$agent_home/context/workspaces"
-fi
-
-if [ "$update" = true ]; then
-  collisions=
-  for pair in "skills:$agent_home/skills" "context/templates:$context_templates" "context/hooks:$context_hooks"; do
-    if [ -L "${pair#*:}" ]; then
-      record_collision "${pair#*:}"
-    elif [ -d "${pair#*:}" ]; then
-      preflight_tree "$repo_dir/${pair%%:*}" "${pair#*:}"
-    fi
-  done
-  if [ -n "$collisions" ]; then
-    printf '%s\n' 'Update blocked by symlinks in managed directories:' >&2
-    printf '%s\n' "$collisions" >&2
-    exit 1
+  if [ ! -d "$agent_home/context/workspaces" ]; then
+    install -d "$agent_home/context/workspaces"
   fi
   refresh_tree "$repo_dir/skills" "$agent_home/skills"
   refresh_tree "$repo_dir/context/templates" "$context_templates"
@@ -215,7 +232,11 @@ if [ "$update" = true ]; then
   for name in $shipped_scripts; do
     refresh_file "$repo_dir/scripts/$name" "$agent_home/scripts/$name" 755
   done
-elif [ "$link_only" = false ]; then
+else
+  install -d "$agent_home/context/workspaces"
+fi
+
+if [ "$update" = false ] && [ "$link_only" = false ]; then
   install -d "$agent_home/skills" "$agent_home/scripts" "$context_templates" "$context_hooks"
   cp "$repo_dir/AGENTS.md" "$agent_home/AGENTS.md"
   if [ ! -e "$agent_home/USER.md" ] && [ ! -L "$agent_home/USER.md" ]; then
@@ -231,9 +252,8 @@ elif [ "$link_only" = false ]; then
 fi
 
 # Never replace an existing index.
-if [ "$update" = false ] && [ ! -e "$agent_home/context/index.md" ] &&
-  [ ! -L "$agent_home/context/index.md" ]; then
-  cp "$repo_dir/context/templates/index.md" "$agent_home/context/index.md"
+if [ ! -e "$agent_home/context/index.md" ] && [ ! -L "$agent_home/context/index.md" ]; then
+  (set -C; cat < "$repo_dir/context/templates/index.md" > "$agent_home/context/index.md")
   printf 'Created %s\n' "$agent_home/context/index.md"
 fi
 

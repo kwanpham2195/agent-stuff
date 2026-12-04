@@ -25,7 +25,16 @@ TITLE_LIMIT = 100
 def machine_local_section(text, workspace):
     in_machine_local = False
     in_workspace = False
+    fence = None
     for line in text.splitlines():
+        if fence:
+            if re.fullmatch(rf" {{0,3}}{fence[0]}{{{len(fence)},}}[ \t]*", line):
+                fence = None
+            continue
+        opening = re.fullmatch(r" {0,3}(?:(`{3,})[^`]*|(~{3,}).*)", line)
+        if opening:
+            fence = opening[1] or opening[2]
+            continue
         heading = re.fullmatch(r"(#{1,6})[ \t]+(.+?)\s*", line)
         if heading:
             level, title = heading.groups()
@@ -62,7 +71,20 @@ def registered_directories(lines):
     return list(dict.fromkeys(directories))
 
 
-def workspace_directories(workspace, context=CONTEXT):
+def shared_index(lines):
+    # Match the check-context-privacy.py frontmatter rules for shared.
+    if lines and lines[0] == "---":
+        value = None
+        for line in lines[1:]:
+            if line == "---":
+                return value is not None and value != "false"
+            shared = re.fullmatch(r"[ \t]*shared[ \t]*:[ \t]*([^#]*)(?:#.*)?", line, re.I)
+            if shared:
+                value = shared[1].strip() if value is None else ""
+    return False
+
+
+def workspace_directories(workspace, context):
     root_index = context / "index.md"
     if root_index.is_file():
         text = root_index.read_text(encoding="utf-8")
@@ -71,14 +93,12 @@ def workspace_directories(workspace, context=CONTEXT):
             return directories
 
     index = context / "workspaces" / workspace / "index.md"
-    lines = index.read_text(encoding="utf-8").splitlines()
-    if lines and lines[0] == "---":
-        for line in lines[1:]:
-            if line == "---":
-                break
-            shared = re.fullmatch(r"shared[ \t]*:[ \t]*([^#]*)(?:#.*)?", line)
-            if shared and shared[1].strip() != "false":
-                return []
+    try:
+        lines = index.read_text(encoding="utf-8", errors="replace").lstrip("\ufeff").splitlines()
+    except FileNotFoundError:
+        return []
+    if shared_index(lines):
+        return []
     return registered_directories(lines)
 
 
@@ -206,6 +226,7 @@ def find(directories, since=None, subagents=False):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--workspace", help="workspace id; reads its registered directories")
+    parser.add_argument("--context-root", type=Path, default=CONTEXT, help="override the local context root")
     parser.add_argument("--dir", action="append", default=[], help="extra directory (repeatable)")
     parser.add_argument("--since", help="only sessions active on or after YYYY-MM-DD")
     parser.add_argument("--subagents", action="store_true", help="include Codex subagent threads")
@@ -214,7 +235,7 @@ def main():
     args = parser.parse_args()
     directories = list(args.dir)
     if args.workspace:
-        directories += workspace_directories(args.workspace)
+        directories += workspace_directories(args.workspace, args.context_root.expanduser())
     if not directories:
         if args.workspace:
             parser.error("no registered directories; use the private root index or --dir")
