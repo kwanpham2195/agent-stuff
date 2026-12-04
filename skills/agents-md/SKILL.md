@@ -26,9 +26,10 @@ code. [Context routing](../references/context-routing.md) owns the rules for the
 | Is it a finding or task state from one session?                    | The work record                   |
 
 When you find a repository rule in a workspace index, report it. Move it only when the user
-authorizes changes to both the index and the repository, as
-[context routing](../references/context-routing.md) requires for migrations. Then move the rule to
-the repository's `AGENTS.md` and leave identity, routing, approvals and links in the index. Apply the
+explicitly asks for that move, as the migration rule in
+[record authority and promotion](../references/context-routing.md#record-authority-and-promotion)
+requires. Then move the rule to the repository's `AGENTS.md` and leave identity, routing, approvals
+and links in the index. Apply the
 [local path rule](../../AGENTS.md#code-quality) to everything you move.
 
 ## Before you write
@@ -98,9 +99,9 @@ moves. Write "Keymaps: search `vim.keymap.set` under `lua/`" instead.
    to act without your context.
 4. List every removed or changed rule in the PR description, or in the handback when there is no
    PR, as [Write rules for agents](../references/agent-instructions.md) requires.
-5. Before you commit, deliver or publish the file, pass the
-   [artifact review](../references/work-lifecycle.md#artifact-review) gate. Use
-   [docs-review](../docs-review/SKILL.md) with this skill as the standard.
+5. Follow the [artifact review](../references/work-lifecycle.md#artifact-review) gate, including its
+   fallback when no independent reviewer can run. Use [docs-review](../docs-review/SKILL.md) with
+   this skill as the standard.
 
 Good examples to read: the
 [agent-substrate/substrate AGENTS.md](https://github.com/agent-substrate/substrate/blob/main/AGENTS.md)
