@@ -307,7 +307,7 @@ absolute home paths and runs the script tests. GitHub Actions runs the same comm
 
 Install ShellCheck and Gitleaks with your package manager. Install Oxfmt with
 `npm install --global oxfmt`. Activate a Python virtual environment outside the clone and run
-`python3 -m pip install pytest markdown-it-py ruff`. The check can also run Ruff through `uvx`.
+`python3 -m pip install pytest markdown-it-py pyyaml ruff`. The check can also run Ruff through `uvx`.
 
 ## Maintaining this repository
 

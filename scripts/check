@@ -41,6 +41,10 @@ else
   exit 1
 fi
 
+if ! python3 -c 'import yaml' >/dev/null 2>&1; then
+  printf 'Failed: skill metadata requires PyYAML. Run python3 -m pip install pyyaml.\n' >&2
+  exit 1
+fi
 run 'Skill metadata and references' python3 scripts/validate-skills.py
 run 'Markdown, YAML and JSON formatting' oxfmt --check '**/*.md' '**/*.yml' '**/*.yaml' '**/*.json'
 run 'Markdown links in the repo and scratch install' python3 scripts/check-markdown-links.py
