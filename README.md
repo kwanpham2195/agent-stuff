@@ -106,7 +106,9 @@ The package contains the stable skills below. Each skill is loaded when its task
 
 ### Documentation and writing
 
-[`mermaid-png`](skills/mermaid-png/SKILL.md), [`product-description`](skills/product-description/SKILL.md), [`unslop`](skills/unslop/SKILL.md), [`visual-explainer`](skills/visual-explainer/SKILL.md), [`write-design-doc`](skills/write-design-doc/SKILL.md), [`write-tbp`](skills/write-tbp/SKILL.md), and [`writing-for-agents`](skills/writing-for-agents/SKILL.md).
+[`mermaid-png`](skills/mermaid-png/SKILL.md), [`product-description`](skills/product-description/SKILL.md), [`unslop`](skills/unslop/SKILL.md), [`visual-explainer`](skills/visual-explainer/SKILL.md), and [`write-design-doc`](skills/write-design-doc/SKILL.md).
+
+For agent instructions and skill maintenance, see [Write rules for agents](skills/references/agent-instructions.md).
 
 ### Local tools and setup
 
