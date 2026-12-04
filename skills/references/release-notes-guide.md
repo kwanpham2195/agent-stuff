@@ -73,7 +73,7 @@ Thanks to [@username](https://github.com/username) for the contribution.
 ## Ground rules
 
 - Never mention AI authorship.
-- Write in the past tense, as if the release has shipped.
+- Write as if the release has shipped.
 - Drop any section that has no entries.
 - Keep the release index or changelog listing in step with the project's release process.
 

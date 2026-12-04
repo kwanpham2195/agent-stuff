@@ -105,8 +105,9 @@ within the agreed outcome, write scope and regression gates. Taste, intent, acce
 authority remain human decisions. Retro requires explicit authorization.
 
 When a work item closes (`done` or `dropped`) or a task thread finishes, save up to three reusable
-lessons beyond the repo or record if memory writes are authorized. Use `agent-memory-repo` if global
-memory is configured. Report saved links or say that no lessons were saved. Save lasting corrections and preferences promptly under
+lessons beyond the repo or record, within the global memory's write scope or the registered
+workspace memory scope. Use `agent-memory-repo` if global memory is configured. These scoped writes
+need no further approval. Report saved links or say that no lessons were saved. Save lasting corrections and preferences promptly under
 [global memory](context-routing.md#global-memory). Use
 [registered workspace memory](context-routing.md#workspace-memory-registration) for project
 knowledge, or the work record if none exists.
@@ -172,8 +173,7 @@ the question tested.
 
 ## Plan, act, verify, accept
 
-When selected under [AGENTS.md](../../AGENTS.md), [RPI](../rpi/SKILL.md) and its
-[local rules](rpi-local.md) own stage order and artifacts. Apply the verification and acceptance
+When selected under [AGENTS.md](../../AGENTS.md), `rpi` and its [local rules](rpi-local.md) own stage order and artifacts. Apply the verification and acceptance
 steps below to RPI too. Read [Writing reviewable artifacts](writing.md) before drafting or
 materially revising human-facing artifacts.
 
@@ -219,10 +219,9 @@ asked whether the help worked, assess whether it exposed an assumption or change
 
 ### Saved planning artifacts
 
-Use the RPI
-[outline template](../rpi/references/create-structure-outline/references/structure_outline_template.md)
-and [show-me](../show-me/SKILL.md) when saving or materially revising an
-implementation outline or plan, unless the user or repo requires another format. Reuse the owning
+Use [show-me](../show-me/SKILL.md) when saving or materially revising an implementation outline
+or plan. Use the installed RPI outline template `structure_outline_template.md` when available.
+Follow any format the user or repository requires. Reuse the owning
 artifact. Rough discussion and inline sketches need no template. Using a format grants no workflow,
 metadata, stage credit, child role or execution authority.
 
@@ -329,6 +328,7 @@ After the user approves registration:
 5. Add `/workspaces/<id>/` to the root repo's `.gitignore`. Register the workspace and its
    directories in the [private root index](../../context/templates/index.md#machine-local-workspace-data).
    Commit both in the root repo.
+6. In T3, add the context checkout to the workspace's project as a tracked folder.
 
 If history is missing later, stop and ask before recreating it.
 
@@ -406,8 +406,10 @@ current record and consult scoped history only to explain earlier changes.
 Read the workspace `decisions.md`, work `index.md` and any legacy `decisions/` folder. For shared
 work, keep pending state recoverable from the work record and its commits. Check `owner`, relevant
 commits and any Handoff for open questions and the latest result.
-For unshared work, check the legacy owner and linked task thread. Pending questions and recovery
-instructions may stay in the owner thread.
+For unshared work, check the legacy owner and the exact task thread in `owner_thread`. Keep
+pending questions and recovery instructions there when it exists. In T3, use `t3_thread_read` to
+check which questions remain unanswered. Follow [accepted decisions](context-routing.md#accepted-decisions)
+for precedence. Use thread history to reconcile gaps in the record.
 
 ## Resume and hand off
 

@@ -2,7 +2,7 @@
 
 Before you draft or substantially revise an issue's prose, read and apply [Writing reviewable artifacts](../../references/writing.md).
 
-Also apply the external `writing-guidelines` skill, when it is available, to every issue title and body you write or revise. Before you show a draft or save the issue, check your own text against its rules and fix every finding. Leave the user's own words and any quoted evidence exactly as given.
+Also apply the [writing guidelines](../../writing-guidelines/SKILL.md) to every issue title and body you write or revise. Before you show a draft or save the issue, check your own text against its rules and fix every finding. Leave the user's own words and any quoted evidence exactly as given.
 
 These standards cover local and remote issues alike. Types, labels, milestones, and automation depend on the tracker, so use them only where the tracker offers them. Local mode follows the metadata and lifecycle in the [issue skill](../SKILL.md). It never needs GitHub, `gh`, or a network connection.
 

@@ -1,6 +1,6 @@
 ---
 name: show-me
-description: "Explain technical work or prepare developer review artifacts with diagrams, structural diffs, short code, pseudocode, and concrete contracts. Build charts and mockups as self-contained HTML."
+description: "Explain technical work or prepare developer review artifacts with diagrams, structural diffs, short code, pseudocode, and concrete contracts. Read before showing any figure in chat. Build charts and mockups as self-contained HTML."
 ---
 
 Make the subject at hand easier to grasp with a visual. Lead with the view rather than an introduction, and keep the text around it short. Pick whichever format is smallest while still carrying the main point.
@@ -166,10 +166,10 @@ export const toSlug = (title: string) =>
 ```
 
 - Build one self-contained HTML page for a chart, simulation, data explorer, UI mockup or
-  side-by-side layout. For chat, follow [in-chat figures](references/in-chat.md). If the host
-  has an in-chat HTML renderer, use it only on the user's explicit request. For a saved artifact, use
+  side-by-side layout. In chat, whenever a figure explains faster than text, show it with the host's
+  in-chat HTML renderer, when it has one, under [in-chat figures](references/in-chat.md). For a saved artifact, use
   [visual-explainer](../visual-explainer/SKILL.md) and the authorized review or docs destination.
-  Use the product's visual conventions and realistic data. Check the layout at narrow and wide
+  Use the product's visual conventions, and real labels and data; label anything invented as an example. Check the layout at narrow and wide
   widths.
 
 ## Planning reviews and code walkthroughs

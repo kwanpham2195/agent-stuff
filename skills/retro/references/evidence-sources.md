@@ -4,13 +4,13 @@ Read only the named task and authorized workspace. Canonical work records own sc
 
 ## Orchestrator threads
 
-Confirm the active session and supported tools through the harness routing contract (for example, T3 Code in delegated-execution) before runtime access. Start with [resumption evidence](../../references/work-lifecycle.md#resumption-evidence). For shared work, search the harness by work ID or title if session evidence is needed. Follow [artifact placement](../../references/context-routing.md#place-context-and-artifacts) for transcript findings.
+Confirm the active session and supported tools through the harness routing contract (for example, T3 Code in delegated-execution) before runtime access. Start with [resumption evidence](../../references/work-lifecycle.md#resumption-evidence). For shared work, search the harness by work ID or title if session evidence is needed. For unshared work with an owner thread, start there. Follow [artifact placement](../../references/context-routing.md#place-context-and-artifacts) for transcript findings.
 
-Review the whole thread by default. Start at `afterPosition=-1` and cover every run. Narrow the range only when the user names one. Use child results in the parent and open a child thread only if its result is missing or disputed. Read public messages and selected tool results with the harness thread-read tool (for example, `t3_thread_read`). Preserve threadId, runId, itemId, item position and text range for each cited event.
+Review the whole thread by default. Start at `afterPosition=-1` and cover every run. Narrow the range only when the user names one. Use child results in the parent and open a child thread only if its result is missing or disputed. Read public messages and selected tool results with the harness thread-read tool. In T3, use `t3_thread_read`. Preserve threadId, runId, itemId, item position and text range for each cited event.
 
 Follow item pagination using the returned nextPosition while hasMore is true. Separately expand each relevant truncated item's text using its itemId and nextTextOffset until the required text is complete. Keep original IDs across pages; deduplicate by threadId/runId/itemId plus range. A truncated result is incomplete evidence. Record the selected range and gaps rather than calling a bounded read exhaustive.
 
-For delegated work, reconcile the task status using the parent's taskId. A child message, completed turn or result_available alone does not prove terminal successful work. Preserve task state, pending child runs, terminal receipt and actual artifact availability. Classify quota/transport/provider failures as infrastructure failures, independently of reasoning quality and task acceptance.
+For delegated work, reconcile the task status using the parent's taskId. In T3, use `task_status` for reconciliation. Follow the parent receipt’s continuation while a delegate is running. A child message, completed turn or result_available alone does not prove terminal successful work. Preserve task state, pending child runs, terminal receipt and actual artifact availability. Classify quota/transport/provider failures as infrastructure failures, independently of reasoning quality and task acceptance.
 
 Project IDs locate records; they grant no workspace access. Verify workspace ownership before opening another thread. Search is bounded and non-exhaustive; a miss does not establish absence. Mixed-provider runs retain each run's model/options and exposure evidence. A continuation after interruption is recovery input, not automatically a preference correction.
 
@@ -40,7 +40,7 @@ If no retro record exists, start at position 0. Treat findings from informal que
 
 ## Direct harness sessions
 
-For Codex or OpenCode outside an orchestrator, use recall's named session source and existing session finder within the approved workspace. The finder does not reconstruct orchestrator threads. Read public messages, session identity, cwd and relevant tool outputs only. If no session is named, use the current harness-supplied session only when its identity and source scope are established. Report missing access rather than crawling other histories.
+For Pi, Codex or OpenCode outside an orchestrator, use recall's named session source and existing session finder within the approved workspace. The finder does not reconstruct orchestrator threads. Read public messages, session identity, cwd and relevant tool outputs only. If no session is named, use the current harness-supplied session only when its identity and source scope are established. Report missing access rather than crawling other histories.
 
 ## Source and exposure
 

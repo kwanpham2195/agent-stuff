@@ -60,7 +60,7 @@ When a triage item develops into planning, follow [saved planning artifacts](../
 
 Follow [work lifecycle](../references/work-lifecycle.md) for human gates and checkpoint retention. For shared changes, check [ownership and claims](../references/work-lifecycle.md#resume-and-hand-off). Confirm the exact supported recipient before messaging a task thread or waking an old worker. A note’s ID grants no permission.
 
-If the work has its own thread, apply the agreed disposition to it with the host's thread-organizing tool, when it has one. Continue unsets settled. Park snoozes until the agreed date. Close settles the thread. Record the closure below even when the work has no thread.
+If the work has its own thread, apply the agreed disposition with the host's thread-organizing tool when available. In T3, use `t3_thread_organize`. Continue unsets settled. Park snoozes until the agreed date. Close settles the thread. Record the closure below even when the work has no thread.
 
 Audit permission alone authorizes proposals, not status changes. Apply an explicit per-item write grant only after rereading the canonical file and checking concrete ownership conflicts or drift. If another writer owns the change, use the authorized handoff route; do not overwrite it. Preserve history and incomplete/unapproved scope. Qualify old execution and checkout claims as historical when revising them.
 

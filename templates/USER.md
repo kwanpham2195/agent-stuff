@@ -21,4 +21,8 @@ Agents read this file for facts about you and your preferences. Fill in what you
 
 ## Context root
 
-<!-- Leave empty to use the `context/` folder beside the installed `AGENTS.md`. Set a path only if you store local context elsewhere. -->
+<!-- Leave empty to use the `context/` folder in the agent home. Set a path only if you store local context elsewhere. -->
+
+## Private instructions
+
+<!-- Optional: standing instructions that override the shared guide. "Make a note" adds to this section while it exists. -->

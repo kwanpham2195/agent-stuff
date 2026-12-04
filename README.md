@@ -106,7 +106,9 @@ The package contains the stable skills below. Each skill is loaded when its task
 
 ### Documentation and writing
 
-[`mermaid-png`](skills/mermaid-png/SKILL.md), [`product-description`](skills/product-description/SKILL.md), [`unslop`](skills/unslop/SKILL.md), [`visual-explainer`](skills/visual-explainer/SKILL.md), [`write-design-doc`](skills/write-design-doc/SKILL.md), [`write-tbp`](skills/write-tbp/SKILL.md), and [`writing-for-agents`](skills/writing-for-agents/SKILL.md).
+[`confluence`](skills/confluence/SKILL.md), [`mermaid-png`](skills/mermaid-png/SKILL.md), [`product-description`](skills/product-description/SKILL.md), [`unslop`](skills/unslop/SKILL.md), [`visual-explainer`](skills/visual-explainer/SKILL.md), and [`write-design-doc`](skills/write-design-doc/SKILL.md).
+
+For agent instructions and skill maintenance, see [Write rules for agents](skills/references/agent-instructions.md).
 
 ### Local tools and setup
 
@@ -172,7 +174,7 @@ The installer writes shared files to `~/.agents`. Each harness needs to find the
 | Codex | `--codex` | `~/.codex/AGENTS.md` to `~/.agents/AGENTS.md`. Codex reads user skills from `~/.agents/skills` itself |
 | Cursor | `--cursor` | Writes `~/.cursor/rules/agents.mdc` as an always-apply rule that tells the agent to read `~/.agents/AGENTS.md`. Cursor reads user skills from `~/.agents/skills` itself. Cursor has no global `AGENTS.md` file, and the rule points to the file instead of copying it, so edits to `AGENTS.md` apply without re-running the installer |
 
-Set `CLAUDE_HOME` (or `CLAUDE_CONFIG_DIR`, which T3 Code uses for separate Claude accounts), `CODEX_HOME`, or `CURSOR_HOME` to use other locations. Set `AGENT_HOME` to install outside `~/.agents`. The installer stops instead of replacing an existing `CLAUDE.md`, `AGENTS.md`, `agents.mdc`, or `skills` path there. To connect another harness after an initial install, run `./scripts/install --link-only` with the harness flag, or create the links by hand after reviewing existing files.
+Set `CLAUDE_HOME` (or `CLAUDE_CONFIG_DIR`, which T3 Code uses for separate Claude accounts), `CODEX_HOME`, or `CURSOR_HOME` to use other locations. Set `AGENT_HOME` to install outside `~/.agents`, and keep it set in agent sessions because the guide resolves its files from it. The installer stops instead of replacing an existing `CLAUDE.md`, `AGENTS.md`, `agents.mdc`, or `skills` path there. To connect another harness after an initial install, run `./scripts/install --link-only` with the harness flag, or create the links by hand after reviewing existing files.
 
 Agents read [model-policy.yaml](model-policy.yaml) directly and confirm the selected model and options in the active harness's catalog. Review the defaults for your providers before using delegation.
 
@@ -238,6 +240,9 @@ npx skills add AgentMemoryRepo/agentmemoryrepo -g --skill agent-memory-repo
 
 # Writing checks for reviewable artifacts
 npx skills add vercel-labs/agent-skills -g --skill writing-guidelines
+
+# State-machine checks for event ordering questions
+npx skills add cursor/plugins -g --skill statechart
 
 # Browser automation and visual PR evidence
 npx skills add vercel-labs/agent-browser -g --skill agent-browser

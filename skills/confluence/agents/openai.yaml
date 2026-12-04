@@ -1,0 +1,3 @@
+interface:
+  display_name: "Confluence"
+  short_description: "Read, create and update Confluence Cloud pages and attachments"

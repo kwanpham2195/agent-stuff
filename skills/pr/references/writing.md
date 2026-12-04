@@ -2,7 +2,7 @@
 
 Before you draft or substantially revise a PR's prose, read and apply [Writing reviewable artifacts](../../references/writing.md).
 
-Apply the external `writing-guidelines` skill, when it is available, every time you write or revise a PR title or description. Before you show a draft or publish an update, check your own text against its rules and fix every finding. Keep quoted evidence and the human notes described below exactly as they are.
+Apply the [writing guidelines](../../writing-guidelines/SKILL.md) every time you write or revise a PR title or description. Before you show a draft or publish an update, check your own text against its rules and fix every finding. Keep quoted evidence and the human notes described below exactly as they are.
 
 ## Write for the reviewer
 
@@ -211,6 +211,5 @@ A human note is the author's own text at the very top of the body, set apart fro
 
 ## Always
 
-- Follow the user's and the repository's attribution policy. Do not add AI or co-author credit on your own.
+- Attribution follows the rule in [the `pr` skill](../SKILL.md#rules).
 - Write descriptions in sentence case, never title case.
-- Never list yourself as a co-author of a commit.

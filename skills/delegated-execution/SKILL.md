@@ -80,14 +80,15 @@ Resolve these paths relative to this skill directory, then pass only those the a
   Use repository standards for other language-specific concerns.
 - Bug investigation: [work-lifecycle](../references/work-lifecycle.md#plan-act-verify-accept) for
   evidence and verification, plus the browser or terminal skill that owns the surface, such as
-  `agent-browser` or `terminal-control` when installed, for live reproduction. Pass the original
+  [agent-browser](../agent-browser/SKILL.md) or [terminal-control](../terminal-control/SKILL.md),
+  for live reproduction. Pass the original
   scenario and the surface and profile. Include implementation skills if fixing.
 - Explicit research or deeper investigation of a consequential uncertainty: the research steps of
   `rpi` (installed separately), with subagents launched under
   [RPI local rules](../references/rpi-local.md#subagents-and-models).
 - Human-facing artifacts, including any file saved under a workspace `review/` folder:
   [Writing reviewable artifacts](../references/writing.md) and
-  the external `writing-guidelines` skill when available.
+  [writing guidelines](../writing-guidelines/SKILL.md).
 - Authorized commits: [commit](../commit/SKILL.md). Authorized PR work: [pr](../pr/SKILL.md), which
   routes to PR writing standards.
 
@@ -107,8 +108,7 @@ Give the child the following information.
   not see the parent's skill catalog.
 - Verification commands, expected observations and stop conditions
 - Reporting route and artifact ownership
-- For complex or unfamiliar work, the unknowns and deviation policy under
-  [Unknowns and deviations](#unknowns-and-deviations)
+- The [deviation policy](#unknowns-and-deviations), with unknowns for complex or unfamiliar work
 
 Ask for a result with status, changed paths or cited findings, checks actually run and their
 results, artifact links and any missing evidence. Include the commit SHA when authorized to commit.
@@ -123,10 +123,11 @@ For complex or unfamiliar work, add to the brief the unknowns from
 - Open unknowns and the default chosen for each. Name any blindspot the child must check before
   editing.
 - Taste criteria taken from prototypes or references.
-- The deviation policy. When the issue is low risk and local, choose the conservative option, log it
-  and continue. When it changes architecture, data migration, security, cost or user-facing
-  behavior, stop and ask. When the docs or source contradict the plan, trust them and update the
-  plan. Name where deviations are logged.
+
+Include the deviation policy in every long-run or subagent brief. Name where to log deviations.
+For low-risk local choices, choose the conservative option, log it and continue. Stop and ask
+when a deviation changes architecture, data migration, security, cost or user-facing behavior.
+When docs or source contradict the plan, trust the evidence and update the plan.
 
 ## Review and recovery
 

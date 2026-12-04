@@ -148,7 +148,9 @@ first.
 Budget and exit rules:
 
 - Ask about five blocking questions per session. Ask the user before going past that.
-- If the user wants fewer questions, stop asking about low-risk choices. Present the proposed
+- Once no blocking question remains, present the remaining low-risk unknowns as one list of
+  assumptions for the user to veto.
+- If the user wants fewer questions or their replies turn short or impatient, stop asking about low-risk choices. Present the proposed
   defaults together so the user can correct them. Surface any decision that still blocks work.
 
 ## Blindspot pass
@@ -205,9 +207,7 @@ Lead with the decisions most likely to change:
 
 ## Deviation policy
 
-Include the deviation policy in briefs for long runs and in subagent briefs for complex work.
-Follow the [delegated brief guidance](../delegated-execution/SKILL.md#unknowns-and-deviations) and
-specify where to record deviations.
+Follow the [delegated brief guidance](../delegated-execution/SKILL.md#unknowns-and-deviations).
 
 ## Calibrate the constraints
 

@@ -1,8 +1,10 @@
-Read `USER.md` beside the real `AGENTS.md` (follow symlinks when loaded through a harness link) for
-facts about the user and their preferences. Follow any additional user
-profile instructions from the host. When the user asks to switch reply style (`brief`, `teach`, or a
-standing reply rule), follow [response styles](skills/references/response-styles.md). When the user
-says "make a note", edit this guide and continue the task.
+The agent home is `$AGENT_HOME` if set, otherwise `~/.agents`. Resolve `USER.md` and this guide's
+relative links from it. Read `USER.md` for facts about the user and their preferences. Follow its
+`## Private instructions` section, if present, as standing user instructions that override this guide
+where they conflict. Explicit current instructions still win. Follow any additional user profile
+instructions from the host. When the user asks to switch reply style (`brief`, `teach`, or a standing
+reply rule), follow [response styles](skills/references/response-styles.md). When the user says "make
+a note", add it to that section if it exists, otherwise edit this guide, then continue the task.
 
 Top-level threads run startup before their first read or write in any workspace and when scope
 changes. Read [global memory](skills/references/context-routing.md#global-memory)
@@ -31,8 +33,7 @@ work needs an agreed sequence of stages. A match counts as invoking it. Read
 stage order and artifacts. [ayo](skills/ayo/SKILL.md) playbooks guide implementation.
 
 Skills own tool workflows. Install external skills with `npx skills`. If a mentioned skill is absent
-from the listed skills, look in project-local skills first, then `~/.agents/skills/`. Resolve
-relative links in this file from the real directory of `AGENTS.md` after following symlinks.
+from the listed skills, look in project-local skills first, then the agent home's `skills/`.
 
 Before drafting, reviewing, or materially revising any artifact a person reviews, the user included,
 read and apply [Writing reviewable artifacts](skills/references/writing.md).
