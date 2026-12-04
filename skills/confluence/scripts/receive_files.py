@@ -32,6 +32,10 @@ def main() -> None:
             self.end_headers()
 
         def do_POST(self) -> None:  # noqa: N802 - http.server naming
+            if self.headers.get("Origin") != args.origin:
+                self.send_response(403)
+                self.end_headers()
+                return
             name = re.sub(r"[^A-Za-z0-9._-]", "", self.path.strip("/"))
             if not name or name.startswith("."):
                 self.send_response(400)

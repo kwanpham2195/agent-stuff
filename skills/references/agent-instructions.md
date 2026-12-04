@@ -1,6 +1,7 @@
 # Write rules for agents
 
-- Keep rules that change a decision, action or check. State the trigger and action. Keep inputs,
+- Keep rules that change a decision, action or check. Cut setup narration, filler and explanations
+  that repeat the rule. State the trigger and action. Keep inputs,
   exceptions, permission boundaries and completion evidence when the reader needs them to act.
 - Give each rule one home. Put rules for all workspaces in the global guide, repository defaults
   in its `AGENTS.md` and task-specific rules in the owning skill or reference. Link the exact
