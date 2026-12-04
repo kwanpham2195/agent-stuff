@@ -22,7 +22,7 @@ Add one section per workspace in this private index.
 - Registered directories:
   - `/absolute/path`
 - Host project:
-- Grants:
+- Grants (keep only the lines your user approved):
   - Push after commit
   - Create issues at the approved destination under its posting policy
   - Read and write memory within the approved scope
