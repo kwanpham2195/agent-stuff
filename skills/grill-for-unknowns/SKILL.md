@@ -92,12 +92,12 @@ falls.
 
 Show this table when the task is ambiguous enough to justify it.
 
-| Type             | Meaning                                                                      | How to expose it                                                                        | Example                                                                 |
-| ---------------- | ---------------------------------------------------------------------------- | --------------------------------------------------------------------------------------- | ----------------------------------------------------------------------- |
-| Known knowns     | Requirements already stated or proven by docs or source                      | Restate and cite                                                                        | "Use Stripe Connect. The webhook endpoint already exists."              |
-| Known unknowns   | A decision someone knows is unresolved                                       | Ask a targeted question or choose a labeled default                                     | "Should refunds sync one way or two ways?"                              |
-| Unknown knowns   | Criteria the user can recognize in an example but has yet to articulate      | Prototype, sketch, example or reference                                                 | "This dashboard feels too enterprise. Make it more like an operator's." |
-| Unknown unknowns | Constraints or options nobody has considered yet                             | Blindspot pass over docs, source, tests and the internet. Ask experts. Search prior art | "The API rate limit makes this sync design impossible."                 |
+| Type             | Meaning                                                                 | How to expose it                                                                        | Example                                                                 |
+| ---------------- | ----------------------------------------------------------------------- | --------------------------------------------------------------------------------------- | ----------------------------------------------------------------------- |
+| Known knowns     | Requirements already stated or proven by docs or source                 | Restate and cite                                                                        | "Use Stripe Connect. The webhook endpoint already exists."              |
+| Known unknowns   | A decision someone knows is unresolved                                  | Ask a targeted question or choose a labeled default                                     | "Should refunds sync one way or two ways?"                              |
+| Unknown knowns   | Criteria the user can recognize in an example but has yet to articulate | Prototype, sketch, example or reference                                                 | "This dashboard feels too enterprise. Make it more like an operator's." |
+| Unknown unknowns | Constraints or options nobody has considered yet                        | Blindspot pass over docs, source, tests and the internet. Ask experts. Search prior art | "The API rate limit makes this sync design impossible."                 |
 
 ## Gather evidence first
 

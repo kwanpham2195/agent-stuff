@@ -18,7 +18,11 @@ MAX_BYTES = 50 * 1024 * 1024
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("directory", help="Existing directory that receives the files")
-    parser.add_argument("--origin", required=True, help="Allowed origin, e.g. https://example.atlassian.net")
+    parser.add_argument(
+        "--origin",
+        required=True,
+        help="Allowed origin, e.g. https://example.atlassian.net",
+    )
     parser.add_argument("--port", type=int, default=18933)
     args = parser.parse_args()
     hosts = {f"127.0.0.1:{args.port}", f"localhost:{args.port}"}
@@ -83,7 +87,10 @@ def main() -> None:
             pass
 
     server = http.server.HTTPServer(("127.0.0.1", args.port), Handler)
-    print(f"Receiving into {args.directory} on http://127.0.0.1:{args.port} for {args.origin}", flush=True)
+    print(
+        f"Receiving into {args.directory} on http://127.0.0.1:{args.port} for {args.origin}",
+        flush=True,
+    )
     server.serve_forever()
 
 

@@ -80,21 +80,21 @@ The Page line gets one line per machine: `machine from src/player.ts · 4 states
 
 Each names the line it is about (`line 12 <script>:` for the model) and stops the render.
 
-| Error | Meaning |
-|---|---|
-| `import "src/x.ts": src/x.ts not found under <root>` | the path is not a file under the repo root |
-| `an import cannot be found: …` / `src/v.ts:1 uses TypeScript that Node cannot strip …` | the imported code does not load as stripped TypeScript; fix it or write a hand model |
-| `the model did not finish in 10 s; …` | a step that never returns, or an import that waits on I/O |
-| `rule "…" cannot fail; it is not a rule` | `holds(fails)` is true |
-| `the walk has more than 2000 states; model less (fewer events, or fewer fields in the state)` | states differ in fields the chart does not need; a coarser `state()` does not help, because the walk compares whole states |
-| `event "…" throws at stopped-loud: …` / `rule "…" throws at …` | the step or rule fails on a state the walk reached |
-| `event "…": at="src/mixer.ts:99", but src/mixer.ts has 60 lines` | a hand step cites a line that is not there |
-| `the walk reached stopped-loud, which is not drawn` | add the node |
-| `playing-muted is drawn, but no path from init reaches it` | remove it, or find the missing event |
-| `the walk reached volume · loud, which is not drawn in region "volume"` | add the node inside that region |
-| `loud is in no <ve-region>` / `region "sound" is not a part of state()` / `a <ve-region> … has none` | every node sits in the region of its part, and every region is a key of `state()` with nodes |
-| `the walk has 20 states and 38 arrows, and 19 are not drawn; set auto, or model less` | 6 or more states nobody drew; one error instead of a line each |
-| `auto draws the whole walk; remove the nodes, or drop auto` | `auto` lays out every state itself |
+| Error                                                                                                | Meaning                                                                                                                    |
+| ---------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------- |
+| `import "src/x.ts": src/x.ts not found under <root>`                                                 | the path is not a file under the repo root                                                                                 |
+| `an import cannot be found: …` / `src/v.ts:1 uses TypeScript that Node cannot strip …`               | the imported code does not load as stripped TypeScript; fix it or write a hand model                                       |
+| `the model did not finish in 10 s; …`                                                                | a step that never returns, or an import that waits on I/O                                                                  |
+| `rule "…" cannot fail; it is not a rule`                                                             | `holds(fails)` is true                                                                                                     |
+| `the walk has more than 2000 states; model less (fewer events, or fewer fields in the state)`        | states differ in fields the chart does not need; a coarser `state()` does not help, because the walk compares whole states |
+| `event "…" throws at stopped-loud: …` / `rule "…" throws at …`                                       | the step or rule fails on a state the walk reached                                                                         |
+| `event "…": at="src/mixer.ts:99", but src/mixer.ts has 60 lines`                                     | a hand step cites a line that is not there                                                                                 |
+| `the walk reached stopped-loud, which is not drawn`                                                  | add the node                                                                                                               |
+| `playing-muted is drawn, but no path from init reaches it`                                           | remove it, or find the missing event                                                                                       |
+| `the walk reached volume · loud, which is not drawn in region "volume"`                              | add the node inside that region                                                                                            |
+| `loud is in no <ve-region>` / `region "sound" is not a part of state()` / `a <ve-region> … has none` | every node sits in the region of its part, and every region is a key of `state()` with nodes                               |
+| `the walk has 20 states and 38 arrows, and 19 are not drawn; set auto, or model less`                | 6 or more states nobody drew; one error instead of a line each                                                             |
+| `auto draws the whole walk; remove the nodes, or drop auto`                                          | `auto` lays out every state itself                                                                                         |
 
 **Trust:** the model script is your own code, run as Node with your permissions, as the repo's tests are. The import check catches a wrong path, or a secrets-named file, in its `import … from` lines, nothing more; it is not a sandbox.
 

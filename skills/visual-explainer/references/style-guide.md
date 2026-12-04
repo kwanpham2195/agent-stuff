@@ -4,12 +4,12 @@ Choose a register from the content, then let the subject tint it (Topic motif). 
 
 ## Registers
 
-| Register | Use for | Signature |
-|---|---|---|
-| **Instrument** | diff and plan reviews, audits, metrics, status | A KPI strip near the top when there are metrics. Tabular numbers everywhere. Cells split by hairlines, not floating cards. Status as shape + word. |
-| **Blueprint** | architecture, data flow, systems, visual plans | 24px grid on the background. Boundaries as dashed frames with a mono tag. Numbered callouts ① ② on the drawing. Dimension lines for spans. |
-| **Paper** | concepts, how-it-works, fact-checks, long reading | Serif headings. Narrow text column, wide figures. Margin notes at ≥ 1200px. `Fig. N` labels. |
-| **Editorial** | recaps, narratives, decks, showcases | Display type at full scale. Asymmetric grid with large empty areas. One number or phrase per screen carries the page. |
+| Register       | Use for                                           | Signature                                                                                                                                          |
+| -------------- | ------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Instrument** | diff and plan reviews, audits, metrics, status    | A KPI strip near the top when there are metrics. Tabular numbers everywhere. Cells split by hairlines, not floating cards. Status as shape + word. |
+| **Blueprint**  | architecture, data flow, systems, visual plans    | 24px grid on the background. Boundaries as dashed frames with a mono tag. Numbered callouts ① ② on the drawing. Dimension lines for spans.         |
+| **Paper**      | concepts, how-it-works, fact-checks, long reading | Serif headings. Narrow text column, wide figures. Margin notes at ≥ 1200px. `Fig. N` labels.                                                       |
+| **Editorial**  | recaps, narratives, decks, showcases              | Display type at full scale. Asymmetric grid with large empty areas. One number or phrase per screen carries the page.                              |
 
 The project's own design system overrides the register; a named palette → `themes.md`. A kit page gets each register's fonts and tokens from `data-register` (names in `kit.md`); only a slide or video deck copies its register's block from `kit/kit.css`. `--border-bright` (3:1) carries meaningful outlines, `--border` only decorative rules.
 

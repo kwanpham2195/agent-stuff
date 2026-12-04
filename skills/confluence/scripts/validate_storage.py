@@ -30,21 +30,30 @@ def well_formed(storage: str) -> None:
 
 def inventory(storage: str) -> dict:
     return {
-        "images": collections.Counter(re.findall(r'<ri:attachment ri:filename="([^"]+)"', storage)),
-        "page links": collections.Counter(re.findall(r'ri:content-title="([^"]+)"', storage)),
+        "images": collections.Counter(
+            re.findall(r'<ri:attachment ri:filename="([^"]+)"', storage)
+        ),
+        "page links": collections.Counter(
+            re.findall(r'ri:content-title="([^"]+)"', storage)
+        ),
         "urls": collections.Counter(re.findall(r'href="([^"]+)"', storage)),
-        "macros": collections.Counter(re.findall(r'ac:structured-macro ac:name="([^"]+)"', storage)),
+        "macros": collections.Counter(
+            re.findall(r'ac:structured-macro ac:name="([^"]+)"', storage)
+        ),
     }
 
 
 def main() -> int:
     directory = sys.argv[1]
     ids = sys.argv[2:] or sorted(
-        os.path.basename(path)[: -len(".orig.xhtml")] for path in glob.glob(os.path.join(directory, "*.orig.xhtml"))
+        os.path.basename(path)[: -len(".orig.xhtml")]
+        for path in glob.glob(os.path.join(directory, "*.orig.xhtml"))
     )
     ok = True
     for page in ids:
-        original = open(os.path.join(directory, f"{page}.orig.xhtml"), encoding="utf-8").read()
+        original = open(
+            os.path.join(directory, f"{page}.orig.xhtml"), encoding="utf-8"
+        ).read()
         draft = open(os.path.join(directory, f"{page}.xhtml"), encoding="utf-8").read()
         try:
             well_formed(draft)

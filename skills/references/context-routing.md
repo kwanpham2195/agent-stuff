@@ -15,7 +15,7 @@
 | Creating a work item or project record     | [Check for related work](#check-for-related-work)                 |
 | Grouping outcomes under a project          | [Projects and bounded work](#projects-and-bounded-work)           |
 | Writing work and project records           | [Work metadata and overview](#work-metadata-and-overview)         |
-| Saving evidence receipts                  | [Evidence](#evidence)                                             |
+| Saving evidence receipts                   | [Evidence](#evidence)                                             |
 | Migrating, relocating or promoting records | [Record authority and promotion](#record-authority-and-promotion) |
 
 ## Context and artifact routing
@@ -190,12 +190,12 @@ that creates no record.
    filed.
 2. Classify each match and act:
 
-| Match                                     | Action                                                                                                                                                                                                                                                                                             | Ask the user? |
-| ----------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------ |
-| Same outcome                              | **Continue:** resume that record under [resume and hand off](work-lifecycle.md#resume-and-hand-off); create nothing. Reopen a completed record only when the request extends its accepted outcome.                                                                                                 | No           |
-| Related, different outcome | **Link:** set `related: [<id>]` on the new record. Before planning, read the related record’s accepted decisions, sources and [resumption evidence](work-lifecycle.md#resumption-evidence). Add the reverse link only if you own the old record. | No |
-| New work replaces the old | **Supersede:** ask first. Set `supersedes` on the new record. Close the old record with a link to its replacement. Follow the legacy owner format where applicable. Carry open questions into the replacement record, or the owner thread for legacy unshared work. | Yes |
-| Same area, no shared outcome or decisions | **Independent:** proceed normally.                                                                                                                                                                                                                                                                 | No           |
+| Match                                     | Action                                                                                                                                                                                                                                                              | Ask the user? |
+| ----------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------- |
+| Same outcome                              | **Continue:** resume that record under [resume and hand off](work-lifecycle.md#resume-and-hand-off); create nothing. Reopen a completed record only when the request extends its accepted outcome.                                                                  | No            |
+| Related, different outcome                | **Link:** set `related: [<id>]` on the new record. Before planning, read the related record’s accepted decisions, sources and [resumption evidence](work-lifecycle.md#resumption-evidence). Add the reverse link only if you own the old record.                    | No            |
+| New work replaces the old                 | **Supersede:** ask first. Set `supersedes` on the new record. Close the old record with a link to its replacement. Follow the legacy owner format where applicable. Carry open questions into the replacement record, or the owner thread for legacy unshared work. | Yes           |
+| Same area, no shared outcome or decisions | **Independent:** proceed normally.                                                                                                                                                                                                                                  | No            |
 
 3. State the result in one line before continuing, for example "Related work: continuing
    `auth-refresh`" or "Related work: none found". When it is unclear whether two requests share an
@@ -229,16 +229,16 @@ work/<yyyymmdd>-<slug>/
 
 Create folders as needed. An optional board can read the canonical index.
 
-| Property                                     | Value                                                                                  |
-| -------------------------------------------- | -------------------------------------------------------------------------------------- |
-| `type`                                       | `work` or `project`                                                                    |
-| `workspace`, `id`, `title`                   | Workspace ID, record folder ID and short title                                         |
-| `status`                                     | `open`, `done` or `dropped`                                                            |
-| `owner`                                      | Handle of the person responsible for a shared work item or project.                     |
-| `owner_thread`                               | Optional exact task thread link for unshared work. Ignore it in shared workspaces.    |
-| `job`                                        | Optional job ID for a scheduled record. Use it in place of `owner_thread` when there is no thread.                           |
-| `project`, `parent`, `related`, `supersedes` | Optional record references                                                             |
-| `workflow`                                   | Optional selected flow: `oneshot`, `rpi`, `prd` or `freeform`                          |
+| Property                                     | Value                                                                                              |
+| -------------------------------------------- | -------------------------------------------------------------------------------------------------- |
+| `type`                                       | `work` or `project`                                                                                |
+| `workspace`, `id`, `title`                   | Workspace ID, record folder ID and short title                                                     |
+| `status`                                     | `open`, `done` or `dropped`                                                                        |
+| `owner`                                      | Handle of the person responsible for a shared work item or project.                                |
+| `owner_thread`                               | Optional exact task thread link for unshared work. Ignore it in shared workspaces.                 |
+| `job`                                        | Optional job ID for a scheduled record. Use it in place of `owner_thread` when there is no thread. |
+| `project`, `parent`, `related`, `supersedes` | Optional record references                                                                         |
+| `workflow`                                   | Optional selected flow: `oneshot`, `rpi`, `prd` or `freeform`                                      |
 
 Write the goal, why it matters, observable done criteria and source links with their roles in the
 body. Use `open` while work remains. Old records may use the legacy status `ready-for-agent`. Close

@@ -2,12 +2,12 @@
 """Check workspace records for private data."""
 
 import argparse
-from fnmatch import fnmatchcase
 import os
-from pathlib import Path
 import re
 import subprocess
 import sys
+from fnmatch import fnmatchcase
+from pathlib import Path
 
 CHECK_VERSION = 1
 SCHEMA_VERSION = 1
@@ -24,7 +24,8 @@ RULES = {
     "home-path": re.compile(r"(?:~/|\$(?:HOME\b|\{HOME\}))"),
     "windows-path": re.compile(
         r"(?<![\w/])(?:[a-z]:|%(?:USERPROFILE|APPDATA|LOCALAPPDATA|HOMEPATH|TEMP|TMP)%"
-        r"|%HOMEDRIVE%%HOMEPATH%)[\\/][^\s]", re.I,
+        r"|%HOMEDRIVE%%HOMEPATH%)[\\/][^\s]",
+        re.I,
     ),
     "file-link": re.compile(r"\bfile://", re.I),
     "thread-link": re.compile(
@@ -62,7 +63,8 @@ RAW_EVIDENCE = re.compile(r"(?:^|/)evidence/[^/]+/raw/")
 def git(*args, optional=False):
     result = subprocess.run(
         ["git", "--no-replace-objects", "--literal-pathspecs", *args],
-        stdout=subprocess.PIPE, stderr=subprocess.PIPE,
+        stdout=subprocess.PIPE,
+        stderr=subprocess.PIPE,
     )
     if result.returncode:
         if optional and result.returncode == 1:
@@ -91,7 +93,9 @@ def blob(entry):
 
 def snapshot_file(revision, path):
     if not revision:
-        return blob(dict(index_entries(git("ls-files", "--stage", "-z", "--", path))).get(path))
+        return blob(
+            dict(index_entries(git("ls-files", "--stage", "-z", "--", path))).get(path)
+        )
     entry = git("ls-tree", "-z", revision, "--", path)
     if not entry:
         return b""
@@ -115,11 +119,18 @@ def frontmatter(data):
     for number, line in enumerate(lines[1:], 2):
         if line == "---":
             return fields
-        match = re.fullmatch(r"[ \t]*(shared|schema|min_check_version)[ \t]*:[ \t]*([^#]*)(?:#.*)?", line, re.I)
+        match = re.fullmatch(
+            r"[ \t]*(shared|schema|min_check_version)[ \t]*:[ \t]*([^#]*)(?:#.*)?",
+            line,
+            re.I,
+        )
         if match:
             key, value = match.groups()
             key = key.lower()
-            fields[key] = (number, "" if key == "shared" and key in fields else value.strip())
+            fields[key] = (
+                number,
+                "" if key == "shared" and key in fields else value.strip(),
+            )
     return {}
 
 
@@ -164,7 +175,9 @@ def check_file(path, data, allowlist):
 
 
 def check_lines(path, data):
-    for number, line in enumerate(data.decode("utf-8", errors="replace").splitlines(), 1):
+    for number, line in enumerate(
+        data.decode("utf-8", errors="replace").splitlines(), 1
+    ):
         if ALLOW_MARKER not in line:
             yield from check_text(path, number, line)
 
@@ -175,7 +188,8 @@ def scan(fields, read_file, names, allow):
     elif is_shared(fields):
         yield from version_findings(fields)
     allowlist = [
-        line.strip() for line in allow.decode("utf-8").splitlines()
+        line.strip()
+        for line in allow.decode("utf-8").splitlines()
         if line.strip() and not line.lstrip().startswith("#")
     ]
     for path in names:
@@ -185,24 +199,44 @@ def scan(fields, read_file, names, allow):
 def outgoing_ranges(updates):
     for line in updates:
         _, local_oid, _, remote_oid = line.split()
-        if not all(re.fullmatch(r"(?:[0-9a-f]{40}|[0-9a-f]{64})", oid)
-                   for oid in (local_oid, remote_oid)):
+        if not all(
+            re.fullmatch(r"(?:[0-9a-f]{40}|[0-9a-f]{64})", oid)
+            for oid in (local_oid, remote_oid)
+        ):
             raise ValueError("invalid object ID in pre-push input")
         if not local_oid.strip("0"):
             continue
         revisions = [local_oid]
-        if remote_oid.strip("0") and git("rev-parse", "--verify", "--quiet",
-                                        f"{remote_oid}^{{commit}}", optional=True):
+        if remote_oid.strip("0") and git(
+            "rev-parse",
+            "--verify",
+            "--quiet",
+            f"{remote_oid}^{{commit}}",
+            optional=True,
+        ):
             revisions.append(f"^{remote_oid}")
         yield from git("rev-list", *revisions).decode().splitlines()
 
 
 def changed_in_commit(commit):
-    return dict(changed_entries(git(
-        "diff-tree", "--root", "-m", "-r", "--no-commit-id",
-        "--no-renames", "--ignore-submodules=none", "--diff-filter=AMT",
-        "--raw", "--no-abbrev", "-z", commit,
-    )))
+    return dict(
+        changed_entries(
+            git(
+                "diff-tree",
+                "--root",
+                "-m",
+                "-r",
+                "--no-commit-id",
+                "--no-renames",
+                "--ignore-submodules=none",
+                "--diff-filter=AMT",
+                "--raw",
+                "--no-abbrev",
+                "-z",
+                commit,
+            )
+        )
+    )
 
 
 def pushed_findings():
@@ -210,12 +244,17 @@ def pushed_findings():
     for commit in outgoing_ranges(sys.stdin):
         if commit not in scanned:
             scanned.add(commit)
-            message = git("show", "--no-notes", "--no-show-signature", "-s", "--format=%B", commit)
+            message = git(
+                "show", "--no-notes", "--no-show-signature", "-s", "--format=%B", commit
+            )
             yield from check_lines(f"commit/{commit}/message", message)
             entries = changed_in_commit(commit)
-            yield from scan(frontmatter(snapshot_file(commit, "index.md")),
-                            lambda path: blob(entries[path]), entries,
-                            snapshot_file(commit, ".privacy-allow"))
+            yield from scan(
+                frontmatter(snapshot_file(commit, "index.md")),
+                lambda path: blob(entries[path]),
+                entries,
+                snapshot_file(commit, ".privacy-allow"),
+            )
 
 
 def worktree_file(path):
@@ -236,20 +275,39 @@ def run(args):
         fields = frontmatter(snapshot_file("", "index.md"))
         if args.shared_only and not (is_shared(fields) or invalid_shared(fields)):
             head = git("rev-parse", "--verify", "--quiet", "HEAD", optional=True)
-            if head is None or not is_shared(frontmatter(snapshot_file("HEAD", "index.md"))):
+            if head is None or not is_shared(
+                frontmatter(snapshot_file("HEAD", "index.md"))
+            ):
                 return
-        entries = dict(changed_entries(git(
-            "diff", "--cached", "--no-ext-diff", "--no-renames", "--ignore-submodules=none",
-            "--diff-filter=AMT", "--raw", "--no-abbrev", "-z",
-        )))
-        yield from scan(fields, lambda path: blob(entries[path]), entries,
-                        snapshot_file("", ".privacy-allow"))
+        entries = dict(
+            changed_entries(
+                git(
+                    "diff",
+                    "--cached",
+                    "--no-ext-diff",
+                    "--no-renames",
+                    "--ignore-submodules=none",
+                    "--diff-filter=AMT",
+                    "--raw",
+                    "--no-abbrev",
+                    "-z",
+                )
+            )
+        )
+        yield from scan(
+            fields,
+            lambda path: blob(entries[path]),
+            entries,
+            snapshot_file("", ".privacy-allow"),
+        )
         return
 
     gitlinks = set()
     names = args.paths
     if args.all:
-        entries = dict(index_entries(git("ls-files", "--stage", "-z"), staged_only=False))
+        entries = dict(
+            index_entries(git("ls-files", "--stage", "-z"), staged_only=False)
+        )
         gitlinks = {path for path, (mode, _) in entries.items() if mode == "160000"}
         # Deleted worktree files have no content to review.
         names = (path for path in entries if path in gitlinks or os.path.lexists(path))
@@ -262,16 +320,26 @@ def run(args):
             return b""
         return read_file(path)
 
-    yield from scan(frontmatter(read_metadata("index.md")), read_file, names,
-                    read_metadata(".privacy-allow"))
+    yield from scan(
+        frontmatter(read_metadata("index.md")),
+        read_file,
+        names,
+        read_metadata(".privacy-allow"),
+    )
 
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     mode = parser.add_mutually_exclusive_group()
     mode.add_argument("--staged", action="store_true", help="check staged Git blobs")
-    mode.add_argument("--push", action="store_true", help="check outgoing commits from ref updates on stdin")
-    mode.add_argument("--all", action="store_true", help="check tracked files in the working tree")
+    mode.add_argument(
+        "--push",
+        action="store_true",
+        help="check outgoing commits from ref updates on stdin",
+    )
+    mode.add_argument(
+        "--all", action="store_true", help="check tracked files in the working tree"
+    )
     parser.add_argument("--shared-only", action="store_true", help=argparse.SUPPRESS)
     parser.add_argument("paths", nargs="*", help="files to check")
     args = parser.parse_args()
@@ -281,7 +349,9 @@ def main():
         parser.error("--shared-only requires --staged")
 
     try:
-        root = Path(os.fsdecode(git("rev-parse", "--show-toplevel")).rstrip("\n")).resolve()
+        root = Path(
+            os.fsdecode(git("rev-parse", "--show-toplevel")).rstrip("\n")
+        ).resolve()
         args.paths = [
             os.path.relpath(path.parent.resolve() / path.name, root)
             for path in map(Path, args.paths)

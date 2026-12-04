@@ -76,13 +76,13 @@ Keep the interface cohesive and shaped by the domain. Inject dependencies as the
 
 ### Choosing layer constructors
 
-| Acquisition | Constructor |
-| --- | --- |
-| Value already in hand | `Layer.succeed` |
-| Cheap synchronous build | `Layer.sync` |
-| Effectful build | `Layer.effect` |
+| Acquisition                                                                                      | Constructor           |
+| ------------------------------------------------------------------------------------------------ | --------------------- |
+| Value already in hand                                                                            | `Layer.succeed`       |
+| Cheap synchronous build                                                                          | `Layer.sync`          |
+| Effectful build                                                                                  | `Layer.effect`        |
 | One acquisition supplies several tags, such as a production service and its test-control service | `Layer.effectContext` |
-| Configuration or runtime discovery builds the layer | `Layer.unwrap` |
+| Configuration or runtime discovery builds the layer                                              | `Layer.unwrap`        |
 
 Reach for `Layer.fresh`, or `Effect.provide(layer, { local: true })`, in the rare case where a particular operation or test must get a separate instance. Keep `Context.Reference` for ambient runtime values that have a safe and truthful default. Constructor names move between releases, so check the installed one.
 

@@ -13,10 +13,10 @@ Bad: `website = null -> omitted; website = "" -> sent empty`.
 
 Good:
 
-| Input | Output |
-| --- | --- |
-| `website: null` | Field omitted |
-| `website: ""` | Empty string sent |
+| Input           | Output            |
+| --------------- | ----------------- |
+| `website: null` | Field omitted     |
+| `website: ""`   | Empty string sent |
 
 - Keep readable text decision blocks. Separate cases with blank lines and indent conditions and results.
 
@@ -181,6 +181,7 @@ For “walk me through this” or “how does this work?”, orient the user to 
 When designing or evaluating code in any language, apply [coding-standards](../coding-standards/SKILL.md) and its relevant references. This presentation order does not reduce the required engineering checks. For a requested assessment of changes against standards and a spec, use [code-review](../code-review/SKILL.md).
 
 ## Developer review and discussion
+
 - When this artifact is for human review before further work, follow [the review pause](../references/work-lifecycle.md#pause-for-human-review): present the ready view and decision needed, then end the turn. Do not advance dependent implementation or revise the review target while awaiting the answer.
 - Show or link the acceptance contract. If the intended outcome is unclear, read [define-outcome](../define-outcome/SKILL.md). Distinguish required visual/behavior details from illustrative ones; tie review questions to unresolved criteria and identify required human decisions.
 

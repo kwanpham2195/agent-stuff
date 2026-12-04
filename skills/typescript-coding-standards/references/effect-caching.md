@@ -4,14 +4,14 @@ Before writing a `Map` with expiry timestamps, a table of in-flight promises, or
 
 ## Choosing
 
-| Need | Tool |
-| --- | --- |
-| One value, computed once | `Effect.cached` |
-| One value that should go stale | `Effect.cachedWithTTL` |
-| Many keys loaded lazily | `Cache` |
-| Entries that must be closed when evicted (connections, clients) | `ScopedCache` |
-| Backend answers several keys per call | `Effect.request` with a resolver |
-| One backend call per key | `Effect.forEach` with a concurrency limit |
+| Need                                                            | Tool                                      |
+| --------------------------------------------------------------- | ----------------------------------------- |
+| One value, computed once                                        | `Effect.cached`                           |
+| One value that should go stale                                  | `Effect.cachedWithTTL`                    |
+| Many keys loaded lazily                                         | `Cache`                                   |
+| Entries that must be closed when evicted (connections, clients) | `ScopedCache`                             |
+| Backend answers several keys per call                           | `Effect.request` with a resolver          |
+| One backend call per key                                        | `Effect.forEach` with a concurrency limit |
 
 Selection by how keys arrive:
 

@@ -11,19 +11,18 @@
 ```typescript|python|etc
 {show new data structures that are key to the implementation}
 ```
+
 {...short-description...}
 
 ```diff
 {Show concise pseudocode for the changed behavior.}
 ```
 
-
 {...short-description...}
 
 ```diff
 {Show a shallow file tree with changed responsibilities.}
 ```
-
 
 {...short-description...}
 

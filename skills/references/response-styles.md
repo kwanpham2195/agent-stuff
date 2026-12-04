@@ -11,9 +11,9 @@ reply in plain, direct prose.
 
 ## Built-in styles
 
-| Style | Behavior |
-| --- | --- |
-| `brief` | Lead with the answer in the fewest sentences that remain accurate. Omit setup narration, preamble, and background. Keep warnings, blockers, failed checks, and required decisions intact. |
+| Style   | Behavior                                                                                                                                                                                                           |
+| ------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `brief` | Lead with the answer in the fewest sentences that remain accurate. Omit setup narration, preamble, and background. Keep warnings, blockers, failed checks, and required decisions intact.                          |
 | `teach` | Explain how the mechanism works and why before or alongside the answer. Define unfamiliar terms once and include one concrete example. Keep routine answers concise rather than turning every turn into a lecture. |
 
 If `USER.md` defines additional named styles under `Writing and presentation` (such as `detailed` or

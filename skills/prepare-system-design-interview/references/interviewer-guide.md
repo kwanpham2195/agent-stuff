@@ -27,14 +27,14 @@ Do not require every candidate to independently discover every reference detail.
 
 Prioritize core guarantees and failures. Choose deeper followups based on the problem, role, emerging design, and remaining time. These are a menu, not a mandatory checklist:
 
-| Risk | Useful probe | Reasoning to explore |
-| --- | --- | --- |
-| Authorization on existing connections | What happens to an already connected device when access is revoked? | Enforcement at operation and delivery boundaries, revocation propagation, bounded stale access, and reconnect behavior. |
-| Abuse and resource fairness | Can one tenant or slow client exhaust shared resources? | Admission, quotas, bounded buffers, backpressure, isolation, and observable rejection behavior. |
-| Retention and cursor expiry | What happens when a reconnect cursor predates retained history? | An explicit expiry contract, resynchronization or loss disclosure, and retention consistency. |
-| Backup and failover | Which acknowledged operations survive failover or restore? | Replication versus backup, recovery point and time, split ownership, fencing, and stated data loss boundaries. |
-| Protocol and schema rollout | Can old and new clients or consumers coexist during rollout? | Version negotiation, compatible changes, migration ordering, rollback, and incompatible payload handling. |
-| Recipient load and faults | How would you test delivery under fanout, slow readers, and consumer lag? | Realistic recipient distributions, load at the receiving side, controlled faults, recovery measurements, and correctness checks beyond send throughput. |
+| Risk                                  | Useful probe                                                              | Reasoning to explore                                                                                                                                    |
+| ------------------------------------- | ------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Authorization on existing connections | What happens to an already connected device when access is revoked?       | Enforcement at operation and delivery boundaries, revocation propagation, bounded stale access, and reconnect behavior.                                 |
+| Abuse and resource fairness           | Can one tenant or slow client exhaust shared resources?                   | Admission, quotas, bounded buffers, backpressure, isolation, and observable rejection behavior.                                                         |
+| Retention and cursor expiry           | What happens when a reconnect cursor predates retained history?           | An explicit expiry contract, resynchronization or loss disclosure, and retention consistency.                                                           |
+| Backup and failover                   | Which acknowledged operations survive failover or restore?                | Replication versus backup, recovery point and time, split ownership, fencing, and stated data loss boundaries.                                          |
+| Protocol and schema rollout           | Can old and new clients or consumers coexist during rollout?              | Version negotiation, compatible changes, migration ordering, rollback, and incompatible payload handling.                                               |
+| Recipient load and faults             | How would you test delivery under fanout, slow readers, and consumer lag? | Realistic recipient distributions, load at the receiving side, controlled faults, recovery measurements, and correctness checks beyond send throughput. |
 
 Use a neutral question first. Give a hint only when it serves the interview's purpose, and record the help. Do not silently turn a followup into a new requirement or penalize a candidate for declining an unsupported guarantee.
 

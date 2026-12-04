@@ -10,7 +10,7 @@ authorization determine permitted actions.
 | -------------------------------------------- | ----------------------------------------------------------------------------- |
 | Choosing when to act or ask                  | [Collaboration defaults](#collaboration-defaults)                             |
 | Resuming or acting under a role              | [Role applicability and resumption](#role-applicability-and-resumption)       |
-| Asking the user a question or decision        | [Human contact and direct steering](#human-contact-and-direct-steering)       |
+| Asking the user a question or decision       | [Human contact and direct steering](#human-contact-and-direct-steering)       |
 | Picking inline, durable or tracked work      | [Choose the smallest mode](#choose-the-smallest-mode)                         |
 | Deciding whether to save a work record       | [Recognize when to save](#recognize-when-to-save)                             |
 | Saving memory at closeout or correction      | [Preserve reusable project knowledge](#preserve-reusable-project-knowledge)   |
@@ -18,7 +18,7 @@ authorization determine permitted actions.
 | Explaining an outcome or change              | [Explain with visuals](#explain-with-visuals)                                 |
 | Revising an experiment, direction or result  | [Iterate according to the question](#iterate-according-to-the-question)       |
 | Running plan, act, verify, accept steps      | [Plan, act, verify, accept](#plan-act-verify-accept)                          |
-| Reporting results and choices                | [Help the user judge the result](#help-the-user-judge-the-result)               |
+| Reporting results and choices                | [Help the user judge the result](#help-the-user-judge-the-result)             |
 | Saving an implementation outline or plan     | [Saved planning artifacts](#saved-planning-artifacts)                         |
 | Handling several items in one conversation   | [Switch items in a mixed conversation](#switch-items-in-a-mixed-conversation) |
 | Requesting review and waiting for a decision | [Pause for human review](#pause-for-human-review)                             |

@@ -41,11 +41,11 @@ A featured section should contain:
 
 ## Sorting pull requests
 
-| Category     | Typical labels                  | Signals                                      |
-| ------------ | ------------------------------- | -------------------------------------------- |
-| API changes  | `api`, `feature`, `major`       | Adds, removes, or alters something public    |
-| Improvements | `improvement`, `enhancement`    | Makes an existing capability better          |
-| Bug fixes    | `bugfix`, `bug`                 | Corrects wrong behavior                      |
+| Category     | Typical labels               | Signals                                   |
+| ------------ | ---------------------------- | ----------------------------------------- |
+| API changes  | `api`, `feature`, `major`    | Adds, removes, or alters something public |
+| Improvements | `improvement`, `enhancement` | Makes an existing capability better       |
+| Bug fixes    | `bugfix`, `bug`              | Corrects wrong behavior                   |
 
 Check each change description for a release-note section or an API-change section. Search for "breaking" to find breaking changes and for "deprecat" to find deprecations. If the project has its own markers for either, use them.
 

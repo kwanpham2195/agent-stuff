@@ -2,12 +2,12 @@
 
 Select parsing from provenance, not a function name or decoder-count target. Preserve owner-provided domain, application, library, and platform types rather than replacing them with broad local approximations.
 
-| Producer evidence | Handling |
-| --- | --- |
-| Raw body, SQL row, native storage, untyped callback | Parse at its boundary into the strongest meaningful type. |
-| Known encoded representation | Preserve its input type and validate contents with a compatible decoder. |
-| Already-parsed domain/application value | Pass through with its established type. |
-| Computed constrained value or patched state | Establish remaining range, cross-field, and transition invariants at their owner. |
+| Producer evidence                                   | Handling                                                                          |
+| --------------------------------------------------- | --------------------------------------------------------------------------------- |
+| Raw body, SQL row, native storage, untyped callback | Parse at its boundary into the strongest meaningful type.                         |
+| Known encoded representation                        | Preserve its input type and validate contents with a compatible decoder.          |
+| Already-parsed domain/application value             | Pass through with its established type.                                           |
+| Computed constrained value or patched state         | Establish remaining range, cross-field, and transition invariants at their owner. |
 
 A SQL generic or library declaration describes representation, not runtime integrity. Static field types do not prove cross-field relationships. Do not cast or widen input to force a decoder choice. Identify the producer, established invariants, remaining invariants, and validation removed, retained, or moved for every parsing change. Retyping a decoder preserves validation work; removing a parse is a separate semantic change. Do not encode an established domain value merely to decode it again.
 

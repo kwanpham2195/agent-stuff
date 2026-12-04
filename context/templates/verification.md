@@ -15,10 +15,10 @@ owning repository. Follow the `workspace-verification` reference when running th
 
 ## Participating repositories
 
-| Repository identity | Role | Owning command or verification skill | Isolation and port |
-| --- | --- | --- | --- |
-| `github.com/owner/repo-a` | | | |
-| `github.com/owner/repo-b` | | | |
+| Repository identity       | Role | Owning command or verification skill | Isolation and port |
+| ------------------------- | ---- | ------------------------------------ | ------------------ |
+| `github.com/owner/repo-a` |      |                                      |                    |
+| `github.com/owner/repo-b` |      |                                      |                    |
 
 ## Shared contract
 

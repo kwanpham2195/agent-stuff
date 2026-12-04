@@ -1,0 +1,60 @@
+#!/bin/sh
+set -eu
+
+CDPATH='' cd -- "$(dirname -- "$0")/.."
+
+require() {
+  if ! command -v "$1" >/dev/null 2>&1; then
+    printf 'Missing %s. %s\n' "$1" "$2" >&2
+    exit 1
+  fi
+}
+
+run() {
+  step=$1
+  shift
+  printf '\n==> %s\n' "$step"
+  "$@" || { status=$?; printf 'Failed: %s\n' "$step" >&2; exit "$status"; }
+}
+
+check_home_paths() {
+  status=0
+  git grep -l -E '/(Users|home)/' -- || status=$?
+  case $status in
+    0) printf 'Use home-relative paths in the files listed above.\n' >&2; return 1 ;;
+    1) return 0 ;;
+    *) return "$status" ;;
+  esac
+}
+
+require git 'Install Git.'
+require python3 'Install Python 3.'
+require oxfmt 'Run npm install -g oxfmt.'
+require shellcheck 'Install ShellCheck with your package manager.'
+require gitleaks 'Install Gitleaks with support for the dir command.'
+if command -v ruff >/dev/null 2>&1; then
+  set -- ruff
+elif command -v uvx >/dev/null 2>&1; then
+  set -- uvx ruff
+else
+  printf 'Missing Ruff. Install Ruff with python3 -m pip install ruff or install uv.\n' >&2
+  exit 1
+fi
+
+if ! python3 -c 'import yaml' >/dev/null 2>&1; then
+  printf 'Failed: skill metadata requires PyYAML. Run python3 -m pip install pyyaml.\n' >&2
+  exit 1
+fi
+run 'Skill metadata and references' python3 scripts/validate-skills.py
+run 'Markdown, YAML and JSON formatting' oxfmt --check '**/*.md' '**/*.yml' '**/*.yaml' '**/*.json'
+run 'Markdown links in the repo and scratch install' python3 scripts/check-markdown-links.py
+run 'Python lint' "$@" check .
+run 'Python formatting' "$@" format --check .
+run 'Shell lint' shellcheck -s sh -x -P SCRIPTDIR scripts/install context/hooks/*
+run 'Secrets in the working tree' gitleaks dir --redact --no-banner .
+run 'Absolute home paths in tracked files' check_home_paths
+if ! python3 -m pytest --version >/dev/null 2>&1; then
+  printf 'Failed: pytest. Install it with python3 -m pip install pytest.\n' >&2
+  exit 1
+fi
+run 'pytest' python3 -m pytest -q

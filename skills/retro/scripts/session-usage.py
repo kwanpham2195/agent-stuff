@@ -22,18 +22,30 @@ def main(path: str) -> None:
         if entry.get("type") != "assistant":
             continue
         for item in entry.get("message", {}).get("content") or []:
-            if not isinstance(item, dict) or item.get("type") != "tool_use" or item["id"] in seen:
+            if (
+                not isinstance(item, dict)
+                or item.get("type") != "tool_use"
+                or item["id"] in seen
+            ):
                 continue
             seen.add(item["id"])
             name, args = item["name"], item.get("input") or {}
             if name == "Skill":
                 skills[args.get("skill")] += 1
             elif name == "Agent":
-                agents[args.get("model") or f"default ({args.get('subagent_type', 'general-purpose')})"] += 1
+                agents[
+                    args.get("model")
+                    or f"default ({args.get('subagent_type', 'general-purpose')})"
+                ] += 1
             elif name.endswith("delegate_task"):
                 target = args.get("target") or {}
                 options = target.get("options") or {}
-                effort = options.get("reasoningEffort") or options.get("reasoning_effort") or options.get("effort") or "default"
+                effort = (
+                    options.get("reasoningEffort")
+                    or options.get("reasoning_effort")
+                    or options.get("effort")
+                    or "default"
+                )
                 delegates[(target.get("model"), effort)] += 1
     print(f"unique tool calls: {len(seen)}")
     print("skill loads:", dict(skills.most_common()))

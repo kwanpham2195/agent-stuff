@@ -31,12 +31,12 @@ The renderer opens the deck at 1280×720 CSS pixels, records 1920×1080, and onl
 </script>
 ```
 
-| The renderer sets | When |
-|---|---|
-| `data-beat="0"` on the scene | the scene starts; becomes `"0 1"`, `"0 1 2"`… as each sentence starts |
-| `data-was` on the previous scene | the next scene starts; removed at the change after that |
-| `ve:beat` and `ve:leave` events (they bubble) | with each change above |
-| text of `p.ve-caption` | each sentence, when captions are on; style `.ve-caption` to restyle |
+| The renderer sets                             | When                                                                  |
+| --------------------------------------------- | --------------------------------------------------------------------- |
+| `data-beat="0"` on the scene                  | the scene starts; becomes `"0 1"`, `"0 1 2"`… as each sentence starts |
+| `data-was` on the previous scene              | the next scene starts; removed at the change after that               |
+| `ve:beat` and `ve:leave` events (they bubble) | with each change above                                                |
+| text of `p.ve-caption`                        | each sentence, when captions are on; style `.ve-caption` to restyle   |
 
 Timing: 0.5 s before the first sentence, 0.3 s between sentences, 0.9 s after the last, plus `data-hold` seconds. A silent sentence lasts its caption's reading time (2.5 words per second, at least 1.5 s); an empty `data-say` lasts 3 s.
 
@@ -71,12 +71,12 @@ npx -y -p visual-explainer@0.15.0 -p playwright-core@1.63.0 visual-explainer-vid
 
 `--lines` prints `<id><TAB><text>` per sentence. Save each clip as `<clips>/<id>.mp3` (or `.wav`, `.m4a`, `.ogg`, `.flac`, `.aiff`). The id hashes the text, so after an edit only changed lines need new clips.
 
-| Provider | Key | Request | Reply |
-|---|---|---|---|
-| ElevenLabs | `ELEVENLABS_API_KEY` | `POST https://api.elevenlabs.io/v1/text-to-speech/<voice_id>`, header `xi-api-key`, `{"text", "model_id": "eleven_multilingual_v2"}` | MP3 |
-| Seed Audio (fal) | `FAL_KEY` | `POST https://fal.run/bytedance/seed-audio-1.0`, header `Authorization: Key …`, `{"prompt": text, "voice": "stokie_en"}` | JSON; download `.audio.url` |
-| OpenAI | `OPENAI_API_KEY` | `POST https://api.openai.com/v1/audio/speech`, bearer, `{"model": "gpt-4o-mini-tts", "voice": "coral", "input": text}` | MP3 |
-| xAI | `XAI_API_KEY` | `POST https://api.x.ai/v1/tts`, bearer, `{"text", "voice_id": "eve", "language": "en"}` | MP3 |
+| Provider         | Key                  | Request                                                                                                                              | Reply                       |
+| ---------------- | -------------------- | ------------------------------------------------------------------------------------------------------------------------------------ | --------------------------- |
+| ElevenLabs       | `ELEVENLABS_API_KEY` | `POST https://api.elevenlabs.io/v1/text-to-speech/<voice_id>`, header `xi-api-key`, `{"text", "model_id": "eleven_multilingual_v2"}` | MP3                         |
+| Seed Audio (fal) | `FAL_KEY`            | `POST https://fal.run/bytedance/seed-audio-1.0`, header `Authorization: Key …`, `{"prompt": text, "voice": "stokie_en"}`             | JSON; download `.audio.url` |
+| OpenAI           | `OPENAI_API_KEY`     | `POST https://api.openai.com/v1/audio/speech`, bearer, `{"model": "gpt-4o-mini-tts", "voice": "coral", "input": text}`               | MP3                         |
+| xAI              | `XAI_API_KEY`        | `POST https://api.x.ai/v1/tts`, bearer, `{"text", "voice_id": "eve", "language": "en"}`                                              | MP3                         |
 
 Use the user's chosen provider and voice, else the first key that is set. Loop over `--lines`, skip clips that exist, and write each to `<id>.tmp`, renamed only when the request succeeds (`curl --fail … && mv`), so an error body never becomes a clip.
 
