@@ -268,7 +268,7 @@ function regionView(w, drawn, regions, { at, where }) {
 /** The model loaded and walked, or { errors } that each start with the script's line (the MCP opt-in first). */
 function walked(script, { root, models, where }) {
   const at = where(script);
-  if (!models) return { errors: [`${at}: models run only when the MCP server starts with VISUAL_EXPLAINER_RUN_MODELS=1`] };
+  if (!models) return { errors: [`${at}: model execution is disabled`] };
   const m = loadModel({ text: rawText(script), root });
   return m.errors.length ? { errors: m.errors.map((e) => `${at}: ${e}`) } : m;
 }

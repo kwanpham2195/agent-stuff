@@ -11,5 +11,5 @@ Follow `references/plans.md`.
 2. **Write the level-1 claims** and fix them before anything else.
 3. **Draw the hero** with `<ve-flow>`: new and removed parts marked, each linked to its claim.
 4. **Add how and where claims, then the decisions.** Mark claims you could not confirm `evidence="guess"`; give each level-1 claim a `check`.
-5. **Render** (in Pi, `viewer: "glimpse"` sends the response straight back), hand over in one line, and wait. Do not build before the response arrives.
+5. **Render**, hand over in one line, and wait for the reader's response. Do not build before the response arrives.
 6. **After you build**, set each claim's `status` and render again.

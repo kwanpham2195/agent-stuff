@@ -98,8 +98,6 @@ Each names the line it is about (`line 12 <script>:` for the model) and stops th
 
 **Trust:** the model script is your own code, run as Node with your permissions, as the repo's tests are. The import check catches a wrong path, or a secrets-named file, in its `import … from` lines, nothing more; it is not a sandbox.
 
-**MCP:** a model runs the repo's code, so the MCP server runs one only when it is started with `VISUAL_EXPLAINER_RUN_MODELS=1`; otherwise the model is an error that names the variable. Pi and the command line run models as they run the repo's tests.
-
 ## Judgement
 
 - Agree the rules with the reader, in their words, before drawing. A rule nobody asked for proves nothing they care about.

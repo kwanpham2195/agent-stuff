@@ -50,7 +50,7 @@ export const reportLine = (r) => `Page: ${plural(r.figures, "figure")}${r.uncapt
 /**
  * Inlines the kit at its marker and expands the data tags, <ve-flow>, and <ve-ask>. A page with none returns unchanged, with `kit: false`.
  * `sendBack` marks a page Pi opens in Glimpse, so the reader's reply goes to the agent instead of being copied.
- * `root` is the repo a <ve-flow> model imports from; `models: false` refuses to run one (the MCP server, unless opted in).
+ * `root` is the repo a <ve-flow> model imports from; `models: false` disables model execution.
  */
 export function renderPage(source, { sendBack = false, root = process.cwd(), models = true } = {}) {
   const errors = [], warnings = [];
