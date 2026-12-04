@@ -17,6 +17,10 @@ import sqlite3
 import sys
 
 HOME = Path.home()
+CLAUDE_HOME = Path(
+    os.environ.get("CLAUDE_HOME") or os.environ.get("CLAUDE_CONFIG_DIR") or HOME / ".claude"
+)
+CODEX_HOME = Path(os.environ.get("CODEX_HOME") or HOME / ".codex")
 CONTEXT = Path(os.environ.get("AGENT_HOME") or HOME / ".agents") / "context"
 HEAD_LINES = 400
 TITLE_LIMIT = 100
@@ -141,7 +145,7 @@ def head(path):
 
 
 def claude_sessions(directories):
-    root = HOME / ".claude/projects"
+    root = CLAUDE_HOME / "projects"
     for path in root.glob("*/*.jsonl"):
         cwd = title = prompt = branch = None
         for entry in head(path):
@@ -157,10 +161,10 @@ def claude_sessions(directories):
 
 
 def codex_sessions(directories, subagents=False):
-    database = HOME / ".codex/state_5.sqlite"
+    database = CODEX_HOME / "state_5.sqlite"
     if not database.exists():
         return
-    connection = sqlite3.connect(f"file:{database}?mode=ro", uri=True)
+    connection = sqlite3.connect(f"{database.absolute().as_uri()}?mode=ro", uri=True)
     rows = connection.execute(
         "SELECT id, cwd, COALESCE(name, title), first_user_message, updated_at_ms, model, rollout_path,"
         " git_branch, archived FROM threads"
