@@ -79,16 +79,15 @@ Resolve these paths relative to this skill directory, then pass only those the a
 - Naming or changing code: [discoverable code](../coding-standards/references/discoverable-code.md).
   Use repository standards for other language-specific concerns.
 - Bug investigation: [work-lifecycle](../references/work-lifecycle.md#plan-act-verify-accept) for
-  evidence and verification, plus the browser or terminal skill that owns the surface, such as
-  [agent-browser](../agent-browser/SKILL.md) or [terminal-control](../terminal-control/SKILL.md),
-  for live reproduction. Pass the original
-  scenario and the surface and profile. Include implementation skills if fixing.
+  evidence and verification. For live reproduction, include the browser or terminal workflow
+  selected by the [tool defaults](../../AGENTS.md#tools-and-delegation) or the user. Pass the
+  original scenario, surface, and profile. Include implementation skills if fixing.
 - Explicit research or deeper investigation of a consequential uncertainty: the research steps of
   `rpi` (installed separately), with subagents launched under
   [RPI local rules](../references/rpi-local.md#subagents-and-models).
 - Human-facing artifacts, including any file saved under a workspace `review/` folder:
-  [Writing reviewable artifacts](../references/writing.md) and
-  [writing guidelines](../writing-guidelines/SKILL.md).
+  [Writing reviewable artifacts](../references/writing.md) and the external writing guidelines
+  it names.
 - Authorized commits: [commit](../commit/SKILL.md). Authorized PR work: [pr](../pr/SKILL.md), which
   routes to PR writing standards.
 

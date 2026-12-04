@@ -201,8 +201,9 @@ materially revising human-facing artifacts.
    when implementation falls short. After a pull request lands, report the open steps under
    [post-land handoff](lifecycle-phases.md#post-land-handoff).
 
-Close research when its scope and acceptance are met. Missing evidence can answer a bounded research
-question. Otherwise report the blocker. Close planning or discussion when requested decisions are
+Use the [research template](../../context/templates/research.md) when saving findings in a separate
+research record. Close research when its scope and acceptance are met. Missing evidence can answer
+a bounded research question. Otherwise report the blocker. Close planning or discussion when requested decisions are
 settled and recorded. Keep explicit disagreements in review (`needs-review` for legacy records).
 Completion grants no implementation authority.
 

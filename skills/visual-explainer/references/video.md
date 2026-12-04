@@ -52,12 +52,20 @@ CSS animations, the Web Animations API, timers, `requestAnimationFrame`, canvas,
 
 ## Check, then render
 
-1. `visual-explainer-video deck.html --stills` writes one fully played PNG per scene to `deck.stills/`. Read every one; fix clipped, crowded, or empty scenes; run it again.
-2. With a speech API key set, make one clip per line (below); without one, the video is silent with burned-in captions. Never print a key.
-3. `visual-explainer-video deck.html [out.mp4] [--voice clips/] [--captions]`.
-4. Report the MP4 path, length, and voice or "silent".
+The upstream renderer needs `ffmpeg` and Google Chrome or Playwright's Chromium. Run the pinned
+command with the arguments in each step.
 
-Write `<name>.html` in Pi `prepare`'s output directory, or `~/.agent/diagrams/` elsewhere unless the user chooses another path; keep the MP4 beside it. The renderer needs `ffmpeg`, `playwright-core`, and Google Chrome (or `npx playwright-core install chromium-headless-shell`). If `visual-explainer-video` is not on PATH or `playwright-core` is missing, run `npx -y -p visual-explainer -p playwright-core visual-explainer-video` with the same arguments; from a repository checkout, `npm install` and `node plugins/visual-explainer/video/render.mjs`.
+```sh
+npx -y -p visual-explainer@0.15.0 -p playwright-core@1.63.0 visual-explainer-video
+```
+
+1. Pass `deck.html --stills` to write one fully played PNG per scene to `deck.stills/`. Read every
+   still. Fix clipped, crowded, or empty scenes and run it again.
+2. With a speech API key, make one clip per line as described below. Without a key, render a silent
+   video with burned-in captions. Never print a key.
+3. Pass `deck.html [out.mp4] [--voice clips/] [--captions]` to render. Keep the source and MP4
+   together in the [output location](../SKILL.md#deliver).
+4. Report the MP4 path, length, and voice or "silent".
 
 ## Voice clips
 

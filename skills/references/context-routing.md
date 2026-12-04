@@ -265,11 +265,12 @@ workspace `decisions.md`, and delete `agent/state.md`.
 
 ### Record authority and promotion
 
-Read the current note immediately before writing. Reconcile manual board status edits against
-evidence and permissions under [resume and handoff](work-lifecycle.md#resume-and-hand-off). A card
-drag alone grants no execution, publishing, or acceptance authority. Each agent updates only its
-owned work within the selected workspace. Change the shared board configuration only on an explicit
-request.
+Read the current note immediately before writing. Each agent updates only its owned work in the
+selected workspace.
+
+If a workspace uses a board, reconcile manual status edits against evidence and permissions under
+[resume and handoff](work-lifecycle.md#resume-and-hand-off). A card drag grants no authority.
+Change the shared board configuration only when asked.
 
 Create only needed files. No mandatory separate PRD, design, plan, summary, or report. Keep one
 authority per scope, acceptance criterion, decision, and plan. Internal execution details may

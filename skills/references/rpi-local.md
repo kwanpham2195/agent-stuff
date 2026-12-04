@@ -131,7 +131,7 @@ ask for it, `visual-pr` writes the PR body from its template, with these overrid
   `pr-description.md` in the work item's `review/` folder, not under `.humanlayer/tasks`.
 - Save any `show-me` HTML beside that draft and link it in chat as an ordinary file. Do not use
   `task-artifact` fences.
-- The [pr](../pr/SKILL.md) skill owns branch and commit rules, issue links, and the
-  no-AI-attribution rule. Typing `/visual-pr` grants push and PR creation for the current branch
-  only.
+- The [pr](../pr/SKILL.md) skill owns branching, commits, pushes, issue links, and attribution.
+  Apply its rules in place of upstream instructions for those actions. Run an upstream push step
+  only when the user authorized the push.
 - The final answer reports the real draft path in place of "cloud permalink from hook".

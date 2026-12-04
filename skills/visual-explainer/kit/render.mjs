@@ -3,9 +3,9 @@
 // gets the kit's CSS, fonts, SVG defs, and script inlined at that marker; a plan source goes to plan/render.mjs.
 // Only the marker elements change, so a rendered page renders to itself. No installed dependencies (Pele is vendored), so it runs
 // from a copied skill folder.
-import { lstatSync, readFileSync, realpathSync, renameSync, writeFileSync } from "node:fs";
+import { readFileSync, realpathSync, renameSync, writeFileSync } from "node:fs";
 import { spawn } from "node:child_process";
-import { basename, dirname, join, resolve, sep } from "node:path";
+import { dirname, join, resolve } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { decode, esc, find, hasClass, inner, kids, parseHtml, serialize, textOf, words } from "./html.mjs";
 import { expandFlow } from "./flow.mjs";
@@ -13,7 +13,7 @@ import { plural } from "./machine.mjs";
 import { expandAsk } from "./ask.mjs";
 import { TAGS } from "./tags.mjs";
 import { PeleError, render as drawMermaid } from "./vendor/pele.mjs";
-import { hasPlan, renderPlan, renderPlanForHost } from "../plan/render.mjs";
+import { hasPlan, renderPlan } from "../plan/render.mjs";
 
 const here = dirname(fileURLToPath(import.meta.url));
 
@@ -43,16 +43,13 @@ function count(doc, tags) {
   return r;
 }
 
-export const reportPage = (html) => count(parseHtml(html), []);
-
-export const reportLine = (r) => `Page: ${plural(r.figures, "figure")}${r.uncaptioned ? ` (${r.uncaptioned} without a caption)` : ""}${r.dataTags ? ` · ${plural(r.dataTags, "data tag")}` : ""}${r.flows ? ` · ${plural(r.flows, "flow")}` : ""} · ${plural(r.proseWords, "prose word")} outside figures${(r.machines ?? []).map((m) => `\n${m}`).join("")}`;
+const reportLine = (r) => `Page: ${plural(r.figures, "figure")}${r.uncaptioned ? ` (${r.uncaptioned} without a caption)` : ""}${r.dataTags ? ` · ${plural(r.dataTags, "data tag")}` : ""}${r.flows ? ` · ${plural(r.flows, "flow")}` : ""} · ${plural(r.proseWords, "prose word")} outside figures${(r.machines ?? []).map((m) => `\n${m}`).join("")}`;
 
 /**
  * Inlines the kit at its marker and expands the data tags, <ve-flow>, and <ve-ask>. A page with none returns unchanged, with `kit: false`.
- * `sendBack` marks a page Pi opens in Glimpse, so the reader's reply goes to the agent instead of being copied.
- * `root` is the repo a <ve-flow> model imports from; `models: false` refuses to run one (the MCP server, unless opted in).
+ * `root` is the repository a <ve-flow> model imports from.
  */
-export function renderPage(source, { sendBack = false, root = process.cwd(), models = true } = {}) {
+export function renderPage(source, { root = process.cwd() } = {}) {
   const errors = [], warnings = [];
   const doc = parseHtml(source);
   const links = find(doc, (n) => n.name === "link" && "data-ve-kit" in n.attrs);
@@ -84,7 +81,7 @@ export function renderPage(source, { sendBack = false, root = process.cwd(), mod
   const ids = new Map();
   for (const t of tags) {
     if (t.name === "ve-ask") t.html = expandAsk(t, { errors, warnings, where, ids, k: asks.indexOf(t) + 1, total: asks.length, page: true });
-    else t.html = t.name === "ve-flow" ? expandFlow(t, { errors, warnings, where, ref, page: true, root, models }) : TAGS[t.name](t, { errors, warnings, where });
+    else t.html = t.name === "ve-flow" ? expandFlow(t, { errors, warnings, where, ref, page: true, root }) : TAGS[t.name](t, { errors, warnings, where });
   }
   // A walked flow replays its walk: the figure's captions must match its steps, or the render writes them (and the player).
   const replayed = new Set();
@@ -155,7 +152,7 @@ export function renderPage(source, { sendBack = false, root = process.cwd(), mod
   // a page with <ve-ask> also gets its styles and its part of the reply; a page with Mermaid gets the diagram colors
   const css = ["kit.css", ...(asks.length ? ["ask.css"] : []), ...(mermaids.length ? ["mermaid.css"] : [])].map((f) => readFileSync(join(here, f), "utf8")).join("");
   const js = ["reply.js", ...(asks.length ? ["ask.js"] : []), "kit.js"].map((f) => readFileSync(join(here, f), "utf8")).join("\n").replace(/<\/script/gi, "<\\/script");
-  const script = `<script data-ve-kit${sendBack ? " data-send-back" : ""}>\n${js}</script>`;
+  const script = `<script data-ve-kit>\n${js}</script>`;
   // without a charset, Firefox and Safari garble · and — (prepareRenderedHtml adds the viewport)
   const charset = find(doc, (n) => n.name === "meta" && ("charset" in n.attrs || /^content-type$/i.test(n.attrs["http-equiv"] ?? ""))).length ? "" : '<meta charset="utf-8">\n';
   links[0].html = `${charset}<link rel="preconnect" href="https://fonts.googleapis.com">
@@ -179,8 +176,8 @@ ${css}</style>`;
 
 const favicon = '<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=\'http://www.w3.org/2000/svg\' viewBox=\'0 0 64 64\'%3E%3Crect width=\'64\' height=\'64\' rx=\'14\' fill=\'%230f172a\'/%3E%3Cpath d=\'M18 40V24l14-8 14 8v16l-14 8-14-8Z\' fill=\'none\' stroke=\'%23fbbf24\' stroke-width=\'4\' stroke-linejoin=\'round\'/%3E%3Ccircle cx=\'32\' cy=\'32\' r=\'5\' fill=\'%2338bdf8\'/%3E%3C/svg%3E">';
 
-/** The last step before a page is written (both hosts, every page; the CLI, kit pages): a favicon, `lang`, a `<head>`, and the viewport, each only when missing. */
-export function prepareRenderedHtml(html) {
+/** Add missing browser metadata before writing a kit page. */
+function prepareRenderedHtml(html) {
   let out = html;
   if (!/<link\b[^>]*\brel=["'][^"']*(?:icon|shortcut icon)[^"']*["'][^>]*>/i.test(out)) {
     if (/<\/title>/i.test(out)) out = out.replace(/<\/title>/i, `</title>\n${favicon}`);
@@ -191,34 +188,6 @@ export function prepareRenderedHtml(html) {
   if (!/<head[^>]*>/i.test(out)) out = out.replace(/<html[^>]*>/i, (tag) => `${tag}\n<head></head>`);
   if (!/<meta\b[^>]*\bname\s*=\s*["']viewport["'][^>]*>/i.test(out)) out = out.replace(/<head[^>]*>/i, (head) => `${head}\n<meta name="viewport" content="width=device-width, initial-scale=1.0">`);
   return out;
-}
-
-/** `path` in both hosts: a <name>.src.html file inside the output directory (`dir()`), never a link out of it. */
-export function readSourcePath(input, dir) {
-  const raw = input.trim();
-  if (!/\.src\.html?$/i.test(raw)) throw new Error("path must name a <name>.src.html file");
-  const outputDir = realpathSync(dir());
-  const requested = resolve(outputDir, raw);
-  if (lstatSync(requested, { throwIfNoEntry: false })?.isSymbolicLink()) throw new Error(`${requested} must not be a symlink`);
-  const source = realpathSync(requested);
-  if (source !== outputDir && !source.startsWith(outputDir.endsWith(sep) ? outputDir : `${outputDir}${sep}`)) throw new Error(`${source} must stay inside ${outputDir}`);
-  return { html: readFileSync(source, "utf8"), filename: basename(source).replace(/\.src(\.html?)$/i, "$1"), source };
-}
-
-/**
- * The page step shared by the Pi tool and the MCP server. Returns null for an ordinary page. A plan source or a kit page
- * becomes the page, renamed from <name>.src.html, with the source kept beside it.
- */
-export function renderPageForHost(html, { root, filename, sendBack = false, models = true }) {
-  const plan = renderPlanForHost(html, { root, filename, sendBack, models });
-  if (plan) return plan;
-  const r = renderPage(html, { sendBack, root, models });
-  if (!r.kit) return null;
-  if (r.errors.length) throw new Error(`The page has ${r.errors.length} error(s); nothing was written:\n${r.errors.map((e) => `- ${e}`).join("\n")}`);
-  const page = filename.replace(/\.src(\.html?)$/i, "$1");
-  const source = page.replace(/\.html?$/i, ".src.html");
-  const warned = r.warnings.length ? `\nWarnings:\n${r.warnings.map((w) => `- ${w}`).join("\n")}` : "";
-  return { html: r.html, filename: page, source, kit: true, report: r.report, note: ` Source kept beside it as ${source}; edit it and render again for revisions.${warned}` };
 }
 
 /* ── CLI ── */

@@ -86,7 +86,7 @@ memo notes -ex                    # Export to Desktop; follow format prompts
 ## Limitations
 
 - Cannot edit notes containing images or attachments.
-- Interactive prompts and editors require a real terminal. Use terminal-control for those interactions.
+- Use a real terminal for interactive prompts and editors. Default to `rex` and use `terminal-control` when the user or workflow selects it.
 - macOS only; requires Apple Notes.app.
 
 ## Rules

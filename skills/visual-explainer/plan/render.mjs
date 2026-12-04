@@ -55,7 +55,7 @@ function dedent(text) {
 const EDITORS = { vscode: "vscode://file", cursor: "cursor://file", windsurf: "windsurf://file", zed: "zed://file" };
 
 /* ── the renderer ── */
-export function renderPlan(source, { root = process.cwd(), editor = process.env.VISUAL_EXPLAINER_EDITOR || "vscode", sendBack = false, models = true } = {}) {
+export function renderPlan(source, { root = process.cwd(), editor = process.env.VISUAL_EXPLAINER_EDITOR || "vscode" } = {}) {
   const errors = [], warnings = [];
   const lineOf = (pos) => source.slice(0, pos).split("\n").length;
   const where = (n) => `line ${lineOf(n.pos)} <${n.name}${n.attrs.id ? `#${n.attrs.id}` : ""}>`;
@@ -332,7 +332,7 @@ export function renderPlan(source, { root = process.cwd(), editor = process.env.
     // the callout shows and hides with its box
     const callout = (k, x, y) => (k.attrs.claim || "").split(/\s+/).filter((no) => claimNos.has(no) && !called.has(no))
       .map((no, i) => { called.add(no); return `<g${ifAttrs(k, "ve-co")} data-ref="claim-${esc(no)}" transform="translate(${x + i * 26} ${y})"><circle r="11"/><text>${esc(no)}</text></g>`; }).join("");
-    return expandFlow(n, { errors, warnings, where, ref: refOf, callout, root, models });
+    return expandFlow(n, { errors, warnings, where, ref: refOf, callout, root });
   };
 
   const CHIP = { built: ["ok", "Built"], changed: ["warn", "Changed"], dropped: ["risk", "Dropped"] };
@@ -464,7 +464,7 @@ ${keepHead}
 </head>
 <body${bodyAttrs}>
 ${DEFS}
-<main class="plan-page${hero ? "" : " no-hero"}" data-v="${version}"${sendBack ? " data-send-back" : ""}>
+<main class="plan-page${hero ? "" : " no-hero"}" data-v="${version}">
 ${headerHtml}
 <div class="plan-grid">
 <div class="plan-col">
@@ -485,20 +485,6 @@ ${js}
   const count = (n, one, many = `${one}s`) => `${n} ${n === 1 ? one : many}`;
   const summary = [count(claims.filter((c) => c.no).length, "claim"), count(asks.length, "decision"), count(guesses, "guess", "guesses"), count(checked.length, "check"), statuses.length ? `${statuses.length} with status` : "", `${count(filesRead.size, "file")} read`].filter(Boolean).join(" · ");
   return { html, errors, warnings, files: [...filesRead], summary };
-}
-
-/**
- * The plan step shared by the Pi tool and the MCP server. Returns null for an ordinary page. A plan source becomes the
- * page, renamed from <name>.src.html, with the source kept beside it. A page already rendered passes through untouched.
- */
-export function renderPlanForHost(html, { root, filename, sendBack = false, models = true }) {
-  if (!hasPlan(html)) return /<script data-ve-plan>/.test(html) ? { html, filename, note: "" } : null;
-  const r = renderPlan(html, { root, sendBack, models });
-  if (r.errors.length) throw new Error(`The plan has ${r.errors.length} error(s); nothing was written:\n${r.errors.map((e) => `- ${e}`).join("\n")}`);
-  const page = filename.replace(/\.src(\.html?)$/i, "$1");
-  const source = page.replace(/\.html?$/i, ".src.html");
-  const warned = r.warnings.length ? `\nWarnings:\n${r.warnings.map((w) => `- ${w}`).join("\n")}` : "";
-  return { html: r.html, filename: page, source, note: ` Plan: ${r.summary}. Source kept beside it as ${source}; edit it and render again for revisions and the build receipt.${warned}` };
 }
 
 const FAVICON = `<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='8' fill='%230d1520'/%3E%3Cpath d='M18 20h28M18 32h20M18 44h12' stroke='%23ffb547' stroke-width='5' stroke-linecap='round'/%3E%3C/svg%3E">`;

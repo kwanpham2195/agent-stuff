@@ -22,7 +22,7 @@ async function launch() {
     if (e.code !== "ERR_MODULE_NOT_FOUND") throw e;
     // import() never looks in global installs, so it goes beside the plugin
     const plugin = dirname(dirname(fileURLToPath(import.meta.url)));
-    return { skipped: `playwright-core is not installed. Run: npm install --no-save --prefix "${plugin}" playwright-core (in a repository checkout, npm install is enough)` };
+    return { skipped: `playwright-core is not installed. Run: npm install --no-save --prefix "${plugin}" playwright-core` };
   }
   try {
     return { browser: await chromium.launch() };

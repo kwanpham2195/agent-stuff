@@ -1,5 +1,4 @@
-// Reader replies, shared by kit pages and plan pages: the note popover, the selection buttons, and sending one reply
-// to the agent. Kit pages turn on page replies with veReply.page(); plan.js builds its own response on the same parts.
+// Kit pages use veReply.page() for selection and notes. Plan pages share the dialog and clipboard helpers.
 // Nothing shows until the reader selects words or clicks a figure part, and nothing prints.
 window.veReply ??= (() => {
   "use strict";
@@ -46,20 +45,17 @@ div.ve-sel { display: flex; gap: var(--s-1); padding: 0; box-shadow: none; } div
 `));
 
   const toast = (msg) => { const t = h("div", { class: "ve-toast", role: "status" }, msg); document.body.append(t); setTimeout(() => t.remove(), 1800); };
-  // only a page Pi opened in Glimpse has someone listening; anywhere else the reply is copied
-  const canSend = () => !!$("[data-send-back]") && typeof window.glimpse?.send === "function";
-  async function deliver(msg) {
-    if (canSend()) { window.glimpse.send({ type: "visual-explainer:response", ...msg }); toast("Sent to the agent"); return "sent"; }
-    try { await navigator.clipboard.writeText(msg.markdown); } catch {
-      const ta = h("textarea"); ta.value = msg.markdown; document.body.append(ta); ta.select();
+  async function copyReply(markdown) {
+    try { await navigator.clipboard.writeText(markdown); } catch {
+      const ta = h("textarea"); ta.value = markdown; document.body.append(ta); ta.select();
       let ok = false;
       try { ok = document.execCommand("copy"); } catch { /* reported below */ }
       ta.remove();
       // nothing reached the clipboard: say so, and keep what the reader wrote
-      if (!ok) { toast("Copy failed. Select the text above and copy it"); return "failed"; }
+      if (!ok) { toast("Copy failed. Select the text above and copy it"); return false; }
     }
     toast("Copied. Paste it to the agent.");
-    return "copied";
+    return true;
   }
 
   /* one note popover at a time: a comment, or a question for the agent */
@@ -80,18 +76,17 @@ div.ve-sel { display: flex; gap: var(--s-1); padding: 0; box-shadow: none; } div
   }
   document.addEventListener("pointerdown", (e) => { if (pop && !pop.contains(e.target)) closePop(); }, true);
 
-  /* the reply dialog: what the reader made, the markdown that goes back, and Send to agent (or Copy) */
+  /* Preview the Markdown for a reply before copying it. */
   let dialog = null;
   const close = () => dialog?.close();
   const isOpen = () => !!pop || !!dialog?.open;
-  function sheet({ title, copy, body, md, foot, send }) {
+  function sheet({ title, copy, body, md, foot, onCopy }) {
     closePop();
     dialog ??= document.body.appendChild(h("dialog", { class: "ve-respond", "aria-labelledby": "ve-r-title" }));
-    const back = canSend();
-    const btn = h("button", { type: "button", class: "primary", onclick: send }, back ? "Send to agent" : copy);
+    const btn = h("button", { type: "button", class: "primary", onclick: onCopy }, copy);
     dialog.replaceChildren(h("div", { class: "r-wrap" },
       h("header", { class: "r-head" }, h("h2", { id: "ve-r-title" }, title), h("button", { type: "button", onclick: close }, "Close")),
-      h("div", { class: "r-body" }, body, h("section", { class: "r-sec" }, h("p", { class: "ve-label caps" }, back ? "Sent to the agent" : "Paste this to the agent"), md)),
+      h("div", { class: "r-body" }, body, h("section", { class: "r-sec" }, h("p", { class: "ve-label caps" }, "Paste this to the agent"), md)),
       h("footer", { class: "r-foot" }, foot, h("span", { class: "sp" }), btn)));
     if (!dialog.open) dialog.showModal();
     btn.focus();
@@ -175,7 +170,7 @@ div.ve-sel { display: flex; gap: var(--s-1); padding: 0; box-shadow: none; } div
     const add = (n) => { if (n.text) { notes.push(n); changed(); } };
 
     function openReply() {
-      const editing = new Map(); // a note open for editing → its textarea; Send and Copy save it first
+      const editing = new Map(); // Save open note edits before copying.
       const rows = notes.map((n) => {
         const text = h("span", {}, n.text, h("small", {}, `${n.kind} · ${n.part ? `${n.where} › ${n.part}` : `“${n.quote}” · ${n.where}`}`));
         const edit = h("button", { type: "button" }, "Edit");
@@ -188,10 +183,10 @@ div.ve-sel { display: flex; gap: var(--s-1); padding: 0; box-shadow: none; } div
         return h("div", { class: "r-row" }, h("span", { class: "k" }, n.kind === "ask" ? "?" : "›"), text, h("span", { class: "acts" }, edit, remove));
       });
       const notesSec = notes.length ? h("section", { class: "r-sec" }, h("p", { class: "ve-label caps" }, `Notes · ${notes.length}`), rows) : null;
-      sheet({ title: "Your reply", copy: "Copy reply", body: [notesSec, ...parts.map((p) => p.rows())], md: h("pre", { class: "r-md" }, markdown()), send: async () => {
+      sheet({ title: "Your reply", copy: "Copy reply", body: [notesSec, ...parts.map((p) => p.rows())], md: h("pre", { class: "r-md" }, markdown()), onCopy: async () => {
         for (const [n, ta] of editing) { const t = ta.value.trim(); if (t) n.text = t; }
         if (editing.size) changed();
-        if (await deliver({ kind: "page", markdown: markdown() }) === "failed") return;
+        if (!(await copyReply(markdown()))) return;
         notes = []; for (const p of parts) p.clear();
         changed(); close();
       } });
@@ -225,5 +220,5 @@ div.ve-sel { display: flex; gap: var(--s-1); padding: 0; box-shadow: none; } div
     if (total()) changed();
   }
 
-  return { $, $$, h, toast, deliver, note, closePop, onSelect, sheet, close, isOpen, page, parts, refresh: () => refresh() };
+  return { $, $$, h, toast, copyReply, note, closePop, onSelect, sheet, close, isOpen, page, parts, refresh: () => refresh() };
 })();

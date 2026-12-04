@@ -57,17 +57,17 @@ Set the current GitHub user as the assignee. If another person is already assign
 
 ### 4. Plan
 
-Run `git status --short` before you create a branch. Keep unrelated uncommitted work intact, and ask before carrying changes you cannot place into the new branch.
+Run `git status --short` before planning. Preserve unrelated changes and ask before carrying changes you cannot place into a new branch.
 
-Write a short checklist drawn from the issue, its acceptance criteria, what you learned from the code, and the patterns the repository already uses.
+For a trivial issue, write a short checklist drawn from the issue, its acceptance criteria, what you learned from the code, and the patterns the repository already uses.
 
-If the issue is more than a trivial edit, use `rpi` under the [RPI local rules](../references/rpi-local.md), with the issue as the request. Resume any RPI documents already written, starting at the first stage that is not finished. RPI's research, design, and outline stages take the place of this checklist, and in step 5 you create the branch and then follow RPI's implement stage instead of the checklist. Steps 6 to 8 are unchanged. Settle technical unknowns through RPI research or an authorized [prototype](../prototype/SKILL.md). If a prototype is inconclusive or cannot run, hold back the work that depends on it. A trivial issue keeps its inline checklist.
+If the issue is more than a trivial edit, use `rpi` under the [RPI local rules](../references/rpi-local.md), with the issue as the request. Resume any RPI documents already written, starting at the first stage that is not finished. RPI's research, design, and outline stages replace the checklist. In step 5, follow its implement stage. Steps 6 to 8 still apply. Settle technical unknowns through RPI research or an authorized [prototype](../prototype/SKILL.md). If a prototype is inconclusive or cannot run, hold back the work that depends on it.
 
 ### 5. Build
 
-Create the branch from whatever base branch the repository configures, which may not be `main` or `master`. Do not pull or rebase unless asked.
+Get the user's consent before creating or switching branches. Create a new branch from the repository's configured base. Pull or rebase only when asked.
 
-Follow the checklist:
+Work from the plan in step 4.
 
 - Read a file before you change it.
 - Match existing patterns.

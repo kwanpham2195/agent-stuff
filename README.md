@@ -9,7 +9,7 @@ Personal agent instructions, reusable skills, and a local context management fra
 - `context/templates/` contains empty templates for private and shared workspace records.
 - `templates/USER.md` is a blank profile the installer copies to `~/.agents/USER.md` when that file is missing.
 - `scripts/check-context-privacy.py` and `context/hooks/` check shared workspace records for private data.
-- `scripts/validate-skills.py` checks skill metadata and local references in `skills/`.
+- `scripts/validate-skills.py` checks metadata and selected file references in `SKILL.md` files. Use separate checks for link anchors and external skills.
 - `model-policy.yaml` lists the default models and options agents read when selecting a model.
 
 ## Day-to-day usage
@@ -70,7 +70,7 @@ You:   Use option A, preserve the public API, then implement and verify.
 Agent: Makes the agreed change and reports the checks and limitations.
 ```
 
-Be explicit about delegation and external actions when they are part of the task: "Subagents are allowed", "Commit the verified changes locally", or "Open a draft PR after checks pass". Permissions still depend on the installed tools and repository rules. Asking for a proposal ends at review; asking a follow-up question is not approval to implement it.
+Agents delegate eligible work and commit completed, verified changes locally by default. State any limits in your request. Pushes need separate authorization. Agents wait for explicit approval to implement a proposal, even when you ask a follow-up question.
 
 For work that must survive another session:
 
@@ -87,6 +87,8 @@ To change how an agent replies mid-session, ask in plain language using the same
 ### When to name a skill
 
 Name a skill when you want its specific method or deliverable, for example: "Use show-me to explain this flow" or "Use code-review to review this branch". Some skills require an explicit request or agreement. Use your agent's skill invocation mechanism when needed; command syntax and available tools depend on the agent. Naming one skill does not require listing every supporting skill it uses.
+
+Use the [working vocabulary](skills/references/glossary.md) to specify scope, approval, or when to stop.
 
 ## Skills
 
@@ -120,7 +122,7 @@ This repository does not contain workspace records, session transcripts, credent
 
 Review `AGENTS.md` and the skills before installing them. These files encode personal workflow and permission choices that you may want to change.
 
-Follow these four steps to go from a fresh clone to a first verified task. You do not need delegation, `rpi`, workflows, schedules, or optional external tools (`agent-browser`, `rex`, `Portless`) for first use.
+Follow these four steps to run a first task using the bundled skills. Install [external skills](#install-external-skills) and tools when a workflow needs them.
 
 ### 1. Install and connect your harness
 
@@ -143,8 +145,12 @@ If you already installed into `~/.agents` and want to connect another harness la
 Run `./scripts/install --update` to refresh skills, context templates, hooks and shipped scripts.
 The installer lists type conflicts before updating, creates a missing context index and workspaces
 directory, and preserves your profile, model policy and workspace data.
-`--update` leaves `AGENTS.md` in place. Merge the upstream push and private-notes rules into your
-copy so those rules take effect.
+`--update` keeps your existing `AGENTS.md`. Compare it with the [repository guide](AGENTS.md) and
+merge the push and consent rules, agent-home resolution, private instructions, and startup changes.
+Keep your customizations.
+
+`--update` leaves files it no longer ships. From an earlier installation of this bundle, remove
+`mcp/`, `pptx/`, `video/`, and `extension.ts` from the installed `visual-explainer` skill directory.
 
 ### 2. Verify skill discovery
 
@@ -174,7 +180,14 @@ The installer writes shared files to `~/.agents`. Each harness needs to find the
 | Codex | `--codex` | `~/.codex/AGENTS.md` to `~/.agents/AGENTS.md`. Codex reads user skills from `~/.agents/skills` itself |
 | Cursor | `--cursor` | Writes `~/.cursor/rules/agents.mdc` as an always-apply rule that tells the agent to read `~/.agents/AGENTS.md`. Cursor reads user skills from `~/.agents/skills` itself. Cursor has no global `AGENTS.md` file, and the rule points to the file instead of copying it, so edits to `AGENTS.md` apply without re-running the installer |
 
-Set `CLAUDE_HOME` (or `CLAUDE_CONFIG_DIR`, which T3 Code uses for separate Claude accounts), `CODEX_HOME`, or `CURSOR_HOME` to use other locations. Set `AGENT_HOME` to install outside `~/.agents`, and keep it set in agent sessions because the guide resolves its files from it. The installer stops instead of replacing an existing `CLAUDE.md`, `AGENTS.md`, `agents.mdc`, or `skills` path there. To connect another harness after an initial install, run `./scripts/install --link-only` with the harness flag, or create the links by hand after reviewing existing files.
+Set `CLAUDE_HOME`, `CODEX_HOME`, or `CURSOR_HOME` to use other locations. The installer uses
+`CLAUDE_CONFIG_DIR` when `CLAUDE_HOME` is unset or empty. The session finder follows the same
+Claude and Codex settings.
+
+Set `AGENT_HOME` to install outside `~/.agents`. Keep it set in agent sessions so the guide can
+resolve its files. The installer stops if `CLAUDE.md`, `AGENTS.md`, `agents.mdc`, or `skills` already
+exists at a link destination. To connect another harness later, run `./scripts/install --link-only`
+with its flag.
 
 Agents read [model-policy.yaml](model-policy.yaml) directly and confirm the selected model and options in the active harness's catalog. Review the defaults for your providers before using delegation.
 
@@ -185,7 +198,16 @@ Skills provide instructions; the tools they drive must be installed separately.
 - `triage-work` reads work records from the context folders. Create the folders from [`context/templates/`](context/templates) (see the [context model](#context-model)).
 - `apple-notes` and `apple-reminders` need macOS, with the [`memo`](https://github.com/antoniorodr/memo) and [`remindctl`](https://github.com/steipete/remindctl) command-line tools.
 - `orbstack` needs macOS with [OrbStack](https://orbstack.dev).
-- `mermaid-png` needs Node.js.
+- `mermaid-png` needs Node.js, npm, and network access on first use. PNG output also needs
+  `rsvg-convert` from librsvg. See [installation help](skills/mermaid-png/SKILL.md#when-it-fails).
+- Web development servers use Portless under the [tool defaults](AGENTS.md#tools-and-delegation).
+- `visual-explainer` needs Node.js to render HTML. Its browser check also needs `playwright-core`
+  and Chrome or Playwright's Chromium.
+- The CLI route for `pr` needs [GitHub CLI](https://cli.github.com/). For stacked PRs, run
+  `gh extension install github/gh-stack`.
+- MP4 export needs ffmpeg and Chrome or Playwright's Chromium. The
+  [upstream renderer command](skills/visual-explainer/references/video.md#check-then-render)
+  includes Playwright (`playwright-core`).
 
 ## Context model
 
@@ -231,11 +253,22 @@ remote. Each member [registers their checkout](skills/references/work-lifecycle.
 
 ## Install external skills
 
-The global instructions use `rpi` when requested, when a consequential design decision is open, or when work needs an agreed sequence of stages. They use `agent-memory-repo` for optional global memory. Install these separately before using those workflows. Other external skills are optional. Review third-party skills before installing them; `npx skills` records their source and supports later updates.
+Install the skills your workflow requires.
+
+- `rpi` for staged work under [the global guide](AGENTS.md) and `visual-pr` when requested by name.
+- `agent-memory-repo` when you configure a global memory repository.
+- `writing-guidelines` for reviewable artifacts. Follow the [writing reference](skills/references/writing.md)
+  if the skill is unavailable.
+- `statechart` for event-order diagnostics.
+- `agent-browser` and `agent-desktop` for browser and native desktop work, respectively, under the
+  global tool defaults. Use `terminal-control` when the user or workflow selects it.
+
+The remaining skills in the block below support optional workflows. Review each skill before installing it.
 
 ```bash
-# Research, implementation workflow, and global memory
+# Staged work, visual PRs, and global memory
 npx skills add humanlayer/skills -g --skill rpi
+npx skills add humanlayer/skills -g --skill visual-pr
 npx skills add AgentMemoryRepo/agentmemoryrepo -g --skill agent-memory-repo
 
 # Writing checks for reviewable artifacts
