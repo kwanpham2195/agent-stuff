@@ -47,14 +47,14 @@ Split stacked work into small slices in dependency order. Leave existing stack b
 3. Get the branch ready.
    - If you are on the base branch, create a descriptively named branch, but only if changing branches is within what the user asked for.
    - Commit only the relevant changes the user scoped. Never commit secrets or private content. A request that is only about PR text does not allow new code commits.
-   - Push when that is needed to create or update the PR. Never force push.
+   - Push only with the user's authorization. Never force push.
 4. Review your own diff before any human sees it. For a large or complex diff, delegate to reviewers if delegation is available and authorized. Otherwise review it yourself. Read the diff against the configured base branch and turn clear findings into small fixes. Ask:
    - Does the change solve the stated problem end to end, or does it only hide a symptom?
    - Is the codebase better afterward, with clear names, no dead or duplicated code, and no unrelated regressions?
    - Would a reviewer flag an odd abstraction, speculative generality, or code that is not needed? If so, pick the smaller and more direct version.
    - Do the comments the diff adds read well? Sweep them using the comment sweep section of `references/writing.md`. On a long-lived branch, an update picks up most of the comments added since the PR opened.
    - Repair what plainly deserves it, so a human starts from a diff that is already strong. A finding that hinges on a product or design choice goes to the user, not to a guess.
-   - Commit and push fixes from this pass only if that is within the PR scope the user requested. Never force push.
+   - Commit in-scope fixes from this pass. Apply the publication rule in step 3 before pushing.
 5. If there is no PR yet, create one through the active PR tool. In a T3 thread, follow [T3 registration](references/maintenance.md#t3-registration-and-monitoring). That includes every layer of a stack. A delegated creator returns the PR identity at once so its parent can register it before any further PR work. The delegate does not monitor. If the result of a create or link call is uncertain, check the actual state before you retry, so you do not open a duplicate.
 6. If a PR already exists, read its title, labels and number through the active route. Read its body or changed files when needed.
 7. Edit the title or body through the active route whenever the PR no longer matches the current diff or the PR writing standards.
