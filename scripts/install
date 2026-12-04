@@ -3,6 +3,7 @@ set -eu
 
 usage() {
   printf 'Usage: %s [--link-only | --update] [--claude] [--codex] [--cursor]\n' "$0"
+  # shellcheck disable=SC2016
   printf '  --link-only  connect harnesses to an existing %s install without updating installed skills\n' '${AGENT_HOME:-~/.agents}'
   printf '  --update     refresh skills, context templates, hooks and scripts\n'
   printf '  --claude     link Claude Code to the shared instructions and skills\n'
@@ -38,7 +39,7 @@ if [ "$link_only" = true ] && [ "$install_claude" = false ] && [ "$install_codex
   exit 2
 fi
 
-repo_dir=$(CDPATH= cd -- "$(dirname -- "$0")/.." && pwd)
+repo_dir=$(CDPATH='' cd -- "$(dirname -- "$0")/.." && pwd)
 agent_home=${AGENT_HOME:-"$HOME/.agents"}
 case $agent_home in
   /*) ;;
@@ -272,6 +273,7 @@ if [ "$install_cursor" = true ]; then
   install -d "$cursor_home/rules"
   {
     printf '%s\n' '---' 'description: Shared global instructions' 'alwaysApply: true' '---' ''
+    # shellcheck disable=SC2016
     printf 'Read `%s` before your first action in every session and follow it. Resolve its relative links from that directory.\n' "$agent_home/AGENTS.md"
   } > "$cursor_home/rules/agents.mdc"
 fi

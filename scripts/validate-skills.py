@@ -82,13 +82,27 @@ def path_tokens(raw: str) -> list[str]:
 def looks_like_local_ref(token: str) -> bool:
     if token.startswith(("<skill-dir>/", "$", "/", "~")):
         return False
-    if token.startswith(("references/", "scripts/", "templates/", "../", "./", "skills/")):
+    if token.startswith(
+        ("references/", "scripts/", "templates/", "../", "./", "skills/")
+    ):
         return True
-    if token in {"PRD-TEMPLATE.md", "ISSUE-TEMPLATE.md", "UPSTREAM.md", "TRACKER-MAPPING.md"}:
+    if token in {
+        "PRD-TEMPLATE.md",
+        "ISSUE-TEMPLATE.md",
+        "UPSTREAM.md",
+        "TRACKER-MAPPING.md",
+    }:
         return True
     if re.match(r"^[A-Za-z0-9_.-]+/(references|scripts|templates)/", token):
         return True
-    if token.endswith(("/TRACKER-MAPPING.md", "/PRD-TEMPLATE.md", "/ISSUE-TEMPLATE.md", "/UPSTREAM.md")):
+    if token.endswith(
+        (
+            "/TRACKER-MAPPING.md",
+            "/PRD-TEMPLATE.md",
+            "/ISSUE-TEMPLATE.md",
+            "/UPSTREAM.md",
+        )
+    ):
         return True
     return False
 
@@ -124,7 +138,9 @@ def validate_refs(skill_path: Path, text: str) -> list[str]:
     for raw in code_spans_and_links(text):
         for token in path_tokens(raw):
             resolved = resolve_ref(skill_path, token)
-            if not resolved.exists() and not is_external_skill_ref(skill_path, resolved):
+            if not resolved.exists() and not is_external_skill_ref(
+                skill_path, resolved
+            ):
                 rel = skill_path.relative_to(ROOT)
                 errors.append(f"{rel}: missing referenced file `{token}`")
     return errors
@@ -158,7 +174,9 @@ def validate_lockfile() -> list[str]:
     if missing:
         sample = "; ".join(missing[:8])
         suffix = "" if len(missing) <= 8 else f"; +{len(missing) - 8} more"
-        warnings.append(f".skill-lock.json: {len(missing)} missing skillPath entries: {sample}{suffix}")
+        warnings.append(
+            f".skill-lock.json: {len(missing)} missing skillPath entries: {sample}{suffix}"
+        )
     return warnings
 
 
@@ -166,7 +184,12 @@ def main() -> int:
     errors: list[str] = []
     warnings: list[str] = []
     names: dict[str, Path] = {}
-    skill_paths = sorted(path for directory in SKILLS_DIRS if directory.exists() for path in directory.rglob("SKILL.md"))
+    skill_paths = sorted(
+        path
+        for directory in SKILLS_DIRS
+        if directory.exists()
+        for path in directory.rglob("SKILL.md")
+    )
 
     for path in skill_paths:
         text = path.read_text(encoding="utf-8")
@@ -178,30 +201,51 @@ def main() -> int:
             continue
 
         assert data is not None
-        unsupported = set(data) - {"name", "description", "license", "allowed-tools", "metadata", "disable-model-invocation", "argument-hint", "compatibility"}
+        unsupported = set(data) - {
+            "name",
+            "description",
+            "license",
+            "allowed-tools",
+            "metadata",
+            "disable-model-invocation",
+            "argument-hint",
+            "compatibility",
+        }
         if unsupported:
-            errors.append(f"{rel}: unsupported frontmatter fields: {', '.join(sorted(unsupported))}")
+            errors.append(
+                f"{rel}: unsupported frontmatter fields: {', '.join(sorted(unsupported))}"
+            )
         invocation = data.get("disable-model-invocation")
-        if invocation is not None and not isinstance(invocation, bool) and invocation not in ("true", "false"):
+        if (
+            invocation is not None
+            and not isinstance(invocation, bool)
+            and invocation not in ("true", "false")
+        ):
             errors.append(f"{rel}: `disable-model-invocation` must be a boolean")
         name = data.get("name")
         description = data.get("description")
         if not isinstance(name, str) or not name.strip():
             errors.append(f"{rel}: missing non-empty `name`")
         elif name in names:
-            errors.append(f"{rel}: duplicate skill name `{name}` also in {names[name].relative_to(ROOT)}")
+            errors.append(
+                f"{rel}: duplicate skill name `{name}` also in {names[name].relative_to(ROOT)}"
+            )
         else:
             names[name] = path
             if not re.fullmatch(r"[a-z0-9]+(?:-[a-z0-9]+)*", name) or len(name) > 64:
                 errors.append(f"{rel}: invalid skill name `{name}`")
             if name != path.parent.name:
-                errors.append(f"{rel}: name must match skill directory `{path.parent.name}`")
+                errors.append(
+                    f"{rel}: name must match skill directory `{path.parent.name}`"
+                )
 
         if not isinstance(description, str) or not description.strip():
             errors.append(f"{rel}: missing non-empty `description`")
         else:
             if len(description) > 1024 or "<" in description or ">" in description:
-                errors.append(f"{rel}: description must be at most 1024 characters without angle brackets")
+                errors.append(
+                    f"{rel}: description must be at most 1024 characters without angle brackets"
+                )
             if len(description) > LONG_DESCRIPTION_LIMIT:
                 warnings.append(f"{rel}: long description ({len(description)} chars)")
 
@@ -220,7 +264,9 @@ def main() -> int:
         print(f"ERROR: {error}")
 
     if errors:
-        print(f"FAILED: {len(skill_paths)} skills checked, {len(errors)} errors, {len(warnings)} warnings")
+        print(
+            f"FAILED: {len(skill_paths)} skills checked, {len(errors)} errors, {len(warnings)} warnings"
+        )
         return 1
 
     print(f"OK: {len(skill_paths)} skills validated, {len(warnings)} warnings")

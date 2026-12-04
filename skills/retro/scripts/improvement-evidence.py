@@ -23,7 +23,11 @@ def text(value, field):
 
 
 def fields(value, required, optional=()):
-    if not isinstance(value, dict) or set(value) - set(required) - set(optional) or set(required) - set(value):
+    if (
+        not isinstance(value, dict)
+        or set(value) - set(required) - set(optional)
+        or set(required) - set(value)
+    ):
         raise ReceiptError(f"Receipt fields must include {', '.join(required)}")
 
 
@@ -39,7 +43,9 @@ def digest(value):
 
 def timestamp(value, field):
     """Require explicit UTC seconds, never infer a timezone or the current time."""
-    if not isinstance(value, str) or not re.fullmatch(r"\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}Z", value):
+    if not isinstance(value, str) or not re.fullmatch(
+        r"\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}Z", value
+    ):
         raise ReceiptError(f"UTC timestamp required: {field}")
     try:
         return datetime.strptime(value, "%Y-%m-%dT%H:%M:%SZ")
@@ -63,25 +69,62 @@ def validate_receipts(data):
         raise ReceiptError("Unsupported improvement receipt version or candidate list")
     identities = set()
     for candidate in data["candidates"]:
-        fields(candidate, ("work", "id", "state", "evidence", "failure_class", "acceptance",
-                           "source", "execution", "mechanism", "authority", "trial", "deployment", "follow_up", "measures"))
+        fields(
+            candidate,
+            (
+                "work",
+                "id",
+                "state",
+                "evidence",
+                "failure_class",
+                "acceptance",
+                "source",
+                "execution",
+                "mechanism",
+                "authority",
+                "trial",
+                "deployment",
+                "follow_up",
+                "measures",
+            ),
+        )
         identity = (text(candidate["work"], "work"), text(candidate["id"], "id"))
         if identity in identities:
             raise ReceiptError("Duplicate candidate identity")
         identities.add(identity)
-        if candidate["state"] not in {"observed", "proposed", "authorized-for-trial", "evaluated", "deployed", "followed-up", "rejected", "inconclusive"}:
+        if candidate["state"] not in {
+            "observed",
+            "proposed",
+            "authorized-for-trial",
+            "evaluated",
+            "deployed",
+            "followed-up",
+            "rejected",
+            "inconclusive",
+        }:
             raise ReceiptError("Unknown candidate state")
-        if candidate["failure_class"] not in {"none", "task-defect", "instruction", "infrastructure", "new-scope", "unknown"}:
+        if candidate["failure_class"] not in {
+            "none",
+            "task-defect",
+            "instruction",
+            "infrastructure",
+            "new-scope",
+            "unknown",
+        }:
             raise ReceiptError("Unknown failure class")
         unique_texts(candidate["evidence"], "evidence", nonempty=True)
         for key in ("mechanism", "authority"):
             text(candidate[key], key)
         acceptance = candidate["acceptance"]
         fields(acceptance, ("result", "criteria", "evidence", "human"))
-        if acceptance["result"] not in {"met", "not-met", "unknown"} or acceptance["human"] not in {"accepted", "pending", "not-required"}:
+        if acceptance["result"] not in {"met", "not-met", "unknown"} or acceptance[
+            "human"
+        ] not in {"accepted", "pending", "not-required"}:
             raise ReceiptError("Unknown acceptance result")
         text(acceptance["criteria"], "criteria")
-        unique_texts(acceptance["evidence"], "acceptance evidence", acceptance["result"] == "met")
+        unique_texts(
+            acceptance["evidence"], "acceptance evidence", acceptance["result"] == "met"
+        )
         source = candidate["source"]
         fields(source, ("revision", "loaded"))
         text(source["revision"], "revision")
@@ -103,36 +146,83 @@ def validate_receipts(data):
         unique_texts(execution["runs"], "runs")
         trial = candidate["trial"]
         if trial is not None:
-            fields(trial, ("fixture_sha256", "rubric_sha256", "valid", "verdict", "evidence", "invalid_reason"))
+            fields(
+                trial,
+                (
+                    "fixture_sha256",
+                    "rubric_sha256",
+                    "valid",
+                    "verdict",
+                    "evidence",
+                    "invalid_reason",
+                ),
+            )
             digest(trial["fixture_sha256"])
             digest(trial["rubric_sha256"])
-            if type(trial["valid"]) is not bool or trial["verdict"] not in {"pass", "fail", "inconclusive", "invalid"}:
+            if type(trial["valid"]) is not bool or trial["verdict"] not in {
+                "pass",
+                "fail",
+                "inconclusive",
+                "invalid",
+            }:
                 raise ReceiptError("Invalid trial classification")
             unique_texts(trial["evidence"], "trial evidence", nonempty=True)
             if not trial["valid"]:
                 text(trial["invalid_reason"], "invalid reason")
                 if trial["verdict"] != "invalid":
-                    raise ReceiptError("Invalid trials cannot receive a quality verdict")
-            elif trial["invalid_reason"] is not None or trial["verdict"] == "invalid" or not source["loaded"]:
-                raise ReceiptError("Valid trials require loaded-source exposure and no invalid reason")
+                    raise ReceiptError(
+                        "Invalid trials cannot receive a quality verdict"
+                    )
+            elif (
+                trial["invalid_reason"] is not None
+                or trial["verdict"] == "invalid"
+                or not source["loaded"]
+            ):
+                raise ReceiptError(
+                    "Valid trials require loaded-source exposure and no invalid reason"
+                )
             if trial["valid"]:
                 unique_texts(execution["runs"], "valid trial run IDs", nonempty=True)
         deployment = candidate["deployment"]
         if deployment is not None:
-            fields(deployment, ("commit", "previous_revision", "targets", "parity_evidence", "fresh_run_evidence", "rollback"))
+            fields(
+                deployment,
+                (
+                    "commit",
+                    "previous_revision",
+                    "targets",
+                    "parity_evidence",
+                    "fresh_run_evidence",
+                    "rollback",
+                ),
+            )
             for key in ("commit", "previous_revision", "parity_evidence", "rollback"):
                 text(deployment[key], key)
             unique_texts(deployment["targets"], "targets", nonempty=True)
             if deployment["fresh_run_evidence"] is not None:
                 text(deployment["fresh_run_evidence"], "fresh run evidence")
         follow_up = candidate["follow_up"]
-        fields(follow_up, ("target_tasks", "working_days", "applicable_tasks", "mistake_tasks", "unknown_coverage", "evidence", "started_at", "deadline_at"))
+        fields(
+            follow_up,
+            (
+                "target_tasks",
+                "working_days",
+                "applicable_tasks",
+                "mistake_tasks",
+                "unknown_coverage",
+                "evidence",
+                "started_at",
+                "deadline_at",
+            ),
+        )
         started, deadline = follow_up["started_at"], follow_up["deadline_at"]
         if started is not None:
             timestamp(started, "started_at")
         if deadline is not None:
             timestamp(deadline, "deadline_at")
-            if started is None or timestamp(deadline, "deadline_at") <= timestamp(started, "started_at"):
+            if started is None or timestamp(deadline, "deadline_at") <= timestamp(
+                started, "started_at"
+            ):
                 raise ReceiptError("Follow-up deadline requires an earlier known start")
         for key in ("target_tasks", "working_days", "unknown_coverage"):
             count(follow_up[key], key)
@@ -143,26 +233,66 @@ def validate_receipts(data):
         if not set(follow_up["mistake_tasks"]) <= set(follow_up["applicable_tasks"]):
             raise ReceiptError("Mistake numerator exceeds applicable task denominator")
         measures = candidate["measures"]
-        fields(measures, ("accepted_tasks", "user_interventions", "repeated_work", "elapsed_seconds", "queue_seconds", "human_wait_seconds", "provider_outage_seconds", "tokens", "cost"))
+        fields(
+            measures,
+            (
+                "accepted_tasks",
+                "user_interventions",
+                "repeated_work",
+                "elapsed_seconds",
+                "queue_seconds",
+                "human_wait_seconds",
+                "provider_outage_seconds",
+                "tokens",
+                "cost",
+            ),
+        )
         unique_texts(measures["accepted_tasks"], "accepted tasks")
         for key in ("user_interventions", "repeated_work", "tokens"):
             if measures[key] is not None:
                 count(measures[key], key)
-        for key in ("elapsed_seconds", "queue_seconds", "human_wait_seconds", "provider_outage_seconds", "cost"):
+        for key in (
+            "elapsed_seconds",
+            "queue_seconds",
+            "human_wait_seconds",
+            "provider_outage_seconds",
+            "cost",
+        ):
             value = measures[key]
-            if value is not None and (type(value) not in (int, float) or value < 0 or not value < float("inf")):
-                raise ReceiptError(f"Nonnegative finite measurement or null required: {key}")
+            if value is not None and (
+                type(value) not in (int, float) or value < 0 or not value < float("inf")
+            ):
+                raise ReceiptError(
+                    f"Nonnegative finite measurement or null required: {key}"
+                )
         state = candidate["state"]
         if state in {"evaluated", "deployed", "followed-up"} and trial is None:
             raise ReceiptError("Evaluated candidates require a trial receipt")
-        if state in {"deployed", "followed-up"} and (deployment is None or not trial["valid"] or trial["verdict"] != "pass"):
-            raise ReceiptError("Promotion requires a valid passing trial and deployment receipt")
-        if state in {"deployed", "followed-up"} and (acceptance["result"] != "met" or acceptance["human"] == "pending"):
-            raise ReceiptError("Promotion requires satisfied acceptance and resolved human gates")
-        if state in {"deployed", "followed-up"} and not deployment["fresh_run_evidence"]:
+        if state in {"deployed", "followed-up"} and (
+            deployment is None or not trial["valid"] or trial["verdict"] != "pass"
+        ):
+            raise ReceiptError(
+                "Promotion requires a valid passing trial and deployment receipt"
+            )
+        if state in {"deployed", "followed-up"} and (
+            acceptance["result"] != "met" or acceptance["human"] == "pending"
+        ):
+            raise ReceiptError(
+                "Promotion requires satisfied acceptance and resolved human gates"
+            )
+        if (
+            state in {"deployed", "followed-up"}
+            and not deployment["fresh_run_evidence"]
+        ):
             raise ReceiptError("Promotion requires fresh-run exposure evidence")
-        if state == "followed-up" and (not deployment["fresh_run_evidence"] or len(follow_up["applicable_tasks"]) < follow_up["target_tasks"] or not follow_up["evidence"]):
-            raise ReceiptError("Follow-up requires fresh exposure and applicable observed tasks")
+        if state == "followed-up" and (
+            not deployment["fresh_run_evidence"]
+            or len(follow_up["applicable_tasks"]) < follow_up["target_tasks"]
+            or not follow_up["evidence"]
+        ):
+            raise ReceiptError(
+                "Follow-up requires fresh exposure and applicable observed tasks"
+            )
     return data
 
 
@@ -181,15 +311,35 @@ def review_delta(data, prior, as_of):
     for candidate in data["candidates"]:
         key = json.dumps([candidate["work"], candidate["id"]], separators=(",", ":"))
         follow_up = candidate["follow_up"]
-        overdue = (follow_up["deadline_at"] is not None
-                   and now >= timestamp(follow_up["deadline_at"], "deadline_at")
-                   and candidate["state"] not in {"followed-up", "rejected"}
-                   and (len(follow_up["applicable_tasks"]) < follow_up["target_tasks"] or not follow_up["evidence"]))
-        value = hashlib.sha256(json.dumps([candidate, overdue], sort_keys=True, separators=(",", ":")).encode()).hexdigest()
+        overdue = (
+            follow_up["deadline_at"] is not None
+            and now >= timestamp(follow_up["deadline_at"], "deadline_at")
+            and candidate["state"] not in {"followed-up", "rejected"}
+            and (
+                len(follow_up["applicable_tasks"]) < follow_up["target_tasks"]
+                or not follow_up["evidence"]
+            )
+        )
+        value = hashlib.sha256(
+            json.dumps(
+                [candidate, overdue], sort_keys=True, separators=(",", ":")
+            ).encode()
+        ).hexdigest()
         if watermarks.get(key) != value:
-            updates.append({"work": candidate["work"], "id": candidate["id"], "state": candidate["state"], "follow_up_overdue": overdue})
+            updates.append(
+                {
+                    "work": candidate["work"],
+                    "id": candidate["id"],
+                    "state": candidate["state"],
+                    "follow_up_overdue": overdue,
+                }
+            )
             watermarks[key] = value
-    return {"updates": updates, "launches": [], "receipt": {"version": 1, "watermarks": watermarks}}
+    return {
+        "updates": updates,
+        "launches": [],
+        "receipt": {"version": 1, "watermarks": watermarks},
+    }
 
 
 def compare_trials(baseline, candidate):
@@ -205,8 +355,14 @@ def compare_trials(baseline, candidate):
         if left[key] != right[key]:
             raise ReceiptError("Matched trial candidate identity differs")
     for item in (left, right):
-        if item["trial"] is None or not item["trial"]["valid"] or not item["source"]["loaded"]:
-            raise ReceiptError("Matched trials require valid results and recorded exposure")
+        if (
+            item["trial"] is None
+            or not item["trial"]["valid"]
+            or not item["source"]["loaded"]
+        ):
+            raise ReceiptError(
+                "Matched trials require valid results and recorded exposure"
+            )
     for key in ("provider", "model", "options", "tools"):
         if left["execution"][key] != right["execution"][key]:
             raise ReceiptError(f"Matched trial execution differs: {key}")
@@ -215,16 +371,27 @@ def compare_trials(baseline, candidate):
             raise ReceiptError(f"Frozen comparison input differs: {key}")
     if left["acceptance"]["criteria"] != right["acceptance"]["criteria"]:
         raise ReceiptError("Matched trial acceptance criteria differ")
-    return {"comparable_metadata": True, "quality_verdict": "requires-independent-assessment"}
+    return {
+        "comparable_metadata": True,
+        "quality_verdict": "requires-independent-assessment",
+    }
 
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("input", type=Path)
     mode = parser.add_mutually_exclusive_group()
-    mode.add_argument("--prior", type=Path, help="Compute a review delta against a delivered receipt")
-    mode.add_argument("--baseline", type=Path, help="Check matched trial metadata without assigning a quality score")
-    parser.add_argument("--as-of", help="Explicit UTC review time, required with --prior")
+    mode.add_argument(
+        "--prior", type=Path, help="Compute a review delta against a delivered receipt"
+    )
+    mode.add_argument(
+        "--baseline",
+        type=Path,
+        help="Check matched trial metadata without assigning a quality score",
+    )
+    parser.add_argument(
+        "--as-of", help="Explicit UTC review time, required with --prior"
+    )
     args = parser.parse_args()
     try:
         data = validate_receipts(json.loads(args.input.read_text()))

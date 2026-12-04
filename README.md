@@ -299,6 +299,16 @@ The `skill-creator` skill is supplied by Codex as a system skill in this setup, 
 
 Install and configure the applications a skill drives only when you use that workflow.
 
+## Run repository checks
+
+Run [`scripts/check`](scripts/check) from a clone. It validates skill metadata, checks Markdown links
+in the checkout and a fresh install, and checks formatting and lint. It also scans for secrets and
+absolute home paths and runs the script tests. GitHub Actions runs the same command.
+
+Install ShellCheck and Gitleaks with your package manager. Install Oxfmt with
+`npm install --global oxfmt`. Activate a Python virtual environment outside the clone and run
+`python3 -m pip install pytest markdown-it-py ruff`. The check can also run Ruff through `uvx`.
+
 ## Maintaining this repository
 
 ### Re-checking the new-user path

@@ -7,18 +7,20 @@ them through the T3 MCP tools. Transcript text is never printed.
 """
 
 import argparse
-from datetime import datetime, timezone
 import itertools
 import json
 import os
-from pathlib import Path
 import re
 import sqlite3
 import sys
+from datetime import datetime, timezone
+from pathlib import Path
 
 HOME = Path.home()
 CLAUDE_HOME = Path(
-    os.environ.get("CLAUDE_HOME") or os.environ.get("CLAUDE_CONFIG_DIR") or HOME / ".claude"
+    os.environ.get("CLAUDE_HOME")
+    or os.environ.get("CLAUDE_CONFIG_DIR")
+    or HOME / ".claude"
 )
 CODEX_HOME = Path(os.environ.get("CODEX_HOME") or HOME / ".codex")
 CONTEXT = Path(os.environ.get("AGENT_HOME") or HOME / ".agents") / "context"
@@ -45,7 +47,9 @@ def machine_local_section(text, workspace):
             if len(level) <= 2:
                 if in_workspace:
                     return
-                in_machine_local = level == "##" and title == "Machine-local workspace data"
+                in_machine_local = (
+                    level == "##" and title == "Machine-local workspace data"
+                )
             elif in_machine_local and level == "###":
                 if in_workspace:
                     return
@@ -60,10 +64,13 @@ def registered_directories(lines):
     list_indent = None
     for line in lines:
         registration = re.fullmatch(
-            r"([ \t]*)(?:- )?Registered (directory|directories):[ \t]*(.*)", line)
+            r"([ \t]*)(?:- )?Registered (directory|directories):[ \t]*(.*)", line
+        )
         if registration:
             directories.extend(re.findall(r"`(/[^`]+)`", registration[3]))
-            list_indent = len(registration[1]) if registration[2] == "directories" else None
+            list_indent = (
+                len(registration[1]) if registration[2] == "directories" else None
+            )
         elif list_indent is not None:
             if not line.strip():
                 continue
@@ -82,7 +89,9 @@ def shared_index(lines):
         for line in lines[1:]:
             if line == "---":
                 return value is not None and value != "false"
-            shared = re.fullmatch(r"[ \t]*shared[ \t]*:[ \t]*([^#]*)(?:#.*)?", line, re.I)
+            shared = re.fullmatch(
+                r"[ \t]*shared[ \t]*:[ \t]*([^#]*)(?:#.*)?", line, re.I
+            )
             if shared:
                 value = shared[1].strip() if value is None else ""
     return False
@@ -98,7 +107,11 @@ def workspace_directories(workspace, context):
 
     index = context / "workspaces" / workspace / "index.md"
     try:
-        lines = index.read_text(encoding="utf-8", errors="replace").lstrip("\ufeff").splitlines()
+        lines = (
+            index.read_text(encoding="utf-8", errors="replace")
+            .lstrip("\ufeff")
+            .splitlines()
+        )
     except FileNotFoundError:
         return []
     if shared_index(lines):
@@ -120,7 +133,9 @@ def iso_from_ms(value):
 
 
 def iso_from_mtime(path):
-    return datetime.fromtimestamp(path.stat().st_mtime, timezone.utc).strftime("%Y-%m-%d %H:%M")
+    return datetime.fromtimestamp(path.stat().st_mtime, timezone.utc).strftime(
+        "%Y-%m-%d %H:%M"
+    )
 
 
 def first_text(content):
@@ -156,8 +171,16 @@ def claude_sessions(directories):
             if entry.get("type") == "user" and not prompt:
                 prompt = first_text(entry.get("message", {}).get("content"))
         if cwd and inside(cwd, directories):
-            yield dict(harness="claude", id=path.stem, cwd=cwd, last=iso_from_mtime(path),
-                       title=clip(title or prompt), model="", ref=str(path), branch=branch or "")
+            yield dict(
+                harness="claude",
+                id=path.stem,
+                cwd=cwd,
+                last=iso_from_mtime(path),
+                title=clip(title or prompt),
+                model="",
+                ref=str(path),
+                branch=branch or "",
+            )
 
 
 def codex_sessions(directories, subagents=False):
@@ -168,15 +191,27 @@ def codex_sessions(directories, subagents=False):
     rows = connection.execute(
         "SELECT id, cwd, COALESCE(name, title), first_user_message, updated_at_ms, model, rollout_path,"
         " git_branch, archived FROM threads"
-        + ("" if subagents else
-           " WHERE COALESCE(thread_source, '') NOT IN ('subagent', 'guardian_review')"
-           " AND id NOT IN (SELECT child_thread_id FROM thread_spawn_edges)"
-           " AND first_user_message NOT LIKE 'Act as the % sub-agent%'"))
+        + (
+            ""
+            if subagents
+            else " WHERE COALESCE(thread_source, '') NOT IN ('subagent', 'guardian_review')"
+            " AND id NOT IN (SELECT child_thread_id FROM thread_spawn_edges)"
+            " AND first_user_message NOT LIKE 'Act as the % sub-agent%'"
+        )
+    )
     for sid, cwd, title, prompt, updated, model, rollout, branch, archived in rows:
         if inside(cwd, directories):
-            yield dict(harness="codex", id=sid, cwd=cwd, last=iso_from_ms(updated or 0),
-                       title=clip(title or prompt), model=model or "", ref=rollout,
-                       branch=branch or "", archived=bool(archived))
+            yield dict(
+                harness="codex",
+                id=sid,
+                cwd=cwd,
+                last=iso_from_ms(updated or 0),
+                title=clip(title or prompt),
+                model=model or "",
+                ref=rollout,
+                branch=branch or "",
+                archived=bool(archived),
+            )
     connection.close()
 
 
@@ -193,9 +228,16 @@ def pi_sessions(directories):
                 if message.get("role") == "user":
                     prompt = first_text(message.get("content"))
         if cwd and inside(cwd, directories):
-            yield dict(harness="pi", id=path.stem.split("_", 1)[-1], cwd=cwd,
-                       last=iso_from_mtime(path), title=clip(prompt), model=model or "",
-                       ref=str(path), branch="")
+            yield dict(
+                harness="pi",
+                id=path.stem.split("_", 1)[-1],
+                cwd=cwd,
+                last=iso_from_mtime(path),
+                title=clip(prompt),
+                model=model or "",
+                ref=str(path),
+                branch="",
+            )
 
 
 def opencode_sessions(directories):
@@ -205,18 +247,32 @@ def opencode_sessions(directories):
     connection = sqlite3.connect(f"file:{database}?mode=ro", uri=True)
     rows = connection.execute(
         "SELECT id, directory, title, time_updated, model, time_archived FROM session"
-        " WHERE parent_id IS NULL")
+        " WHERE parent_id IS NULL"
+    )
     for sid, cwd, title, updated, model, archived in rows:
         if inside(cwd, directories):
-            yield dict(harness="opencode", id=sid, cwd=cwd, last=iso_from_ms(updated or 0),
-                       title=clip(title), model=str(model or ""), ref=str(database),
-                       branch="", archived=bool(archived))
+            yield dict(
+                harness="opencode",
+                id=sid,
+                cwd=cwd,
+                last=iso_from_ms(updated or 0),
+                title=clip(title),
+                model=str(model or ""),
+                ref=str(database),
+                branch="",
+                archived=bool(archived),
+            )
     connection.close()
 
 
 def find(directories, since=None, subagents=False):
     found = []
-    sources = (claude_sessions, lambda d: codex_sessions(d, subagents), pi_sessions, opencode_sessions)
+    sources = (
+        claude_sessions,
+        lambda d: codex_sessions(d, subagents),
+        pi_sessions,
+        opencode_sessions,
+    )
     for source in sources:
         try:
             found.extend(source(directories))
@@ -229,27 +285,44 @@ def find(directories, since=None, subagents=False):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--workspace", help="workspace id; reads its registered directories")
-    parser.add_argument("--context-root", type=Path, default=CONTEXT, help="override the local context root")
-    parser.add_argument("--dir", action="append", default=[], help="extra directory (repeatable)")
+    parser.add_argument(
+        "--workspace", help="workspace id; reads its registered directories"
+    )
+    parser.add_argument(
+        "--context-root",
+        type=Path,
+        default=CONTEXT,
+        help="override the local context root",
+    )
+    parser.add_argument(
+        "--dir", action="append", default=[], help="extra directory (repeatable)"
+    )
     parser.add_argument("--since", help="only sessions active on or after YYYY-MM-DD")
-    parser.add_argument("--subagents", action="store_true", help="include Codex subagent threads")
+    parser.add_argument(
+        "--subagents", action="store_true", help="include Codex subagent threads"
+    )
     parser.add_argument("--limit", type=int, default=40)
     parser.add_argument("--json", action="store_true")
     args = parser.parse_args()
     directories = list(args.dir)
     if args.workspace:
-        directories += workspace_directories(args.workspace, args.context_root.expanduser())
+        directories += workspace_directories(
+            args.workspace, args.context_root.expanduser()
+        )
     if not directories:
         if args.workspace:
-            parser.error("no registered directories; use the private root index or --dir")
+            parser.error(
+                "no registered directories; use the private root index or --dir"
+            )
         parser.error("give --workspace or --dir")
     sessions = find(directories, args.since, args.subagents)[: args.limit]
     if args.json:
         print(json.dumps(sessions, indent=2))
         return
     for s in sessions:
-        print(f"{s['last']}  {s['harness']:<8} {s['id'][:13]:<13} {s['model'][:18]:<18} {s['title']}")
+        print(
+            f"{s['last']}  {s['harness']:<8} {s['id'][:13]:<13} {s['model'][:18]:<18} {s['title']}"
+        )
         print(f"    {s['cwd']}" + (f"  [{s['branch']}]" if s["branch"] else ""))
 
 

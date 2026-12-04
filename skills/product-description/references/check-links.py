@@ -11,6 +11,7 @@ mailto, and fenced code blocks. Exits 1 if anything is broken.
 Slugs follow GitHub's rule: lowercase, strip everything except letters,
 digits, spaces, and hyphens, spaces to hyphens, duplicates get -1, -2, ...
 """
+
 import os
 import re
 import sys
@@ -23,9 +24,9 @@ FENCE = re.compile(r"^\s*(```|~~~)")
 
 
 def slugify(text):
-    text = re.sub(r"`([^`]*)`", r"\1", text)            # drop inline code ticks
+    text = re.sub(r"`([^`]*)`", r"\1", text)  # drop inline code ticks
     text = re.sub(r"\[([^\]]*)\]\([^)]*\)", r"\1", text)  # drop link targets
-    text = re.sub(r"[*_]", "", text)                        # drop emphasis
+    text = re.sub(r"[*_]", "", text)  # drop emphasis
     text = unicodedata.normalize("NFKD", text).lower()
     text = "".join(ch for ch in text if ch.isalnum() or ch in " -")
     return text.replace(" ", "-")
@@ -59,7 +60,9 @@ def headings_of(path):
 
 def md_files():
     for dirpath, dirnames, filenames in os.walk(ROOT):
-        dirnames[:] = [d for d in dirnames if not d.startswith(".") and d != "node_modules"]
+        dirnames[:] = [
+            d for d in dirnames if not d.startswith(".") and d != "node_modules"
+        ]
         for name in filenames:
             if name.endswith(".md"):
                 yield os.path.join(dirpath, name)
@@ -80,7 +83,9 @@ def main():
                 checked += 1
                 file_part, _, anchor = target.partition("#")
                 if file_part:
-                    dest = os.path.normpath(os.path.join(os.path.dirname(path), file_part))
+                    dest = os.path.normpath(
+                        os.path.join(os.path.dirname(path), file_part)
+                    )
                 else:
                     dest = path
                 rel = os.path.relpath(path, ROOT)
