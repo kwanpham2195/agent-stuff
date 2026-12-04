@@ -45,14 +45,14 @@ Diff the draft against the current version.
 
 ## 3. Writing
 
-Apply the maintenance guide, [reviewable writing and its clarity rules](../references/writing.md) and the [writing guidelines](../writing-guidelines/SKILL.md). Check these failures by name, because they survive a quick read:
+Apply the maintenance guide and [reviewable writing](../references/writing.md), which loads technical-writing, unslop and the writing guidelines. Check these failures by name, because they survive a quick read:
 
 - **Walls of prose.** A paragraph that carries several cases, steps or conditions becomes a list, a table or several paragraphs.
 - **Hidden sequence.** Steps a reader performs in order are a numbered list.
 - **Parallel items in prose.** Fields, cases, options or outcomes that share a shape go in a table or bullets.
 - **Test cases.** Each case states its setup, action and expected result separately, so a tester can mark pass or fail without rereading.
 - **Lead.** Each page and section opens with what the reader needs, not background.
-- **Writing guidelines.** Check every revision against the writing-guidelines rules, including revisions a delegate wrote.
+- **Writing skills.** Check every revision against all three writing skills, including revisions a delegate wrote.
 
 ## 4. Format and rendering
 

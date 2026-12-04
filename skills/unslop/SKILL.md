@@ -1,6 +1,6 @@
 ---
 name: unslop
-description: Cut AI tells from writing. Use only when the user asks to unslop a text; writing-guidelines is the default style check.
+description: Cut AI tells from writing. Use when writing or reviewing prose intended for review, or when the user asks to unslop a text.
 ---
 
 # Unslop

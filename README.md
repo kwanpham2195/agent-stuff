@@ -258,8 +258,9 @@ Install the skills your workflow requires.
 
 - `rpi` for staged work under [the global guide](AGENTS.md) and `visual-pr` when requested by name.
 - `agent-memory-repo` when you configure a global memory repository.
-- `writing-guidelines` for reviewable artifacts. Follow the [writing reference](skills/references/writing.md)
-  if the skill is unavailable.
+- `technical-writing` and `writing-guidelines` for reviewable artifacts, as the
+  [writing reference](skills/references/writing.md) requires. It applies the remaining skills when one
+  is unavailable.
 - `statechart` for event-order diagnostics.
 - `agent-browser` and `agent-desktop` for browser and native desktop work, respectively, under the
   global tool defaults. Use `terminal-control` when the user or workflow selects it.
@@ -273,6 +274,7 @@ npx skills add humanlayer/skills -g --skill visual-pr
 npx skills add AgentMemoryRepo/agentmemoryrepo -g --skill agent-memory-repo
 
 # Writing checks for reviewable artifacts
+npx skills add cursor/plugins -g --skill technical-writing
 npx skills add vercel-labs/agent-skills -g --skill writing-guidelines
 
 # State-machine checks for event ordering questions
