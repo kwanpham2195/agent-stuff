@@ -36,3 +36,7 @@ in their frontmatter and are marked MIT-licensed there.
 External skills listed in the README are installed from their own sources and
 are not covered by this repository's license. Review each source and its terms
 before installing it.
+
+The `agents-md` skill is adapted from the `agents-md` skill in
+[agent-substrate/substrate](https://github.com/agent-substrate/substrate) under the Apache
+License 2.0, kept in `skills/agents-md/LICENSE`. It was edited for this repository.

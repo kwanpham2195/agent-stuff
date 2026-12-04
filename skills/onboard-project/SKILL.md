@@ -48,8 +48,7 @@ Reach one agreed first user outcome and one runnable check before writing produc
    outcome check in the workspace `index.md` under `Onboarding baseline`. Record lasting stack or
    architecture choices in the workspace `decisions.md` under
    [accepted decisions](../references/context-routing.md#accepted-decisions). Draft a short
-   repository `AGENTS.md` under [repository instructions](../references/agent-instructions.md#repository-instructions)
-   only when repository setup is authorized, and include only verified commands and real constraints.
+   repository `AGENTS.md` with [agents-md](../agents-md/SKILL.md) only when repository setup is authorized, and include only verified commands and real constraints.
 4. **Pause or hand off.** Onboarding alone does not authorize implementing the application. If the
    user did not authorize building yet, pause for confirmation. Otherwise hand off to
    [RPI local rules](../references/rpi-local.md) when design choices stay open, or to the
@@ -83,8 +82,8 @@ Establish an observed baseline of what already builds, runs, and passes before c
 4. **Surface missing setup as separate options.** If the repository has no documented verification
    check or no `AGENTS.md`, report the gap. Offer
    [create-verification-skill](../create-verification-skill/SKILL.md) when scripted live
-   verification would help, or a draft `AGENTS.md` following
-   [repository instructions](../references/agent-instructions.md#repository-instructions). Do not edit the repository
+   verification would help, or a draft `AGENTS.md` written with
+   [agents-md](../agents-md/SKILL.md). Do not edit the repository
    without authorization.
 
 ## Report
