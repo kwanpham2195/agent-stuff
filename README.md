@@ -311,7 +311,8 @@ Install ShellCheck and Gitleaks with your package manager. Install Oxfmt with
 
 ## Maintaining this repository
 
-See [Contributing](CONTRIBUTING.md) for the review process and [behaviour probes](scripts/eval).
+See [Contributing](CONTRIBUTING.md) for the review process and the
+[load check](CONTRIBUTING.md#run-the-load-check), which confirms that a harness loads the guide.
 
 ### Re-checking the new-user path
 

@@ -6,26 +6,41 @@
 
 ## Test ladder
 
-- Static checks run through `scripts/check` in CI.
-- Script tests in `tests/` run in CI.
-- Install and update tests run through `scripts/check` in CI.
-- Behaviour probes run locally through `scripts/eval` for PRs that change agent behaviour.
+- Static checks in `scripts/check` cover skill metadata, links, formatting, lint and secrets. They
+  run in CI.
+- Script tests in `tests/` cover the repository scripts, including install and update. They run in
+  CI.
+- The load check in `scripts/eval` runs locally, for changes that affect how a harness loads the
+  guide.
+- No automated check covers agent behaviour yet. Behaviour scenarios will come in a later change.
 
-## Run behaviour probes
+## Run the load check
 
-Use the same Python environment as `scripts/check` and have the selected harness CLIs on your PATH.
-Run `scripts/eval` to check both Claude Code and Codex twice per probe. For a single check, run
-`scripts/eval --harness claude --probe user-profile --runs 1`. Use `--model HARNESS=MODEL` to override
-a selected harness's model. The runner prints each model in the results table and gives the location
-of the raw answers and error logs. Any failed run gives the command a nonzero exit status.
+`scripts/eval` checks that Claude Code and Codex load the guide from a fresh installation of your
+checkout. It adds a random token to the scratch guide and asks the agent to repeat it without using
+tools. A pass shows only that the guide loaded. It does not show that the agent follows any rule.
 
-The runner installs the checkout and a fictional user profile into a temporary home.
-Authentication uses the harness, such as an API key already in the environment. If a saved login
-requires your normal harness config directory, use `--use-local-config`. This loads the scratch
-guide as project instructions and points it at the fixture profile. The harness can also see
-user-level instructions from its normal config directory, which can influence the results.
-Report this mode with your results.
+Have the selected harness CLIs on your PATH, then run `scripts/eval`. Use `--harness claude` or
+`--harness codex` to check one. Use `--model HARNESS=MODEL` to override a harness's model. The runner
+prints the harness, model, mode and token check result, and the location of the raw output and error
+logs. Delete that folder when you no longer need it.
 
-Add probes in `evals/*.yaml`. Each probe has an ID, a question, case-insensitive `required` and
-`forbidden` regular expressions, and a `rule` with a repository-relative `path` and exact `quote`.
-Every required expression must match. A match on any forbidden expression fails the probe.
+| Result    | Meaning                                                                    |
+| --------- | -------------------------------------------------------------------------- |
+| `PASS`    | The agent repeated the token.                                              |
+| `FAIL`    | The agent answered without the token, or used a tool.                      |
+| `BLOCKED` | The check could not run, for example because the harness is not signed in. |
+
+The command exits with a nonzero status unless every selected harness passes.
+
+By default (`isolated` mode), the runner installs the checkout and a fictional user profile into a
+temporary home. The harness cannot use a login saved in your normal config directory. Set
+`ANTHROPIC_API_KEY` or `CLAUDE_CODE_OAUTH_TOKEN` for Claude Code, and `CODEX_API_KEY` for Codex.
+
+With `--use-local-config`, each harness uses its normal config directory to sign in, and the scratch
+guide is loaded as project instructions:
+
+- Claude Code loads project settings only, so your user instructions and settings stay out. Policy
+  that an organization manages still applies.
+- Codex also loads a global `AGENTS.md` or `AGENTS.override.md` from its config directory. If one
+  exists, the runner refuses to run Codex and reports `BLOCKED`. Use `isolated` mode instead.
