@@ -23,21 +23,23 @@ belongs to the workspace, and read the fewest turns that settle a question.
 ## Steps
 
 1. **Identify.** Confirm the current thread and harness. Find the workspace and its registered
-   directories in `workspaces/<ws>/index.md`.
-2. **Read the current task.** Start from the named work index. Otherwise, in a task thread, find the
-   open `work/*/index.md` record whose `owner_thread` names this thread. In a workspace or project
-   main thread, list the open records for that workspace or project, including records without
-   `owner_thread`; a record with `owner_thread` belongs to the thread it names. Ask if task
-   ownership remains ambiguous. Read the workspace `decisions.md`, the work `index.md`, any legacy
-   `decisions/` folder and any linked task thread; in T3, use `t3_thread_read` and read enough turns
-   to check which questions are still unanswered. Follow sources for the current task. For a legacy
-   record, read its existing owner and relevant history. For workspace-wide recall, read only
-   records relevant to the question.
+   directories [through the private root index](../references/context-routing.md#context-and-artifact-routing).
+2. **Read the current task.** Use the named record and
+   [resumption evidence](../references/work-lifecycle.md#resumption-evidence).
+   - For shared work, [check freshness](../references/work-lifecycle.md#shared-workspace-sync).
+     Search the harness by work ID or title if a question remains.
+   - For unshared work without a named record, match the current task thread to an open
+     `work/*/index.md` whose `owner_thread` names it. In a workspace or project main thread,
+     list open records, including those without `owner_thread`. For legacy records, read relevant
+     history. In T3, use `t3_thread_read` to identify unanswered questions in relevant threads.
+   - Ask if ownership remains ambiguous. For workspace-wide recall, read only relevant records.
+     Follow the current task’s sources.
 3. **Expand only for a gap.** Name the unresolved question before expanding. First follow the
    current record's evidence links within this workspace. If those settle the question, skip session
    discovery. Otherwise run the installed [session finder](../../scripts/find-sessions.py) with
    `python3`, `--workspace <ws>` and `--since <date>`, choosing the date from the gap's evidence
-   window. It lists Claude Code, Codex, Pi and OpenCode metadata, hides Codex subagents unless
+   window. Pass `--context-root <path>` if you keep local context outside the default location.
+   It lists Claude Code, Codex, Pi and OpenCode metadata, hides Codex subagents unless
    `--subagents` is set, and prints no transcript bodies. Add `--dir <path>` only for a checkout
    verified to belong to this workspace. The finder does not cover T3 Code threads; search them with
    `t3_thread_search`, named threads first, and recent project threads only if the gap remains.
@@ -51,20 +53,20 @@ belongs to the workspace, and read the fewest turns that settle a question.
 6. **Verify.** Check the claims you will act on against the repository (`git status`, `git log`,
    branch and checkout). Check live thread activity in T3. Verify thread links, issue IDs and paths
    against their owning sources.
-   - **Latest decision wins.** Follow `Replaces` in `decisions.md`, or `supersedes` in legacy
-     decision files, to identify the current decision. A reversed decision is history, not current
-     behavior.
+   - **Current decision.** Use [accepted decisions](../references/context-routing.md#accepted-decisions)
+     and follow `supersedes` in legacy decision files.
    - **Citations.** For each decision or rule you rely on, open the cited line or section and
      confirm it states the claim. Existence of the file is not enough. Move an unconfirmed claim to
      "unverified".
-7. **Brief and write back.** Report in at most one screen; if items do not fit, say what you left
-   out: per work item, where it stands, the last decision, unanswered questions from the owner
-   thread, the next action, which harness and session last held it, and what you could not verify.
+7. **Brief and write back.** In one screen, report each item’s state, last decision, open questions,
+   next action and verification gaps. Name omissions. For unshared items, include the last harness
+   and session if known.
    When the user asks what to do next across the workspace, end with one recommended work item and
    next action, using the [next action reply format](../references/next-action.md#reply-format).
-   Then continue authorized work. Ask only about gaps the records cannot settle. If work moved to
-   its own thread, update its `owner_thread` link only if you own the record and may write it. A
-   read-only status request never changes `owner_thread`.
+   Follow [artifact placement](../references/context-routing.md#place-context-and-artifacts)
+   for transcript findings. Continue authorized work. Ask only about gaps the records cannot settle.
+   Update `owner_thread` only for authorized, owned unshared work that moved to its own thread.
+   A read-only status request leaves the record intact.
 
 ## What the user may have missed
 

@@ -65,7 +65,8 @@ Name a dated file or folder you create `YYYYMMDD-<slug>`, date first, so names s
 When work needs planning, review, handoff, costly-to-reconstruct findings or two failed corrections
 of one issue, read `skills/references/work-lifecycle.md`. Read it too before a substantial handback
 or consequential recommendation. Save findings worth keeping to the workspace context record without
-asking, including during read-only requests. Do not write agent memory during read-only requests.
+asking, including during read-only requests. Follow [artifact placement](skills/references/context-routing.md#place-context-and-artifacts)
+for private findings. Do not write agent memory during read-only requests.
 Other writes during read-only requests need permission. Record the user’s lasting decisions in the
 workspace [decision log](skills/references/context-routing.md#accepted-decisions) when the user makes
 them. If you own a work item, save review artifacts, receipts, sources and closure as they are added.
@@ -87,10 +88,13 @@ that appears intentional.
 
 ## Git and PRs
 
-`git status`, `git diff`, and `git log` are safe by default. Push only when asked. Branch changes
-require user consent. Do not create worktrees yourself; serialize writers, or isolate parallel
-writers under [delegated-execution](skills/delegated-execution/SKILL.md). A typed command such as
-"pull and push" grants consent for that command.
+`git status`, `git diff`, and `git log` are safe by default. Push only when asked or with a standing
+grant in the private root index. That grant covers only that workspace's context repository.
+Unattended and scheduled runs never push.
+Branch changes require user consent. Do not create worktrees yourself; serialize writers, or
+isolate parallel writers under
+[delegated-execution](skills/delegated-execution/SKILL.md). A typed command such as "pull and push"
+grants consent for that command.
 
 Preserve unrecognized changes as another agent's work, and stop and ask before deleting or renaming
 unexpected files. `commit` covers multi-agent checks.

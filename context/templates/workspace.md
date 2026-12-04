@@ -2,18 +2,30 @@
 type: workspace
 id: replace-with-workspace-id
 status: active
+shared: false
 updated: YYYY-MM-DD
 ---
 
 # Workspace name
 
-Save as `workspaces/<workspace-id>/index.md`. Record directory hints and stable repository identities separately. A workspace may span repositories; paths alone do not prove identity. Resolve overlaps, forks, and worktrees explicitly.
+Save as `workspaces/<workspace-id>/index.md`. Record stable repository identities here. Put checkout
+paths and the host project in the private root index. Follow Context and artifact routing for overlaps.
 
 ## Identity and routing hints
 
-- Registered directories:
 - Repository identities:
-- Host project (for example a T3 project):
+
+## People
+
+For shared workspaces, use GitHub logins or the short handles agreed by the team.
+
+- <handle>: owner
+- <handle>: member
+
+## Sync
+
+For sharing and frontmatter changes, follow Share a workspace in the work-lifecycle reference.
+Record team sync policy here.
 
 ## Decisions
 
@@ -21,7 +33,7 @@ Save as `workspaces/<workspace-id>/index.md`. Record directory hints and stable 
 
 ## Project memory
 
-Fill in only when the owner approves memory setup; otherwise write "Not registered".
+Follow Workspace memory registration in the context-routing reference. If unset, write “Not registered”.
 
 - Folder: `memory/`, entry point `memory/MEMORY.md`
 - Read and write scope:
@@ -29,7 +41,7 @@ Fill in only when the owner approves memory setup; otherwise write "Not register
 
 ## Issue tracking
 
-Fill in when the owner chooses a destination; otherwise write "Not set; ask at the first issue".
+Follow Workspace issue tracker setup in the context-routing reference. If unset, write “Not set. Ask at the first issue.”
 
 - Destination: local, a remote tracker, or decide per request.
 - Scope:
@@ -42,11 +54,11 @@ Link combined procedures in `verification/<flow-slug>.md` or an integration repo
 
 ## Onboarding baseline
 
-Record for a new project: agreed first outcome and planned runnable check. Record for an existing project: user entry point, exact check command, environment, `HEAD` commit SHA, exit status, observed result with date, and blockers.
+Record for a new project: agreed first outcome and planned runnable check. Record for an existing project: user entry point, exact check command, environment, `HEAD` commit SHA, exit status, observed result with date, and blockers. For shared records, follow the baseline rules in onboard-project.
 
 ## Projects
 
-Links to `projects/<project-id>/index.md`, with each owner thread.
+Links to `projects/<project-id>/index.md`.
 
 ## Work
 

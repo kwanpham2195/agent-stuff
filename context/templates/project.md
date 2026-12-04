@@ -4,6 +4,7 @@ workspace: <workspace-id>
 id: <project-id>
 title: <short title>
 status: open
+owner: <handle>
 ---
 
 # <title>
@@ -21,6 +22,16 @@ Done when: <observable criteria>
 ## Children
 
 - <work item link>
+
+<!-- On explicit request, uncomment and fill in Handoff. See Resume and hand off in work-lifecycle.
+
+## Handoff
+
+- Next action: <next authorized step>
+- Waiting on: <handle and open question>
+- Evidence: <portable link to evidence>
+
+-->
 
 ## Closure
 

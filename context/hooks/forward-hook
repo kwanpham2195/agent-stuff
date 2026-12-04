@@ -1,0 +1,23 @@
+privacy_checker() {
+  checker=$(dirname -- "$1")/../../scripts/check-context-privacy.py
+  if [ ! -f "$checker" ]; then
+    checker=${AGENT_HOME:-$HOME/.agents}/scripts/check-context-privacy.py
+  fi
+  printf '%s\n' "$checker"
+}
+
+# Source this file from a context hook, then pass that hook's path and arguments.
+forward_repo_hook() {
+  shared_hook=$1
+  shift
+  common_dir=$(git rev-parse --git-common-dir) || return
+  hook_dir=$(CDPATH= cd -- "$common_dir" && pwd -P) || return
+  repo_hook=$hook_dir/hooks/${shared_hook##*/}
+  if [ -f "$repo_hook" ] && [ -x "$repo_hook" ]; then
+    same_hook=$(python3 -c 'import os, sys; print(os.path.samefile(*sys.argv[1:]))' \
+      "$repo_hook" "$shared_hook") || return
+    if [ "$same_hook" = False ]; then
+      "$repo_hook" "$@"
+    fi
+  fi
+}

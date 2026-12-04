@@ -4,6 +4,7 @@ workspace: <workspace-id>
 id: <yyyymmdd>-<slug>
 title: <short title>
 status: open
+owner: <handle>
 ---
 
 # <title>
@@ -17,6 +18,16 @@ Done when: <observable criteria>
 ## Sources
 
 - <link> · <role, such as "governing spec" or "API contract">
+
+<!-- On explicit request, uncomment and fill in Handoff. See Resume and hand off in work-lifecycle.
+
+## Handoff
+
+- Next action: <next authorized step>
+- Waiting on: <handle and open question>
+- Evidence: <portable link to evidence>
+
+-->
 
 ## Closure
 

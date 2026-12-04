@@ -28,6 +28,8 @@ public repository. See the local-path rule in [AGENTS.md](../../AGENTS.md#code-q
 
 ## Procedure
 
+Before running shared workspace verification, check [authorization](context-routing.md#context-and-artifact-routing).
+
 When a workspace has no combined flow yet, start with one flow for one real change that spans two
 repositories. Add more flows only after the first flow has a saved receipt.
 

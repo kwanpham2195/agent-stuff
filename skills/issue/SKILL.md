@@ -13,9 +13,9 @@ description: "Capture a user request or hand off scoped implementation work to a
 
 First check the outcome boundary under [projects and bounded work](../references/context-routing.md#projects-and-bounded-work). A long-lived goal with several independently verifiable outcomes belongs in `projects/<project-id>/`, with bounded issues/work linked beneath it. Reuse an existing project and tracker authority. Do not turn the umbrella goal into one oversized local issue or merge its child outcomes. Creating a project still requires authorized destination and scope; a project record grants no implementation or dispatch permission.
 
-Before any create, the destination and workspace/repository scope must be explicit in the request or authorized by a workspace default. Otherwise ask before writing. Resolve remote project/repository ambiguity too. Once destination and scope are authorized, intake may create before follow-up questions. Drafting does not authorize publication, assignment, status changes, or implementation.
-
-Read the workspace index's `Issue tracking` section for its approved destination, repository routing, and creation policy. Follow [workspace issue tracker setup](../references/context-routing.md#workspace-issue-tracker-setup) when the default is missing or deferred. Honor required draft review before creation; an explicit draft request never authorizes publication.
+Before creating an issue, follow [workspace issue tracker setup](../references/context-routing.md#workspace-issue-tracker-setup)
+for destination, scope and draft review. Once authorized, intake may create before follow-up
+questions.
 
 Use [issue writing standards](references/writing.md) for title and content standards. Its GitHub API, types, and labels apply only to GitHub mode; use the configured integration for another remote tracker. Local mode never runs tracker commands and requires no network, repository, plan, or work directory.
 

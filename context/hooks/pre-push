@@ -1,0 +1,14 @@
+#!/bin/sh
+set -eu
+
+# Both checks need the same original pre-push stream.
+updates=$(mktemp "${TMPDIR:-/tmp}/context-pre-push.XXXXXXXX")
+trap 'rm -f -- "$updates"' EXIT
+trap 'exit 1' HUP INT TERM
+cat > "$updates"
+
+. "$(dirname -- "$0")/forward-hook"
+checker=$(privacy_checker "$0")
+python3 "$checker" --push < "$updates"
+
+forward_repo_hook "$0" "$@" < "$updates"

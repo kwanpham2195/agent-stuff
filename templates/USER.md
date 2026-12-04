@@ -6,6 +6,10 @@ Agents read this file for facts about you and your preferences. Fill in what you
 
 <!-- How agents should address you, and your role if it helps. -->
 
+## Handle
+
+<!-- Your GitHub login or agreed team handle for shared workspaces. -->
+
 ## Languages and time zone
 
 <!-- Languages you write and read, which language agents should reply in, and your time zone. -->

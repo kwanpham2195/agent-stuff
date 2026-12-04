@@ -75,8 +75,8 @@ workflow, implement directly.
 
 ## Work state
 
-Use `index.md` for the chosen workflow, `review/` for its artifacts and the owner thread for pending
-questions. Check these sources to resume.
+Use `index.md` for the workflow and `review/` for artifacts. Check
+[resumption evidence](work-lifecycle.md#resumption-evidence) for pending questions.
 
 | RPI flow                               | `workflow` |
 | -------------------------------------- | ---------- |
