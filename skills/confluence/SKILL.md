@@ -20,11 +20,11 @@ Drive Confluence Cloud through its REST API from inside a browser tab that is al
 
 Find the site, browser profile and parent page in the workspace context. Then open the page in a tab of your own, in the background, and keep the user's existing tabs untouched:
 
-| Harness tool | Open | Run JavaScript |
-| --- | --- | --- |
-| T3 preview | `preview_open` with the workspace's `profileId`, `reuseExistingTab: false`, `open: false` | `preview_evaluate` with your `tabId` |
-| agent-browser | `agent-browser --session <name> --profile <path> open <url>` | `agent-browser --session <name> eval --stdin` |
-| Chrome DevTools MCP | `new_page` | `evaluate_script` |
+| Harness tool        | Open                                                                                      | Run JavaScript                                |
+| ------------------- | ----------------------------------------------------------------------------------------- | --------------------------------------------- |
+| T3 preview          | `preview_open` with the workspace's `profileId`, `reuseExistingTab: false`, `open: false` | `preview_evaluate` with your `tabId`          |
+| agent-browser       | `agent-browser --session <name> --profile <path> open <url>`                              | `agent-browser --session <name> eval --stdin` |
+| Chrome DevTools MCP | `new_page`                                                                                | `evaluate_script`                             |
 
 Check the tab's URL and title. A redirect to `id.atlassian.com/login` means that profile is logged out. Try another listed profile or route, then ask the user to log in. Do not type credentials.
 
@@ -34,18 +34,18 @@ Close your tab when finished.
 
 Run `fetch` against relative paths (`/wiki/...`) so the call uses the tab's origin and cookies. For every write, set the `X-Atlassian-Token` header to `no-check`. Return compact JSON (IDs, status, version, titles), not whole bodies.
 
-| Task | Request |
-| --- | --- |
-| Read a page | `GET /wiki/api/v2/pages/{id}?body-format=storage` returns `title`, `spaceId`, `parentId`, `version.number`, `body.storage.value` |
-| List children | `GET /wiki/api/v2/pages/{id}/children?limit=50` |
-| Find by title | `GET /wiki/rest/api/content?spaceKey={KEY}&title={encoded title}` |
-| Create a page | `POST /wiki/api/v2/pages` with `{spaceId, parentId, status: "current", title, body: {representation: "storage", value}}` |
-| Update a page | `PUT /wiki/api/v2/pages/{id}` with `{id, status: "current", title, body: {...}, version: {number: current + 1, message}}` |
-| Search | `GET /wiki/rest/api/content/search?cql=` with CQL such as `space=KEY and type=page and title ~ "upload"` |
-| Read an old version | `GET /wiki/api/v2/pages/{id}?body-format=storage&version={n}` |
-| Who edited | `GET /wiki/api/v2/pages/{id}/versions?limit=250` (each result has `authorId`); current user from `/wiki/rest/api/user/current` |
-| List attachments | `GET /wiki/rest/api/content/{id}/child/attachment` |
-| Add or replace attachments | `PUT /wiki/rest/api/content/{id}/child/attachment` with `FormData`, one `file` field per file |
+| Task                       | Request                                                                                                                          |
+| -------------------------- | -------------------------------------------------------------------------------------------------------------------------------- |
+| Read a page                | `GET /wiki/api/v2/pages/{id}?body-format=storage` returns `title`, `spaceId`, `parentId`, `version.number`, `body.storage.value` |
+| List children              | `GET /wiki/api/v2/pages/{id}/children?limit=50`                                                                                  |
+| Find by title              | `GET /wiki/rest/api/content?spaceKey={KEY}&title={encoded title}`                                                                |
+| Create a page              | `POST /wiki/api/v2/pages` with `{spaceId, parentId, status: "current", title, body: {representation: "storage", value}}`         |
+| Update a page              | `PUT /wiki/api/v2/pages/{id}` with `{id, status: "current", title, body: {...}, version: {number: current + 1, message}}`        |
+| Search                     | `GET /wiki/rest/api/content/search?cql=` with CQL such as `space=KEY and type=page and title ~ "upload"`                         |
+| Read an old version        | `GET /wiki/api/v2/pages/{id}?body-format=storage&version={n}`                                                                    |
+| Who edited                 | `GET /wiki/api/v2/pages/{id}/versions?limit=250` (each result has `authorId`); current user from `/wiki/rest/api/user/current`   |
+| List attachments           | `GET /wiki/rest/api/content/{id}/child/attachment`                                                                               |
+| Add or replace attachments | `PUT /wiki/rest/api/content/{id}/child/attachment` with `FormData`, one `file` field per file                                    |
 
 Page bodies use Confluence storage format (XHTML). Wrap table cell and list item text in `<p>`. Code blocks use:
 
@@ -56,6 +56,7 @@ Page bodies use Confluence storage format (XHTML). Wrap table cell and list item
 To pass a long body into the evaluate call without quoting problems, write it to a file, base64-encode it, and decode in the page with `new TextDecoder().decode(Uint8Array.from(atob(b64), c => c.charCodeAt(0)))`.
 
 Evaluate calls have limits: results above about 64 KB fail, and a call times out after about 15 seconds.
+
 - To move large data out of the tab (page sources, exported text, attachment bytes), POST it to `scripts/receive_files.py` on localhost instead of returning it.
 - To view an existing image, download it the same way and open the saved file.
 - For long checks, start the work without awaiting it, store results on `window`, append a marker element when done, and wait for that selector.

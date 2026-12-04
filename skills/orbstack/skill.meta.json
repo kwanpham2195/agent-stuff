@@ -9,13 +9,8 @@
   "context_weight": 2,
   "do_not_use_when": [],
   "handoffs": [],
-  "inputs": [
-    "docker_or_orbstack_task"
-  ],
-  "outputs": [
-    "orbstack_status",
-    "docker_readiness"
-  ],
+  "inputs": ["docker_or_orbstack_task"],
+  "outputs": ["orbstack_status", "docker_readiness"],
   "overlays": [],
   "resources": [],
   "role": "leaf",

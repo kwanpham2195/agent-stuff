@@ -24,11 +24,11 @@ export interface Invoice extends Schema.Schema.Type<typeof Invoice> {}
 
 Choose the decoder whose encoded input and failure channel match the boundary.
 
-| You hold | Use |
-| --- | --- |
-| Data from outside (HTTP body, parsed JSON, storage) | `Schema.decodeUnknownEffect(codec)` |
-| A value already typed as the schema's encoded side | `Schema.decodeEffect(codec)`, which still validates the contents |
-| JSON text | `Schema.fromJsonString(codec)` |
+| You hold                                            | Use                                                              |
+| --------------------------------------------------- | ---------------------------------------------------------------- |
+| Data from outside (HTTP body, parsed JSON, storage) | `Schema.decodeUnknownEffect(codec)`                              |
+| A value already typed as the schema's encoded side  | `Schema.decodeEffect(codec)`, which still validates the contents |
+| JSON text                                           | `Schema.fromJsonString(codec)`                                   |
 
 - A `string` that is only known to be a string does not satisfy an encoded literal union. Use the typed-input decoder only when the representation you already hold really matches, and do not cast to reach it.
 - `Schema.toCodecJson(schema)` is for when JSON is genuinely the encoded form. Do not use it to invent a round trip for a value that was already parsed.

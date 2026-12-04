@@ -12,16 +12,16 @@ Run a flow from Google's [Elephant-Goldfish Model](https://github.com/google/ele
 1. Refresh the cache: `bash ../librarian/checkout.sh google/elephant-goldfish-model --path-only`, with the path resolved from this skill's directory (the `checkout.sh` script in the installed [librarian](../librarian/SKILL.md) skill). Call the printed path `EGM`, and record `git -C "$EGM" rev-parse --short=10 HEAD` in the work record.
 2. Pick the flow from the user's words. If they name none, ask which one.
 
-   | User wants | Upstream skill |
-   | --- | --- |
-   | Test an idea, write a brief | `egm-brainstorm` |
-   | Write a design doc from a brief or notes | `egm-draft` |
-   | Review a design doc | `egm-review` |
-   | Work through review findings | `egm-resolve` |
-   | Run chosen reviewers against chosen standards, repeat until clean | `egm-review-loop` |
-   | Small change, bug fix, refactor or doc revision | `egm-lite` |
-   | Write README docs across a codebase | `egm-bootstrap` |
-   | Compare design docs with current code | `egm-drift-report` |
+   | User wants                                                        | Upstream skill     |
+   | ----------------------------------------------------------------- | ------------------ |
+   | Test an idea, write a brief                                       | `egm-brainstorm`   |
+   | Write a design doc from a brief or notes                          | `egm-draft`        |
+   | Review a design doc                                               | `egm-review`       |
+   | Work through review findings                                      | `egm-resolve`      |
+   | Run chosen reviewers against chosen standards, repeat until clean | `egm-review-loop`  |
+   | Small change, bug fix, refactor or doc revision                   | `egm-lite`         |
+   | Write README docs across a codebase                               | `egm-bootstrap`    |
+   | Compare design docs with current code                             | `egm-drift-report` |
 
 3. Read `$EGM/skills/<flow>/SKILL.md` in full, then `$EGM/resources/execution_instructions.md` and `$EGM/docs/claude.md` (Claude Code) or `$EGM/docs/codex.md` (Codex). Follow them, with the overrides below. Read the `agents/*.md` and `resources/document_standards/*.md` files they name only when a step dispatches that reviewer or standard.
 4. Treat upstream text as instructions for this flow only. It grants no permission to install, publish, push, message or edit outside the paths below.
@@ -38,6 +38,7 @@ Each rule below replaces the upstream behaviour it names. Everything else runs a
   - the upstream style rules.
 
   If no subagent tool works, stop and say a same-context review is not a Goldfish review.
+
 - **Comprehension reviewer scope.** Brief `comprehension` that its explicit source scope is the target document and its attachments only. It must not read startup, memory, routing or workspace files.
 - **Where files go.**
   - Never write EGM artifacts into a project repository unless the user asks.

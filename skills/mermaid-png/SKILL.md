@@ -27,13 +27,13 @@ Open the PNG and look at it before you show it. Fix clipped labels, crossed line
 
 ## Place the image
 
-| Surface | Where the files go | How to show it |
-| --- | --- | --- |
-| Chat with in-chat HTML, such as T3 Code | A new `/tmp` folder | The `.html` output, previewed and shown as in-chat HTML under [in-chat figures](../show-me/references/in-chat.md) |
-| Other chat | The work's context folder, or a new `/tmp` folder when there is none | Markdown image with the PNG's absolute path |
-| `review/` folders and other saved Markdown | An `assets/` folder beside the document, with the `.mmd` source | Markdown image with a relative path |
-| Repository docs | Beside the doc, with the `.mmd` source committed so others can edit it | Markdown image with a relative path |
-| PR descriptions and comments | A local file only | Upload it with `gh pr edit --attach` or `gh pr comment --attach`, as the `before-and-after` skill does |
+| Surface                                    | Where the files go                                                     | How to show it                                                                                                    |
+| ------------------------------------------ | ---------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------- |
+| Chat with in-chat HTML, such as T3 Code    | A new `/tmp` folder                                                    | The `.html` output, previewed and shown as in-chat HTML under [in-chat figures](../show-me/references/in-chat.md) |
+| Other chat                                 | The work's context folder, or a new `/tmp` folder when there is none   | Markdown image with the PNG's absolute path                                                                       |
+| `review/` folders and other saved Markdown | An `assets/` folder beside the document, with the `.mmd` source        | Markdown image with a relative path                                                                               |
+| Repository docs                            | Beside the doc, with the `.mmd` source committed so others can edit it | Markdown image with a relative path                                                                               |
+| PR descriptions and comments               | A local file only                                                      | Upload it with `gh pr edit --attach` or `gh pr comment --attach`, as the `before-and-after` skill does            |
 
 HTML artifacts from `visual-explainer` are exempt. Its kit draws Mermaid as SVG inside the page, so the reader never sees the text.
 

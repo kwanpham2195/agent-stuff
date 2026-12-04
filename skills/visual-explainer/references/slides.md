@@ -8,17 +8,17 @@ Inventory every item in the source (sections, rows, decisions, details), map eac
 
 ## Budget per slide (one `100dvh`, no scrolling)
 
-| Type | Holds at most |
-|---|---|
-| Title / Full-bleed | heading + subtitle |
-| Divider | number + heading + subhead |
-| Content | heading + 5 bullets of ≤2 lines, or heading + one figure |
-| Split | two panels, each within its own type's limits |
-| Diagram | heading + one SVG figure (≤ 10 boxes, 18px+ labels, 2px+ edges) |
-| Dashboard | heading + 6 KPIs; hero value ≤ 6 characters |
-| Table | heading + 8 rows; continue on the next slide |
-| Code | heading + 10 lines |
-| Quote | ≤ 25 words + attribution |
+| Type               | Holds at most                                                   |
+| ------------------ | --------------------------------------------------------------- |
+| Title / Full-bleed | heading + subtitle                                              |
+| Divider            | number + heading + subhead                                      |
+| Content            | heading + 5 bullets of ≤2 lines, or heading + one figure        |
+| Split              | two panels, each within its own type's limits                   |
+| Diagram            | heading + one SVG figure (≤ 10 boxes, 18px+ labels, 2px+ edges) |
+| Dashboard          | heading + 6 KPIs; hero value ≤ 6 characters                     |
+| Table              | heading + 8 rows; continue on the next slide                    |
+| Code               | heading + 10 lines                                              |
+| Quote              | ≤ 25 words + attribution                                        |
 
 - One focal point per slide; the heading states its takeaway. Body text 18px or larger in the sans, the display face only for headings. Prefer a figure to bullets.
 - Figures at slide scale: node text 24, edge labels 18, strokes 2.5 (hot 3.5), arrowheads 16 in `userSpaceOnUse`, `max-height: 56dvh`. Below 768px wide, the SVG keeps `min-width: 720px` in a scroll wrapper.

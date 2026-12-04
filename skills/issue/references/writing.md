@@ -40,12 +40,12 @@ Weak titles:
 
 Set the type through the GitHub GraphQL API after you create the issue. The `--type` flag of the CLI is unreliable.
 
-| Type      | Use for                                  |
-| --------- | ---------------------------------------- |
-| `Bug`     | Behavior that differs from what is expected |
-| `Feature` | A new capability or an improvement       |
+| Type      | Use for                                                               |
+| --------- | --------------------------------------------------------------------- |
+| `Bug`     | Behavior that differs from what is expected                           |
+| `Feature` | A new capability or an improvement                                    |
 | `Example` | A request for a new sample or demo, where the project has such a type |
-| `Task`    | Internal work or a chore                 |
+| `Task`    | Internal work or a chore                                              |
 
 ## GitHub labels
 
@@ -53,26 +53,26 @@ Labels carry metadata, not categories. Give an issue one or two.
 
 ### Common labels
 
-| Label              | Use for                                    |
-| ------------------ | ------------------------------------------ |
-| `good first issue` | A well-scoped issue a newcomer can take    |
-| `More Info Needed` | The report lacks details needed to act     |
-| `sdk`              | Touches the published library or SDK       |
-| `accessibility`    | Affects users of assistive technology      |
-| `performance`      | Speed or resource use                      |
-| `api`              | Changes a public interface                 |
+| Label              | Use for                                 |
+| ------------------ | --------------------------------------- |
+| `good first issue` | A well-scoped issue a newcomer can take |
+| `More Info Needed` | The report lacks details needed to act  |
+| `sdk`              | Touches the published library or SDK    |
+| `accessibility`    | Affects users of assistive technology   |
+| `performance`      | Speed or resource use                   |
+| `api`              | Changes a public interface              |
 
 ### Labels for recurring work
 
 Mark a standing issue that stays open across repeated runs with `recurring`. Pair it with at most one of the labels below.
 
-| Label          | Use for                                                   |
-| -------------- | --------------------------------------------------------- |
-| `recurring`    | Work that repeats on a schedule or once per release       |
-| `maintenance`  | Dependencies, tooling, performance, or code health        |
-| `verification` | Repeated checks of the product or of a release            |
-| `release`      | Preparing or validating a release                         |
-| `blocked`      | Cannot proceed until a named condition changes            |
+| Label          | Use for                                             |
+| -------------- | --------------------------------------------------- |
+| `recurring`    | Work that repeats on a schedule or once per release |
+| `maintenance`  | Dependencies, tooling, performance, or code health  |
+| `verification` | Repeated checks of the product or of a release      |
+| `release`      | Preparing or validating a release                   |
+| `blocked`      | Cannot proceed until a named condition changes      |
 
 Leave a standing recurring issue open. After each run, add a dated comment with the evidence, any follow-ups, and when the next run is due. Add `blocked` only while a specific condition stops the next run, and remove it once the condition clears.
 

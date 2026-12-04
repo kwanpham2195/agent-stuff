@@ -22,6 +22,7 @@ Lowercase, no underscores, concise. Avoid `util`, `helper`, `common`, `model` â€
 Exception: `_test` suffix for black-box tests (`linkedlist_test`).
 
 Good:
+
 ```go
 package creditcard
 package tabwriter
@@ -29,6 +30,7 @@ package usercount
 ```
 
 Bad:
+
 ```go
 package credit_card   // underscores
 package util          // meaningless
@@ -39,10 +41,10 @@ package tabWriter     // mixed case
 
 Short (1-2 letters), abbreviation of the type, consistent across all methods of the type. Not `this` or `self`. Omit if unused.
 
-| Bad | Good | Type |
-|-----|------|------|
-| `func (tray Tray)` | `func (t Tray)` | `Tray` |
-| `func (self *Scanner)` | `func (s *Scanner)` | `*Scanner` |
+| Bad                    | Good                  | Type       |
+| ---------------------- | --------------------- | ---------- |
+| `func (tray Tray)`     | `func (t Tray)`       | `Tray`     |
+| `func (self *Scanner)` | `func (s *Scanner)`   | `*Scanner` |
 | `func (this *Service)` | `func (svc *Service)` | `*Service` |
 
 ### Constant names
@@ -69,14 +71,14 @@ Multi-initialism: each initialism same case internally but not necessarily match
 Initialisms with lowercase letters in prose (`gRPC`, `iOS`, `DDoS`): appear as in prose when unexported (`gRPC`), all-same-case when exported (`GRPC`, `IOS`, `DDoS`).
 
 | Unexported | Exported |
-|------------|----------|
-| `url` | `URL` |
-| `id` | `ID` |
-| `db` | `DB` |
-| `xmlAPI` | `XMLAPI` |
-| `gRPC` | `GRPC` |
-| `iOS` | `IOS` |
-| `dDoS` | `DDoS` |
+| ---------- | -------- |
+| `url`      | `URL`    |
+| `id`       | `ID`     |
+| `db`       | `DB`     |
+| `xmlAPI`   | `XMLAPI` |
+| `gRPC`     | `GRPC`   |
+| `iOS`      | `IOS`    |
+| `dDoS`     | `DDoS`   |
 
 ### Function and method names
 
@@ -101,6 +103,7 @@ Length proportional to scope, inversely proportional to usage count:
 Omit type words (`users`, not `userSlice`; `count`, not `numUsers`). Omit context words (in `UserCount` method, `count` not `userCount`). Use `raw`/`parsed` or `Str` suffix when same value appears in multiple forms.
 
 Single-letter conventions:
+
 - `r` for `io.Reader` / `*http.Request`
 - `w` for `io.Writer` / `http.ResponseWriter`
 - `i` for loop index

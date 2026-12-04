@@ -31,19 +31,19 @@ Read the existing changelog file (`CHANGELOG.md`, or `CHANGELOG` if missing) and
 
 ### Content Guidelines
 
-* Focus on **notable changes** that affect users (features, fixes, breaking changes)
-* Mention pull requests (`#NUMBER`) when available, but not raw commit hashes
-* Ignore insignificant changes (typo fixes, internal refactoring, minor documentation updates)
-* Group related changes together when appropriate
-* Order entries by importance: breaking changes first, then features, then fixes
+- Focus on **notable changes** that affect users (features, fixes, breaking changes)
+- Mention pull requests (`#NUMBER`) when available, but not raw commit hashes
+- Ignore insignificant changes (typo fixes, internal refactoring, minor documentation updates)
+- Group related changes together when appropriate
+- Order entries by importance: breaking changes first, then features, then fixes
 
 ### Style Guidelines
 
-* Use valid markdown syntax
-* Start each entry with a past-tense verb or descriptive phrase
-* Keep entries concise but descriptive enough to understand the change
-* Use bullet points (`*` or `-`) for individual changes
-* Format code references with backticks (e.g., `` `foo.cleanup` ``)
+- Use valid markdown syntax
+- Start each entry with a past-tense verb or descriptive phrase
+- Keep entries concise but descriptive enough to understand the change
+- Use bullet points (`*` or `-`) for individual changes
+- Format code references with backticks (e.g., `` `foo.cleanup` ``)
 
 ### Example Format
 
@@ -67,20 +67,20 @@ Read the existing changelog file (`CHANGELOG.md`, or `CHANGELOG` if missing) and
 
 **Good:**
 
-* `Fixed an issue with the TypeScript SDK which caused an incorrect config for CJS.`
-* `Added support for claim timeout extension on checkpoint writes.`
-* `Improved error reporting when task claim expires.`
+- `Fixed an issue with the TypeScript SDK which caused an incorrect config for CJS.`
+- `Added support for claim timeout extension on checkpoint writes.`
+- `Improved error reporting when task claim expires.`
 
 **Bad:**
 
-* `Fixed bug` (too vague)
-* `Updated dependencies` (insignificant unless it fixes a security issue)
-* `Refactored internal code structure` (internal change, not user-facing)
-* `Fixed typo in comment` (insignificant)
+- `Fixed bug` (too vague)
+- `Updated dependencies` (insignificant unless it fixes a security issue)
+- `Refactored internal code structure` (internal change, not user-facing)
+- `Fixed typo in comment` (insignificant)
 
 ## Notes
 
-* If the current changelog already has an "Unreleased" section with content, append to it rather than replacing it
-* Preserve the existing changelog style and formatting (headings, bullet style, ordering, and spacing)
-* If the repo uses a different default branch name, treat that as the "current version" instead of `main`
-* When in doubt about whether a change is significant, err on the side of including it
+- If the current changelog already has an "Unreleased" section with content, append to it rather than replacing it
+- Preserve the existing changelog style and formatting (headings, bullet style, ordering, and spacing)
+- If the repo uses a different default branch name, treat that as the "current version" instead of `main`
+- When in doubt about whether a change is significant, err on the side of including it

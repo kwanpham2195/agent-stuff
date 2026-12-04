@@ -65,8 +65,8 @@ Establish an observed baseline of what already builds, runs, and passes before c
    - How a user reaches the app (UI, CLI, API, or library).
    - Which documented command builds or checks the repository locally.
    - What external services, environment variables, credentials, or seed data the app needs.
-   Keep exploration bounded under
-   [keep working context bounded](../references/work-lifecycle.md#keep-working-context-bounded).
+     Keep exploration bounded under
+     [keep working context bounded](../references/work-lifecycle.md#keep-working-context-bounded).
 2. **Run one existing check.** Run the repository's documented build, test, or smoke check when it
    is local and safe. Ask before installing dependencies, starting shared services, or running
    commands with external side effects. Record the exact command, environment, `HEAD` commit SHA

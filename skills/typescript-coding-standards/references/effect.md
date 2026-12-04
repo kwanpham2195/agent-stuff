@@ -18,17 +18,17 @@ Effect renames and relocates APIs between releases, and some modules are flagged
 
 Open every file whose topic matches the behavior you are changing.
 
-| File | Open it when you are... |
-| --- | --- |
-| [effect-schema-and-data.md](effect-schema-and-data.md) | defining models, schemas, brands, unions, optional keys, or decoders |
-| [effect-services.md](effect-services.md) | defining services or layers, shaping a module surface, using `Effect.fn`, wiring an app, or writing test services |
-| [effect-alchemy.md](effect-alchemy.md) | composing Alchemy workers, durable objects, workflows, or bindings, or any constructor that runs in two phases |
-| [effect-configuration.md](effect-configuration.md) | reading settings, environment variables, a `ConfigProvider`, or `layerConfig` |
-| [effect-scheduling-and-retry.md](effect-scheduling-and-retry.md) | retrying, repeating, polling, backing off, adding jitter, rate limiting, timing out, or writing worker loops |
-| [effect-caching.md](effect-caching.md) | memoizing, expiring, deduplicating concurrent lookups, or batching requests |
-| [effect-streams.md](effect-streams.md) | handling event feeds, async iterables, queues, pub/sub, pagination, backpressure, or stream consumers |
-| [effect-http-clients.md](effect-http-clients.md) | calling a remote HTTP API, handling status codes, or limiting HTTP rates |
-| [effect-testing.md](effect-testing.md) | testing anything involving time, sleeps, fibers, synchronization, fakes, or test layers |
+| File                                                             | Open it when you are...                                                                                           |
+| ---------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------- |
+| [effect-schema-and-data.md](effect-schema-and-data.md)           | defining models, schemas, brands, unions, optional keys, or decoders                                              |
+| [effect-services.md](effect-services.md)                         | defining services or layers, shaping a module surface, using `Effect.fn`, wiring an app, or writing test services |
+| [effect-alchemy.md](effect-alchemy.md)                           | composing Alchemy workers, durable objects, workflows, or bindings, or any constructor that runs in two phases    |
+| [effect-configuration.md](effect-configuration.md)               | reading settings, environment variables, a `ConfigProvider`, or `layerConfig`                                     |
+| [effect-scheduling-and-retry.md](effect-scheduling-and-retry.md) | retrying, repeating, polling, backing off, adding jitter, rate limiting, timing out, or writing worker loops      |
+| [effect-caching.md](effect-caching.md)                           | memoizing, expiring, deduplicating concurrent lookups, or batching requests                                       |
+| [effect-streams.md](effect-streams.md)                           | handling event feeds, async iterables, queues, pub/sub, pagination, backpressure, or stream consumers             |
+| [effect-http-clients.md](effect-http-clients.md)                 | calling a remote HTTP API, handling status codes, or limiting HTTP rates                                          |
+| [effect-testing.md](effect-testing.md)                           | testing anything involving time, sleeps, fibers, synchronization, fakes, or test layers                           |
 
 ## Completion check
 
