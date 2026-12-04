@@ -24,7 +24,7 @@ Only edit the verification skill's own directory (its SKILL.md, features/, and a
 ## Pass
 
 0. **Locate the target.** Find a skill with launch and drive instructions and a feature map in the
-   active harness's project-local skill directory. Confirm discovery. If several skills match,
+   project's `.agents/skills/`. Confirm discovery. If several skills match,
    ask which one to audit. If none match, give the harness's invocation for
    [create-verification-skill](../create-verification-skill/SKILL.md).
 

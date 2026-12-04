@@ -61,7 +61,7 @@ Establish an observed baseline of what already builds, runs, and passes before c
 
 1. **Map the entry points read-only.** Read `README.md`, `AGENTS.md` (or `CLAUDE.md`),
    `CONTRIBUTING.md`, build or package manifests, CI configuration, and any `verify-*` skill in
-   the active harness's project-local skill directory. Identify three facts:
+   `.agents/skills/`. Identify three facts:
    - How a user reaches the app (UI, CLI, API, or library).
    - Which documented command builds or checks the repository locally.
    - What external services, environment variables, credentials, or seed data the app needs.

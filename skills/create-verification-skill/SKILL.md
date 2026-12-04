@@ -22,14 +22,9 @@ If the checkout doesn't build or start as-is, fix that first (or report it preci
 
 ## 2. Generate the skill
 
-Create `verify-<app>/SKILL.md` in the project-local skill directory the active harness discovers.
-Set `name: verify-<app>` and a `description` naming the app, surface, and trigger. For example:
-
-| Harness | Project skill directory | Invocation |
-| --- | --- | --- |
-| Claude Code | `.claude/skills/` | `/verify-<app>` |
-| Codex | `.agents/skills/` | `$verify-<app>` |
-| Pi | `.agents/skills/` | `/skill:verify-<app>` |
+Create `.agents/skills/verify-<app>/SKILL.md` in the project. Claude Code reads project skills
+only from `.claude/skills/`; if the project uses it, link that path to `.agents/skills`. Set
+`name: verify-<app>` and a `description` naming the app, surface, and trigger.
 
 Fill in these sections with real commands and evidence. Leave no placeholders.
 
