@@ -6,10 +6,10 @@
 
 ## Test ladder
 
-- Static checks: `scripts/check` in CI.
-- Script tests: `tests/` in CI.
-- Install and update: tested by `scripts/check` in CI.
-- Behaviour probes: `scripts/eval` locally for PRs that change agent behaviour.
+- Static checks run through `scripts/check` in CI.
+- Script tests in `tests/` run in CI.
+- Install and update tests run through `scripts/check` in CI.
+- Behaviour probes run locally through `scripts/eval` for PRs that change agent behaviour.
 
 ## Run behaviour probes
 

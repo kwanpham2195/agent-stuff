@@ -9,4 +9,4 @@
 ## Verification
 
 - [ ] `scripts/check` passed.
-- `scripts/eval` result for behaviour changes: <!-- Record the harness, probes, run count, and result, or write "not a behaviour change". -->
+- Record the `scripts/eval` result for behaviour changes. <!-- Include the harness, model, probes, run count, and result, or write "not a behaviour change". -->
