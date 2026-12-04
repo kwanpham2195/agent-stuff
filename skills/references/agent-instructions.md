@@ -1,7 +1,34 @@
 # Write rules for agents
 
-- Keep a rule if removing it would change a decision, action, or check. Cut setup narration, filler, and explanations that repeat the rule.
-- Give each rule one home. Put standing rules for all workspaces in the global guide, repository defaults in its AGENTS.md, and task-specific rules in the owning skill or reference. Link the exact section where the decision arises. Remove an overlapping rule only when every runner that needs it supplies the same behavior.
-- State when the rule applies and what to do. Keep an exception, permission boundary, or completion check if it changes what the agent can do.
-- Keep examples only when they settle an ambiguity. Point to the source for facts that change.
-- Before merging a rewrite, trace a normal request and an applicable exception through the remaining instructions. Check that the links resolve.
+- Keep rules that change a decision, action or check. State the trigger and action. Keep inputs,
+  exceptions, permission boundaries and completion evidence when the reader needs them to act.
+- Give each rule one home. Put rules for all workspaces in the global guide, repository defaults
+  in its `AGENTS.md` and task-specific rules in the owning skill or reference. Link the exact
+  section where the decision arises. Remove an overlap only when each runner still gets the rule.
+- Point to the source for facts that change. Keep examples that resolve ambiguity. For agent
+  work records, follow [context routing](context-routing.md#place-context-and-artifacts).
+- Before merging a rewrite, trace a normal request, an applicable exception and a handoff when
+  the workflow has one. Check that the links resolve and the reader can act without prior context.
+
+## Repository instructions
+
+Start at the repository root. Use `AGENTS.md` for durable conventions, where to find owners of
+behavior and the checks a change must pass. Put narrower rules in a subfolder only when they
+apply there. Point to discovery steps for changing file layouts and configuration. Keep session
+findings and task state in the work record. Apply the [local path rule](../../AGENTS.md#code-quality).
+
+If a repository needs a separate `CLAUDE.md` for Claude Code, start it with `@AGENTS.md` so the
+shared rules still load. Check the installed harness's discovery behavior before changing entry
+files.
+
+## Skills
+
+Choose one skill-creator. Use the one the user requests, then the harness's bundled creator if
+available, then the shared installed creator. Use its validator and report if none is available.
+Use concise trigger-based descriptions.
+
+Preserve invocation policy. For a shared explicit-only skill, keep `disable-model-invocation: true`
+in `SKILL.md` for Claude and `policy.allow_implicit_invocation: false` in `agents/openai.yaml` for
+Codex. Check both when changing the policy. Check other harnesses separately. A validator rejection
+alone does not justify removing another harness's setting. A router may suggest an explicit-only
+skill and waits for the user to invoke it.

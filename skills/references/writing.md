@@ -27,6 +27,3 @@ model-string list.
 Use [docs-review](../docs-review/SKILL.md) for documentation drafts. When you review text you were
 not asked to rewrite, report findings and edit only within the requested scope. For agent
 instructions, use [Write rules for agents](agent-instructions.md).
-
-For skill structure, invocation metadata and harness-specific checks, read
-[writing-for-agents](../writing-for-agents/SKILL.md).
