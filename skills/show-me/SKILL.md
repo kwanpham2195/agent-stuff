@@ -169,7 +169,7 @@ export const toSlug = (title: string) =>
   side-by-side layout. In chat, whenever a figure explains faster than text, show it with the host's
   in-chat HTML renderer, when it has one, under [in-chat figures](references/in-chat.md). For a saved artifact, use
   [visual-explainer](../visual-explainer/SKILL.md) and the authorized review or docs destination.
-  Use the product's visual conventions and realistic data. Check the layout at narrow and wide
+  Use the product's visual conventions, and real labels and data; label anything invented as an example. Check the layout at narrow and wide
   widths.
 
 ## Planning reviews and code walkthroughs

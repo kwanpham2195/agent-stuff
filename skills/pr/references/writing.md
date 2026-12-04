@@ -211,6 +211,5 @@ A human note is the author's own text at the very top of the body, set apart fro
 
 ## Always
 
-- Follow the user's and the repository's attribution policy. Do not add AI or co-author credit on your own.
+- Attribution follows the rule in [the `pr` skill](../SKILL.md#rules).
 - Write descriptions in sentence case, never title case.
-- Never list yourself as a co-author of a commit.
