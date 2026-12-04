@@ -1,12 +1,12 @@
 ---
 name: create-verification-skill
-description: "Generate a project-local Pi verification skill that drives your app the way a user does — any language, framework, or platform. Use for /skill:create-verification-skill, \"make a control skill for this repo\", or when a project has no scripted way to prove UI/CLI/service behavior."
+description: "Generate a project-local skill that launches an app, drives a real user path, and captures evidence. Use when a project needs scripted UI, CLI, or service verification."
 disable-model-invocation: true
 ---
 
 # Create a verification skill
 
-Every serious project needs a scripted way to drive the real app and prove behavior: launch it, exercise a feature the way a user would, and capture evidence. This skill generates that as a project-local Pi skill (`.agents/skills/verify-<app>/`) tailored to the repo. You write the generator's output for the next agent, not for a human: it will be read cold, mid-task, by an agent that has never seen the app.
+Write a project-local skill an agent can follow to launch the app, exercise a user-facing feature, and capture proof.
 
 ## 1. Interview the repo, not the user
 
@@ -14,7 +14,7 @@ Answer these from the codebase and only ask the user what you cannot observe:
 
 - **Surface:** what does a user actually touch? A web UI, a CLI/TUI, a desktop app, an API, a mobile app, a library? A repo can have several; pick the primary one and note the rest.
 - **Run:** how does the app start locally? Prefer the repo's own documented dev command (package scripts, Makefile, README quickstart). Note ports, env vars, seed data, auth.
-- **Drive:** how can an agent interact with it programmatically? Existing harnesses first — Playwright/Cypress specs, expect scripts, PTY helpers, curl-able endpoints, a debug port. Only then choose a Pi-compatible recipe: `agent-browser` for web and Electron, a named `rex` terminal session for CLI/TUI sessions, and `bash` or plain HTTP for one-shot commands and services.
+- **Drive:** how can an agent interact with it programmatically? Existing harnesses first — Playwright/Cypress specs, expect scripts, PTY helpers, curl-able endpoints, a debug port. Choose tools available to the active harness. Follow the [tool defaults](../../AGENTS.md#tools-and-delegation) for interactive work.
 - **Observe:** what evidence can be captured? Screenshots, accessibility snapshots, terminal transcripts, response bodies, logs, exit codes, DB state.
 - **Isolate:** can two instances run side by side (ports, data dirs, browser sessions, profiles)? If not, say so in the generated skill: refusing to double-drive a shared instance beats corrupting the user's session.
 
@@ -22,7 +22,16 @@ If the checkout doesn't build or start as-is, fix that first (or report it preci
 
 ## 2. Generate the skill
 
-Write `.agents/skills/verify-<app>/SKILL.md` with YAML frontmatter (`name: verify-<app>` and a `description` that names the app, the surface, and when to reach for it — without frontmatter the skill never registers) and these sections, each grounded in what the interview actually found (no placeholders left):
+Create `verify-<app>/SKILL.md` in the project-local skill directory the active harness discovers.
+Set `name: verify-<app>` and a `description` naming the app, surface, and trigger. For example:
+
+| Harness | Project skill directory | Invocation |
+| --- | --- | --- |
+| Claude Code | `.claude/skills/` | `/verify-<app>` |
+| Codex | `.agents/skills/` | `$verify-<app>` |
+| Pi | `.agents/skills/` | `/skill:verify-<app>` |
+
+Fill in these sections with commands and evidence from the repository:
 
 - **Launch:** the exact command that starts the app for verification, and how to tell it's ready (a log line, a prompt). Ready means usable from an empty data directory, including migrations and seed data; a process or port that answers is not enough. If the real app cannot safely start empty, say so. Include teardown. For a short-lived CLI or TUI there is no server to keep alive: launch means build the binary (or install deps) once, then start each drive in its own isolated terminal session or PTY.
 - **Doctor:** one read-only check that answers "is this instance worth driving?" — process up, right version/build, port owned by us, auth valid. An agent runs this first whenever anything looks off.
@@ -32,18 +41,17 @@ Write `.agents/skills/verify-<app>/SKILL.md` with YAML frontmatter (`name: verif
 - **Cleanup:** how to tear down instances the run created. Never kill by process name; close only the terminal or browser sessions this run owns, and stop only processes this run started. Cleanup removes instances and scratch state, never the evidence: proof artifacts survive the teardown, in a location the skill names.
 - **Helpers:** any script the skill ships is executable and its invocation is shown in the skill body. A helper the reader has to reverse-engineer is not a helper.
 
-Keep the generated skill in `.agents/skills/verify-<app>/`, the project-local skill location used by this Pi setup.
-
 ## 3. Seed the feature map
 
-Create `.agents/skills/verify-<app>/features/README.md` plus one file per user-facing feature you can identify (aim for the top 3-5 to start, from routes, commands, menus, or docs). Follow the shape in [`references/feature-map-example/`](references/feature-map-example/), with a README index and one file per feature. Each file answers, from the user's point of view: what the feature is, how to reach it, how to drive it with the chosen Pi-compatible or project-owned harness, and what observable end state proves it works. The four H2s are `Sub-features`, `How to get to it (user POV)`, `Driving it with <harness>`, and `Gotchas`. The map is the repo's maintained verification source; a proof that drives one convenient entry point is incomplete when the map lists others.
+In the generated skill, create `features/README.md` plus one file per user-facing feature you can identify (aim for the top 3-5 to start, from routes, commands, menus, or docs). Follow the shape in [`references/feature-map-example/`](references/feature-map-example/), with a README index and one file per feature. Each file answers, from the user's point of view: what the feature is, how to reach it, how to drive it with the selected verification tools, and what observable end state proves it works. The four H2s are `Sub-features`, `How to get to it (user POV)`, `Driving it with <harness>`, and `Gotchas`. The map is the repo's maintained verification source; a proof that drives one convenient entry point is incomplete when the map lists others.
 
 ## 4. Prove the generated skill before handing it over
 
-Run its own instructions end to end once: launch, doctor, drive ONE mapped feature (one is enough; the map exists so later runs can cover the rest), capture evidence, clean up. After cleanup, confirm the evidence still exists at the named location — a cleanup that eats the proof fails this step. Use an isolated named `AGENT_BROWSER_SESSION` for browser drives and an owned terminal session for terminal drives. Fix what fails, and run the generated cleanup after every failed iteration too, so broken attempts don't strand processes and ports. A generated skill that was never executed is a draft, not a deliverable.
+Confirm the active harness discovers the skill. Invoke it using that harness's syntax and run its instructions end to end: launch, doctor, drive ONE mapped feature (one is enough; the map exists so later runs can cover the rest), capture evidence, clean up. After cleanup, confirm the evidence still exists at the named location — a cleanup that eats the proof fails this step. Use an isolated named `AGENT_BROWSER_SESSION` for browser drives and an owned terminal session for terminal drives. Fix what fails, and run the generated cleanup after every failed iteration too, so broken attempts don't strand processes and ports. A generated skill that was never executed is a draft, not a deliverable.
 
 ## 5. Offer the maintenance loop
 
-Point the user at `/skill:maintain-verification-skill` for keeping the map honest as the app changes. Suggest a cadence only if they ask.
+Give the active harness's invocation for [maintain-verification-skill](../maintain-verification-skill/SKILL.md).
+Suggest a cadence only if asked.
 
 When a user flow spans two or more repositories in the same workspace, keep each repository's launch, doctor, drive, and cleanup commands in its own verification skill and compose the end-to-end check under [workspace verification](../references/workspace-verification.md).

@@ -12,8 +12,8 @@ or contract package.
 Keep each piece in one home:
 
 - **Per-repository commands stay in the owning repository.** Each repository owns its build, launch,
-  doctor, drive, and cleanup commands in its own verification skill (`.agents/skills/verify-<app>/`)
-  or documented scripts. Never copy one repository's internal commands into another repository.
+  doctor, drive, and cleanup commands in its own project-local verification skill or
+  documented scripts. Never copy one repository's internal commands into another repository.
 - **The combined procedure lives in workspace records.** Save each cross-repository procedure at
   `workspaces/<workspace-id>/verification/<flow-slug>.md` using the
   [verification template](../../context/templates/verification.md), and link it from
