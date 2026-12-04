@@ -22,7 +22,7 @@ Use this when the range to review has more than a few hundred items. Read less r
 
 1. **Map.** Read only user messages and final replies. Split the range into chapters at natural boundaries such as one PR, one page refresh or one test run. Mark each point where the user's next message corrects, repeats or pushes back on the work; those are the likely candidates.
 2. **Count.** Run the [usage audit](usage-audit.md) counts over the whole range. They need no reading.
-3. **Dig.** Open tool calls and results only around marked points. Split chapters across parallel read-only workers within the delegation caps. Each worker gets a position range and the candidate categories, and returns candidates with item IDs, not summaries.
+3. **Dig.** Open tool calls and results only around marked points. Split chapters across parallel read-only workers, or read them inline, within the delegation caps. Each worker gets a position range and the candidate categories, and returns candidates with item IDs, not summaries.
 4. **Merge.** Combine candidates that recur across chapters. Keep a one-off only when its cost was high.
 
 Expand truncated text only for marked items. Compaction summaries help find chapters but are not evidence; cite original items.

@@ -9,12 +9,12 @@ Review a draft against its sources, the previous version and the writing standar
 
 ## Who runs each pass
 
-The agent that wrote or briefed the draft does not review it: it reads what it meant, not what it wrote, and trusts its own claims. For a new document or a change beyond about one paragraph, run passes 1–3 in a read-only child with fresh context. Run small edits, such as a typo or one changed sentence, inline.
+The agent that wrote or briefed the draft does not review it: it reads what it meant, not what it wrote, and trusts its own claims. Run passes 1–3 in a read-only child with fresh context for every delivered revision, as [artifact review](../references/work-lifecycle.md#artifact-review) says.
 
 - **Brief.** Give the child this skill, the draft, the current version, the sources and the maintenance guide. Leave out the conversation that produced the draft. Take the child's model from the model policy's `docs-review` role, or `review` where it is missing. When that model wrote the draft, choose a different model under [review pairing](../delegated-execution/references/model-policy.md#review-pairing).
 - **Findings.** The child edits nothing. Each finding names the line, the pass and rule, the quoted text and a suggested fix. When a source is too heavy to hand over, such as a live build, the child marks those claims "not traced".
 - **Answer every finding.** Fix it or reject it with a reason, and list rejected findings in the report. Check claims marked "not traced" yourself.
-- **Second round.** Review again only when the fixes rewrote whole sections.
+- **Second round.** At most one targeted recheck of the changed text.
 
 Passes 4 and 5 stay with you, because they need the publishing tools and your decisions.
 

@@ -109,7 +109,7 @@ Each smell reads _what it is_ → _how to fix_; match it against the diff:
 **Size the review.** A change is small when the diff is roughly 150 changed lines or fewer across
 about 5 files or fewer, the spec and standards sources are short enough to read in one pass, and it
 carries no material correctness, security, privacy, compatibility, or concurrency risk. For a small
-change use one read-only reviewer (or the task owner inline) that covers both axes. Give it both
+change use one read-only reviewer that covers both axes. Give it both
 prompts below, and have it return `## Standards` and `## Spec` sections separately; the axes stay
 separate in the report. Use two reviewers when the change is larger, the context read is large, or
 the user asks for independent axes.
@@ -124,7 +124,8 @@ with the reviewer. Follow the concurrency caps in
 [model policy](../delegated-execution/references/model-policy.md#concurrent-subagents), including
 descendants, and serialize the axes if a lower limit allows only one reviewer. Without permitted
 dispatch, the task owner performs the available axes one after the other inline, keeping each axis's
-evidence and findings separate. The prompts and evidence stay the same in either mode.
+evidence and findings separate. Label that result "not independently reviewed"; it does not satisfy
+[artifact review](../references/work-lifecycle.md#artifact-review). The prompts and evidence stay the same in either mode.
 
 **Standards sub-agent prompt** — include:
 

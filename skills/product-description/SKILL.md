@@ -69,13 +69,13 @@ Commit after each document or coherent group: `docs: add {path}`.
 
 ## Phase 3: draft the rest in parallel
 
-Delegate independent documents when delegation is available and authorized; otherwise draft them sequentially. Assign shared glossary edits to one coordinator so workers do not overwrite each other's additions.
+Choose inline or delegated drafting under [delegated execution](../delegated-execution/SKILL.md). Assign shared glossary edits to one coordinator so workers do not overwrite each other's additions.
 
-Once the exemplars exist, the remaining documents are independent. Fan out with subagents, one document or small cluster per agent. Each agent's prompt is:
+Once the exemplars exist, the remaining documents are independent. Draft them inline or one document or small cluster per subagent. Each agent's prompt is:
 
 > Read `goal.md`, `README.md`, `glossary.md`, `{pilot}`, and `{the foundation document this feature depends on}`. Write `{area}/{feature}.md` on the same skeleton, at the same depth. Use the glossary's words; if you need a term it lacks, add it to `glossary.md` in the right section with a full definition rather than coining a synonym. Do not edit any other existing document. Do not modify the source repo. End with "## Open questions and verification" and the footer. Report what you could not determine from code and tests.
 
-Review every result yourself before accepting it. Check: glossary words used correctly, established facts not contradicted, relative links resolve, footer present, interrupt table complete (every row, even if the answer is "no effect"), suspected bugs stated plainly in "Open questions" rather than smoothed over.
+Check every result yourself, then get [artifact review](../references/work-lifecycle.md#artifact-review) before committing it. Check: glossary words used correctly, established facts not contradicted, relative links resolve, footer present, interrupt table complete (every row, even if the answer is "no effect"), suspected bugs stated plainly in "Open questions" rather than smoothed over.
 
 Update the coverage table to `drafted` as each lands. Commit in groups: `docs: add {paths}`.
 
