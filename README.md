@@ -111,7 +111,7 @@ The package contains the stable skills below. Each skill is loaded when its task
 
 [`apple-notes`](skills/apple-notes/SKILL.md), [`apple-reminders`](skills/apple-reminders/SKILL.md), [`optimize-metric`](skills/optimize-metric/SKILL.md), [`orbstack`](skills/orbstack/SKILL.md), [`prepare-system-design-interview`](skills/prepare-system-design-interview/SKILL.md), and [`bro`](skills/bro/SKILL.md).
 
-Keep workspace records and session transcripts in the private context root. Keep credentials and authentication data out of this repository.
+This repository does not contain workspace records, session transcripts, credentials or authentication data.
 
 ## Install
 
@@ -130,9 +130,10 @@ Run the installer from a clone and pass the flag for each harness you use. T3 Co
 
 Run `./scripts/install --help` for flags.
 
-The installer copies the instructions, model policy, skills, scripts, context templates and hooks
-into the agent home. It creates a missing `USER.md`, `context/index.md` and `context/workspaces/`.
-A fresh install stops and lists destination collisions.
+The installer copies instructions, model policy, skills, scripts, context templates and the
+[privacy checker and Git hooks](skills/references/context-privacy-check.md) into the agent home.
+It creates a missing `USER.md`, `context/index.md` and `context/workspaces/`. A fresh install stops
+and lists destination collisions.
 
 If you already installed into `~/.agents` and want to connect another harness later, run `./scripts/install --link-only` with `--claude`, `--codex`, or `--cursor`. `--link-only` also creates `~/.agents/context/index.md` and `~/.agents/context/workspaces/` when they are missing. It does not update the installed skills.
 
@@ -217,10 +218,6 @@ The agent asks before registering or merging workspaces, and it keeps secrets ou
 
 [Share a reviewed snapshot](skills/references/work-lifecycle.md#share-a-workspace) through a private
 remote. Each member [registers their checkout](skills/references/work-lifecycle.md#join-a-shared-workspace).
-
-### Privacy check
-
-The installer ships the [privacy checker and Git hooks](skills/references/context-privacy-check.md).
 
 ### Optional pieces
 

@@ -8,8 +8,8 @@ updated: YYYY-MM-DD
 
 # Workspace name
 
-Save as `workspaces/<workspace-id>/index.md`. Record stable repository identities here. Use the
-private root index for local fields. Follow Context and artifact routing for overlaps.
+Save as `workspaces/<workspace-id>/index.md`. Record stable repository identities here. Put checkout
+paths and the host project in the private root index. Follow Context and artifact routing for overlaps.
 
 ## Identity and routing hints
 

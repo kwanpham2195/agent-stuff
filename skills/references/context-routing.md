@@ -38,9 +38,9 @@ Read `Registered directories` in the
 workspaces without a root registration, use the legacy workspace index.
 
 If `shared: true`, follow [shared workspace sync](work-lifecycle.md#shared-workspace-sync).
-Read team policy in the shared index and authorization to push context, create issues, access memory
-or run workspace verification in the private root index. Ask if a grant is missing or the action
-exceeds it. Flag changes to `## People` for your user before relying on them. Where supported,
+Keep team policy in the shared index and personal grants in the private root index. Read those
+grants before pushing context, creating issues, accessing memory or running workspace verification.
+Ask if a grant is missing or the action exceeds it. Flag changes to `## People` for your user before relying on them. Where supported,
 protect the workspace index so only owners can change People.
 
 Read other notes only after resolving the owning workspace. Use the request and action skill to
@@ -87,23 +87,25 @@ Check consequential claims against the authoritative source. Keep plans, evidenc
 in workspace records.
 
 Set up memory only when asked. Create `memory/MEMORY.md` in the workspace. Record approved read and
-write scope and its source in the workspace index. For shared workspaces, put personal scope and
-approval in the private root index and describe shared memory in the workspace index. Date, cite and
-commit authorized updates separately. Leave `knowledge/` entries until the user approves migration.
+write scope and its source in the workspace index for unshared workspaces only. For shared
+workspaces, put personal scope and approval in the private root index and describe shared memory
+in the workspace index. Date, cite and commit authorized updates separately. Leave `knowledge/`
+entries until the user approves migration.
 Registration grants no additional write or sync permission.
 
 ## Workspace issue tracker setup
 
 During registration, ask where issues should live. The user may defer. Record the approved
 destination, repository routing, creation policy and approver under `Issue tracking` in the
-workspace index. In shared workspaces, put only team policy there. Record personal authorization
-in the private root index.
+workspace index. For shared workspaces, follow [context and artifact routing](#context-and-artifact-routing)
+for team policy and personal grants.
 
-Before creating an issue, resolve the workspace or repository scope and use the requested
-destination or approved default. In shared workspaces, use the destination and creation policy in
-the [private grant](#context-and-artifact-routing). Ask if scope is ambiguous or authorization is
-missing. Keep requested drafts as drafts and honor required draft review. Use the `issue` skill to
-verify remote access. If access is unavailable, report it and ask before switching destinations.
+Before creating an issue, resolve the workspace or repository scope. Use the requested destination
+or approved default. If the default is missing or deferred, follow the setup above. In shared
+workspaces, use the destination and creation policy in the private grant. Ask if the request
+conflicts with the grant, scope is ambiguous or authorization is missing. Keep requested drafts
+as drafts and honor required draft review. Use the `issue` skill to verify remote access. If access
+is unavailable, report it and ask before switching destinations.
 
 Drafting grants no approval to publish. Neither drafting nor creating an issue authorizes
 assignment, status changes, implementation or sharing private context. A plan alone grants no
@@ -148,8 +150,9 @@ Entries without `Status` count as accepted only if they predate sharing or belon
 workspace. In unshared workspaces, name the approver or use “delegated by the user” when applicable.
 
 Describe changes in commit messages. Append entries in order and preserve earlier text.
-`Replaces` marks history. In an unshared workspace, once the log exceeds about 150 entries, move
-replaced entries to `decisions-archive.md`.
+Use the latest applicable accepted decision. Treat any entry named under `Replaces` as history.
+In an unshared workspace, once the log exceeds about 150 entries, move replaced entries to
+`decisions-archive.md`.
 
 ## Place context and artifacts
 
@@ -164,8 +167,9 @@ require a work record.
    authoritative artifact owner take precedence; surface conflicts before writing.
 3. For local durable context, use `workspaces/<workspace-id>/` within the configured context root.
    Keep identity, routing and links in the workspace `index.md`. In shared workspaces, keep personal
-   memory and findings from authorized private sources in the root's `notes/<workspace-id>/`. Save
-   shared project knowledge in workspace `memory/` within the user's grant.
+   memory and findings from authorized private sources in the root's `notes/<workspace-id>/`.
+   Private sources include transcripts, global memory, `USER.md` and other workspaces. Save shared
+   project knowledge in workspace `memory/` within the user's grant.
    The workspace `decisions.md` holds [accepted decisions](#accepted-decisions).
    Group related outcomes under the project layout below; within `work/<work-id>/`, use the work
    record layout. Route reusable knowledge beyond project references through workspace memory
@@ -188,7 +192,7 @@ that creates no record.
 | ----------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------ |
 | Same outcome                              | **Continue:** resume that record under [resume and hand off](work-lifecycle.md#resume-and-hand-off); create nothing. Reopen a completed record only when the request extends its accepted outcome.                                                                                                 | No           |
 | Related, different outcome | **Link:** set `related: [<id>]` on the new record. Before planning, read the related record’s accepted decisions, sources and [resumption evidence](work-lifecycle.md#resumption-evidence). Add the reverse link only if you own the old record. | No |
-| New work replaces the old | **Supersede:** ask first. Set `supersedes` on the new record and link it in the old record’s closure. Follow the legacy owner format where applicable. Carry open questions into the replacement record, or the owner thread for legacy unshared work. | Yes |
+| New work replaces the old | **Supersede:** ask first. Set `supersedes` on the new record. Close the old record with a link to its replacement. Follow the legacy owner format where applicable. Carry open questions into the replacement record, or the owner thread for legacy unshared work. | Yes |
 | Same area, no shared outcome or decisions | **Independent:** proceed normally.                                                                                                                                                                                                                                                                 | No           |
 
 3. State the result in one line before continuing, for example "Related work: continuing

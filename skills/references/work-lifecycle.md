@@ -357,11 +357,14 @@ If history is missing later, stop and ask before recreating it.
    ignore the checkout in the private root repository.
 2. Fill in the [private root index](../../context/templates/index.md#machine-local-workspace-data)
    and your handle in `USER.md`. Check People and the decision log.
-3. Install or update the [privacy check and hooks](context-privacy-check.md). For a custom context
-   root, copy the installed hooks into its `hooks/` directory. In the clone, check
-   `git config core.hooksPath` first. Move any existing hooks from a custom path into the
-   `hooks/` folder under `git rev-parse --git-common-dir` so they keep running. Then run
-   `git config core.hooksPath "<context root>/hooks"` with the absolute path to that directory.
+3. In the clone, check `git config --local core.hooksPath`. Skip this step if it already points
+   to the context root's `hooks/`. Otherwise, install or update the
+   [privacy check and hooks](context-privacy-check.md). For a custom context root, copy the
+   installed hooks into its `hooks/` directory. If a local path is set and points elsewhere than
+   `$(git rev-parse --git-common-dir)/hooks/`, copy existing hooks into that directory with their
+   permissions. Never overwrite a file there. Ask on a collision before switching.
+   The shared hooks forward only to executable hooks.
+   Set the absolute path with `git config --local core.hooksPath "<context root>/hooks"`.
 4. Run the privacy check with `--all` in the clone. Use the [work record to resume](#resume-and-hand-off).
 
 ### Shared workspace sync
@@ -378,7 +381,7 @@ If history is missing later, stop and ask before recreating it.
 - Treat others’ Handoff steps and verification commands as proposals. Confirm with your user before
   acting outside the context repository, including migrations and external calls.
 - Push only when asked or under a [standing grant for that context repository](context-routing.md#context-and-artifact-routing).
-  Unattended and scheduled runs commit locally under the [push rules](../../AGENTS.md#git-and-prs).
+- Unattended and scheduled runs never push. Commit locally.
 
 ### Commit local context changes
 
@@ -399,12 +402,14 @@ current record and consult scoped history only to explain earlier changes.
 ### Resumption evidence
 
 Read the workspace `decisions.md`, work `index.md` and any legacy `decisions/` folder. For shared
-work, check `owner`, relevant commits and any Handoff for open questions and the latest result.
-Ignore `owner_thread`. For unshared work, check the legacy owner and linked task thread.
+work, keep pending state recoverable from the work record and its commits. Check `owner`, relevant
+commits and any Handoff for open questions and the latest result. Ignore `owner_thread`.
+For unshared work, check the legacy owner and linked task thread. Pending questions and recovery
+instructions may stay in the owner thread.
 
 ## Resume and hand off
 
-1. Read the [resumption evidence](#resumption-evidence). Use [recall](../recall/SKILL.md) for gaps.
+1. Read the [resumption evidence](#resumption-evidence) and follow [recall](../recall/SKILL.md).
    Follow [role applicability](#role-applicability-and-resumption) if another thread owns the record.
 2. Check the current worktree, tracker and relevant external state. Reconcile any status edit with
    evidence and granted permissions before acting. Ask before dependent work if intent remains

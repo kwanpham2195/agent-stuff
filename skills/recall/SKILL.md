@@ -30,8 +30,8 @@ belongs to the workspace, and read the fewest turns that settle a question.
      Search the harness by work ID or title if a question remains.
    - For unshared work without a named record, match the current task thread to an open
      `work/*/index.md` whose `owner_thread` names it. In a workspace or project main thread,
-     list open records, including those without `owner_thread`. In T3, use `t3_thread_read` to identify
-     unanswered questions in relevant threads.
+     list open records, including those without `owner_thread`. For legacy records, read relevant
+     history. In T3, use `t3_thread_read` to identify unanswered questions in relevant threads.
    - Ask if ownership remains ambiguous. For workspace-wide recall, read only relevant records.
      Follow the current task’s sources.
 3. **Expand only for a gap.** Name the unresolved question before expanding. First follow the
@@ -65,7 +65,7 @@ belongs to the workspace, and read the fewest turns that settle a question.
    Follow [artifact placement](../references/context-routing.md#place-context-and-artifacts)
    for transcript findings. Continue authorized work. Ask only about gaps the records cannot settle.
    Update `owner_thread` only for authorized, owned unshared work that moved to its own thread.
-   Leave the link intact for read-only status requests.
+   A read-only status request leaves the record intact.
 
 ## What the user may have missed
 

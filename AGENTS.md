@@ -88,10 +88,11 @@ that appears intentional.
 
 ## Git and PRs
 
-`git status`, `git diff`, and `git log` are safe by default. Push only when asked or with a
-[standing context grant](skills/references/work-lifecycle.md#shared-workspace-sync). Unattended and
-scheduled runs never push. Branch changes require user consent. Do not create worktrees yourself;
-serialize writers, or isolate parallel writers under
+`git status`, `git diff`, and `git log` are safe by default. Push only when asked or with a standing
+grant in the private root index. That grant covers only that workspace's context repository.
+Unattended and scheduled runs never push.
+Branch changes require user consent. Do not create worktrees yourself; serialize writers, or
+isolate parallel writers under
 [delegated-execution](skills/delegated-execution/SKILL.md). A typed command such as "pull and push"
 grants consent for that command.
 
