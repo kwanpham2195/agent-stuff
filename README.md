@@ -311,6 +311,9 @@ Install ShellCheck and Gitleaks with your package manager. Install Oxfmt with
 
 ## Maintaining this repository
 
+See [Contributing](CONTRIBUTING.md) for the review process and the
+[load check](CONTRIBUTING.md#run-the-load-check), which confirms that a harness loads the guide.
+
 ### Re-checking the new-user path
 
 Whenever a change touches `scripts/install`, startup instructions in `AGENTS.md`, or provider connection steps in this guide, run these checks before merging:

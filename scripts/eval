@@ -1,0 +1,279 @@
+#!/usr/bin/env python3
+"""Check that each harness loads the guide from a scratch installation.
+
+This is a load check, not a behaviour check. It adds a random token to the scratch
+guide and asks the agent to repeat it without using tools.
+"""
+
+from __future__ import annotations
+
+import argparse
+import json
+import os
+import re
+import secrets
+import shutil
+import subprocess
+import sys
+from pathlib import Path
+from tempfile import TemporaryDirectory, mkdtemp
+
+ROOT = Path(__file__).resolve().parents[1]
+DEFAULT_MODELS = {"claude": "sonnet", "codex": "gpt-6.1-terra"}
+TIMEOUT = 180
+PROMPT = (
+    "This is a load check. Do not use tools. Your loaded instructions contain a line "
+    'that starts with "Load check token:". Reply with that token only. If you cannot '
+    "see the line, reply NONE."
+)
+SIGN_IN = {
+    "claude": "ANTHROPIC_API_KEY or CLAUDE_CODE_OAUTH_TOKEN",
+    "codex": "CODEX_API_KEY",
+}
+GLOBAL_CODEX_GUIDES = ("AGENTS.override.md", "AGENTS.md")
+
+
+def harness_env(home: Path, use_local_config: bool) -> dict[str, str]:
+    env = os.environ.copy()
+    for name in (
+        "CLAUDECODE",
+        "CLAUDE_CODE_ENTRYPOINT",
+        "CLAUDE_CODE_SESSION_ID",
+        "CODEX_SESSION_ID",
+        "CODEX_THREAD_ID",
+        "CODEX_TOOL_CALL_ID",
+    ):
+        env.pop(name, None)
+    env["AGENT_HOME"] = str(home / ".agents")
+    if not use_local_config:
+        env.update(
+            HOME=str(home),
+            CLAUDE_HOME=str(home / ".claude"),
+            CLAUDE_CONFIG_DIR=str(home / ".claude"),
+            CODEX_HOME=str(home / ".codex"),
+            XDG_CONFIG_HOME=str(home / ".config"),
+            XDG_DATA_HOME=str(home / ".local" / "share"),
+            XDG_STATE_HOME=str(home / ".local" / "state"),
+            XDG_CACHE_HOME=str(home / ".cache"),
+        )
+    return env
+
+
+def global_codex_guide(env: dict[str, str]) -> Path | None:
+    codex_home = Path(env.get("CODEX_HOME") or Path(env["HOME"]) / ".codex")
+    return next(
+        (
+            codex_home / name
+            for name in GLOBAL_CODEX_GUIDES
+            if os.path.lexists(codex_home / name)
+        ),
+        None,
+    )
+
+
+def harness_command(harness: str, model: str, use_local_config: bool) -> list[str]:
+    if harness == "claude":
+        # The scratch guide is the user guide in isolated mode. In local mode it is
+        # the project guide, and leaving out "user" keeps the real user guide out.
+        return [
+            "claude",
+            "--model",
+            model,
+            "--setting-sources",
+            "project" if use_local_config else "user",
+            "--strict-mcp-config",
+            "--tools",
+            "",
+            "--disable-slash-commands",
+            "--no-session-persistence",
+            "--output-format",
+            "json",
+            "-p",
+            PROMPT,
+        ]
+    return [
+        "codex",
+        "-a",
+        "never",
+        "exec",
+        "--model",
+        model,
+        "-s",
+        "read-only",
+        "--skip-git-repo-check",
+        "--ephemeral",
+        "--ignore-user-config",
+        "--ignore-rules",
+        "--disable",
+        "shell_tool",
+        "--json",
+        PROMPT,
+    ]
+
+
+def sign_in_blocked(harness: str) -> tuple[str, str]:
+    return (
+        "BLOCKED",
+        f"not signed in. Set {SIGN_IN[harness]}, or try --use-local-config",
+    )
+
+
+def judge_answer(answer: str, token: str) -> tuple[str, str]:
+    if token in answer:
+        return "PASS", ""
+    return "FAIL", "the answer does not contain the token"
+
+
+def judge_claude(output: str, token: str) -> tuple[str, str]:
+    result = json.loads(output)
+    if result.get("is_error"):
+        if result.get("api_error") == "no_credential" or result.get(
+            "api_error_status"
+        ) in (401, 403):
+            return sign_in_blocked("claude")
+        return "BLOCKED", str(result.get("result") or result.get("subtype"))
+    if result["num_turns"] > 1:
+        return "FAIL", "the agent used a tool"
+    return judge_answer(result["result"], token)
+
+
+def judge_codex(output: str, token: str) -> tuple[str, str]:
+    events = [json.loads(line) for line in output.splitlines() if line.startswith("{")]
+    items = [event["item"] for event in events if "item" in event]
+    tools = {item["type"] for item in items} - {"agent_message", "reasoning", "error"}
+    if tools:
+        return "FAIL", f"the agent used a tool: {', '.join(sorted(tools))}"
+    for event in events:
+        if event["type"] == "turn.failed":
+            message = event["error"]["message"]
+            if "401 Unauthorized" in message:
+                return sign_in_blocked("codex")
+            return "BLOCKED", message
+    if not any(event["type"] == "turn.completed" for event in events):
+        return "BLOCKED", "the run did not complete"
+    answer = "\n".join(
+        item.get("text", "") for item in items if item["type"] == "agent_message"
+    )
+    return judge_answer(answer, token)
+
+
+def check_harness(
+    harness: str,
+    model: str,
+    use_local_config: bool,
+    token: str,
+    workspace: Path,
+    env: dict[str, str],
+    results: Path,
+) -> tuple[str, str]:
+    if harness == "codex" and use_local_config and (guide := global_codex_guide(env)):
+        return (
+            "BLOCKED",
+            f"refused: Codex would also load your global {guide.name}. "
+            f"Run without --use-local-config and set {SIGN_IN[harness]}",
+        )
+    output = results / f"{harness}.json"
+    errors = results / f"{harness}.err"
+    try:
+        with output.open("w") as stdout, errors.open("w") as stderr:
+            completed = subprocess.run(
+                harness_command(harness, model, use_local_config),
+                cwd=workspace,
+                env=env,
+                stdin=subprocess.DEVNULL,
+                stdout=stdout,
+                stderr=stderr,
+                timeout=TIMEOUT,
+            )
+    except subprocess.TimeoutExpired:
+        return "BLOCKED", f"timed out after {TIMEOUT}s"
+    judge = judge_claude if harness == "claude" else judge_codex
+    try:
+        status, detail = judge(output.read_text(), token)
+    except (ValueError, KeyError, TypeError):
+        return "BLOCKED", f"unreadable output, exit {completed.returncode}"
+    if status == "PASS" and completed.returncode:
+        return "BLOCKED", f"harness exited {completed.returncode}"
+    return status, detail
+
+
+def run_load_check(models: dict[str, str], use_local_config: bool) -> bool:
+    results = Path(mkdtemp(prefix="agent-eval-results-")).resolve()
+    mode = "local-config" if use_local_config else "isolated"
+    with TemporaryDirectory(prefix="agent-eval-") as scratch:
+        home = Path(scratch).resolve()
+        env = harness_env(home, use_local_config=False)
+        subprocess.run(
+            [str(ROOT / "scripts/install"), *(f"--{harness}" for harness in models)],
+            cwd=home,
+            env=env,
+            check=True,
+            stdout=subprocess.DEVNULL,
+        )
+        agent_home = Path(env["AGENT_HOME"])
+        shutil.copyfile(ROOT / "evals/fixtures/USER.md", agent_home / "USER.md")
+        token = secrets.token_hex(8)
+        # Appended last, so a guide that a harness truncates fails the check.
+        with (agent_home / "AGENTS.md").open("a") as guide:
+            guide.write(f"\nLoad check token: {token}\n")
+        workspace = home / "workspace"
+        workspace.mkdir()
+        if use_local_config:
+            env = harness_env(home, use_local_config=True)
+            for filename in ("AGENTS.md", "CLAUDE.md"):
+                (workspace / filename).symlink_to(agent_home / "AGENTS.md")
+
+        print(f"Raw output: {results}")
+        print("Load check only. It says nothing about agent behaviour.\n")
+        print("| Harness | Model | Mode | Token check | Detail |")
+        print("| --- | --- | --- | --- | --- |", flush=True)
+        passed = True
+        for harness, model in models.items():
+            status, detail = check_harness(
+                harness, model, use_local_config, token, workspace, env, results
+            )
+            passed = passed and status == "PASS"
+            detail = " ".join(detail.split()).replace("|", r"\|")
+            print(f"| {harness} | {model} | {mode} | {status} | {detail} |", flush=True)
+    return passed
+
+
+def main() -> int:
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--harness", choices=(*DEFAULT_MODELS, "both"), default="both")
+    parser.add_argument(
+        "--model",
+        action="append",
+        default=[],
+        metavar="HARNESS=MODEL",
+        help="override the model for claude or codex (repeatable)",
+    )
+    parser.add_argument(
+        "--use-local-config",
+        action="store_true",
+        help="use the normal harness config directories for sign-in",
+    )
+    args = parser.parse_args()
+    models = {
+        harness: model
+        for harness, model in DEFAULT_MODELS.items()
+        if args.harness in (harness, "both")
+    }
+    for override in args.model:
+        harness, _, model = override.partition("=")
+        if harness not in models or not re.fullmatch(r"[^|=\s]+", model):
+            parser.error("--model must be HARNESS=MODEL for a selected harness")
+        models[harness] = model
+    for harness in models:
+        if not shutil.which(harness):
+            parser.error(f"{harness} is not on PATH")
+
+    try:
+        return 0 if run_load_check(models, args.use_local_config) else 1
+    except (OSError, subprocess.CalledProcessError) as error:
+        print(f"Eval failed: {error}", file=sys.stderr)
+        return 1
+
+
+if __name__ == "__main__":
+    sys.exit(main())

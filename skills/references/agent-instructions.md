@@ -10,6 +10,10 @@ Use the [working vocabulary](glossary.md) for terms that set scope, authority, a
   section where the decision arises. Remove an overlap only when each runner still gets the rule.
 - Point to the source for facts that change. Keep examples that resolve ambiguity. For agent
   work records, follow [context routing](context-routing.md#place-context-and-artifacts).
+- When you edit instructions, list every removed or changed rule line in the PR description, or in
+  your handback when there is no PR. Mark each one as moved (destination), reworded (what changed in
+  meaning), dropped (reason) or lost. Before merge, restore a rule lost by accident or get an
+  explicit decision to drop it.
 - Before merging a rewrite, trace a normal request, an applicable exception and a handoff when
   the workflow has one. Check that the links resolve and the reader can act without prior context.
 
