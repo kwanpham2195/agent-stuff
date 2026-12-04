@@ -241,6 +241,9 @@ npx skills add AgentMemoryRepo/agentmemoryrepo -g --skill agent-memory-repo
 # Writing checks for reviewable artifacts
 npx skills add vercel-labs/agent-skills -g --skill writing-guidelines
 
+# State-machine checks for event ordering questions
+npx skills add cursor/plugins -g --skill statechart
+
 # Browser automation and visual PR evidence
 npx skills add vercel-labs/agent-browser -g --skill agent-browser
 npx skills add vercel-labs/agent-desktop -g --skill agent-desktop

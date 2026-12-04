@@ -2,7 +2,7 @@
 
 Before you draft or substantially revise a PR's prose, read and apply [Writing reviewable artifacts](../../references/writing.md).
 
-Apply the external `writing-guidelines` skill, when it is available, every time you write or revise a PR title or description. Before you show a draft or publish an update, check your own text against its rules and fix every finding. Keep quoted evidence and the human notes described below exactly as they are.
+Apply the [writing guidelines](../../writing-guidelines/SKILL.md) every time you write or revise a PR title or description. Before you show a draft or publish an update, check your own text against its rules and fix every finding. Keep quoted evidence and the human notes described below exactly as they are.
 
 ## Write for the reviewer
 

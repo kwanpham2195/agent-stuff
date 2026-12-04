@@ -1,6 +1,6 @@
 # Writing reviewable artifacts
 
-Apply the external `writing-guidelines` skill to prose intended for review when it is available.
+Apply the [writing guidelines](../writing-guidelines/SKILL.md) to prose intended for review.
 Follow the artifact’s required format. Preserve schemas, quoted evidence, raw output and required
 template fields. If you cannot fetch the writing guidelines, apply the other rules and report the
 skipped check.

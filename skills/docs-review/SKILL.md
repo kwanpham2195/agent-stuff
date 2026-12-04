@@ -45,7 +45,7 @@ Diff the draft against the current version.
 
 ## 3. Writing
 
-Apply the maintenance guide, [reviewable writing and its clarity rules](../references/writing.md) and the external `writing-guidelines` skill when available. Check these failures by name, because they survive a quick read:
+Apply the maintenance guide, [reviewable writing and its clarity rules](../references/writing.md) and the [writing guidelines](../writing-guidelines/SKILL.md). Check these failures by name, because they survive a quick read:
 
 - **Walls of prose.** A paragraph that carries several cases, steps or conditions becomes a list, a table or several paragraphs.
 - **Hidden sequence.** Steps a reader performs in order are a numbered list.
