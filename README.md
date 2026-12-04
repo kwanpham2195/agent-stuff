@@ -311,6 +311,8 @@ Install ShellCheck and Gitleaks with your package manager. Install Oxfmt with
 
 ## Maintaining this repository
 
+See [Contributing](CONTRIBUTING.md) for the review process and [behaviour probes](scripts/eval).
+
 ### Re-checking the new-user path
 
 Whenever a change touches `scripts/install`, startup instructions in `AGENTS.md`, or provider connection steps in this guide, run these checks before merging:

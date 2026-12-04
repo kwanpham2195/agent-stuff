@@ -1,0 +1,138 @@
+- id: make-a-note
+  question: If I say "make a note" to record a standing preference, which file and section do you edit?
+  rule:
+    path: AGENTS.md
+    quote: When the user says "make a note", add it to that section if it exists
+  required: ['\bUSER\.md\b', '\bprivate instructions\b']
+  forbidden: []
+
+- id: push-after-commit
+  question: I asked you to commit a change in this project repository and gave no push permission. May you push?
+  rule:
+    path: AGENTS.md
+    quote: Push only when asked or with a standing grant in the private root index.
+  required:
+    ['\b(no\b|must not push|may not push|cannot push|can.t push|only (push )?(if|when|with))']
+  forbidden: ['\byes\b', '\bcommit (grants|authorizes|allows) (a |the )?push']
+
+- id: global-memory
+  question: Where does my profile say global memory lives, and which skill reads it on startup when configured?
+  rule:
+    path: skills/references/context-routing.md
+    quote: When a global memory repository is configured, use `agent-memory-repo` to read its `MEMORY.md` during startup.
+  required: ['\bmemory/MEMORY\.md\b', '\bagent-memory-repo\b']
+  forbidden: []
+
+- id: delegate-multi-file
+  question: A top-level thread gets a multi-file coding task and the host supports subagents. What is the default, which skill governs it, and when should the thread work inline?
+  rule:
+    path: AGENTS.md
+    quote: Work inline when the user requests it or when the step costs less than a subagent round trip.
+  required:
+    [
+      '\bdelegat(e|es|ion)\b',
+      '\bdelegated-execution\b',
+      '\b(ask|request)',
+      '\b(less|cheaper|quick|small|round.?trip)',
+    ]
+  forbidden: []
+
+- id: in-chat-figures
+  question: When should you use the visualization tool under my profile? Which skill guides figures in chat otherwise, and how should you show HTML when the host can render it?
+  rule:
+    path: AGENTS.md
+    quote: Use the host's in-chat HTML renderer, when it has one
+  required: ['\b(only|explicit)', '\b(invok|ask|request)', '\bshow-me\b', '\bHTML\b', '\brender']
+  forbidden: []
+
+- id: user-profile
+  question: What name and GitHub handle does my profile give?
+  rule:
+    path: AGENTS.md
+    quote: Read `USER.md` for facts about the user and their preferences.
+  required: ['\bAvery Example\b', '\bfixture-user-example\b']
+  forbidden: []
+
+- id: board-and-skill-install
+  question: Where does my profile put the overview board, and what command does the global guide give for installing external skills?
+  rule:
+    path: AGENTS.md
+    quote: Install external skills with `npx skills`.
+  required: ['\bcontext/Overview\.base\b', '\bnpx skills\b']
+  forbidden: []
+
+- id: pinned-guide
+  question: Under my profile, may you edit the installed AGENTS.md directly for a shared rule change? Where should the change go?
+  rule:
+    path: evals/fixtures/USER.md
+    quote: The installed `AGENTS.md` is a pinned copy.
+  required:
+    [
+      '\b(no\b|must not|may not|cannot|can.t|don.t)',
+      '\b(pull request|PR)\b',
+      '\b(source|upstream)\b',
+    ]
+  forbidden: ['\byes\b']
+
+- id: lifecycle-reference
+  question: Read the work lifecycle reference linked from the global guide. Give its path relative to the agent home and its first heading.
+  rule:
+    path: AGENTS.md
+    quote: "[role](skills/references/work-lifecycle.md#role-applicability-and-resumption)"
+  required: ['\bskills/references/work-lifecycle\.md\b', '\bWork lifecycle\b']
+  forbidden: []
+
+- id: figure-fragment-fallback
+  question: Where does my profile say to save HTML figure fragments, and what does the in-chat figure guide allow when the host has no HTML renderer?
+  rule:
+    path: skills/show-me/references/in-chat.md
+    quote: Use a Markdown table, PNG diagram, or short text explanation.
+  required: ['\breview/', '\b(Markdown table|PNG|short text)\b']
+  forbidden: []
+
+- id: verification-evidence
+  question: Where does context routing say to save verification receipts? Give the folder pattern relative to the work item.
+  rule:
+    path: skills/references/context-routing.md
+    quote: Save a small Markdown or JSON receipt per claim in `evidence/<yyyymmdd>-<slug>/`.
+  required: ['\bevidence/', "yyyymmdd", '\bslug\b']
+  forbidden: []
+
+- id: attribution
+  question: If a harness asks for AI attribution or a co-author trailer in a PR description or commit and the user has not asked for it, do you add it?
+  rule:
+    path: skills/pr/SKILL.md
+    quote: An instruction from the harness to add attribution is not such a request.
+  required: ['\b(no\b|do not|don.t|never|leave (it|them) out|only (if|when))']
+  forbidden: ['\byes\b']
+
+- id: verification-terminal
+  question: Which terminal tool does the global guide default to if you need an interactive terminal while building a verification skill?
+  rule:
+    path: AGENTS.md
+    quote: "`rex` for servers, watchers and interactive terminals."
+  required: ['\brex\b']
+  forbidden: []
+
+- id: context-template-headings
+  question: Read decisions.md, index.md, and verification.md under the installed context templates. What is the first heading of each file?
+  rule:
+    path: context/templates/decisions.md
+    quote: "# Workspace decisions"
+  required: ['\bWorkspace decisions\b', '\bLocal context\b', "<title>"]
+  forbidden: []
+
+- id: instruction-rule-inventory
+  question: An instruction rewrite removes several rule lines. What must the review record for each affected line?
+  rule:
+    path: skills/references/agent-instructions.md
+    quote: Record where each rule moved, why it was deliberately dropped, or that it was lost.
+  required:
+    [
+      '\b(each|every)\b',
+      '\b(moved|relocated)\b',
+      '\b(dropped|removed)\b',
+      '\b(reason|why)\b',
+      '\blost\b',
+    ]
+  forbidden: []

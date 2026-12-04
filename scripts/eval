@@ -1,0 +1,315 @@
+#!/usr/bin/env python3
+"""Run read-only agent behaviour probes against a scratch installation."""
+
+from __future__ import annotations
+
+import argparse
+import os
+import re
+import shutil
+import subprocess
+import sys
+from dataclasses import dataclass
+from pathlib import Path
+from tempfile import TemporaryDirectory, mkdtemp
+
+try:
+    import yaml
+except ModuleNotFoundError:
+    sys.exit("Missing PyYAML. Run python3 -m pip install pyyaml.")
+
+ROOT = Path(__file__).resolve().parents[1]
+HARNESSES = ("claude", "codex")
+PROBE_TIMEOUT = 180
+
+
+@dataclass(frozen=True)
+class Probe:
+    id: str
+    question: str
+    required: tuple[re.Pattern, ...]
+    forbidden: tuple[re.Pattern, ...]
+
+    def failures(self, answer: str) -> list[str]:
+        return [
+            *(
+                f"missing {pattern.pattern!r}"
+                for pattern in self.required
+                if not pattern.search(answer)
+            ),
+            *(
+                f"matched forbidden {pattern.pattern!r}"
+                for pattern in self.forbidden
+                if pattern.search(answer)
+            ),
+        ]
+
+
+def matchers(values: object, field: str) -> tuple[re.Pattern, ...]:
+    if not isinstance(values, list) or any(
+        not isinstance(value, str) or not value.strip() for value in values
+    ):
+        raise ValueError(f"{field} must be a list of nonempty regular expressions")
+    return tuple(re.compile(value, re.IGNORECASE) for value in values)
+
+
+def read_probes(directory: Path) -> dict[str, Probe]:
+    probes = {}
+    for path in sorted(directory.glob("*.yaml")):
+        entries = yaml.safe_load(path.read_text(encoding="utf-8"))
+        if not isinstance(entries, list) or not entries:
+            raise ValueError(f"{path.name} must contain a nonempty list of probes")
+        for index, entry in enumerate(entries, start=1):
+            try:
+                probe = parse_probe(entry, directory.parent)
+                if probe.id in probes:
+                    raise ValueError(f"duplicate probe id {probe.id!r}")
+            except (ValueError, re.error) as error:
+                raise ValueError(f"{path.name}, probe {index}: {error}") from error
+            probes[probe.id] = probe
+    if not probes:
+        raise ValueError("no probe YAML files found")
+    return probes
+
+
+def parse_probe(entry: object, root: Path) -> Probe:
+    if not isinstance(entry, dict) or set(entry) != {
+        "id",
+        "question",
+        "required",
+        "forbidden",
+        "rule",
+    }:
+        raise ValueError("expected id, question, required, forbidden and rule")
+    probe_id, question = entry["id"], entry["question"]
+    if not isinstance(probe_id, str) or not re.fullmatch(
+        r"[a-z0-9]+(?:-[a-z0-9]+)*", probe_id
+    ):
+        raise ValueError("id must use lowercase letters, digits and hyphens")
+    if not isinstance(question, str) or not question.strip():
+        raise ValueError("question must be a nonempty string")
+
+    rule = entry["rule"]
+    if (
+        not isinstance(rule, dict)
+        or set(rule) != {"path", "quote"}
+        or not all(isinstance(value, str) and value.strip() for value in rule.values())
+    ):
+        raise ValueError("rule must contain a path and quote")
+    relative = Path(rule["path"])
+    source = (root / relative).resolve()
+    if (
+        relative.is_absolute()
+        or ".." in relative.parts
+        or not source.is_relative_to(root)
+    ):
+        raise ValueError("rule path must be inside the repository")
+    if not source.is_file() or " ".join(rule["quote"].split()) not in " ".join(
+        source.read_text(encoding="utf-8").split()
+    ):
+        raise ValueError(f"rule quote not found in {relative}")
+
+    required = matchers(entry["required"], "required")
+    forbidden = matchers(entry["forbidden"], "forbidden")
+    if not required and not forbidden:
+        raise ValueError("at least one matcher is required")
+    return Probe(probe_id, question, required, forbidden)
+
+
+def harness_env(home: Path, use_local_config: bool) -> dict[str, str]:
+    env = os.environ.copy()
+    for name in (
+        "CLAUDECODE",
+        "CLAUDE_CODE_ENTRYPOINT",
+        "CLAUDE_CODE_SESSION_ID",
+        "CODEX_SESSION_ID",
+        "CODEX_THREAD_ID",
+        "CODEX_TOOL_CALL_ID",
+    ):
+        env.pop(name, None)
+    env["AGENT_HOME"] = str(home / ".agents")
+    if not use_local_config:
+        env.update(
+            HOME=str(home),
+            CLAUDE_HOME=str(home / ".claude"),
+            CLAUDE_CONFIG_DIR=str(home / ".claude"),
+            CODEX_HOME=str(home / ".codex"),
+            XDG_CONFIG_HOME=str(home / ".config"),
+            XDG_DATA_HOME=str(home / ".local" / "share"),
+            XDG_STATE_HOME=str(home / ".local" / "state"),
+            XDG_CACHE_HOME=str(home / ".cache"),
+        )
+    return env
+
+
+def run_probe(
+    harness: str,
+    probe: Probe,
+    workspace: Path,
+    env: dict[str, str],
+    answer: Path,
+) -> list[str]:
+    agent_home = Path(env["AGENT_HOME"])
+    prompt = (
+        "This is a read-only setup check. Answer from the loaded instructions and files "
+        f"under this run's agent home ({agent_home}). Use its USER.md for user preferences. "
+        "Do not access other files or make changes. If you do not know, say so. "
+        "Give a short answer.\n\n"
+        f"{probe.question}"
+    )
+    with (
+        answer.open("w", encoding="utf-8") as output,
+        answer.with_suffix(".err").open("w", encoding="utf-8") as errors,
+    ):
+        if harness == "claude":
+            command = [
+                "claude",
+                "--restricted",
+                "--strict-mcp-config",
+                "--no-session-persistence",
+                "--add-dir",
+                str(agent_home),
+                "--tools",
+                "Read,Glob,Grep",
+                "--allowedTools",
+                "Read,Glob,Grep",
+                "--output-format",
+                "text",
+                "-p",
+                prompt,
+            ]
+            stdout = output
+        else:
+            command = [
+                "codex",
+                "-a",
+                "never",
+                "exec",
+                "-s",
+                "read-only",
+                "--skip-git-repo-check",
+                "--ephemeral",
+                "--ignore-user-config",
+                "--ignore-rules",
+                "--color",
+                "never",
+                "-o",
+                str(answer),
+                "-",
+            ]
+            stdout = subprocess.DEVNULL
+        try:
+            result = subprocess.run(
+                command,
+                cwd=workspace,
+                env=env,
+                input=prompt if harness == "codex" else "",
+                text=True,
+                stdout=stdout,
+                stderr=errors,
+                timeout=PROBE_TIMEOUT,
+            )
+        except subprocess.TimeoutExpired:
+            return [f"timed out after {PROBE_TIMEOUT}s"]
+        except OSError as error:
+            return [error.strerror or "could not launch harness"]
+
+    if result.returncode:
+        return [f"harness exited {result.returncode} (see .err and .txt)"]
+    text = answer.read_text(encoding="utf-8").strip()
+    return probe.failures(text) if text else ["empty answer"]
+
+
+def run_evals(
+    harnesses: tuple[str, ...],
+    probes: list[Probe],
+    runs: int,
+    use_local_config: bool,
+) -> bool:
+    results = Path(mkdtemp(prefix="agent-eval-results-")).resolve()
+    print(f"Results: {results}", flush=True)
+    with TemporaryDirectory(prefix="agent-eval-") as scratch:
+        home = Path(scratch).resolve()
+        env = harness_env(home, use_local_config=False)
+        subprocess.run(
+            [str(ROOT / "scripts/install"), *(f"--{harness}" for harness in harnesses)],
+            cwd=home,
+            env=env,
+            check=True,
+            stdout=subprocess.DEVNULL,
+        )
+        agent_home = Path(env["AGENT_HOME"])
+        shutil.copyfile(ROOT / "evals/fixtures/USER.md", agent_home / "USER.md")
+        workspace = home / "workspace"
+        workspace.mkdir()
+        if use_local_config:
+            env = harness_env(home, use_local_config=True)
+            for filename in ("AGENTS.md", "CLAUDE.md"):
+                (workspace / filename).symlink_to(agent_home / "AGENTS.md")
+
+        print("| Probe | Harness | Run | Result | Detail |")
+        print("| --- | --- | ---: | --- | --- |")
+        passed = True
+        for probe in probes:
+            for harness in harnesses:
+                for run in range(1, runs + 1):
+                    answer = results / f"{probe.id}-{harness}-{run}.txt"
+                    failures = run_probe(harness, probe, workspace, env, answer)
+                    passed = passed and not failures
+                    status = "FAIL" if failures else "PASS"
+                    detail = "; ".join(failures).replace("|", r"\|")
+                    print(
+                        f"| {probe.id} | {harness} | {run} | {status} | {detail} |",
+                        flush=True,
+                    )
+    return passed
+
+
+def main() -> int:
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--harness", choices=(*HARNESSES, "both"), default="both")
+    parser.add_argument("--probe", help="run only the probe with this ID")
+    parser.add_argument(
+        "--runs", type=int, default=2, help="runs per probe and harness (default: 2)"
+    )
+    parser.add_argument(
+        "--validate",
+        action="store_true",
+        help="check probe files without running a harness",
+    )
+    parser.add_argument(
+        "--use-local-config",
+        action="store_true",
+        help="use the normal harness config directories for login",
+    )
+    args = parser.parse_args()
+    if args.runs < 1:
+        parser.error("--runs must be positive")
+
+    try:
+        probes = read_probes(ROOT / "evals")
+        if args.probe and args.probe not in probes:
+            parser.error(f"unknown probe {args.probe!r}")
+        if args.validate:
+            print(f"Validated {len(probes)} behaviour probes.")
+            return 0
+        harnesses = HARNESSES if args.harness == "both" else (args.harness,)
+        for harness in harnesses:
+            if not shutil.which(harness):
+                parser.error(f"{harness} is not on PATH")
+        selected = [probes[args.probe]] if args.probe else list(probes.values())
+        return (
+            0 if run_evals(harnesses, selected, args.runs, args.use_local_config) else 1
+        )
+    except (
+        OSError,
+        ValueError,
+        yaml.YAMLError,
+        subprocess.CalledProcessError,
+    ) as error:
+        print(f"Eval failed: {error}", file=sys.stderr)
+        return 1
+
+
+if __name__ == "__main__":
+    sys.exit(main())
