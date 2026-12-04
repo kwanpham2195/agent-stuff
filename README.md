@@ -138,8 +138,9 @@ and lists destination collisions.
 If you already installed into `~/.agents` and want to connect another harness later, run `./scripts/install --link-only` with `--claude`, `--codex`, or `--cursor`. `--link-only` also creates `~/.agents/context/index.md` and `~/.agents/context/workspaces/` when they are missing. It does not update the installed skills.
 
 Run `./scripts/install --update` to refresh skills, context templates, hooks and shipped scripts.
-The installer lists replacements and preserves your instructions, profile, model policy and
-workspace data.
+The installer lists replacements and preserves your profile, model policy and workspace data.
+`--update` leaves `AGENTS.md` in place. Merge the upstream push and private-notes rules into your
+copy so those rules take effect.
 
 ### 2. Verify skill discovery
 

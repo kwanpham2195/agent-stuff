@@ -140,14 +140,11 @@ def check_lines(path, data):
             yield from check_text(path, number, line)
 
 
-def scan(read_file, read_names, allow, shared_only):
-    fields = frontmatter(read_file("index.md"))
+def scan(fields, read_file, read_names, allow):
     if invalid_shared(fields):
         yield "index.md", fields["shared"][0], "shared", "use true or false"
     elif is_shared(fields):
         yield from version_findings(fields)
-    elif shared_only:
-        return
     allowlist = [
         line.strip() for line in allow.decode("utf-8").splitlines()
         if line.strip() and not line.lstrip().startswith("#")
@@ -165,12 +162,10 @@ def outgoing_ranges(updates):
         if not local_oid.strip("0"):
             continue
         revisions = [local_oid]
-        remote_commit = None
         if remote_oid.strip("0") and git("rev-parse", "--verify", "--quiet",
                                         f"{remote_oid}^{{commit}}", optional=True):
-            remote_commit = remote_oid
-            revisions.append(f"^{remote_commit}")
-        yield remote_commit, git("rev-list", *revisions).decode().splitlines()
+            revisions.append(f"^{remote_oid}")
+        yield from git("rev-list", *revisions).decode().splitlines()
 
 
 def changed_in_commit(commit):
@@ -180,23 +175,17 @@ def changed_in_commit(commit):
     )))
 
 
-def pushed_findings(shared_only):
+def pushed_findings():
     scanned = set()
-    for remote_commit, commits in outgoing_ranges(sys.stdin):
-        if shared_only:
-            # The push also exposes ancestors written before the workspace was shared.
-            candidates = commits + ([remote_commit] if remote_commit else [])
-            fields = [frontmatter(blob(commit, "index.md")) for commit in candidates]
-            if not any(is_shared(index) or invalid_shared(index) for index in fields):
-                continue
-        for commit in commits:
-            if commit not in scanned:
-                scanned.add(commit)
-                message = git("show", "--no-notes", "--no-show-signature", "-s", "--format=%B", commit)
-                yield from check_lines(f"commit/{commit}/message", message)
-                yield from scan(lambda path: blob(commit, path),
-                                lambda: changed_in_commit(commit),
-                                blob(commit, ".privacy-allow"), False)
+    for commit in outgoing_ranges(sys.stdin):
+        if commit not in scanned:
+            scanned.add(commit)
+            message = git("show", "--no-notes", "--no-show-signature", "-s", "--format=%B", commit)
+            yield from check_lines(f"commit/{commit}/message", message)
+            yield from scan(frontmatter(blob(commit, "index.md")),
+                            lambda path: blob(commit, path),
+                            lambda: changed_in_commit(commit),
+                            blob(commit, ".privacy-allow"))
 
 
 def worktree_file(path):
@@ -210,14 +199,18 @@ def worktree_file(path):
 
 def run(args):
     if args.push:
-        yield from pushed_findings(args.shared_only)
+        yield from pushed_findings()
         return
 
     if args.staged:
-        yield from scan(lambda path: blob("", path), lambda: paths(git(
+        fields = frontmatter(blob("", "index.md"))
+        if args.shared_only and not (is_shared(fields) or invalid_shared(fields)):
+            if not is_shared(frontmatter(blob("HEAD", "index.md"))):
+                return
+        yield from scan(fields, lambda path: blob("", path), lambda: paths(git(
             "diff", "--cached", "--no-ext-diff", "--no-renames",
             "--diff-filter=AMT", "--name-only", "-z",
-        )), blob("", ".privacy-allow"), args.shared_only)
+        )), blob("", ".privacy-allow"))
         return
 
     def names():
@@ -232,7 +225,7 @@ def run(args):
             return b""
         return worktree_file(path)
 
-    yield from scan(read_file, names, blob("HEAD", ".privacy-allow"), args.shared_only)
+    yield from scan(frontmatter(read_file("index.md")), read_file, names, blob("HEAD", ".privacy-allow"))
 
 
 def main():
@@ -246,6 +239,8 @@ def main():
     args = parser.parse_args()
     if bool(args.paths) == bool(args.staged or args.push or args.all):
         parser.error("choose --staged, --push, --all or explicit paths")
+    if args.shared_only and not args.staged:
+        parser.error("--shared-only requires --staged")
 
     try:
         root = os.fsdecode(git("rev-parse", "--show-toplevel")).rstrip("\n")

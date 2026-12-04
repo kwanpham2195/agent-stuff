@@ -337,15 +337,15 @@ If history is missing later, stop and ask before recreating it.
 1. Get the owner's approval to use a private remote. Confirm access and
    [decision authority](context-routing.md#accepted-decisions). Apply the
    [People protection rule](context-routing.md#context-and-artifact-routing).
-2. Prepare a fresh repository at `workspaces/<id>/` for one snapshot commit. Keep the old history
-   private, including deleted content.
+2. Move the old private repository aside. Run `git init` at the registered path for one snapshot
+   commit. Keep the old history private, including deleted content.
 3. Move registered directories, the host project and personal grants to the private root index.
    Move [private notes](context-routing.md#place-context-and-artifacts) out of the snapshot. Strip
    `owner_thread`, private session links and machine paths, including in onboarding baselines.
    On request, preserve portable details in a [Handoff](#resume-and-hand-off).
 4. Fill in `## People` with owners and members, `## Sync` and repository identities. Set the
    [shared workspace fields](context-privacy-check.md#configure-hooks) in the index.
-5. [Configure the hooks](#join-a-shared-workspace), stage the snapshot and run the
+5. Configure hooks using [Join step 3](#join-a-shared-workspace), stage the snapshot and run the
    [first publication checks](context-privacy-check.md#review-findings).
 6. Commit the reviewed snapshot, add the private remote and push with authorization. If a push
    exposes a secret, rotate it first. The workspace owner then rewrites the exposed history.
@@ -359,8 +359,9 @@ If history is missing later, stop and ask before recreating it.
    and your handle in `USER.md`. Check People and the decision log.
 3. Install the hooks with `scripts/install`, or `scripts/install --update` for an existing
    install. For a custom context root, copy the installed hooks into its `hooks/` directory. In
-   the clone, run `git config --show-origin core.hooksPath`. If it already points to the context root's `hooks/`,
-   you are done. If it points anywhere else, including a global value, ask before overriding and
+   the workspace repository, run `git config --show-origin core.hooksPath`. If it already points to
+   the context root's `hooks/`, you are done. If it is unset, proceed to the local setting below.
+   If it points anywhere else, including a global value, ask before overriding and
    name the hooks that will stop running. Copy any hooks to keep into
    `$(git rev-parse --git-common-dir)/hooks/` with their permissions. Never overwrite a file
    there, and ask on a collision or for hooks that load helpers by relative path. Then run

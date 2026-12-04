@@ -8,7 +8,7 @@ trap 'exit 1' HUP INT TERM
 cat > "$updates"
 
 checker=${AGENT_HOME:-$HOME/.agents}/scripts/check-context-privacy.py
-python3 "$checker" --push --shared-only < "$updates"
+python3 "$checker" --push < "$updates"
 
 . "$(dirname -- "$0")/forward-hook"
 forward_repo_hook "$0" "$@" < "$updates"
