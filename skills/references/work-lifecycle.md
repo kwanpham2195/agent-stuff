@@ -105,9 +105,9 @@ within the agreed outcome, write scope and regression gates. Taste, intent, acce
 authority remain human decisions. Retro requires explicit authorization.
 
 When a work item closes (`done` or `dropped`) or a task thread finishes, save up to three reusable
-lessons beyond the repo or record within the registered memory write scope. Use `agent-memory-repo`
-if global memory is configured. These scoped writes need no further approval. Report saved links
-or say that no lessons were saved. Save lasting corrections and preferences promptly under
+lessons beyond the repo or record, within the global memory's write scope or the registered
+workspace memory scope. Use `agent-memory-repo` if global memory is configured. These scoped writes
+need no further approval. Report saved links or say that no lessons were saved. Save lasting corrections and preferences promptly under
 [global memory](context-routing.md#global-memory). Use
 [registered workspace memory](context-routing.md#workspace-memory-registration) for project
 knowledge, or the work record if none exists.

@@ -18,6 +18,11 @@ behavior and the checks a change must pass. Put narrower rules in a subfolder on
 apply there. Point to discovery steps for changing file layouts and configuration. Keep session
 findings and task state in the work record. Apply the [local path rule](../../AGENTS.md#code-quality).
 
+Keep an always-loaded guide short enough to read in full. Move situational rules out of it instead
+of compressing their wording. When two rules contradict, ask for a decision instead of silently
+keeping the weaker one. When you consolidate files, keep existing names and paths, and check inbound
+references.
+
 If a repository needs a separate `CLAUDE.md` for Claude Code, start it with `@AGENTS.md` so the
 shared rules still load. Check the installed harness's discovery behavior before changing entry
 files.
@@ -26,7 +31,8 @@ files.
 
 Choose one skill-creator. Use the one the user requests, then the harness's bundled creator if
 available, then the shared installed creator. Use its validator and report if none is available.
-Use concise trigger-based descriptions.
+Use concise trigger-based descriptions without synonym lists. Descriptions and always-loaded text cost
+the most context.
 
 Preserve invocation policy. For a shared explicit-only skill, keep `disable-model-invocation: true`
 in `SKILL.md` for Claude and `policy.allow_implicit_invocation: false` in `agents/openai.yaml` for
