@@ -274,7 +274,9 @@ and a reviewer's findings. Their existing rules still apply.
 A request to work inline limits who produces the work. Of the user's requests, only a ban on helpers or subagents
 stops the reviewer. When no independent reviewer can run, for example with one model, no subagents, or a
 contract that forbids helpers, deliver local or chat output labelled "not independently reviewed".
-Hold commits, publishing and dependent work until a review runs or the user decides.
+Hold commits, publishing and dependent work until a review runs or the user decides. The user
+decides by explicitly approving that version without review. A contract the user approved, such as a
+scheduled job's, may give that approval in advance for its own commits. It must say so explicitly.
 
 ## Pause for human review
 
