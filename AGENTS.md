@@ -103,9 +103,9 @@ unexpected files. `commit` covers multi-agent checks.
 Automatically commit completed, verified slices of authorized work using `skills/commit/SKILL.md`,
 after [artifact review](skills/references/work-lifecycle.md#artifact-review) passes. A request to
 work inline still gets the review. When no independent reviewer can run, follow that section's
-fallback: label the result "not independently reviewed" and hold the commit. Explicit task
-restrictions and repository rules take precedence. This grants no push, amend, or branch-change
-permission.
+fallback. Label the result "not independently reviewed". Hold the commit unless the user approved it
+as that section says. Explicit task restrictions and repository rules take precedence. This grants
+no push, amend, or branch-change permission.
 
 For branch or PR work, follow [pr](skills/pr/SKILL.md).
 

@@ -15,10 +15,9 @@ configuration. Explicit task restrictions and repository-specific rules take
 precedence.
 
 A request to work inline still gets the review. When no independent reviewer can run, follow the
-[artifact review](../references/work-lifecycle.md#artifact-review) fallback. Leave the changes
-uncommitted and say "not independently reviewed" in the handback. Ask whether to commit, unless a
-contract the user approved already authorizes that commit explicitly. A confirmed open defect still
-holds the commit.
+[artifact review](../references/work-lifecycle.md#artifact-review) fallback. If none of its
+approvals applies, leave the changes uncommitted, say "not independently reviewed" in the handback
+and ask whether to commit. A confirmed open defect still holds the commit.
 
 Ask before committing when a file you must commit also holds changes you did not make, or when
 required verification is blocked. Leave unfinished work uncommitted and record its state in the work

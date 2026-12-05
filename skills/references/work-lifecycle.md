@@ -271,12 +271,17 @@ and a reviewer's findings. Their existing rules still apply.
    One review covers the commits of one slice. Then continue within the user's authorization and
    stop only at [human review](#pause-for-human-review) and the other approval rules.
 
-A request to work inline limits who produces the work. Of the user's requests, only a ban on helpers or subagents
-stops the reviewer. When no independent reviewer can run, for example with one model, no subagents, or a
-contract that forbids helpers, deliver local or chat output labelled "not independently reviewed".
-Hold commits, publishing and dependent work until a review runs or the user decides. The user
-decides by explicitly approving that version without review. A contract the user approved, such as a
-scheduled job's, may give that approval in advance for its own commits. It must say so explicitly.
+A request to work inline limits who produces the work. Treat "do it yourself" and "do not delegate"
+as requests to work inline. They do not stop the reviewer. Of the user's requests, only a ban on
+helpers or subagents stops it. An independent reviewer may also be unavailable, for example with one
+model or a contract that forbids helpers.
+
+When no independent reviewer can run, label local or chat output "not independently reviewed". Hold
+commits, publishing and dependent work until a review runs or the user decides. The user decides by
+explicitly approving that version without review. A request that bans helpers and asks for a commit
+is that approval for its own commit. A contract the user approved, such as a scheduled job's, may
+give that approval in advance for its own commits. It must say so explicitly. If you commit without
+independent review, put "not independently reviewed" in the commit body and the handback.
 
 ## Pause for human review
 
