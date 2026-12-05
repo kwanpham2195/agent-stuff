@@ -11,7 +11,7 @@ Review a draft against its sources, the previous version and the writing standar
 
 The agent that wrote or briefed the draft does not review it: it reads what it meant, not what it wrote, and trusts its own claims. Run passes 1–3 in a read-only child with fresh context for every delivered revision, as [artifact review](../references/work-lifecycle.md#artifact-review) says.
 
-- **Brief.** Give the child this skill, the draft, the current version, the sources and the maintenance guide. Leave out the conversation that produced the draft. Take the child's model from the model policy's `docs-review` role, or `review` where it is missing. When that model wrote the draft, choose a different model under [review pairing](../delegated-execution/references/model-policy.md#review-pairing).
+- **Brief.** Give the child this skill, [reviewable writing](../references/writing.md) and the writing skills it names, the draft, the current version, the sources and the maintenance guide. Leave out the conversation that produced the draft. Take the child's model from the model policy's `docs-review` role, or `review` where it is missing. When that model wrote the draft, choose a different model under [review pairing](../delegated-execution/references/model-policy.md#review-pairing).
 - **Findings.** The child edits nothing. Each finding names the line, the pass and rule, the quoted text and a suggested fix. When a source is too heavy to hand over, such as a live build, the child marks those claims "not traced".
 - **Answer every finding.** Fix it or reject it with a reason, and list rejected findings in the report. Check claims marked "not traced" yourself.
 - **Second round.** At most one targeted recheck of the changed text.
@@ -45,14 +45,14 @@ Diff the draft against the current version.
 
 ## 3. Writing
 
-Apply the maintenance guide, [reviewable writing and its clarity rules](../references/writing.md) and the [writing guidelines](../writing-guidelines/SKILL.md). Check these failures by name, because they survive a quick read:
+Apply the maintenance guide and [reviewable writing](../references/writing.md), which loads technical-writing, unslop and the writing guidelines. Check these failures by name, because they survive a quick read:
 
 - **Walls of prose.** A paragraph that carries several cases, steps or conditions becomes a list, a table or several paragraphs.
 - **Hidden sequence.** Steps a reader performs in order are a numbered list.
 - **Parallel items in prose.** Fields, cases, options or outcomes that share a shape go in a table or bullets.
 - **Test cases.** Each case states its setup, action and expected result separately, so a tester can mark pass or fail without rereading.
 - **Lead.** Each page and section opens with what the reader needs, not background.
-- **Writing guidelines.** Check every revision against the writing-guidelines rules, including revisions a delegate wrote.
+- **Writing skills.** Check every revision against all three writing skills, including revisions a delegate wrote.
 
 ## 4. Format and rendering
 

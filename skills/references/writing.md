@@ -1,28 +1,30 @@
 # Writing reviewable artifacts
 
-Apply the [writing guidelines](../writing-guidelines/SKILL.md) to prose intended for review.
+Apply these three skills when you write prose intended for review, and when you review it:
+
+1. [technical-writing](../technical-writing/SKILL.md) for the document type, sentences and plain
+   syntax.
+2. [unslop](../unslop/SKILL.md) for AI patterns: vocabulary, filler, hedging and formatting.
+3. [writing guidelines](../writing-guidelines/SKILL.md) for headings, tone and structure.
+
+Read each linked `SKILL.md` as a writing reference. Reading technical-writing here does not change
+its own setting that only the user may invoke it as a skill.
+
 Follow the artifact’s required format. Preserve schemas, quoted evidence, raw output and required
-template fields. If you cannot fetch the writing guidelines, apply the other rules and report the
-skipped check.
+template fields. If a skill is unavailable, apply the others and report the skipped check.
 
-When rules conflict, the clarity rules below win. The artifact’s required format and the
-repository’s formatter come next, then the writing guidelines. Follow the user's standing style
-preferences where the applicable format allows. Skip writing-guidelines rules that
-only fit Vercel product docs, such as MDX components, `meta` fields, the TypeScript default and its
-model-string list.
+When rules conflict, the artifact’s required format, the repository’s formatter and the applicable
+repository rules win. These rules include the PR and issue writing guides and the
+[local path rule](../../AGENTS.md#code-quality). The user's standing style preferences come next,
+then technical-writing, then unslop, then the writing guidelines. Skip rules that fit only their
+source's own product or workflow:
 
-## Clarity for non-native readers
+- the writing guidelines' MDX components, `meta` fields, TypeScript default, model-string list and
+  AI workflow, including its AI disclosure;
+- technical-writing's tab indentation and its PR body limits where the PR writing guide allows a
+  table.
 
-- Use the real symbol, file, flag or command name. Don't invent jargon or metaphors.
-- One instruction or thought per sentence. Put a condition before the step it guards.
-- Keep “the” and “a”. Use one word per meaning and one name per thing.
-- Make “it”, “they” and “this” point at one obvious noun. Repeat the noun when in doubt.
-- Keep “only” and “not” next to the word they change. Break up long noun strings.
-- Use periods, not semicolons or em dashes. No slashes between words, such as “and/or”. No “(s)”
-  plurals, idioms or Latin abbreviations.
-- Write procedures as direct commands, not passive narration.
-- Vary sentence length. Be specific: “a column rename fails the build”, not “changes can cause
-  issues”.
+Read technical-writing's "Write real paths" as repository-relative paths and public URLs.
 
 Use [docs-review](../docs-review/SKILL.md) for documentation drafts. When you review text you were
 not asked to rewrite, report findings and edit only within the requested scope. For agent

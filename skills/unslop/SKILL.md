@@ -1,6 +1,6 @@
 ---
 name: unslop
-description: Cut AI tells from writing. Use only when the user asks to unslop a text; writing-guidelines is the default style check.
+description: Cut AI tells from writing. Use when writing or reviewing prose intended for review, or when the user asks to unslop a text.
 ---
 
 # Unslop
@@ -10,7 +10,8 @@ Edit text to remove AI patterns.
 ## Process
 
 1. Scan for the patterns below.
-2. Rewrite. Preserve meaning, match intended tone.
+2. In a review, report each finding with the quoted text and a fix, and stop. Rewrite only when
+   editing is in scope. Preserve meaning, match intended tone.
 3. Self-audit: "What makes this obviously AI generated?" Fix remaining tells.
 
 ## Patterns to detect and fix

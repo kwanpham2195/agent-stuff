@@ -1,8 +1,6 @@
 # Writing pull requests
 
-Before you draft or substantially revise a PR's prose, read and apply [Writing reviewable artifacts](../../references/writing.md).
-
-Apply the [writing guidelines](../../writing-guidelines/SKILL.md) every time you write or revise a PR title or description. Before you show a draft or publish an update, check your own text against its rules and fix every finding. Keep quoted evidence and the human notes described below exactly as they are.
+Read and apply [Writing reviewable artifacts](../../references/writing.md) every time you write or revise a PR title or description. Before you show a draft or publish an update, check your own text against the skills it names and fix every finding. Keep quoted evidence and the human notes described below exactly as they are.
 
 ## Write for the reviewer
 
