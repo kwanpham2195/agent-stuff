@@ -19,19 +19,13 @@ Use the [working vocabulary](glossary.md) for terms that set scope, authority, a
 
 ## Repository instructions
 
-Start at the repository root. Use `AGENTS.md` for durable conventions, where to find owners of
-behavior and the checks a change must pass. Put narrower rules in a subfolder only when they
-apply there. Point to discovery steps for changing file layouts and configuration. Keep session
-findings and task state in the work record. Apply the [local path rule](../../AGENTS.md#code-quality).
+Write or change a repository `AGENTS.md` with [agents-md](../agents-md/SKILL.md). It owns the
+rules for repository instruction files and the boundary with the workspace index.
 
 Keep an always-loaded guide short enough to read in full. Move situational rules out of it instead
 of compressing their wording. When two rules contradict, ask for a decision instead of silently
 keeping the weaker one. When you consolidate files, keep existing names and paths, and check inbound
 references.
-
-If a repository needs a separate `CLAUDE.md` for Claude Code, start it with `@AGENTS.md` so the
-shared rules still load. Check the installed harness's discovery behavior before changing entry
-files.
 
 ## Skills
 
