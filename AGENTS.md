@@ -100,9 +100,20 @@ grants consent for that command.
 Preserve unrecognized changes as another agent's work, and stop and ask before deleting or renaming
 unexpected files. `commit` covers multi-agent checks.
 
-Automatically commit completed, verified slices of authorized work using `skills/commit/SKILL.md`;
-explicit task restrictions and repository rules take precedence. This grants no push, amend, or
-branch-change permission.
+Automatically commit completed, verified slices of authorized work using `skills/commit/SKILL.md`,
+after [artifact review](skills/references/work-lifecycle.md#artifact-review) passes. "Do it
+yourself" and "do not delegate" decide who writes the work. A reviewer is not a delegate, so these
+requests still get the review. Of the user's requests, only a ban on helpers or subagents stops it.
+When no independent reviewer can run, label the result "not independently reviewed" and hold the
+commit. Commit it anyway only with one of these approvals:
+
+- The user explicitly approves committing that version without independent review.
+- A request bans helpers and asks for a commit.
+- A contract the user approved explicitly allows it.
+
+If you commit without independent review, put "not independently reviewed" in the commit body and
+the handback. Explicit task restrictions and repository rules take precedence. This grants no push,
+amend, or branch-change permission.
 
 For branch or PR work, follow [pr](skills/pr/SKILL.md).
 
