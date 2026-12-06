@@ -1,17 +1,19 @@
 ---
 name: code-review
 description:
-  "Review committed, pull-request, or working-tree changes along two separate axes: repository
-  standards and the originating spec. Use when the user asks to review a branch, PR, WIP changes, or
-  changes since a named ref."
+  "Review committed, pull-request, or working-tree changes along separate axes: repository
+  standards, the originating spec and, for larger or risky changes, defects. Use when the user asks
+  to review a branch, PR, WIP changes, or changes since a named ref."
 ---
 
-Two-axis review of the selected change set:
+Review of the selected change set along separate axes:
 
 - **Standards** — does the code conform to this repo's documented coding standards?
 - **Spec** — does the code faithfully implement the originating issue / PRD / spec?
+- **Defects** — what bugs does the change introduce? It runs only on larger or risky changes, or
+  when the user asks for a deep review (see step 4).
 
-The review task owner sizes and runs the review in step 4, then reports both axis outputs to the
+The review task owner sizes and runs the review in step 4, then reports each axis output to the
 thread or parent that asked for it. That requester keeps acceptance. Without authority for the
 review, pause. A reviewer assignment never allows code edits, publishing, or messages to anyone
 else.
@@ -63,7 +65,10 @@ Look for the originating spec, in this order:
 
 Anything in the repo that documents how code should be written, such as `AGENTS.md`, `CLAUDE.md`,
 `CODING_STANDARDS.md` or `CONTRIBUTING.md`, plus [coding-standards](../coding-standards/SKILL.md) as
-the general rules. Where they conflict, the repo wins. Give reviewers the absolute path of each
+the general rules. Also include the repository's learned review guidelines at
+`.agents/skills/review-guidelines/SKILL.md` (built by
+[learn-review-guidelines](../learn-review-guidelines/SKILL.md)) and any `REVIEW.md` at the root or in
+the changed directories or their parents, when they exist. Never load the guidelines' `pending.md`. Where they conflict, the repo wins. Give reviewers the absolute path of each
 source; they cannot see the parent's skill list.
 
 On top of whatever the repo documents, the Standards axis always carries the **smell baseline**
@@ -146,6 +151,20 @@ evidence and findings separate. Label that result "not independently reviewed"; 
   in the diff that wasn't asked for (scope creep); (c) requirements that look implemented but where
   the implementation looks wrong. Quote the spec line for each finding. Findings only, no preamble."
 
+**Defects axis** — run it when the change is not small under the sizing rule above, when it carries
+one of the risks listed there, or when the user asks for a deep or wide review. Read
+[recall review](references/recall-review.md) and follow its two-pass pipeline:
+
+- Pass 1 starts one read-only reviewer per file group and one additions auditor on the model
+  policy's `review-recall` role, or `review` where it is missing. The Standards reviewer's brief
+  gains the repository-conventions reviewer instructions from that reference.
+- Report the additions auditor's findings under the Standards axis, and the group reviewers'
+  findings under the Defects axis.
+- The task owner runs Pass 2 on the merged candidates and keeps only those that pass its validation
+  rules, in place of the verification step in step 5.
+- Follow the concurrency caps and the
+  [code-review exception](../delegated-execution/references/model-policy.md#code-review-exception).
+
 For consequential safety or compatibility assumptions, or an explicit impact review, read
 [impact analysis](references/impact-analysis.md). Include its evidence in the applicable Standards
 or Spec axis and preserve unverified risks as such.
@@ -166,10 +185,11 @@ here.
 Before drafting or materially revising the human-facing review report, read and apply
 [Writing reviewable artifacts](../references/writing.md).
 
-Check each consequential finding against the changed-head source. Drop refuted ones and say how many
-were dropped and why. Label the ones you could not verify. Then present the two reports under
-`## Standards` and `## Spec` headings. Do **not** merge or rerank findings across axes — the two
-axes are deliberately separate (see _Why two axes_).
+Check each consequential finding against the changed-head source. When the Defects axis ran, its
+Pass 2 is this check for the Defects findings and the additions auditor's findings. Drop refuted ones and say how many
+were dropped and why. Label the ones you could not verify. Then present the reports under
+`## Standards`, `## Spec` and, when it ran, `## Defects` headings. Do **not** merge or rerank
+findings across axes — the axes are deliberately separate (see _Why separate axes_).
 
 When an adversarial round ran, put its reconciled findings under their own `## Adversarial` heading.
 
@@ -177,12 +197,15 @@ End with a one-line summary: total findings per axis, and the worst issue _withi
 any). Don't pick a single winner across axes — that's the reranking the separation exists to
 prevent.
 
-## Why two axes
+## Why separate axes
 
-A change can pass one axis and fail the other:
+A change can pass one axis and fail another:
 
 - Code that follows every standard but implements the wrong thing → **Standards pass, Spec fail.**
 - Code that does exactly what the issue asked but breaks the project's conventions → **Spec pass,
   Standards fail.**
 
-Reporting them separately stops one axis from masking the other.
+- Code that follows the standards and the spec but crashes on an empty input → **Standards and Spec
+  pass, Defects fail.**
+
+Reporting them separately stops one axis from masking another.
