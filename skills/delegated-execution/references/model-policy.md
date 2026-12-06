@@ -55,3 +55,8 @@ three total. A child that reviews and edits uses both role slots and counts once
 
 An authorized [code-review](../../code-review/SKILL.md) can run one read-only Standards reviewer and
 one read-only Spec reviewer concurrently within the total cap and any lower runtime limits.
+
+### PR-risk-assessment exception
+
+An authorized [pr-risk-assessment](../../pr-risk-assessment/SKILL.md) can run its three read-only
+scorers concurrently within the total cap and any lower runtime limits.
