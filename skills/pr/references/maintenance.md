@@ -20,7 +20,7 @@ Skip a comment only when the current head shows it is stale or already addressed
 
 Before watching, agree a completion condition and finite duration or observation count. In T3 use the app protocol below instead of polling, sleep loops, or shell watchers. Outside T3 agree the polling cadence or supported forge watch mechanism under the existing owner. Stop at the agreed bound and checkpoint pending checks. PR observation does not replace native child completion notifications.
 
-Bound retries. For a flaky or infrastructure failure, run at most one fresh build or check retry after confirming the exact head. An identical second failure is a real failure until evidence shows otherwise. A failure outside the diff may indicate a stale base and requires rebase ownership review. Do not retry a remote write whose outcome is unknown; reconcile actual state first.
+Bound retries. For a flaky or infrastructure failure, run at most one fresh build or check retry after confirming the exact head. An identical second failure is a real failure until evidence shows otherwise. A failure outside the diff may indicate a stale base. Check who owns the branch and any base update before choosing how to fix it. If the PR did not cause the CI failure, report the evidence and leave the code as is. Do not retry a remote write whose outcome is unknown; reconcile actual state first.
 
 ## T3 registration and monitoring
 

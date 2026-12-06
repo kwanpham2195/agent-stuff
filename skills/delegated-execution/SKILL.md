@@ -113,6 +113,11 @@ Give the child the following information.
 - Verification commands, expected observations and stop conditions
 - Reporting route and artifact ownership
 - The [deviation policy](#unknowns-and-deviations), with unknowns for complex or unfamiliar work
+- For a long check, name a permitted route that preserves partial results. Have the child record
+  each completed item there before starting the next. Use bounded batches when no incremental route
+  is available.
+- For a check that looks for secrets: "Report suspected secrets by path and line number. Read only
+  key names from configuration files for that check. Use redacted scanner output."
 
 Ask for a result with status, changed paths or cited findings, checks actually run and their
 results, artifact links and any missing evidence. Include the commit SHA when authorized to commit.
