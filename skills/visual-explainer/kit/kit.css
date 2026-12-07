@@ -302,6 +302,25 @@ summary { cursor: pointer; font: 500 var(--t-label) var(--font-mono); margin-bot
 /* sources stay visible: readers check them without hunting for a toggle */
 .sources { border-top: 1px solid var(--border); padding-top: var(--s-4); display: grid; gap: var(--s-2); }
 
+/* chat surface: <html data-surface="chat"> for a page shown inside a chat host's frame. The host owns the background,
+   fonts and colors through its own variables; the fallbacks keep the page readable when it is opened on its own. */
+:where(:root[data-surface="chat"]) {
+  --t-h1: clamp(1.5rem, 4vw, 2rem); --t-h2: 1.25rem; --t-lead: 1.0625rem; --s-8: 2.25rem; --s-7: 2rem;
+  --bg: var(--background, #0b0d0c); --surface: var(--card, #121614);
+  --text: var(--foreground, #e6ebe8); --text-dim: var(--muted-foreground, #919d97);
+  --font-body: var(--font-sans, ui-sans-serif, system-ui, sans-serif); --font-display: var(--font-body);
+}
+@media (prefers-color-scheme: light) {
+  :where(:root[data-surface="chat"]) {
+    --bg: var(--background, #ffffff); --surface: var(--card, #ffffff);
+    --text: var(--foreground, #121614); --text-dim: var(--muted-foreground, #545e59);
+  }
+}
+:root[data-surface="chat"] { font-size: 15px; }
+:root[data-surface="chat"] body { background: transparent; }
+:root[data-surface="chat"] main { max-width: none; padding: 0; }
+:root[data-surface="chat"] h1 { max-width: none; }
+
 /* entrance: blocks rise in once; bars grow as their block arrives (JS adds .js-motion only when motion is allowed) */
 .js-motion main > * { transition: opacity var(--slow) var(--ease), transform var(--slow) var(--ease); }
 .js-motion main > :not(.in) { opacity: 0; transform: translateY(1rem); }

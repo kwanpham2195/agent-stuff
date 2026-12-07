@@ -155,10 +155,13 @@ export function renderPage(source, { root = process.cwd() } = {}) {
   const script = `<script data-ve-kit>\n${js}</script>`;
   // without a charset, Firefox and Safari garble · and — (prepareRenderedHtml adds the viewport)
   const charset = find(doc, (n) => n.name === "meta" && ("charset" in n.attrs || /^content-type$/i.test(n.attrs["http-equiv"] ?? ""))).length ? "" : '<meta charset="utf-8">\n';
-  links[0].html = `${charset}<link rel="preconnect" href="https://fonts.googleapis.com">
+  // a chat surface uses the host's fonts, so it loads none
+  const chat = find(doc, (n) => n.name === "html")[0]?.attrs["data-surface"] === "chat";
+  const fonts = chat ? "" : `<link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?${esc(FONTS[register])}&amp;display=swap" rel="stylesheet">
-<style data-ve-kit>
+`;
+  links[0].html = `${charset}${fonts}<style data-ve-kit>
 ${css}</style>`;
   // The shared defs go first in <body>, each only if the page has no element with its id (the template has all four, so it opens raw).
   const defs = readFileSync(join(here, "defs.svg"), "utf8").trimEnd().split("\n").filter((line) => {
