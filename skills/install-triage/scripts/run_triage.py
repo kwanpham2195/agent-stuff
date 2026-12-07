@@ -14,7 +14,9 @@ hardcoded.
 
 State that only this script reads (the SQLite database) lives in `data/`,
 outside `memory/`. The one memory file this script changes,
-`memory/notes.md`, gets the run-log line appended directly.
+`memory/notes.md`, gets the run-log line appended under a lock
+(`memory/.notes.lock`); `notes-edit` changes its `## Tuning` section under
+the same lock, so the two never interleave.
 
 memory/config.json:
   {
@@ -75,11 +77,21 @@ Subcommands:
   finalize                 write run metrics, the markdown report, append to
                            notes.md, age out old rows, and regenerate
                            VISUAL.html.
+  notes-read               the notes file's text and sha256, read under the
+                           notes lock.
+  notes-edit               change the `## Tuning` section of notes.md under
+                           the notes lock. Stdin JSON: {base_sha256, old_text,
+                           new_text}. An empty old_text adds new_text at the
+                           end of the section. Refused, with the current text
+                           and sha256, when the file changed since the read.
 """
 
 from __future__ import annotations
 
+import contextlib
 import datetime as dt
+import fcntl
+import hashlib
 import html
 import json
 import mimetypes
@@ -88,6 +100,7 @@ import re as _re
 import sqlite3
 import stat
 import sys
+import time
 import traceback
 import urllib.error
 import urllib.parse
@@ -101,6 +114,10 @@ DATA = ROOT / "data"
 REPORTS = ROOT / "reports"
 DB_PATH = DATA / "triage.db"
 NOTES_PATH = MEM / "notes.md"
+NOTES_LOCK_PATH = MEM / ".notes.lock"
+# How long a notes write waits for another writer to finish.
+NOTES_LOCK_WAIT_SECS = 10
+TUNING_HEADING = "## Tuning"
 SECRETS_PATH = MEM / "secrets.json"
 CONFIG_PATH = MEM / "config.json"
 VISUAL_PATH = ROOT / "VISUAL.html"
@@ -281,27 +298,77 @@ def _read_notes_text() -> tuple[str, None] | tuple[None, str]:
         return None, f"could not be read ({e})"
 
 
+@contextlib.contextmanager
+def _notes_lock():
+    """Hold the notes lock, so a run-log append and a tuning edit never
+    interleave. Raises TimeoutError when another writer holds it too long."""
+    MEM.mkdir(parents=True, exist_ok=True)
+    fd = os.open(
+        NOTES_LOCK_PATH, os.O_RDWR | os.O_CREAT | getattr(os, "O_NOFOLLOW", 0), 0o644
+    )
+    try:
+        deadline = time.monotonic() + NOTES_LOCK_WAIT_SECS
+        while True:
+            try:
+                fcntl.flock(fd, fcntl.LOCK_EX | fcntl.LOCK_NB)
+                break
+            except BlockingIOError:
+                if time.monotonic() >= deadline:
+                    raise TimeoutError(
+                        f"another writer held the notes lock for {NOTES_LOCK_WAIT_SECS}s"
+                    ) from None
+                time.sleep(0.1)
+        yield
+    finally:
+        os.close(fd)
+
+
+def _sha256(text: str) -> str:
+    return hashlib.sha256(text.encode("utf-8")).hexdigest()
+
+
+def _tuning_bounds(text: str) -> tuple[int, int] | None:
+    """Start and end offsets of the `## Tuning` section body: from the line
+    after its heading to the next `## ` heading or the end of the file."""
+    lines = text.splitlines(keepends=True)
+    offset = 0
+    start = None
+    for line in lines:
+        if start is None and line.rstrip("\r\n") == TUNING_HEADING:
+            start = offset + len(line)
+        elif start is not None and line.startswith("## "):
+            return start, offset
+        offset += len(line)
+    return None if start is None else (start, len(text))
+
+
+def _has_heading(text: str) -> bool:
+    return any(line.startswith("## ") for line in text.splitlines())
+
+
 def append_notes(text: str, warns: list[str]) -> None:
     """Append `text` to the notes file. A line that could not be written goes
     to `warns`: the report is still to be saved, so a notes file that cannot
     be written, or read back as text, must not end the run."""
     file = _notes_label()
-    current, problem = _read_notes_text()
-    if current is None:
-        warns.append(
-            f"{file}: could not be appended ({problem}); "
-            "the run-log line was not written"
-        )
-        return
-    separator = "" if not current or current.endswith("\n") else "\n"
-    flags = os.O_WRONLY | os.O_APPEND | os.O_CREAT | getattr(os, "O_NOFOLLOW", 0)
     try:
-        MEM.mkdir(parents=True, exist_ok=True)
-        # Append-only, so an edit the user saved since the read is kept.
-        fd = os.open(NOTES_PATH, flags, 0o644)
-        with os.fdopen(fd, "a", encoding="utf-8") as handle:
-            handle.write(separator + text)
-    except OSError as e:
+        with _notes_lock():
+            current, problem = _read_notes_text()
+            if current is None:
+                warns.append(
+                    f"{file}: could not be appended ({problem}); "
+                    "the run-log line was not written"
+                )
+                return
+            separator = "" if not current or current.endswith("\n") else "\n"
+            flags = (
+                os.O_WRONLY | os.O_APPEND | os.O_CREAT | getattr(os, "O_NOFOLLOW", 0)
+            )
+            # Append-only, so an edit saved since the read is kept.
+            fd = os.open(NOTES_PATH, flags, 0o644)
+            with os.fdopen(fd, "a", encoding="utf-8") as handle:
+                handle.write(separator + text)
+    except (OSError, TimeoutError) as e:
         warns.append(
             f"{file}: could not be appended ({e}); the run-log line was not written"
         )
@@ -2211,6 +2278,89 @@ tr:last-child td{{border-bottom:none}} a{{color:var(--accent);text-decoration:no
     VISUAL_PATH.write_text(html_out)
 
 
+# ----- notes -----
+
+
+def cmd_notes_read(_args: list[str]) -> None:
+    try:
+        with _notes_lock():
+            text, problem = _read_notes_text()
+    except (OSError, TimeoutError) as e:
+        die(f"{_notes_label()}: {e}")
+    if text is None:
+        die(f"{_notes_label()} {problem}")
+    emit({"ok": True, "text": text, "sha256": _sha256(text)})
+
+
+def cmd_notes_edit(_args: list[str]) -> None:
+    req = read_stdin_json()
+    base = req.get("base_sha256")
+    old_text = req.get("old_text", "")
+    new_text = req.get("new_text")
+    if (
+        not isinstance(base, str)
+        or not isinstance(old_text, str)
+        or not isinstance(new_text, str)
+    ):
+        die("notes-edit needs base_sha256, old_text and new_text as strings", code=2)
+    if _has_heading(old_text) or _has_heading(new_text):
+        die(
+            "notes-edit changes only the body of the ## Tuning section; "
+            "old_text and new_text may not contain a ## heading",
+            code=2,
+        )
+    try:
+        with _notes_lock():
+            current, problem = _read_notes_text()
+            if current is None:
+                die(f"{_notes_label()} {problem}")
+            if _sha256(current) != base:
+                emit(
+                    {
+                        "ok": False,
+                        "applied": False,
+                        "error": "Not applied: the notes changed since the read; "
+                        "redo the edit on the current text",
+                        "text": current,
+                        "sha256": _sha256(current),
+                    }
+                )
+                sys.exit(1)
+            bounds = _tuning_bounds(current)
+            if bounds is None:
+                die(f"{_notes_label()} has no {TUNING_HEADING} section")
+            start, end = bounds
+            body = current[start:end]
+            if old_text:
+                if body.count(old_text) != 1:
+                    die(
+                        f"old_text must appear exactly once in {TUNING_HEADING}; "
+                        f"found {body.count(old_text)}"
+                    )
+                body = body.replace(old_text, new_text, 1)
+            else:
+                # Add after the last entry, keeping the blank lines that
+                # separate the section from the next heading.
+                kept = body.rstrip("\n")
+                rest = body[len(kept) :]
+                addition = new_text if new_text.endswith("\n") else new_text + "\n"
+                if kept:
+                    body = kept + "\n" + addition + rest[1:]
+                else:
+                    body = addition + rest
+            updated = current[:start] + body + current[end:]
+            tmp = MEM / f".notes.{uuid.uuid4().hex}.tmp"
+            fd = os.open(tmp, os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o644)
+            with os.fdopen(fd, "w", encoding="utf-8") as handle:
+                handle.write(updated)
+                handle.flush()
+                os.fsync(handle.fileno())
+            os.replace(tmp, NOTES_PATH)
+    except (OSError, TimeoutError) as e:
+        die(f"{_notes_label()}: {e}")
+    emit({"ok": True, "applied": True, "sha256": _sha256(updated)})
+
+
 # ----- dispatch -----
 
 COMMANDS = {
@@ -2228,6 +2378,8 @@ COMMANDS = {
     "resolve-summary-channel": cmd_resolve_summary_channel,
     "record-decision": cmd_record_decision,
     "finalize": cmd_finalize,
+    "notes-read": cmd_notes_read,
+    "notes-edit": cmd_notes_edit,
 }
 
 

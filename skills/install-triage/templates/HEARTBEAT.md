@@ -48,6 +48,7 @@ reads inputs from argv or stdin JSON and emits one JSON document on stdout. Run
 | `resolve-summary-channel`                                                             | returns the configured summary channel id (joining it if needed).                                                                                                                                                                                                                                                                                                                                                                                                                                                                       |
 | `record-decision` (stdin JSON)                                                        | persist your decision. Required: `channel_id`, `ts`, `action` ∈ {`created`, `skipped_duplicate`, `skipped_not_actionable`, `skipped_bot_noise`}. Optional: `permalink`, `ticket_id`, `ticket_url`, `reason`, `confidence`, `route_key`, and `ask` to record one ask of a bundled message. `action: deferred` keeps the message for a later run.                                                                                                                                                                                         |
 | `finalize` (stdin JSON)                                                               | writes run metrics, the markdown report, the run-log line in `notes.md`, ages out old rows, and regenerates `VISUAL.html`. Accepts `{scanned, consumed, evaluated, created, dup, na, tickets, skipped?, errors?, warnings?}`.                                                                                                                                                                                                                                                                                                           |
+| `notes-read`, `notes-edit` (stdin JSON)                                               | read the notes with their `sha256`; change the `## Tuning` section under the notes lock. `notes-edit` takes `{base_sha256, old_text, new_text}`; an empty `old_text` adds `new_text` at the end of the section.                                                                                                                                                                                                                                                                                                                         |
 
 Credentials live in `memory/secrets.json`; the tool layer reads them itself.
 Never log or echo their values.
@@ -159,20 +160,21 @@ default/fallback destination rather than guessing.
    warnings in.
 6. **Tuning notes.** Append terse observations to `memory/notes.md` under a
    `## Tuning` section (false negatives, stable channel→destination mappings,
-   channels with no actionable traffic). Read the file first and change it
-   with your file edit tool, so an edit the user made since is kept. Never
-   rewrite `notes.md` from the shell.
+   channels with no actionable traffic). Read it with `python3 run_triage.py
+   notes-read`, then change it with `notes-edit`, passing the `sha256` you
+   read as `base_sha256`. If the result says `Not applied`, redo the edit on
+   the text it returns. Never edit `notes.md` any other way.
 
 ## Memory layout
 
-| Path                          | Purpose                                                                         | Mutability                                                                                                 |
-| ----------------------------- | ------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------- |
-| `memory/config.json`          | channels, summary channel, ticket system, guidance                              | read-only at runtime                                                                                       |
-| `data/triage.db`              | `processed_messages` (dedupe + audit, 14-day retention), `run_metrics`, `cache` | rewritten by tools; never committed                                                                        |
-| `memory/notes.md`             | tuning observations + run log                                                   | append-only: the tool layer appends the run log; you edit the `## Tuning` section with your file edit tool |
-| `memory/secrets.json`         | Slack + ticketing credentials                                                   | read-only, never committed                                                                                 |
-| `reports/YYYY-MM-DD-HH-mm.md` | per-run report                                                                  | written by `finalize`                                                                                      |
-| `VISUAL.html`                 | dashboard                                                                       | written by `finalize`                                                                                      |
+| Path                          | Purpose                                                                         | Mutability                                                                                    |
+| ----------------------------- | ------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------- |
+| `memory/config.json`          | channels, summary channel, ticket system, guidance                              | read-only at runtime                                                                          |
+| `data/triage.db`              | `processed_messages` (dedupe + audit, 14-day retention), `run_metrics`, `cache` | rewritten by tools; never committed                                                           |
+| `memory/notes.md`             | tuning observations + run log                                                   | the tool layer appends the run log; you change the `## Tuning` section only with `notes-edit` |
+| `memory/secrets.json`         | Slack + ticketing credentials                                                   | read-only, never committed                                                                    |
+| `reports/YYYY-MM-DD-HH-mm.md` | per-run report                                                                  | written by `finalize`                                                                         |
+| `VISUAL.html`                 | dashboard                                                                       | written by `finalize`                                                                         |
 
 ## Operational guardrails
 

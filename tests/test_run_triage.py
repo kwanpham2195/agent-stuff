@@ -311,3 +311,105 @@ def test_old_deferral_survives_retention(triage, capsys, monkeypatch):
     invoke(module, capsys, "finalize", {}, monkeypatch=monkeypatch)
     rows = module.init_db().execute("SELECT COUNT(*) FROM deferred_messages")
     assert rows.fetchone()[0] == 1
+
+
+def _notes_sha(text):
+    import hashlib
+
+    return hashlib.sha256(text.encode("utf-8")).hexdigest()
+
+
+def test_tuning_edit_and_run_log_append_never_interleave(triage, capsys, monkeypatch):
+    import threading
+    import time
+
+    module, root, _, _ = triage
+    notes = root / "memory/notes.md"
+    start = "## Tuning\n- skip #design\n\n## Run log\n"
+    notes.write_text(start)
+    real_read = module._read_notes_text
+
+    def slow_read():
+        result = real_read()
+        if threading.current_thread() is not threading.main_thread():
+            time.sleep(0.5)  # a run appends while the edit holds what it read
+        return result
+
+    monkeypatch.setattr(module, "_read_notes_text", slow_read)
+    monkeypatch.setattr(
+        "sys.stdin",
+        io.StringIO(
+            json.dumps(
+                {
+                    "base_sha256": _notes_sha(start),
+                    "old_text": "- skip #design\n",
+                    "new_text": "",
+                }
+            )
+        ),
+    )
+    edit = threading.Thread(target=module.cmd_notes_edit, args=([],))
+    edit.start()
+    time.sleep(0.1)
+    warns = []
+    module.append_notes("- run line\n", warns)
+    edit.join()
+    assert notes.read_text() == "## Tuning\n\n## Run log\n- run line\n"
+    assert warns == []
+
+
+def test_tuning_edit_is_refused_when_notes_changed_since_the_read(
+    triage, capsys, monkeypatch
+):
+    module, root, _, _ = triage
+    notes = root / "memory/notes.md"
+    notes.write_text("## Tuning\n- a\n")
+    stale = _notes_sha("## Tuning\n")
+    result = invoke(
+        module,
+        capsys,
+        "notes-edit",
+        {"base_sha256": stale, "old_text": "", "new_text": "- b"},
+        monkeypatch=monkeypatch,
+    )
+    assert result["applied"] is False
+    assert result["text"] == "## Tuning\n- a\n"
+    assert notes.read_text() == "## Tuning\n- a\n"
+
+
+def test_tuning_edit_stays_inside_the_tuning_section(triage, capsys, monkeypatch):
+    module, root, _, _ = triage
+    notes = root / "memory/notes.md"
+    text = "## Tuning\n- a\n\n## Run log\n- 2026-12-07 run\n"
+    notes.write_text(text)
+    added = invoke(
+        module,
+        capsys,
+        "notes-edit",
+        {"base_sha256": _notes_sha(text), "old_text": "", "new_text": "- b"},
+        monkeypatch=monkeypatch,
+    )
+    assert added["applied"] is True
+    assert notes.read_text() == "## Tuning\n- a\n- b\n\n## Run log\n- 2026-12-07 run\n"
+    current = notes.read_text()
+    outside = invoke(
+        module,
+        capsys,
+        "notes-edit",
+        {
+            "base_sha256": _notes_sha(current),
+            "old_text": "- 2026-12-07 run",
+            "new_text": "",
+        },
+        monkeypatch=monkeypatch,
+    )
+    assert outside["ok"] is False
+    heading = invoke(
+        module,
+        capsys,
+        "notes-edit",
+        {"base_sha256": _notes_sha(current), "old_text": "", "new_text": "## Run log"},
+        monkeypatch=monkeypatch,
+    )
+    assert heading["ok"] is False
+    assert notes.read_text() == current
