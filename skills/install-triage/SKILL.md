@@ -118,12 +118,17 @@ A scheduled run files tickets, replies in Slack threads and posts summaries with
 
 When the automation root already exists, change it in place. Skip Phase 5: keep the existing notes, run log, reports and dashboard.
 
-1. Record the schedule's task ID and whether it is enabled. Pause it before changing anything: in T3 Code, call `schedule_task` with `enabled: false`, then wait until no run is in progress.
+1. Record the schedule's task ID and whether it is enabled. If a schedule exists, pause it before changing anything: in T3 Code, call `schedule_task` with that `scheduledTaskId` and `enabled: false`, then wait until no run is in progress.
 2. To update the tool layer, copy the new `run_triage.py` and `templates/HEARTBEAT.md` together. A heartbeat and a tool layer from different versions can call commands the other lacks. Keep the installed heartbeat's name and schedule fields, and carry its filled "Routing & filing guidance" and "Authorization" sections into the new one.
-3. To change channels or ticket destinations, resolve the proposed values first with Phase 3 steps 2 and 3. Ask for approval of the exact resolved scope, as in Phase 7 step 1. Then save the configuration and the authorization, as in Phase 3 step 5 and Phase 7 step 2, and run `check-access`.
-4. To change filing guidance, update `ticket_guidance` in `memory/config.json` and the "Routing & filing guidance" section of `HEARTBEAT.md` together.
-5. Run the Phase 6 checks. Restore the schedule's recorded state only after they and `check-access` pass, then offer one run the user watches.
+3. If `memory/notes.md` still has a `## Run log` section from an older version, move it. Append its lines to `memory/run-log.md`, creating the file with a `# Run log` header if needed. Check that every line arrived, then remove the section from `notes.md`. `notes-edit` refuses to work until this is done.
+4. To change channels or ticket destinations, resolve the proposed values first with Phase 3 steps 2 and 3. Ask for approval of the exact resolved scope, as in Phase 7 step 1. Then save the configuration and the authorization, as in Phase 3 step 5 and Phase 7 step 2.
+5. To change filing guidance, update `ticket_guidance` in `memory/config.json` and the "Routing & filing guidance" section of `HEARTBEAT.md` together.
+6. After every change, run the Phase 6 checks and `check-access`, and confirm any `unverified` checks with the user.
+7. Restore the schedule's recorded state only after those checks pass: call `schedule_task` with the same `scheduledTaskId`. Then offer one run the user watches.
 
-## Definition of done
+## New install checklist
 
-The automation root contains `HEARTBEAT.md` (with its guidance and authorization filled in), `run_triage.py`, `VISUAL.html`, `.gitignore`, `memory/config.json`, an empty `memory/notes.md`, and an empty `reports/` directory; secrets are captured in `memory/secrets.json` (mode `600`, gitignored); `data/triage.db` and its SQLite sidecars are gitignored and the database is created by the tool layer on first use; `run_triage.py --help` and `check-access` run cleanly; and the schedule exists only if the user approved it.
+- **Files:** `HEARTBEAT.md` with its guidance and authorization filled in, `run_triage.py`, `VISUAL.html`, `.gitignore`, `memory/config.json`, an empty `memory/notes.md`, and an empty `reports/` directory.
+- **Credentials:** `memory/secrets.json` has mode `600` and is gitignored. `data/triage.db` and its SQLite sidecars are gitignored; the tool layer creates the database on first use.
+- **Verification:** `run_triage.py --help` and `check-access` run cleanly.
+- **Scheduling:** the schedule exists only if the user approved it.

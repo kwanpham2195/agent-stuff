@@ -335,15 +335,26 @@ def append_run_log(line: str, warns: list[str]) -> None:
     and appends never rewrite it, so a receipt once written stays. A line that
     could not be written goes to `warns`: the report is still to be saved."""
     label = f"memory/{RUN_LOG_PATH.relative_to(MEM).as_posix()}"
-    flags = os.O_WRONLY | os.O_APPEND | os.O_CREAT | getattr(os, "O_NOFOLLOW", 0)
+    flags = (
+        os.O_WRONLY
+        | os.O_APPEND
+        | os.O_CREAT
+        | getattr(os, "O_NOFOLLOW", 0)
+        | getattr(os, "O_NONBLOCK", 0)
+    )
     try:
-        MEM.mkdir(parents=True, exist_ok=True)
-        fd = os.open(RUN_LOG_PATH, flags, 0o644)
-        with os.fdopen(fd, "a", encoding="utf-8") as handle:
-            if handle.tell() == 0:
-                handle.write("# Run log\n\n")
-            handle.write(line)
-    except OSError as e:
+        # Under the notes lock, so two first runs write one header.
+        with _notes_lock():
+            # Non-blocking, and only a regular file, so a pipe planted at the
+            # path cannot stall the run before its report is saved.
+            fd = os.open(RUN_LOG_PATH, flags, 0o644)
+            with os.fdopen(fd, "a", encoding="utf-8") as handle:
+                if not stat.S_ISREG(os.fstat(handle.fileno()).st_mode):
+                    raise OSError("not a regular file")
+                if handle.tell() == 0:
+                    handle.write("# Run log\n\n")
+                handle.write(line)
+    except (OSError, TimeoutError) as e:
         warns.append(
             f"{label}: could not be appended ({e}); the run line was not written"
         )
@@ -2273,6 +2284,13 @@ def cmd_notes_edit(_args: list[str]) -> None:
             current, problem = _read_notes_text()
             if current is None:
                 die(f"{_notes_label()} {problem}")
+            if any(
+                line.rstrip("\r\n") == "## Run log" for line in current.splitlines()
+            ):
+                die(
+                    f"{_notes_label()} still holds a ## Run log section from an older "
+                    "install; move it to the run log first (see Changing an existing install)"
+                )
             if _sha256(current) != base:
                 emit(
                     {
@@ -2286,7 +2304,8 @@ def cmd_notes_edit(_args: list[str]) -> None:
                 )
                 sys.exit(1)
             if old_text:
-                found = current.count(old_text)
+                first = current.find(old_text)
+                found = 0 if first < 0 else 1 + (current.find(old_text, first + 1) >= 0)
                 if found != 1:
                     die(
                         f"old_text must appear exactly once in the notes; found {found}"

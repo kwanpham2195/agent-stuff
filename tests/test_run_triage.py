@@ -394,7 +394,7 @@ def test_two_notes_edits_never_interleave(triage, capsys, monkeypatch):
         module.cmd_notes_edit([])
     first.join()
     results = [json.loads(line) for line in capsys.readouterr().out.splitlines()]
-    assert [r["applied"] for r in results] == [True, False]
+    assert sorted(r["applied"] for r in results) == [False, True]
     assert notes.read_text() == "- a\n- run note\n"
 
 
@@ -450,3 +450,31 @@ def test_notes_edit_refuses_a_stale_read_and_keeps_format(triage, capsys, monkey
     assert added["applied"] is True
     assert notes.read_bytes() == b"- a\r\n- b\r\n"
     assert oct(os.stat(notes).st_mode & 0o777) == "0o600"
+
+
+def test_notes_edit_refuses_overlapping_matches_and_legacy_run_log(
+    triage, capsys, monkeypatch
+):
+    module, root, _, _ = triage
+    notes = root / "memory/notes.md"
+    notes.write_text("aaa\n")
+    overlapping = _edit(module, capsys, monkeypatch, _notes_sha("aaa\n"), "aa", "x")
+    assert overlapping["ok"] is False
+    assert notes.read_text() == "aaa\n"
+    legacy = "## Tuning\n- a\n\n## Run log\n- 2026-12-01 run\n"
+    notes.write_text(legacy)
+    refused = _edit(
+        module, capsys, monkeypatch, _notes_sha(legacy), "- 2026-12-01 run\n", ""
+    )
+    assert refused["ok"] is False
+    assert notes.read_text() == legacy
+
+
+def test_run_log_append_skips_a_pipe_without_blocking(triage):
+    import os
+
+    module, root, _, _ = triage
+    os.mkfifo(root / "memory/run-log.md")
+    warns = []
+    module.append_run_log("- run\n", warns)
+    assert warns and "run-log.md" in warns[0]
