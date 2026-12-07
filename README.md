@@ -122,6 +122,7 @@ The package contains the stable skills below. Each skill is loaded when its task
 - [`correct`](skills/correct/SKILL.md)
 - [`create-verification-skill`](skills/create-verification-skill/SKILL.md)
 - [`go-coding-standards`](skills/go-coding-standards/SKILL.md)
+- [`learn-review-guidelines`](skills/learn-review-guidelines/SKILL.md)
 - [`maintain-verification-skill`](skills/maintain-verification-skill/SKILL.md)
 - [`pstack`](skills/pstack/SKILL.md)
 - [`typescript-coding-standards`](skills/typescript-coding-standards/SKILL.md)
