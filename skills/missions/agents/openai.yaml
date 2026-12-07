@@ -1,0 +1,5 @@
+interface:
+  display_name: "Missions"
+  short_description: "Plan a mission and run it with workers and validators."
+policy:
+  allow_implicit_invocation: false

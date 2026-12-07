@@ -1,5 +1,7 @@
 target-version = "py39"
 include = ["*.py"]
+# Factory's poll.py is kept byte for byte, so it stays comparable with the upstream file.
+extend-exclude = ["skills/cve-remediation/files/poll.py"]
 
 [lint]
 select = ["E4", "E7", "E9", "F", "I"]

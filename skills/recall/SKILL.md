@@ -33,6 +33,11 @@ belongs to the workspace, and read the fewest turns that settle a question.
      list open records, including those without `owner_thread`. A named thread remains the owner
      until [resumption or handoff](../references/work-lifecycle.md#resume-and-hand-off) resolves ownership.
      For legacy records, read relevant history.
+   - If the record has a `ledger/` folder, start from `ledger/progress.json` and
+     `ledger/promise.md`, under
+     [workstream ledger](../workstream-ledger/SKILL.md#answer-status-questions). Use history entries
+     with `kind: "decision"` to find decisions, and confirm them in step 6. Report a missing,
+     invalid or stale progress file as a gap.
    - Ask if ownership remains ambiguous. For workspace-wide recall, read only relevant records.
      Follow the current task’s sources.
 3. **Expand only for a gap.** Name the unresolved question before expanding. First follow the
