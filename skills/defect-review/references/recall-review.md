@@ -1,7 +1,7 @@
 # Recall review
 
-Adapted from Factory's `review` skill (recall variant). Read this when code-review runs the Defects
-axis. The shared methodology sections (Review Focus through Deduplication) go verbatim into every group reviewer's prompt, and into the single small-change reviewer's brief.
+Adapted from Factory's `review` skill (recall variant). Read this when defect-review runs, alone or as
+code-review's Defects axis. The shared methodology sections (Review Focus through Deduplication) go verbatim into every group reviewer's prompt, and into the single small-change reviewer's brief.
 
 ## Review Focus
 
@@ -168,8 +168,9 @@ Pass 1 is the recall stage of the pipeline; Pass 2 is the precision stage. An is
 
 1. Read the PR description to understand the purpose and scope of the changes. For a local branch,
    commit range or working-tree review, read the commit messages and the request instead.
-2. Read the spec source that code-review step 2 found, including any linked ticket, to understand
-   the full requirements and acceptance criteria.
+2. Read the intent that defect-review step 2 collected, and under code-review the spec source its
+   step 2 found, including any linked ticket, to understand the full requirements and acceptance
+   criteria.
 
 #### Step 1: Triage and group modified files
 
@@ -198,9 +199,9 @@ Guidelines for grouping:
 
 Start one read-only reviewer per file group on the model policy's `review-recall` role, or `review` where it is missing. Each subagent reviews one group of files independently.
 
-Also start ONE **repository-conventions reviewer** for the whole change. In code-review this is the Standards axis reviewer, with the instructions below added to its brief. Give it the full list of changed files plus the paths of the root `REVIEW.md` and of any `REVIEW.md` in the changed directories or their parents (subagents do not load these on their own), and tell it to: (1) read the repository's `review-guidelines` skill (`.agents/skills/review-guidelines/SKILL.md`) if it exists, apply root and subdirectory `REVIEW.md` rules, and read `AGENTS.md` files and linked convention docs for the changed paths; (2) check every hunk against each applicable rule and sibling patterns; (3) verify each departure in actual code; and (4) return findings in the same JSON format, tagged `[P2]` (or the severity specified by `REVIEW.md`), citing an in-repository source (`REVIEW.md`, `AGENTS.md`, a doc, or sibling code) when one exists. It does not look for general bugs; the group reviewers do that. Only the repository-conventions reviewer invokes `review-guidelines`; group reviewers do not invoke it, though group reviewers still honor root and subdirectory `REVIEW.md` rules. Keeping repo-wide guidelines with one reviewer keeps the group reviewers focused on defects.
+Also start ONE **repository-conventions reviewer** for the whole change. Run alone, defect-review starts it on the same role as the group reviewers; under code-review it is the Standards axis reviewer, with the instructions below added to its brief. Give it the full list of changed files plus the paths of the root `REVIEW.md` and of any `REVIEW.md` in the changed directories or their parents (subagents do not load these on their own), and tell it to: (1) read the repository's `review-guidelines` skill (`.agents/skills/review-guidelines/SKILL.md`) if it exists, apply root and subdirectory `REVIEW.md` rules, and read `AGENTS.md` files and linked convention docs for the changed paths; (2) check every hunk against each applicable rule and sibling patterns; (3) verify each departure in actual code; and (4) return findings in the same JSON format, tagged `[P2]` (or the severity specified by `REVIEW.md`), citing an in-repository source (`REVIEW.md`, `AGENTS.md`, a doc, or sibling code) when one exists. It does not look for general bugs; the group reviewers do that. Only the repository-conventions reviewer invokes `review-guidelines`; group reviewers do not invoke it, though group reviewers still honor root and subdirectory `REVIEW.md` rules. Keeping repo-wide guidelines with one reviewer keeps the group reviewers focused on defects.
 
-Also start ONE **additions auditor** for the whole change, on the same role as the group reviewers. Its findings are reported under the Standards axis. It does not look for bugs and does not invoke `review-guidelines`. Its prompt must contain the change context (see item 2 below), the diff path, the list of changed files, the JSON finding format below, and this procedure verbatim:
+Also start ONE **additions auditor** for the whole change, on the same role as the group reviewers. Under code-review its findings are reported under the Standards axis. It does not look for bugs and does not invoke `review-guidelines`. Its prompt must contain the change context (see item 2 below), the diff path, the list of changed files, the JSON finding format below, and this procedure verbatim:
 
 1. **List every addition in the diff**, one line each, with file and line: new exported functions, types, interfaces, schemas, constants and enums; new parameters, fields, options, flags, config keys and environment variables; new files; new CI jobs, steps and triggers; new imports of utility libraries. Do not skip any. Say how many you found.
 2. **For each addition, answer these questions with a repository search** (`rg`, not the diff alone), and write down the search and the result before deciding:
@@ -217,7 +218,7 @@ For each group, give the reviewer a short label (e.g., "Review auth module") and
 includes ALL of the following:
 
 1. The full review methodology from the shared methodology sections above (Review Focus, Bug Patterns, Systematic Analysis Patterns, Analysis Discipline, Reporting Gate, Priority Levels, Finding Format, Deduplication)
-2. The change context: for a PR, the repo, PR number and base/head refs; for a local review, the exact diff commands from code-review step 1 (committed range, staged, unstaged and untracked layers) and the commit list, plus the request and the acceptance criteria from code-review step 2
+2. The change context: for a PR, the repo, PR number and base/head refs; for a local review, the exact diff commands from code-review step 1 (committed range, staged, unstaged and untracked layers) and the commit list, plus the intent from defect-review step 2 and any acceptance criteria
 3. The list of assigned files and their relevant diff sections
 4. The Pass 1 recall rules from the start of "Pass 1: Candidate Generation", verbatim
 5. When the repository has a root `REVIEW.md` or `REVIEW.md` files in the changed directories or their parents, include their rules (or at least their file exclusions, extra checks, and severity rules) verbatim in the subagent prompt, because subagents do not load them on their own
@@ -240,7 +241,7 @@ includes ALL of the following:
 
 After all subagents complete, collect and merge their findings:
 
-1. **Collect results**: Each subagent returns a JSON array of comment objects. Tag each candidate with its source (group reviewer or additions auditor). The repository-conventions reviewer's findings stay in the Standards axis report and do not enter this pool; code-review step 5 verifies them
+1. **Collect results**: Each subagent returns a JSON array of comment objects. Tag each candidate with its source (group reviewer, repository-conventions reviewer or additions auditor). Run alone, defect-review puts the repository-conventions reviewer's findings in this pool, so Pass 2 validates them. Under code-review they stay in the Standards axis report instead, and code-review step 5 verifies them
 2. **Merge arrays**: Combine all arrays into a single comments array
 3. **Deduplicate**: If multiple group reviewers describe the same root cause, at the same location or not, keep only one comment (prefer higher priority: P0 > P1 > P2, then the one that states the concrete consequence). Two different defects on the same line are not duplicates; keep both for Pass 2. Never merge a group reviewer's candidate with an additions auditor candidate: they belong to different axes, so keep both and note the cross-reference
 4. **Filter existing**: When reviewing a PR, remove any comments that duplicate issues already reported on it
@@ -248,7 +249,7 @@ After all subagents complete, collect and merge their findings:
 
 ### Pass 2: Validation
 
-The code-review task owner, acting as validator, independently re-examines each candidate against the diff and codebase.
+The review task owner, acting as validator, independently re-examines each candidate against the diff and codebase.
 
 #### Efficient verification
 
