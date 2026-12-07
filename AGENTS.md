@@ -80,8 +80,9 @@ for required decisions and reviews. Silence or closing a review surface leaves a
 Before coding, read repository documentation and apply `coding-standards` by default; it holds the
 coding and refactoring rules.
 
-Reproduce a bug before you fix it or write its regression test. No test-driven development or tests
-that mirror the implementation; note the GitHub issue number beside a regression test.
+Reproduce a bug before you fix it or write its regression test. No test-driven development (mission
+workers excepted, as their worker skill says) or tests that mirror the implementation; note the
+GitHub issue number beside a regression test.
 
 Update documentation and the changelog for user-visible behavior changes. When a fix or refactor
 replaces a code path, delete the old path. Always ask before removing other functionality or code
