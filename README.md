@@ -255,7 +255,11 @@ Skills provide instructions; the tools they drive must be installed separately.
 - `install-code-review` needs the GitHub CLI, T3 Code with T3 Connect for the webhook URL, and the `post-draft-review` skill. It reviews with `defect-review` or `code-review`, both in this repository.
 - `mermaid-png` needs Node.js, npm, and network access on first use. PNG output also needs
   `rsvg-convert` from librsvg. See [installation help](skills/mermaid-png/SKILL.md#when-it-fails).
-- `readiness-report` and `readiness-fix` need Git, and the GitHub CLI (or `glab` for GitLab) for the criteria that read the forge. In a temporary copy of the checkout, the report lists the tests, which needs the repository's toolchain, and starts the devcontainer when the devcontainer CLI is installed.
+- `readiness-report` evaluates 84 criteria across Factory's nine categories. Both readiness skills
+  use Git and need the GitHub CLI or `glab` for criteria that read the forge. The report uses a
+  temporary copy of the checkout for the bounded test check, devcontainer startup, and interactive
+  QA. Test checks use the repository's toolchain. Interactive QA needs consent before it runs, and
+  can use complete QA instructions as evidence if live execution is unavailable.
 - Web development servers use Portless under the [tool defaults](AGENTS.md#tools-and-delegation).
 - `visual-explainer` needs Node.js to render HTML. Its browser check also needs `playwright-core`
   and Chrome or Playwright's Chromium.
