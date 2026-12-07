@@ -156,10 +156,10 @@ For agent instructions and skill maintenance, see [Write rules for agents](skill
 
 - [`apple-notes`](skills/apple-notes/SKILL.md)
 - [`apple-reminders`](skills/apple-reminders/SKILL.md)
+- [`autoresearch`](skills/autoresearch/SKILL.md)
 - [`automation-memory`](skills/automation-memory/SKILL.md)
 - [`install-code-review`](skills/install-code-review/SKILL.md)
 - [`install-triage`](skills/install-triage/SKILL.md)
-- [`optimize-metric`](skills/optimize-metric/SKILL.md)
 - [`orbstack`](skills/orbstack/SKILL.md)
 - [`prepare-system-design-interview`](skills/prepare-system-design-interview/SKILL.md)
 - [`bro`](skills/bro/SKILL.md)
@@ -198,7 +198,7 @@ merge the push and consent rules, agent-home resolution, private instructions, a
 Keep your customizations.
 
 `--update` leaves files it no longer ships. From an earlier installation of this bundle, remove
-`mcp/`, `pptx/`, `video/`, and `extension.ts` from the installed `visual-explainer` skill directory.
+`mcp/`, `pptx/`, `video/`, and `extension.ts` from the installed `visual-explainer` skill directory. Also remove the installed `optimize-metric` skill directory; `autoresearch` replaces it.
 
 ### 2. Verify skill discovery
 
