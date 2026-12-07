@@ -37,7 +37,7 @@ You do NOT create these yourself — they are auto-injected by the system.
 
 1. **Procedural Clarity** - There should be no important ambiguity about what to do, in what order, and with what.
 
-2. **Test-Driven Development** - For new behavior and bug fixes, write a meaningful failing test before implementation. Behavior-preserving migrations may start with passing characterization tests. Record deviations honestly; do not manufacture failures or reconstruct historical proof to erase a missed procedure step.
+2. **Test-Driven Development** - For new behavior and bug fixes, write a meaningful failing test before implementation. Behavior-preserving migrations may start with passing characterization tests. Record deviations honestly; do not manufacture failures or reconstruct historical proof to erase a missed procedure step. This test-first rule is a deliberate exception to the global agent guide's rule against test-driven development and to the `coding-standards` testing rules. It applies only to mission workers, because milestone validators rely on these tests. Write the test-first step and this exception into each implementing worker's Work Procedure, since workers read their own skill, not this one.
 
 3. **Behavioral Verification** - Exercise the applicable real user/integration surface and use direct tests for internal boundaries. Worker procedures must stay within the approved validation plan, not create new acceptance requirements. A procedural omission alone is feedback unless it leaves a substantive requirement unverified.
 
@@ -133,6 +133,7 @@ Before proceeding to create mission artifacts:
 - [ ] Each skill has an Example Handoff section with a complete, realistic JSON example
 - [ ] Example handoffs are thorough and explicit - they set the quality bar workers will follow
 - [ ] Each skill's Required Skills and Tools section includes every skill and tool the worker must use
+- [ ] Each implementing worker's Work Procedure includes the test-first step and states its exception
 - [ ] Each skill's Work Procedure ends with a programmatic verification step that reflects the user-approved Programmatic Validation Plan
 
 > In T3 Code, the ledger's `promise.md` and `plan.md` live in `{ledgerDir}`, which the brief names (`work/<id>/ledger/`). The mission runner contract is [runner.md](../missions/references/runner.md).

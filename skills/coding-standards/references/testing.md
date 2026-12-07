@@ -24,7 +24,8 @@ setup/runtime/cost. Do not demand tests merely because lines changed.
 - Reproduce and verify a live or UI bug in the same surface and profile where it appears.
 - Report the exact commands you ran and any blockers.
 - Reproduce a bug before writing a test for it. Do not use test-driven development: write the tests
-  after the code, not before.
+  after the code, not before. Exception: mission workers follow the test-first step in their
+  worker skill.
 - When a test is a regression test for a GitHub issue, put the issue number in a comment next to the
   test.
 
