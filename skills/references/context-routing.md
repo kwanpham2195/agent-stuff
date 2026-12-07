@@ -224,6 +224,7 @@ These links grant no dispatch or ownership authority.
 ```text
 work/<yyyymmdd>-<slug>/
   index.md     # properties, intent, sources and closure
+  ledger/      # optional workstream records, under workstream-ledger
   review/      # artifacts for the user
   evidence/    # receipts and ignored raw captures
 ```
@@ -244,9 +245,13 @@ Create folders as needed. An optional board can read the canonical index.
 Write the goal, why it matters, observable done criteria and source links with their roles in the
 body. Use `open` while work remains. Old records may use the legacy status `ready-for-agent`. Close
 with `done` or `dropped` and add a Closure line with the date, evidence and approver.
+For a work item with a ledger, link its owning contract and plan from the index. Keep criteria and
+scope in their current authority.
 
 Read progress, next actions, blockers, update times, commits, pull requests, CI results, thread
-activity and work lists from their owning systems. For open questions, use
+activity and work lists from their owning systems. When a work item has a ledger, start a status
+answer from `ledger/progress.json` and follow
+[workstream ledger](../workstream-ledger/SKILL.md#answer-status-questions). For open questions, use
 [resumption evidence](work-lifecycle.md#resumption-evidence). Use [recall](../recall/SKILL.md)
 when evidence is missing.
 

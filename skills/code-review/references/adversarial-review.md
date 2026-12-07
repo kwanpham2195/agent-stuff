@@ -23,3 +23,20 @@ findings the parent dropped and why. A finding without a run stays a labeled hyp
 agreement is evidence strength, not vote-based truth. If authorized independent review capability or
 allowance is unavailable, report that missing evidence; inline synthesis may reconcile existing
 findings but must not claim independent review.
+
+## Claim checker
+
+Use this brief for one consequential finding from [Aggregate](../SKILL.md#5-aggregate). Give the
+checker four inputs:
+
+- The exact reviewed revision and diff command. For uncommitted work, supply the captured diff and
+  the relevant source.
+- The claim, in one or two sentences.
+- Pointers to source lines, checks, logs or the governing requirement.
+- The permitted reads and commands, plus a time or run limit.
+
+Use a fresh read-only checker. Omit the finder's reasoning, other findings and prior verdicts. Ask
+the checker to try to disprove the claim.
+
+Report `confirmed` when evidence establishes the claim and `refuted` when evidence disproves it.
+Otherwise report `unverified` and name the missing evidence. Cite the evidence used.

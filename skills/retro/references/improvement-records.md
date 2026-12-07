@@ -4,6 +4,15 @@ Add an Outcome section to the existing canonical work record only when there is 
 
 Each candidate has a stable ID within the work item, original evidence IDs/ranges, failure class, observed acceptance and its authority, mechanism, owning source/check, permitted outcome, write scope and regression gates. Preserve rejected and inconclusive candidates with reasons. Use states observed, proposed, authorized-for-trial, evaluated, deployed, followed-up, rejected or inconclusive. State transitions require evidence, not a renamed label.
 
+Classify the failure before proposing an instruction change. Use the existing receipt values:
+
+- `instruction`: the agent missed clear instructions or failed a valid task requirement.
+- `task-defect`: the task, fixture or scoring rule was wrong.
+- `infrastructure`: tools, access or the environment prevented a valid run.
+- `unknown`: the evidence cannot establish a cause.
+
+Keep `none` and `new-scope` for candidates with no failure or with new scope. Apply the trial validity rules below before drawing conclusions about agent behavior.
+
 Record source revision, actual loaded paths/digests, provider/model/options and available tools for each attempt. Link frozen fixture/rubric hashes, outputs and trial validity. Provider failures, incomplete outputs, changed scoring or invalid exposure invalidate a trial; they are not low reasoning scores. Acceptance needs criterion-level evidence, separately from human acceptance where required.
 
 Use the companion [receipt validator](../scripts/improvement-evidence.py) to validate receipts and produce a read-only recurring-review delta. Pass a candidate receipt as the positional input; `--baseline <receipt>` checks matched model/options/tools, fixture/rubric hashes, exposure metadata and nonempty disjoint run IDs. Use `--prior <receipt> --as-of <UTC-time>` for recurring-review changes. It does not fetch evidence, infer truth, launch work or write state. Store its output only in the existing authorized evidence home. Structural validation cannot establish permission, semantic truth or experimental independence.

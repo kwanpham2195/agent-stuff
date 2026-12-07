@@ -28,7 +28,9 @@ needs an objective, one A row, and K rows only for behavior it could break.
    Ask only questions requiring user intent or judgment. For complex or unfamiliar work, use
    [grill-for-unknowns](../grill-for-unknowns/SKILL.md) to find assumptions that could change
    the criteria and decide which questions to ask. Do not invent users, targets, constraints, or
-   approval to fill the template.
+   approval to fill the template. Use what the user requested or decided as the agreed
+   acceptance criteria. Keep agent defaults and implementation choices in the plan. Mark new
+   proposed requirements as pending until the user confirms them.
 3. Describe observable scenarios with starting conditions, action, and expected result. Write each
    behavior the change must keep as a K row. Then run a short pre-mortem: assume the change shipped
    and failed, and ask why. For a guard, cache, validator, or limit, also ask how input could bypass
@@ -39,7 +41,15 @@ needs an objective, one A row, and K rows only for behavior it could break.
    review. State the environment or fixture when it affects the verdict. Make it quantitative when
    the domain supports it, with a threshold the decision owner would act on. If no metric exists,
    propose the most honest binary check. Identify the decision owner for subjective acceptance; if
-   unknown, leave it unresolved rather than assigning someone.
+   unknown, leave it unresolved rather than assigning someone. For each check, state what a pass
+   does not prove, such as untested surfaces, profiles or data.
+5. Agree early on a route the user can access. Use a pull request, a preview URL, a download or a
+   file they can open. Check access from the user's session before relying on a local path or URL.
+   Record the agreed route with the contract when it affects acceptance.
+6. Propose a pilot when a material risk would surface only at scale. An approach pilot tests the
+   method on a small slice from start to finish. An acceptance pilot checks whether the user accepts
+   the output before repeating the work. Choose examples that cover difficult cases and common
+   variations. Keep proposed pilot details in the plan until the user agrees.
 
 ### Evidence defaults by kind of work
 
@@ -72,15 +82,15 @@ Stop and ask when:
 External facts: fact, source, how checked
 
 A1: Given … when … then …
-Evidence: method, conditions, expected observation
+Evidence: method, conditions, expected observation, limits of a pass
 Human decision owner: when required
 
 K1: Given existing … when … then it still …
-Evidence: method, conditions, expected observation
+Evidence: method, conditions, expected observation, limits of a pass
 
 F1: Given … when … then … (from the pre-mortem; for a guard, cache, validator, or limit, include a
 bypass or poison case)
-Evidence: method, conditions, expected observation
+Evidence: method, conditions, expected observation, limits of a pass
 
 Open assumptions and decisions:
 Approval: agreed requirements versus proposed additions
@@ -98,6 +108,7 @@ Before presenting, check that the contract answers each applicable question:
 
 - What concrete thing will be true when this is done?
 - What evidence will prove it, and what quantitative or binary threshold defines success?
+- What does each passing check leave unverified?
 - Which scope boundaries matter, and what existing behavior must keep working?
 - For a guard, cache, validator, or limit: which input could pass one check and break a later step,
   and which F row covers it?
