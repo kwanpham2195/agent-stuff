@@ -129,6 +129,8 @@ The package contains the stable skills below. Each skill is loaded when its task
 - [`learn-review-guidelines`](skills/learn-review-guidelines/SKILL.md)
 - [`maintain-verification-skill`](skills/maintain-verification-skill/SKILL.md)
 - [`pstack`](skills/pstack/SKILL.md)
+- [`readiness-fix`](skills/readiness-fix/SKILL.md)
+- [`readiness-report`](skills/readiness-report/SKILL.md)
 - [`security-review`](skills/security-review/SKILL.md)
 - [`typescript-coding-standards`](skills/typescript-coding-standards/SKILL.md)
 
@@ -253,6 +255,7 @@ Skills provide instructions; the tools they drive must be installed separately.
 - `install-code-review` needs the GitHub CLI, T3 Code with T3 Connect for the webhook URL, and the `post-draft-review` skill. It reviews with `defect-review` or `code-review`, both in this repository.
 - `mermaid-png` needs Node.js, npm, and network access on first use. PNG output also needs
   `rsvg-convert` from librsvg. See [installation help](skills/mermaid-png/SKILL.md#when-it-fails).
+- `readiness-report` and `readiness-fix` need Git, and the GitHub CLI (or `glab` for GitLab) for the criteria that read the forge. In a temporary copy of the checkout, the report lists the tests, which needs the repository's toolchain, and starts the devcontainer when the devcontainer CLI is installed.
 - Web development servers use Portless under the [tool defaults](AGENTS.md#tools-and-delegation).
 - `visual-explainer` needs Node.js to render HTML. Its browser check also needs `playwright-core`
   and Chrome or Playwright's Chromium.
