@@ -8,8 +8,9 @@ description:
 
 Review of the selected change set along separate axes:
 
-- **Defects** — what bugs does the change introduce? Every review checks it first: a small change
-  inside its single reviewer, a larger or risky one through the two-pass pipeline (see step 4).
+- **Defects** — what bugs does the change introduce? Every review checks it first, with
+  [defect-review](../defect-review/SKILL.md): a small change inside its single reviewer, a larger or
+  risky one through the two-pass pipeline (see step 4).
 - **Standards** — does the code conform to this repo's documented coding standards?
 - **Spec** — does the code faithfully implement the originating issue / PRD / spec?
 
@@ -152,13 +153,14 @@ evidence and findings separate. Label that result "not independently reviewed"; 
   the implementation looks wrong. Quote the spec line for each finding. Findings only, no preamble."
 
 **Small-change Defects brief** — include the Review Focus through Deduplication sections of
-[recall review](references/recall-review.md) verbatim, and the brief: "Report bugs the change
+[recall review](../defect-review/references/recall-review.md) verbatim, and the brief: "Report bugs the change
 introduces, using the Finding Format. Findings only, no preamble." Its findings go through the
 check in step 5.
 
 **Defects axis** — run the full pipeline when the change is not small under the sizing rule above,
 when it carries one of the risks listed there, or when the user asks for a deep or wide review. Read
-[recall review](references/recall-review.md) and follow its two-pass pipeline:
+[recall review](../defect-review/references/recall-review.md) and follow its two-pass pipeline, as
+[defect-review](../defect-review/SKILL.md) step 3 does, with these changes:
 
 - Pass 1 starts one read-only reviewer per file group and one additions auditor on the model
   policy's `review-recall` role, or `review` where it is missing. The Standards reviewer's brief
@@ -190,7 +192,7 @@ here.
 Before drafting or materially revising the human-facing review report, read and apply
 [Writing reviewable artifacts](../references/writing.md).
 
-Check each consequential finding against the changed-head source. When the full Defects pipeline ran, its Pass 2 is this check for the Defects findings and the additions auditor's findings. For a small change, apply Pass 2's Validation rules and Confidence-based filtering from [recall review](references/recall-review.md) to every Defects finding, then check the remaining findings as below. If you cannot
+Check each consequential finding against the changed-head source. When the full Defects pipeline ran, its Pass 2 is this check for the Defects findings and the additions auditor's findings. For a small change, apply Pass 2's Validation rules and Confidence-based filtering from [recall review](../defect-review/references/recall-review.md) to every Defects finding, then check the remaining findings as below. If you cannot
 verify a finding, send the [claim checker brief](references/adversarial-review.md#claim-checker)
 when independent dispatch is authorized and available. Run checkers one at a time under the normal
 reviewer cap. Record the verdict and evidence beside each retained finding. If no check can settle a

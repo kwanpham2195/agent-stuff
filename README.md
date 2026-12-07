@@ -124,6 +124,7 @@ The package contains the stable skills below. Each skill is loaded when its task
 - [`correct`](skills/correct/SKILL.md)
 - [`create-verification-skill`](skills/create-verification-skill/SKILL.md)
 - [`cve-remediation`](skills/cve-remediation/SKILL.md)
+- [`defect-review`](skills/defect-review/SKILL.md)
 - [`go-coding-standards`](skills/go-coding-standards/SKILL.md)
 - [`learn-review-guidelines`](skills/learn-review-guidelines/SKILL.md)
 - [`maintain-verification-skill`](skills/maintain-verification-skill/SKILL.md)
@@ -246,7 +247,7 @@ Skills provide instructions; the tools they drive must be installed separately.
 - `apple-notes` and `apple-reminders` need macOS, with the [`memo`](https://github.com/antoniorodr/memo) and [`remindctl`](https://github.com/steipete/remindctl) command-line tools.
 - `install-triage` needs Python 3, a Slack bot token, and a Linear API key or a Jira API token. Scheduled runs need a host scheduler, such as T3 Code's `schedule_task`.
 - `orbstack` needs macOS with [OrbStack](https://orbstack.dev).
-- `install-code-review` needs the GitHub CLI, T3 Code with T3 Connect for the webhook URL, and the `post-draft-review` skill.
+- `install-code-review` needs the GitHub CLI, T3 Code with T3 Connect for the webhook URL, and the `post-draft-review` skill. It reviews with `defect-review` or `code-review`, both in this repository.
 - `mermaid-png` needs Node.js, npm, and network access on first use. PNG output also needs
   `rsvg-convert` from librsvg. See [installation help](skills/mermaid-png/SKILL.md#when-it-fails).
 - Web development servers use Portless under the [tool defaults](AGENTS.md#tools-and-delegation).
