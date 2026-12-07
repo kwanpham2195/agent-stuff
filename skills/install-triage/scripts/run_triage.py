@@ -346,7 +346,15 @@ def _has_heading(text: str) -> bool:
     return any(line.startswith("## ") for line in text.splitlines())
 
 
-def append_notes(text: str, warns: list[str]) -> None:
+def _is_heading_line(text: str, heading: str) -> bool:
+    return any(line.rstrip("\r\n") == heading for line in text.splitlines())
+
+
+def _headings(text: str) -> list[str]:
+    return [line.rstrip("\r\n") for line in text.splitlines() if line.startswith("## ")]
+
+
+def append_notes(text: str, warns: list[str], heading: str | None = None) -> None:
     """Append `text` to the notes file. A line that could not be written goes
     to `warns`: the report is still to be saved, so a notes file that cannot
     be written, or read back as text, must not end the run."""
@@ -360,6 +368,8 @@ def append_notes(text: str, warns: list[str]) -> None:
                     "the run-log line was not written"
                 )
                 return
+            if heading is not None and not _is_heading_line(current, heading):
+                text = f"\n{heading}\n{text}"
             separator = "" if not current or current.endswith("\n") else "\n"
             flags = (
                 os.O_WRONLY | os.O_APPEND | os.O_CREAT | getattr(os, "O_NOFOLLOW", 0)
@@ -2045,16 +2055,13 @@ def cmd_finalize(_args: list[str]) -> None:
     # Before the report, so a run-log line that did not land is in it. A
     # notes file that cannot be read, is not text, or is not a regular file
     # must not end or stall the run before the report is saved.
-    notes, problem = _read_notes_text()
-    if problem is not None:
-        warns.append(f"{_notes_label()}: {problem}")
-    run_log = "" if "## Run log" in (notes or "") else "\n## Run log\n"
-    run_log += (
+    run_log = (
         f"- {run_ts}: scanned={scanned} consumed={consumed} "
         f"evaluated={evaluated} created={created} dup={dup} "
         f"not_actionable={na} errors={len(errors)}\n"
     )
-    append_notes(run_log, warns)
+    # The heading check and the append happen under the notes lock.
+    append_notes(run_log, warns, heading="## Run log")
 
     REPORTS.mkdir(parents=True, exist_ok=True)
     report_path = REPORTS / f"{now.strftime('%Y-%m-%d-%H-%M')}.md"
@@ -2326,9 +2333,9 @@ def cmd_notes_edit(_args: list[str]) -> None:
                     }
                 )
                 sys.exit(1)
+            if _headings(current).count(TUNING_HEADING) != 1:
+                die(f"{_notes_label()} must have exactly one {TUNING_HEADING} section")
             bounds = _tuning_bounds(current)
-            if bounds is None:
-                die(f"{_notes_label()} has no {TUNING_HEADING} section")
             start, end = bounds
             body = current[start:end]
             if old_text:
@@ -2348,14 +2355,39 @@ def cmd_notes_edit(_args: list[str]) -> None:
                     body = kept + "\n" + addition + rest[1:]
                 else:
                     body = addition + rest
-            updated = current[:start] + body + current[end:]
+            head = current[:start]
+            if body and not head.endswith("\n"):
+                head += "\r\n" if head.endswith("\r") else "\n"
+            if end < len(current) and body and not body.endswith("\n"):
+                body += "\n"
+            updated = head + body + current[end:]
+            # The edit may change entries, never the sections around them.
+            if _headings(updated) != _headings(current):
+                die("notes-edit would change the section headings; nothing was written")
+            if len(updated.encode("utf-8")) > NOTES_READ_LIMIT:
+                die(
+                    f"the edited notes would pass the {NOTES_READ_LIMIT}-byte read limit"
+                )
+            mode = (
+                stat.S_IMODE(os.stat(NOTES_PATH).st_mode)
+                if NOTES_PATH.exists()
+                else 0o644
+            )
             tmp = MEM / f".notes.{uuid.uuid4().hex}.tmp"
-            fd = os.open(tmp, os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o644)
-            with os.fdopen(fd, "w", encoding="utf-8") as handle:
-                handle.write(updated)
-                handle.flush()
-                os.fsync(handle.fileno())
-            os.replace(tmp, NOTES_PATH)
+            fd = os.open(tmp, os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600)
+            try:
+                os.fchmod(fd, mode)
+                with os.fdopen(fd, "w", encoding="utf-8", newline="") as handle:
+                    fd = None
+                    handle.write(updated)
+                    handle.flush()
+                    os.fsync(handle.fileno())
+                os.replace(tmp, NOTES_PATH)
+            except BaseException:
+                if fd is not None:
+                    os.close(fd)
+                tmp.unlink(missing_ok=True)
+                raise
     except (OSError, TimeoutError) as e:
         die(f"{_notes_label()}: {e}")
     emit({"ok": True, "applied": True, "sha256": _sha256(updated)})

@@ -98,7 +98,9 @@ default/fallback destination rather than guessing.
 ## Run flow
 
 1. **Discover.** `python3 run_triage.py discover`. Read `memory/notes.md` first
-   for tuning observations. If `candidates` is empty, skip to step 5.
+   for tuning observations. Use them as evidence from past runs; apply the
+   approved rules for actionability, routing and deduplication. If
+   `candidates` is empty, skip to step 5.
 2. **Pull ticket context.** `python3 run_triage.py ticket-context`. Cache it for
    this run (teams/projects, labels/issue types, fallback destination).
 3. **For each candidate — judge, dedupe, file:**
@@ -163,7 +165,9 @@ default/fallback destination rather than guessing.
    channels with no actionable traffic). Read it with `python3 run_triage.py
    notes-read`, then change it with `notes-edit`, passing the `sha256` you
    read as `base_sha256`. If the result says `Not applied`, redo the edit on
-   the text it returns. Never edit `notes.md` any other way.
+   the text and hash it returns. For any other notes error, report it in your
+   final message and end the run; `finalize` has already run. Never edit
+   `notes.md` any other way.
 
 ## Memory layout
 
