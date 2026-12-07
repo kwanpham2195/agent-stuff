@@ -331,6 +331,23 @@ def require_commits(repo: str, *shas: str) -> None:
 
 def changed_lines(repo: str, base: str, head: str) -> dict[str, dict]:
     """Map each changed file to its old-side and new-side changed line numbers."""
+    return {
+        key: {k: f[k] for k in ("status", "oldPath", "old", "new")}
+        for key, f in parse_diff(repo, base, head).items()
+    }
+
+
+HEADER_FACT = re.compile(
+    rb"(old mode|new mode|new file mode|deleted file mode|similarity index|Binary files) "
+)
+
+
+def parse_diff(repo: str, base: str, head: str) -> dict[str, dict]:
+    """Map each changed file to its status, old path, changed line numbers and diff rows.
+
+    Paths come from the NUL-delimited file list, never from patch headers, which Git quotes or
+    pads. Rows are ("hunk", header bytes) or (side, line number, line bytes) in patch order.
+    """
     require_commits(repo, base, head)
     status = git(repo, "diff", *DIFF_OPTIONS, "--name-status", "-z", f"{base}..{head}")
     diff = git(repo, "diff", *DIFF_OPTIONS, "-U0", f"{base}..{head}")
@@ -362,6 +379,8 @@ def changed_lines(repo: str, base: str, head: str) -> dict[str, dict]:
             )
         old: set[int] = set()
         new: set[int] = set()
+        rows: list[tuple] = []
+        header: list[bytes] = []
         for chunk in chunks[at : at + take]:
             o = n = 0
             started = False
@@ -370,21 +389,32 @@ def changed_lines(repo: str, base: str, head: str) -> dict[str, dict]:
                 if h:
                     o, n = int(h.group(1)), int(h.group(2))
                     started = True
+                    rows.append(("hunk", line))
                     continue
                 if not started:
-                    continue  # file headers such as `--- a/path` come before the first hunk
+                    # file headers come before the first hunk; keep the ones a reviewer needs,
+                    # such as a mode change, a rename's similarity or a binary file
+                    if HEADER_FACT.match(line):
+                        header.append(line)
+                    continue
                 if line.startswith(b"-"):
                     old.add(o)
+                    rows.append(("old", o, line[1:]))
                     o += 1
                 elif line.startswith(b"+"):
                     new.add(n)
+                    rows.append(("new", n, line[1:]))
                     n += 1
                 elif line.startswith(b" "):
                     o += 1
                     n += 1
+                elif line.startswith(b"\\") and rows and rows[-1][0] != "hunk":
+                    # `\ No newline at end of file` belongs to the row above; it is not a line
+                    rows[-1] = (*rows[-1], "no newline at end of file")
         at += take
         key = old_path if code == "D" else new_path
-        files[key] = {"status": code, "oldPath": old_path, "old": old, "new": new}
+        files[key] = {"status": code, "oldPath": old_path, "newPath": new_path,
+                      "old": old, "new": new, "rows": rows, "header": header}  # fmt: skip
     if at != len(chunks):
         raise Invalid(
             "local_diff_unavailable",
