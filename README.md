@@ -155,6 +155,7 @@ For agent instructions and skill maintenance, see [Write rules for agents](skill
 
 - [`apple-notes`](skills/apple-notes/SKILL.md)
 - [`apple-reminders`](skills/apple-reminders/SKILL.md)
+- [`automation-memory`](skills/automation-memory/SKILL.md)
 - [`install-triage`](skills/install-triage/SKILL.md)
 - [`optimize-metric`](skills/optimize-metric/SKILL.md)
 - [`orbstack`](skills/orbstack/SKILL.md)
