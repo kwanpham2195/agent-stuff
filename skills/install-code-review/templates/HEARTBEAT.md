@@ -13,11 +13,13 @@ Each run starts from one GitHub webhook delivery. Review the pull request it nam
 
 ## Run flow
 
-1. **Read the delivery.** From the webhook request, take only these fields:
-   - the headers `x-github-event` and `x-github-delivery`;
-   - `body.action` and `body.repository.full_name`;
-   - for `pull_request`: `body.pull_request.number`;
-   - for `issue_comment`: `body.issue.number`, `body.issue.pull_request` (present only on pull requests), `body.comment.body` and `body.comment.user.login`.
+1. **Read the delivery.** The task prompt lists the delivery's fields; an empty value means the delivery lacked it. Read each value without the webhook data markers T3 puts around it. Take only these:
+   - `event` (`x-github-event`) and `delivery` (`x-github-delivery`);
+   - `action` and `repository`;
+   - for `pull_request`: `pull request number`;
+   - for `issue_comment`: `issue number`, `issue pull request URL` (present only on pull requests), `comment` and `comment author`.
+
+   If `event` or `delivery` is empty, the task prompt lacks the delivery fields: stop and report "The task prompt has no delivery fields. Update it as install-code-review describes."
 
    If the repository is not `repo` in `memory/config.json`, stop: "Skipped: delivery for another repository."
 
