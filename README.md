@@ -123,6 +123,7 @@ The package contains the stable skills below. Each skill is loaded when its task
 - [`coding-standards`](skills/coding-standards/SKILL.md)
 - [`correct`](skills/correct/SKILL.md)
 - [`create-verification-skill`](skills/create-verification-skill/SKILL.md)
+- [`cve-remediation`](skills/cve-remediation/SKILL.md)
 - [`go-coding-standards`](skills/go-coding-standards/SKILL.md)
 - [`learn-review-guidelines`](skills/learn-review-guidelines/SKILL.md)
 - [`maintain-verification-skill`](skills/maintain-verification-skill/SKILL.md)
