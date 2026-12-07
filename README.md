@@ -156,6 +156,7 @@ For agent instructions and skill maintenance, see [Write rules for agents](skill
 - [`apple-notes`](skills/apple-notes/SKILL.md)
 - [`apple-reminders`](skills/apple-reminders/SKILL.md)
 - [`automation-memory`](skills/automation-memory/SKILL.md)
+- [`install-code-review`](skills/install-code-review/SKILL.md)
 - [`install-triage`](skills/install-triage/SKILL.md)
 - [`optimize-metric`](skills/optimize-metric/SKILL.md)
 - [`orbstack`](skills/orbstack/SKILL.md)
@@ -245,6 +246,7 @@ Skills provide instructions; the tools they drive must be installed separately.
 - `apple-notes` and `apple-reminders` need macOS, with the [`memo`](https://github.com/antoniorodr/memo) and [`remindctl`](https://github.com/steipete/remindctl) command-line tools.
 - `install-triage` needs Python 3, a Slack bot token, and a Linear API key or a Jira API token. Scheduled runs need a host scheduler, such as T3 Code's `schedule_task`.
 - `orbstack` needs macOS with [OrbStack](https://orbstack.dev).
+- `install-code-review` needs the GitHub CLI, T3 Code with T3 Connect for the webhook URL, and the `post-draft-review` skill.
 - `mermaid-png` needs Node.js, npm, and network access on first use. PNG output also needs
   `rsvg-convert` from librsvg. See [installation help](skills/mermaid-png/SKILL.md#when-it-fails).
 - Web development servers use Portless under the [tool defaults](AGENTS.md#tools-and-delegation).
