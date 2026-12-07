@@ -101,7 +101,7 @@ The package contains the stable skills below. Each skill is loaded when its task
 
 ### Implementation and verification
 
-[`code-review`](skills/code-review/SKILL.md), [`coding-standards`](skills/coding-standards/SKILL.md), [`correct`](skills/correct/SKILL.md), [`create-verification-skill`](skills/create-verification-skill/SKILL.md), [`go-coding-standards`](skills/go-coding-standards/SKILL.md), [`maintain-verification-skill`](skills/maintain-verification-skill/SKILL.md), [`pstack`](skills/pstack/SKILL.md), and [`typescript-coding-standards`](skills/typescript-coding-standards/SKILL.md).
+[`code-review`](skills/code-review/SKILL.md), [`coding-standards`](skills/coding-standards/SKILL.md), [`correct`](skills/correct/SKILL.md), [`cve-remediation`](skills/cve-remediation/SKILL.md), [`create-verification-skill`](skills/create-verification-skill/SKILL.md), [`go-coding-standards`](skills/go-coding-standards/SKILL.md), [`maintain-verification-skill`](skills/maintain-verification-skill/SKILL.md), [`pstack`](skills/pstack/SKILL.md), and [`typescript-coding-standards`](skills/typescript-coding-standards/SKILL.md).
 
 ### Git, issues, and delivery
 
@@ -198,6 +198,7 @@ Skills provide instructions; the tools they drive must be installed separately.
 
 - `triage-work` reads work records from the context folders. Create the folders from [`context/templates/`](context/templates) (see the [context model](#context-model)).
 - `apple-notes` and `apple-reminders` need macOS, with the [`memo`](https://github.com/antoniorodr/memo) and [`remindctl`](https://github.com/steipete/remindctl) command-line tools.
+- `cve-remediation` needs Python 3 and a scanner it can read: GitHub through `gh`, or Snyk or GitLab with a token. Fix agents need a host that delegates to a worktree, such as T3 Code.
 - `orbstack` needs macOS with [OrbStack](https://orbstack.dev).
 - `mermaid-png` needs Node.js, npm, and network access on first use. PNG output also needs
   `rsvg-convert` from librsvg. See [installation help](skills/mermaid-png/SKILL.md#when-it-fails).
