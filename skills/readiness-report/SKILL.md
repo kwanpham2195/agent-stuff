@@ -70,8 +70,8 @@ Evaluate all 82 criteria. For each, record:
 
 Run only read-only forge and Git commands, such as `git`, `gh`, `glab` or another forge CLI's status command, in the checkout. Two criteria need more, and run in a copy of the checkout in a temporary folder, dependencies included (for example `rsync -a`), never in the checkout itself:
 
-- `unit_tests_runnable`: the test listing, because collection hooks can write files.
-- `devcontainer_runnable`: `devcontainer up`. First read `devcontainer.json` and any Compose file. An `initializeCommand` runs on the host, and a bind mount can reach outside the copy; when either is present, ask before running, and without consent score 0 with that reason. Afterwards, even when startup fails, remove what the check created: the containers, and for Compose, `docker compose down` with its volumes.
+- `unit_tests_runnable`: the test listing, because collection hooks can write files. Recreate any install bound to the original path inside the copy first, such as a Python editable install, so collection imports from the copy.
+- `devcontainer_runnable`: `devcontainer up`. First read `devcontainer.json` and any Compose file. An `initializeCommand` runs on the host, and a bind mount can reach outside the copy; when either is present, ask before running, and without consent score 0 with that reason. Give each check a unique `COMPOSE_PROJECT_NAME`, so it never reuses existing services. Afterwards, even when startup fails, remove what the check created: its containers, and for Compose, `docker compose down --volumes` for that project name only.
 
 Delete the copy at the end. Do not install dependencies or change any file in the checkout; record `HEAD` and `git status --porcelain` before and after, and report any difference.
 
