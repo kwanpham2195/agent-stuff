@@ -141,7 +141,9 @@ evidence and findings separate. Label that result "not independently reviewed"; 
   standard: cite the standard (file + the rule); and (b) any baseline smell you spot: name it and
   quote the hunk. Distinguish hard violations from judgement calls — documented-standard breaches
   can be hard, but baseline smells are always judgement calls, and a documented repo standard
-  overrides the baseline. Skip anything tooling enforces. Findings only, no preamble."
+  overrides the baseline. Skip anything tooling enforces. Skip preferences and requests for more
+  tests unless they point to a concrete issue. Report breaches of documented standards. Findings
+  only, no preamble."
 
 **Spec sub-agent prompt** — include:
 
@@ -186,9 +188,13 @@ Before drafting or materially revising the human-facing review report, read and 
 [Writing reviewable artifacts](../references/writing.md).
 
 Check each consequential finding against the changed-head source. When the Defects axis ran, its
-Pass 2 is this check for the Defects findings and the additions auditor's findings. Drop refuted ones and say how many
-were dropped and why. Label the ones you could not verify. Then present the reports under
-`## Standards`, `## Spec` and, when it ran, `## Defects` headings. Do **not** merge or rerank
+Pass 2 is this check for the Defects findings and the additions auditor's findings. If you cannot
+verify a finding, send the [claim checker brief](references/adversarial-review.md#claim-checker)
+when independent dispatch is authorized and available. Run checkers one at a time under the normal
+reviewer cap. Record the verdict and evidence beside each retained finding. If no check can settle a
+claim, mark it `unverified` and give the reason. Drop refuted findings from the active list. In the
+drop summary, name each refuted claim, cite the reason and give the total. Then present the reports
+under `## Standards`, `## Spec` and, when it ran, `## Defects` headings. Do **not** merge or rerank
 findings across axes — the axes are deliberately separate (see _Why separate axes_).
 
 When an adversarial round ran, put its reconciled findings under their own `## Adversarial` heading.

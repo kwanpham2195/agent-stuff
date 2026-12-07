@@ -50,7 +50,7 @@ Then do a reconnaissance pass over the source repo to find: where interaction st
 
 Write, in this order, adapting the templates in `references/`:
 
-1. **README.md** from `README-template.md`. The structure section is the plan: list every document you expect to write with a one-line gloss, grouped by how the user meets the feature (foundations, then the areas of the product, then cross-cutting concerns), never by package or module. The coverage table lists every document as `not started`. Getting the structure right up front is most of the planning; expect to revise it as you learn, and update the table whenever you do.
+1. **README.md** from `README-template.md`. The structure section is the plan: list every document you expect to write with a one-line gloss, grouped by how the user meets the feature (foundations, then the areas of the product, then cross-cutting concerns), never by package or module. Keep one coverage row per planned document. Start each document at `not started`. List the topics each document covers, and give the heading when a topic shares a page. Add a `skipped` row for each skipped topic and give the reason. Getting the structure right up front is most of the planning; expect to revise it as you learn, and update the table whenever you do.
 2. **glossary.md** from `glossary-guide.md`. Start with the terms the foundations will need and the interrupt words from Phase 0; grow it as documents demand new words. A term used in a document that is not in the glossary is a consistency bug.
 3. **goal.md** from `goal-template.md`. This is the prompt that drives all drafting. Its "Things already established" section is empty at first and fills in as the foundations are written.
 4. **AGENTS.md** with the one-line content shown under Outputs, following [Write rules for agents](../references/agent-instructions.md). Claude Code reads `AGENTS.md` itself, so add no `CLAUDE.md` unless one is explicitly requested.
@@ -86,7 +86,7 @@ Over the whole set:
 - Every relative link and heading anchor resolves: `python3 {skill dir}/references/check-links.py {repo}` (exit 1 and a list of `file:line: missing file|anchor` if not).
 - Every document has the footer and an "Open questions and verification" section.
 - The interrupt table has the same rows in the same order in every document; the cross-cutting concerns appear in the same order.
-- The README structure and coverage table match the files on disk exactly.
+- The README structure and document rows match the files on disk. Each topic has a page, a section, or a skip reason.
 
 Commit: `docs: revise the set after the consistency review`. Revisit documents when missing evidence, inconsistencies, or unresolved concerns justify another pass. A short open-question list alone does not require more work.
 

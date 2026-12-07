@@ -1,0 +1,5 @@
+interface:
+  display_name: "Workstream ledger"
+  short_description: "Run a workstream with a shared progress record."
+policy:
+  allow_implicit_invocation: false
