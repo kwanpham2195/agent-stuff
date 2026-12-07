@@ -9,6 +9,10 @@ Use the user’s explicit model choices first. Read the global
   `task-implementation` entry takes precedence.
 - A registered workspace can keep a sibling `model-policy.yaml` beside its index. Each listed role
   replaces its full global entry. Use global defaults for omitted roles.
+- A skill that starts subagents can name its own role for each kind of subagent and a general role
+  to fall back to, such as `review-recall` falling back to `review`. Use the skill's role when the
+  table lists it, otherwise the fallback. Add a skill role to the table only to give that skill a
+  different model.
 
 ## General top-level tasks
 
@@ -54,7 +58,9 @@ three total. A child that reviews and edits uses both role slots and counts once
 ### Code-review exception
 
 An authorized [code-review](../../code-review/SKILL.md) can run one read-only Standards reviewer and
-one read-only Spec reviewer concurrently within the total cap and any lower runtime limits.
+one read-only Spec reviewer concurrently within the total cap and any lower runtime limits. When its
+Defects axis runs, its read-only group reviewers and additions auditor also count as review
+children, with at most three review children active within the total cap.
 
 ### PR-risk-assessment exception
 

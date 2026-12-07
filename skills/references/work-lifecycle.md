@@ -165,6 +165,9 @@ Do not interpret “iterate” as unlimited authority.
   contracts.
 - Finish against accepted criteria and required checks.
 
+Track how long commands, builds and agent runs take. If the expected result no longer justifies the
+time, choose another way to get the required evidence. Say why you changed approach.
+
 Distinguish proposed from accepted changes. Pause for missing decisions, changed scope, agreed
 limits or repeated attempts without new evidence. After two failed corrections, check assumptions,
 missing context and inadequate evidence using [diagnostics](../ayo/references/diagnostics.md). Honor

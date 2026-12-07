@@ -97,25 +97,67 @@ The package contains the stable skills below. Each skill is loaded when its task
 
 ### Planning, collaboration, and review
 
-[`define-outcome`](skills/define-outcome/SKILL.md), [`delegated-execution`](skills/delegated-execution/SKILL.md), [`docs-review`](skills/docs-review/SKILL.md), [`egm`](skills/egm/SKILL.md), [`grill-for-unknowns`](skills/grill-for-unknowns/SKILL.md), [`in-your-own-words`](skills/in-your-own-words/SKILL.md), [`ketchup`](skills/ketchup/SKILL.md), [`ayo`](skills/ayo/SKILL.md), [`onboard-project`](skills/onboard-project/SKILL.md), [`prototype`](skills/prototype/SKILL.md), [`pr-risk-assessment`](skills/pr-risk-assessment/SKILL.md), [`pull-request-layer-manifest`](skills/pull-request-layer-manifest/SKILL.md), [`recall`](skills/recall/SKILL.md), [`retro`](skills/retro/SKILL.md), [`sharpen`](skills/sharpen/SKILL.md), [`show-me`](skills/show-me/SKILL.md), [`triage-work`](skills/triage-work/SKILL.md), and [`walkthrough`](skills/walkthrough/SKILL.md).
+- [`define-outcome`](skills/define-outcome/SKILL.md)
+- [`delegated-execution`](skills/delegated-execution/SKILL.md)
+- [`docs-review`](skills/docs-review/SKILL.md)
+- [`egm`](skills/egm/SKILL.md)
+- [`grill-for-unknowns`](skills/grill-for-unknowns/SKILL.md)
+- [`in-your-own-words`](skills/in-your-own-words/SKILL.md)
+- [`ketchup`](skills/ketchup/SKILL.md)
+- [`ayo`](skills/ayo/SKILL.md)
+- [`onboard-project`](skills/onboard-project/SKILL.md)
+- [`pr-risk-assessment`](skills/pr-risk-assessment/SKILL.md)
+- [`prototype`](skills/prototype/SKILL.md)
+- [`pull-request-layer-manifest`](skills/pull-request-layer-manifest/SKILL.md)
+- [`recall`](skills/recall/SKILL.md)
+- [`retro`](skills/retro/SKILL.md)
+- [`sharpen`](skills/sharpen/SKILL.md)
+- [`show-me`](skills/show-me/SKILL.md)
+- [`triage-work`](skills/triage-work/SKILL.md)
+- [`walkthrough`](skills/walkthrough/SKILL.md)
+- [`workstream-ledger`](skills/workstream-ledger/SKILL.md)
 
 ### Implementation and verification
 
-[`code-review`](skills/code-review/SKILL.md), [`coding-standards`](skills/coding-standards/SKILL.md), [`correct`](skills/correct/SKILL.md), [`create-verification-skill`](skills/create-verification-skill/SKILL.md), [`go-coding-standards`](skills/go-coding-standards/SKILL.md), [`maintain-verification-skill`](skills/maintain-verification-skill/SKILL.md), [`pstack`](skills/pstack/SKILL.md), and [`typescript-coding-standards`](skills/typescript-coding-standards/SKILL.md).
+- [`code-review`](skills/code-review/SKILL.md)
+- [`coding-standards`](skills/coding-standards/SKILL.md)
+- [`correct`](skills/correct/SKILL.md)
+- [`create-verification-skill`](skills/create-verification-skill/SKILL.md)
+- [`go-coding-standards`](skills/go-coding-standards/SKILL.md)
+- [`learn-review-guidelines`](skills/learn-review-guidelines/SKILL.md)
+- [`maintain-verification-skill`](skills/maintain-verification-skill/SKILL.md)
+- [`pstack`](skills/pstack/SKILL.md)
+- [`typescript-coding-standards`](skills/typescript-coding-standards/SKILL.md)
 
 ### Git, issues, and delivery
 
-[`commit`](skills/commit/SKILL.md), [`issue`](skills/issue/SKILL.md), [`librarian`](skills/librarian/SKILL.md), [`pr`](skills/pr/SKILL.md), [`take`](skills/take/SKILL.md), and [`update-changelog`](skills/update-changelog/SKILL.md).
+- [`commit`](skills/commit/SKILL.md)
+- [`issue`](skills/issue/SKILL.md)
+- [`librarian`](skills/librarian/SKILL.md)
+- [`pr`](skills/pr/SKILL.md)
+- [`take`](skills/take/SKILL.md)
+- [`update-changelog`](skills/update-changelog/SKILL.md)
 
 ### Documentation and writing
 
-[`agents-md`](skills/agents-md/SKILL.md), [`confluence`](skills/confluence/SKILL.md), [`mermaid-png`](skills/mermaid-png/SKILL.md), [`product-description`](skills/product-description/SKILL.md), [`unslop`](skills/unslop/SKILL.md), [`visual-explainer`](skills/visual-explainer/SKILL.md), and [`write-design-doc`](skills/write-design-doc/SKILL.md).
+- [`agents-md`](skills/agents-md/SKILL.md)
+- [`confluence`](skills/confluence/SKILL.md)
+- [`mermaid-png`](skills/mermaid-png/SKILL.md)
+- [`product-description`](skills/product-description/SKILL.md)
+- [`unslop`](skills/unslop/SKILL.md)
+- [`visual-explainer`](skills/visual-explainer/SKILL.md)
+- [`write-design-doc`](skills/write-design-doc/SKILL.md)
 
 For agent instructions and skill maintenance, see [Write rules for agents](skills/references/agent-instructions.md).
 
 ### Local tools and setup
 
-[`apple-notes`](skills/apple-notes/SKILL.md), [`apple-reminders`](skills/apple-reminders/SKILL.md), [`optimize-metric`](skills/optimize-metric/SKILL.md), [`orbstack`](skills/orbstack/SKILL.md), [`prepare-system-design-interview`](skills/prepare-system-design-interview/SKILL.md), and [`bro`](skills/bro/SKILL.md).
+- [`apple-notes`](skills/apple-notes/SKILL.md)
+- [`apple-reminders`](skills/apple-reminders/SKILL.md)
+- [`optimize-metric`](skills/optimize-metric/SKILL.md)
+- [`orbstack`](skills/orbstack/SKILL.md)
+- [`prepare-system-design-interview`](skills/prepare-system-design-interview/SKILL.md)
+- [`bro`](skills/bro/SKILL.md)
 
 This repository does not contain workspace records, session transcripts, credentials or authentication data.
 

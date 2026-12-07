@@ -83,7 +83,9 @@ Establish an observed baseline of what already builds, runs, and passes before c
    check or no `AGENTS.md`, report the gap. Offer
    [create-verification-skill](../create-verification-skill/SKILL.md) when scripted live
    verification would help, or a draft `AGENTS.md` written with
-   [agents-md](../agents-md/SKILL.md). Do not edit the repository
+   [agents-md](../agents-md/SKILL.md). Offer [setup-environment](../setup-environment/SKILL.md)
+   when agents will work in fresh worktrees: onboarding records the result of one local check,
+   while `setup-environment` rehearses setup and a check in a fresh worktree. Do not edit the repository
    without authorization.
 
 ## Report
