@@ -88,7 +88,7 @@ def test_recorded_message_is_not_rediscovered_and_finalize_writes_run(
     totals = {"scanned": 1, "consumed": 1, "evaluated": 1, "na": 1}
     out = invoke(module, capsys, "finalize", totals, monkeypatch=monkeypatch)
     assert "Messages evaluated: 1" in open(out["report"]).read()
-    assert "not_actionable=1" in (root / "memory/notes.md").read_text()
+    assert "not_actionable=1" in (root / "memory/run-log.md").read_text()
     assert (root / "VISUAL.html").exists()
     assert (root / "data/.gitignore").read_text() == "*\n"
 
@@ -206,24 +206,6 @@ def test_bot_token_goes_only_to_slack_hosted_files(triage, monkeypatch):
     assert sent == [] and errors == ["a.png: hosted outside Slack; skipped"]
 
 
-def test_run_log_append_keeps_an_edit_saved_after_the_read(triage, monkeypatch):
-    module, root, _, _ = triage
-    notes = root / "memory/notes.md"
-    notes.write_text("## Tuning\n")
-    real_read = module._read_notes_text
-
-    def read_then_user_edits():
-        result = real_read()
-        notes.write_text("## Tuning\n- user edit\n")
-        return result
-
-    monkeypatch.setattr(module, "_read_notes_text", read_then_user_edits)
-    warns = []
-    module.append_notes("- run line\n", warns)
-    assert notes.read_text() == "## Tuning\n- user edit\n- run line\n"
-    assert warns == []
-
-
 def test_deferred_message_is_offered_after_it_leaves_the_window(
     triage, capsys, monkeypatch
 ):
@@ -319,35 +301,65 @@ def _notes_sha(text):
     return hashlib.sha256(text.encode("utf-8")).hexdigest()
 
 
-def test_tuning_edit_and_run_log_append_never_interleave(triage, capsys, monkeypatch):
+def _edit(module, capsys, monkeypatch, base, old, new):
+    return invoke(
+        module,
+        capsys,
+        "notes-edit",
+        {"base_sha256": base, "old_text": old, "new_text": new},
+        monkeypatch=monkeypatch,
+    )
+
+
+def test_notes_edit_cannot_reach_run_receipts(triage, capsys, monkeypatch):
+    module, root, _, _ = triage
+    notes = root / "memory/notes.md"
+    notes.write_text("- 2026-12-07: #design is mostly feedback\n")
+    warns = []
+    module.append_run_log("- 2026-12-07T10:00Z: created=1\n", warns)
+    receipt_log = (root / "memory/run-log.md").read_text()
+    result = _edit(
+        module,
+        capsys,
+        monkeypatch,
+        _notes_sha(notes.read_text()),
+        "- 2026-12-07T10:00Z: created=1\n",
+        "",
+    )
+    assert result["ok"] is False
+    assert (root / "memory/run-log.md").read_text() == receipt_log
+    assert receipt_log == "# Run log\n\n- 2026-12-07T10:00Z: created=1\n"
+
+
+def test_two_notes_edits_never_interleave(triage, capsys, monkeypatch):
     import fcntl
     import threading
     import types
 
     module, root, _, _ = triage
     notes = root / "memory/notes.md"
-    start = "## Tuning\n- skip #design\n\n## Run log\n"
+    start = "- a\n"
     notes.write_text(start)
-    append_waiting = threading.Event()
+    second_waiting = threading.Event()
 
     def flock(fd, op):
         try:
             fcntl.flock(fd, op)
         except BlockingIOError:
-            append_waiting.set()  # the run's append found the edit's lock held
+            second_waiting.set()  # the second edit found the first one's lock held
             raise
 
     monkeypatch.setattr(
         module, "fcntl", types.SimpleNamespace(**{**vars(fcntl), "flock": flock})
     )
     real_read = module._read_notes_text
-    edit_has_read = threading.Event()
+    first_has_read = threading.Event()
 
     def read_then_wait():
         result = real_read()
         if threading.current_thread() is not threading.main_thread():
-            edit_has_read.set()
-            assert append_waiting.wait(5), "the append never tried the lock"
+            first_has_read.set()
+            assert second_waiting.wait(5), "the second edit never tried the lock"
         return result
 
     monkeypatch.setattr(module, "_read_notes_text", read_then_wait)
@@ -357,20 +369,33 @@ def test_tuning_edit_and_run_log_append_never_interleave(triage, capsys, monkeyp
             json.dumps(
                 {
                     "base_sha256": _notes_sha(start),
-                    "old_text": "- skip #design\n",
-                    "new_text": "",
+                    "old_text": "",
+                    "new_text": "- run note",
                 }
             )
         ),
     )
-    edit = threading.Thread(target=module.cmd_notes_edit, args=([],))
-    edit.start()
-    assert edit_has_read.wait(5)
-    warns = []
-    module.append_notes("- run line\n", warns)
-    edit.join()
-    assert notes.read_text() == "## Tuning\n\n## Run log\n- run line\n"
-    assert warns == []
+    first = threading.Thread(target=module.cmd_notes_edit, args=([],))
+    first.start()
+    assert first_has_read.wait(5)
+    monkeypatch.setattr(
+        "sys.stdin",
+        io.StringIO(
+            json.dumps(
+                {
+                    "base_sha256": _notes_sha(start),
+                    "old_text": "",
+                    "new_text": "- person note",
+                }
+            )
+        ),
+    )
+    with pytest.raises(SystemExit):
+        module.cmd_notes_edit([])
+    first.join()
+    results = [json.loads(line) for line in capsys.readouterr().out.splitlines()]
+    assert [r["applied"] for r in results] == [True, False]
+    assert notes.read_text() == "- a\n- run note\n"
 
 
 def test_notes_edit_waits_for_a_lock_held_by_another_process(
@@ -382,7 +407,7 @@ def test_notes_edit_waits_for_a_lock_held_by_another_process(
 
     module, root, _, _ = triage
     notes = root / "memory/notes.md"
-    notes.write_text("## Tuning\n")
+    notes.write_text("- a\n")
     holder = subprocess.Popen(
         [
             sys.executable,
@@ -401,133 +426,27 @@ def test_notes_edit_waits_for_a_lock_held_by_another_process(
         assert holder.stdout.readline().strip() == "held"
         monkeypatch.setattr(module, "NOTES_LOCK_WAIT_SECS", 0.3)
         started = time.monotonic()
-        result = invoke(
-            module,
-            capsys,
-            "notes-edit",
-            {
-                "base_sha256": _notes_sha("## Tuning\n"),
-                "old_text": "",
-                "new_text": "- b",
-            },
-            monkeypatch=monkeypatch,
-        )
+        result = _edit(module, capsys, monkeypatch, _notes_sha("- a\n"), "", "- b")
         assert time.monotonic() - started >= 0.3
         assert result["ok"] is False
-        assert notes.read_text() == "## Tuning\n"
+        assert notes.read_text() == "- a\n"
     finally:
         holder.kill()
         holder.wait()
 
 
-def test_finalize_adds_one_run_log_heading_under_the_lock(triage):
-    module, root, _, _ = triage
-    notes = root / "memory/notes.md"
-    notes.write_text("## Tuning\n- mentions ## Run log inline\n")
-    warns = []
-    module.append_notes("- first\n", warns, heading="## Run log")
-    module.append_notes("- second\n", warns, heading="## Run log")
-    assert notes.read_text() == (
-        "## Tuning\n- mentions ## Run log inline\n\n## Run log\n- first\n- second\n"
-    )
-
-
-def test_tuning_edit_cannot_join_or_add_headings(triage, capsys, monkeypatch):
+def test_notes_edit_refuses_a_stale_read_and_keeps_format(triage, capsys, monkeypatch):
     import os
 
     module, root, _, _ = triage
     notes = root / "memory/notes.md"
-    text = "## Tuning\r\n- a\r\n\r\n## Run log\r\n- run\r\n"
+    text = "- a\r\n"
     notes.write_bytes(text.encode())
     os.chmod(notes, 0o600)
-    joined = invoke(
-        module,
-        capsys,
-        "notes-edit",
-        {"base_sha256": _notes_sha(text), "old_text": "- a\r\n\r\n", "new_text": "x"},
-        monkeypatch=monkeypatch,
-    )
-    assert joined["applied"] is True
-    after = notes.read_bytes().decode()
-    assert after == "## Tuning\r\nx\n## Run log\r\n- run\r\n"
-    assert oct(os.stat(notes).st_mode & 0o777) == "0o600"
-    notes.write_text("## Tuning\n- a\n## Tuning\n")
-    twice = invoke(
-        module,
-        capsys,
-        "notes-edit",
-        {
-            "base_sha256": _notes_sha("## Tuning\n- a\n## Tuning\n"),
-            "old_text": "",
-            "new_text": "- b",
-        },
-        monkeypatch=monkeypatch,
-    )
-    assert twice["ok"] is False
-    notes.write_text("## Tuning")
-    at_eof = invoke(
-        module,
-        capsys,
-        "notes-edit",
-        {"base_sha256": _notes_sha("## Tuning"), "old_text": "", "new_text": "- b"},
-        monkeypatch=monkeypatch,
-    )
-    assert at_eof["applied"] is True
-    assert notes.read_text() == "## Tuning\n- b\n"
-
-
-def test_tuning_edit_is_refused_when_notes_changed_since_the_read(
-    triage, capsys, monkeypatch
-):
-    module, root, _, _ = triage
-    notes = root / "memory/notes.md"
-    notes.write_text("## Tuning\n- a\n")
-    stale = _notes_sha("## Tuning\n")
-    result = invoke(
-        module,
-        capsys,
-        "notes-edit",
-        {"base_sha256": stale, "old_text": "", "new_text": "- b"},
-        monkeypatch=monkeypatch,
-    )
-    assert result["applied"] is False
-    assert result["text"] == "## Tuning\n- a\n"
-    assert notes.read_text() == "## Tuning\n- a\n"
-
-
-def test_tuning_edit_stays_inside_the_tuning_section(triage, capsys, monkeypatch):
-    module, root, _, _ = triage
-    notes = root / "memory/notes.md"
-    text = "## Tuning\n- a\n\n## Run log\n- 2026-12-07 run\n"
-    notes.write_text(text)
-    added = invoke(
-        module,
-        capsys,
-        "notes-edit",
-        {"base_sha256": _notes_sha(text), "old_text": "", "new_text": "- b"},
-        monkeypatch=monkeypatch,
-    )
+    stale = _edit(module, capsys, monkeypatch, _notes_sha(""), "", "- b")
+    assert stale["applied"] is False
+    assert stale["text"] == text
+    added = _edit(module, capsys, monkeypatch, _notes_sha(text), "", "- b")
     assert added["applied"] is True
-    assert notes.read_text() == "## Tuning\n- a\n- b\n\n## Run log\n- 2026-12-07 run\n"
-    current = notes.read_text()
-    outside = invoke(
-        module,
-        capsys,
-        "notes-edit",
-        {
-            "base_sha256": _notes_sha(current),
-            "old_text": "- 2026-12-07 run",
-            "new_text": "",
-        },
-        monkeypatch=monkeypatch,
-    )
-    assert outside["ok"] is False
-    heading = invoke(
-        module,
-        capsys,
-        "notes-edit",
-        {"base_sha256": _notes_sha(current), "old_text": "", "new_text": "## Run log"},
-        monkeypatch=monkeypatch,
-    )
-    assert heading["ok"] is False
-    assert notes.read_text() == current
+    assert notes.read_bytes() == b"- a\r\n- b\r\n"
+    assert oct(os.stat(notes).st_mode & 0o777) == "0o600"

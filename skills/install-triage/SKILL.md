@@ -92,7 +92,7 @@ Copy [templates/HEARTBEAT.md](templates/HEARTBEAT.md) to `HEARTBEAT.md` at the a
 
 ## Phase 5 — Scaffold memory and dashboard
 
-1. **`memory/notes.md`** — create with a `## Tuning` heading and an empty `## Run log` section.
+1. **`memory/notes.md`** — create it empty. It holds only the bot's tuning observations. `finalize` creates `memory/run-log.md`, the one-line-per-run receipt log, on the first run.
 2. **`reports/`** — create the empty directory.
 3. **`VISUAL.html`** — write a self-contained "awaiting first run" placeholder dashboard with the automation name as the `<h1>`. The `finalize` subcommand regenerates this with real data on the first run, so a simple placeholder is fine.
 
@@ -116,14 +116,14 @@ A scheduled run files tickets, replies in Slack threads and posts summaries with
 
 ## Changing an existing install
 
-When the automation root already exists, change it in place. Never rerun Phase 5 there: it would replace the notes, the reports index and the dashboard.
+When the automation root already exists, change it in place. Skip Phase 5: keep the existing notes, run log, reports and dashboard.
 
-1. Pause the schedule before changing anything. In T3 Code, call `schedule_task` with `enabled: false`, then wait until no run is in progress.
-2. To update the tool layer, copy the new `run_triage.py` and `templates/HEARTBEAT.md` together. A heartbeat and a tool layer from different versions can call commands the other lacks. Carry the filled "Routing & filing guidance" and "Authorization" sections into the new `HEARTBEAT.md`.
-3. To change channels or ticket destinations, show the change and get approval as in Phase 7 steps 1 and 2. Then run Phase 3 steps 2 to 5 for the new values, and rerun `check-access`.
+1. Record the schedule's task ID and whether it is enabled. Pause it before changing anything: in T3 Code, call `schedule_task` with `enabled: false`, then wait until no run is in progress.
+2. To update the tool layer, copy the new `run_triage.py` and `templates/HEARTBEAT.md` together. A heartbeat and a tool layer from different versions can call commands the other lacks. Keep the installed heartbeat's name and schedule fields, and carry its filled "Routing & filing guidance" and "Authorization" sections into the new one.
+3. To change channels or ticket destinations, resolve the proposed values first with Phase 3 steps 2 and 3. Ask for approval of the exact resolved scope, as in Phase 7 step 1. Then save the configuration and the authorization, as in Phase 3 step 5 and Phase 7 step 2, and run `check-access`.
 4. To change filing guidance, update `ticket_guidance` in `memory/config.json` and the "Routing & filing guidance" section of `HEARTBEAT.md` together.
-5. Resume the schedule and offer one run the user watches.
+5. Run the Phase 6 checks. Restore the schedule's recorded state only after they and `check-access` pass, then offer one run the user watches.
 
 ## Definition of done
 
-The automation root contains `HEARTBEAT.md` (with its guidance and authorization filled in), `run_triage.py`, `VISUAL.html`, `.gitignore`, `memory/config.json`, `memory/notes.md`, and an empty `reports/` directory; secrets are captured in `memory/secrets.json` (mode `600`, gitignored); `data/triage.db` and its SQLite sidecars are gitignored and the database is created by the tool layer on first use; `run_triage.py --help` and `check-access` run cleanly; and the schedule exists only if the user approved it.
+The automation root contains `HEARTBEAT.md` (with its guidance and authorization filled in), `run_triage.py`, `VISUAL.html`, `.gitignore`, `memory/config.json`, an empty `memory/notes.md`, and an empty `reports/` directory; secrets are captured in `memory/secrets.json` (mode `600`, gitignored); `data/triage.db` and its SQLite sidecars are gitignored and the database is created by the tool layer on first use; `run_triage.py --help` and `check-access` run cleanly; and the schedule exists only if the user approved it.
