@@ -154,6 +154,7 @@ For agent instructions and skill maintenance, see [Write rules for agents](skill
 
 - [`apple-notes`](skills/apple-notes/SKILL.md)
 - [`apple-reminders`](skills/apple-reminders/SKILL.md)
+- [`install-triage`](skills/install-triage/SKILL.md)
 - [`optimize-metric`](skills/optimize-metric/SKILL.md)
 - [`orbstack`](skills/orbstack/SKILL.md)
 - [`prepare-system-design-interview`](skills/prepare-system-design-interview/SKILL.md)
@@ -240,6 +241,7 @@ Skills provide instructions; the tools they drive must be installed separately.
 
 - `triage-work` reads work records from the context folders. Create the folders from [`context/templates/`](context/templates) (see the [context model](#context-model)).
 - `apple-notes` and `apple-reminders` need macOS, with the [`memo`](https://github.com/antoniorodr/memo) and [`remindctl`](https://github.com/steipete/remindctl) command-line tools.
+- `install-triage` needs Python 3, a Slack bot token, and a Linear API key or a Jira API token. Scheduled runs need a host scheduler, such as T3 Code's `schedule_task`.
 - `orbstack` needs macOS with [OrbStack](https://orbstack.dev).
 - `mermaid-png` needs Node.js, npm, and network access on first use. PNG output also needs
   `rsvg-convert` from librsvg. See [installation help](skills/mermaid-png/SKILL.md#when-it-fails).
