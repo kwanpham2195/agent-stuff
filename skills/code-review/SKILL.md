@@ -1,17 +1,17 @@
 ---
 name: code-review
 description:
-  "Review committed, pull-request, or working-tree changes along separate axes: repository
-  standards, the originating spec and, for larger or risky changes, defects. Use when the user asks
+  "Review committed, pull-request, or working-tree changes along separate axes: defects first, then
+  repository standards and the originating spec. Use when the user asks
   to review a branch, PR, WIP changes, or changes since a named ref."
 ---
 
 Review of the selected change set along separate axes:
 
+- **Defects** — what bugs does the change introduce? Every review checks it first: a small change
+  inside its single reviewer, a larger or risky one through the two-pass pipeline (see step 4).
 - **Standards** — does the code conform to this repo's documented coding standards?
 - **Spec** — does the code faithfully implement the originating issue / PRD / spec?
-- **Defects** — what bugs does the change introduce? It runs only on larger or risky changes, or
-  when the user asks for a deep review (see step 4).
 
 The review task owner sizes and runs the review in step 4, then reports each axis output to the
 thread or parent that asked for it. That requester keeps acceptance. Without authority for the
@@ -114,13 +114,11 @@ Each smell reads _what it is_ → _how to fix_; match it against the diff:
 **Size the review.** A change is small when the diff is roughly 150 changed lines or fewer across
 about 5 files or fewer, the spec and standards sources are short enough to read in one pass, and it
 carries no material correctness, security, privacy, compatibility, or concurrency risk. For a small
-change use one read-only reviewer that covers both axes. Give it both
-prompts below, and have it return `## Standards` and `## Spec` sections separately; the axes stay
-separate in the report. Use two reviewers when the change is larger, the context read is large, or
-the user asks for independent axes.
+change use one read-only reviewer that covers all three axes. Give it the small-change Defects
+brief and both prompts below, and have it return `## Defects`, `## Standards` and `## Spec`
+sections separately; the axes stay separate in the report. Use the split run below when the change is larger, the context read is large, or the user asks for independent axes.
 
-Otherwise use exactly one read-only reviewer per available axis, up to two concurrently under the
-[code-review exception](../delegated-execution/references/model-policy.md#code-review-exception).
+Otherwise use exactly one read-only reviewer for each of Standards and Spec, alongside the Defects pipeline below. Start the Pass 1 group reviewers and the additions auditor first. Start Standards, then Spec, as slots free. Keep at most three review children active, counting the group reviewers, additions auditor, Standards and Spec, under the [code-review exception](../delegated-execution/references/model-policy.md#code-review-exception).
 Each receives its axis, exact changed-head source/diff, criteria, source scope, required evidence
 and stop conditions. Reviewers cannot edit, send independent messages, accept the change or spawn
 other reviewers. A reviewer may start read-only explorers only when its brief allows it, under
@@ -153,8 +151,13 @@ evidence and findings separate. Label that result "not independently reviewed"; 
   in the diff that wasn't asked for (scope creep); (c) requirements that look implemented but where
   the implementation looks wrong. Quote the spec line for each finding. Findings only, no preamble."
 
-**Defects axis** — run it when the change is not small under the sizing rule above, when it carries
-one of the risks listed there, or when the user asks for a deep or wide review. Read
+**Small-change Defects brief** — include the Review Focus through Deduplication sections of
+[recall review](references/recall-review.md) verbatim, and the brief: "Report bugs the change
+introduces, using the Finding Format. Findings only, no preamble." Its findings go through the
+check in step 5.
+
+**Defects axis** — run the full pipeline when the change is not small under the sizing rule above,
+when it carries one of the risks listed there, or when the user asks for a deep or wide review. Read
 [recall review](references/recall-review.md) and follow its two-pass pipeline:
 
 - Pass 1 starts one read-only reviewer per file group and one additions auditor on the model
@@ -187,20 +190,19 @@ here.
 Before drafting or materially revising the human-facing review report, read and apply
 [Writing reviewable artifacts](../references/writing.md).
 
-Check each consequential finding against the changed-head source. When the Defects axis ran, its
-Pass 2 is this check for the Defects findings and the additions auditor's findings. If you cannot
+Check each consequential finding against the changed-head source. When the full Defects pipeline ran, its Pass 2 is this check for the Defects findings and the additions auditor's findings. For a small change, apply Pass 2's Validation rules and Confidence-based filtering from [recall review](references/recall-review.md) to every Defects finding, then check the remaining findings as below. If you cannot
 verify a finding, send the [claim checker brief](references/adversarial-review.md#claim-checker)
 when independent dispatch is authorized and available. Run checkers one at a time under the normal
 reviewer cap. Record the verdict and evidence beside each retained finding. If no check can settle a
 claim, mark it `unverified` and give the reason. Drop refuted findings from the active list. In the
 drop summary, name each refuted claim, cite the reason and give the total. Then present the reports
-under `## Standards`, `## Spec` and, when it ran, `## Defects` headings. Do **not** merge or rerank
+under `## Defects`, `## Standards` and `## Spec` headings, in that order. Do **not** merge or rerank
 findings across axes — the axes are deliberately separate (see _Why separate axes_).
 
 When an adversarial round ran, put its reconciled findings under their own `## Adversarial` heading.
 
-End with a one-line summary: total findings per axis, and the worst issue _within each axis_ (if
-any). Don't pick a single winner across axes — that's the reranking the separation exists to
+End with a one-line summary: total findings per axis, Defects first, and the worst issue _within
+each axis_ (if any). Don't pick a single winner across axes — that's the reranking the separation exists to
 prevent.
 
 ## Why separate axes
