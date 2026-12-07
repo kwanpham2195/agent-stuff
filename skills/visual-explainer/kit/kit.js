@@ -101,8 +101,9 @@ if (!still) {
   }
 
   // Entrance: each block rises in once; numbers count up and bars grow as it arrives.
-  // Without JS, in print, or under reduced motion, everything shows its final state.
-  document.documentElement.classList.add('js-motion');
+  // Without JS, in print, under reduced motion, or on a chat surface, everything shows its final state.
+  // A chat host sizes the frame to the whole page, so a block below the fold may never intersect.
+  if (document.documentElement.dataset.surface !== 'chat') document.documentElement.classList.add('js-motion');
   const io = new IntersectionObserver((entries) => {
     for (const e of entries) {
       if (!e.isIntersecting) continue;
@@ -118,7 +119,7 @@ if (!still) {
       }
     }
   }, { rootMargin: '0px 0px -10% 0px' });
-  for (const el of document.querySelectorAll('main > *')) io.observe(el);
+  if (document.documentElement.classList.contains('js-motion')) for (const el of document.querySelectorAll('main > *')) io.observe(el);
 }
 
 // reader replies (kit/reply.js, inlined before this); a page opened raw has none

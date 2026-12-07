@@ -36,6 +36,8 @@ The renderer adds the charset, viewport, favicon, fonts, kit CSS and script, and
 
 **Registers:** `data-register="instrument"` (default), `blueprint`, `paper`, or `editorial` (`style-guide.md`). Use the tokens as `var(--accent)`, `var(--s-4)`; a page's own `:root { --accent: … }` wins over the kit.
 
+**Chat surface:** `<html data-surface="chat">` fits a page into a chat host's inline frame, such as T3 Code's `html_render`. The page drops its own background and outer padding, loads no web fonts, shows every block at once instead of rising in, and takes its background, card, text and font colors from the host's `--background`, `--card`, `--foreground`, `--muted-foreground` and `--font-sans` variables, falling back to neutral values when opened alone. Check it with the host's preview, not the renderer's browser check.
+
 The kit already styles plain HTML, so a page adds none of it: a section's paragraphs and lists at 65ch, `<pre>` code blocks, bare `<ul>`/`<ol>`, and the gaps between a section's blocks. A page's own rule always wins.
 
 ## Parts
