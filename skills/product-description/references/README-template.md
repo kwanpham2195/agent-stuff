@@ -1,6 +1,6 @@
 # README template
 
-Placeholders are written `{like this}` and are usually an instruction or a menu of examples; replace every one with real prose (angle-bracket placeholders are not used because GitHub renders them as HTML and they vanish). Keep the section order. The "Structure" block and the "Coverage" table are the plan; keep them exact mirrors of the files on disk.
+Placeholders are written `{like this}` and are usually an instruction or a menu of examples; replace every one with real prose (angle-bracket placeholders are not used because GitHub renders them as HTML and they vanish). Keep the section order. The "Structure" block and the document rows of the "Coverage" table are the plan; keep them exact mirrors of the files on disk.
 
 ---
 
@@ -124,15 +124,16 @@ cross-cutting/
 
 ## Coverage
 
-Status is one of `not started`, `drafted`, or `verified`.
+Status is one of `not started`, `drafted`, or `verified`. A topic row with no document uses `skipped` and gives the reason.
 
-| Document                       | Status      |
-| ------------------------------ | ----------- |
-| glossary.md                    | not started |
-| bug-triage.md                  | not started |
-| verification/ ({n} checklists) | not started |
-| foundations/{name}.md          | not started |
-| ...                            | not started |
+| Document                       | Status      | Topics or skip reason          |
+| ------------------------------ | ----------- | ------------------------------ |
+| glossary.md                    | not started | {terms}                        |
+| bug-triage.md                  | not started | {triage}                       |
+| verification/ ({n} checklists) | not started | {clusters}                     |
+| foundations/{name}.md          | not started | {topics, with shared headings} |
+| ...                            | not started | ...                            |
+| ({topic})                      | skipped     | {reason}                       |
 
 ## Reference
 

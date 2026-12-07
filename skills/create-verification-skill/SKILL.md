@@ -1,6 +1,6 @@
 ---
 name: create-verification-skill
-description: "Generate a project-local skill that launches an app, drives a real user path, and captures evidence. Use when a project needs scripted UI, CLI, or service verification."
+description: "Generate a project-local skill that launches an app, drives a real user path, and captures evidence, with a change mode that tests only what a diff touches. Use when a project needs scripted UI, CLI, or service verification."
 disable-model-invocation: true
 ---
 
@@ -32,17 +32,28 @@ Fill in these sections with real commands and evidence. Leave no placeholders.
 - **Doctor:** one read-only check that answers "is this instance worth driving?" — process up, right version/build, port owned by us, auth valid. An agent runs this first whenever anything looks off.
 - **Drive:** the harness recipe with real selectors/commands from this repo, not examples. Prefer stable handles (ARIA labels, data attributes, prompt strings, route paths) over coordinates and tab order. For browser work, use a named `AGENT_BROWSER_SESSION` and `agent-browser`; for interactive terminals, use a named terminal session; use `bash` for one-shot commands and plain HTTP for service endpoints.
 - **Evidence:** what to capture for a proof and where it goes. State the proof standards: exercise the real user path, not internal setters or test-only endpoints; capture the action and the resulting state, not just the final screen; verify side effects (files written, rows inserted, messages sent) alongside what's visible; mocks only where a production boundary already isolates the external system. When the safe path is a dry-run or test mode, verify what it actually skips by observing (files, network, git refs) rather than trusting its name: some dry-runs still touch the network or open a browser.
-- **Stand-ins and missing data:** when a fake, emulator or mock stands in for a real dependency, list the setup it performs that the real dependency will not; those steps stay unverified. When a feature's seed data is missing, report that feature as failed and record what is missing. Never weaken a drive to make it pass.
+- **Stand-ins and missing data:** when a fake, emulator or mock stands in for a real dependency, list the setup it performs that the real dependency will not; those steps stay unverified. When a feature's seed data is missing, report that feature as not verified (`BLOCKED` in change mode) and record what is missing. Never weaken a drive to make it pass.
 - **Cleanup:** how to tear down instances the run created. Never kill by process name; close only the terminal or browser sessions this run owns, and stop only processes this run started. Cleanup removes instances and scratch state, never the evidence: proof artifacts survive the teardown, in a location the skill names.
+- **Change mode:** copy [`references/change-mode.md`](references/change-mode.md) into the skill as `change-mode.md`, filled in for this app. Link it from `SKILL.md` as `[Change mode](change-mode.md)`: use it when asked to test a change, and keep the full audit as the default.
 - **Helpers:** any script the skill ships is executable and its invocation is shown in the skill body. A helper the reader has to reverse-engineer is not a helper.
 
 ## 3. Seed the feature map
 
 In the generated skill, create `features/README.md` plus one file per user-facing feature you can identify (aim for the top 3-5 to start, from routes, commands, menus, or docs). Follow the shape in [`references/feature-map-example/`](references/feature-map-example/), with a README index and one file per feature. Each file answers, from the user's point of view: what the feature is, how to reach it, how to drive it with the selected verification tools, and what observable end state proves it works. The four H2s are `Sub-features`, `How to get to it (user POV)`, `Driving it with <harness>`, and `Gotchas`. The map is the repo's maintained verification source; a proof that drives one convenient entry point is incomplete when the map lists others.
 
+Add a `Change routing` table to the README. Each row maps source path globs to feature files and lists adjacent flows. A flow is one sub-feature: its recipe is every driving step tagged with that sub-feature ID, from the baseline state. Name flows `<file name without .md>/<sub-feature ID>`, such as `search/search-new-note`. An adjacent flow is a flow in another feature that the change could break; prefer one that uses data the change creates. Build inputs such as package manifests route to all features. Below the table, name the runner and the launch and doctor steps each kind of flow needs. Take the globs from the source that serves each feature, and check that every glob matches files. Paths for docs, CI and agent skills stay out of the table. Source paths appear only in this table; feature files stay in the user's terms.
+
 ## 4. Prove the generated skill before handing it over
 
-Confirm the active harness discovers the skill. Invoke it using that harness's syntax and run its instructions end to end: launch, doctor, drive ONE mapped feature (one is enough; the map exists so later runs can cover the rest), capture evidence, clean up. After cleanup, confirm the evidence still exists at the named location — a cleanup that eats the proof fails this step. Use an isolated named `AGENT_BROWSER_SESSION` for browser drives and an owned terminal session for terminal drives. Fix what fails, and run the generated cleanup after every failed iteration too, so broken attempts don't strand processes and ports. A generated skill that was never executed is a draft, not a deliverable.
+Prove it in this order. Use an isolated named `AGENT_BROWSER_SESSION` for browser drives and an owned terminal session for terminal drives.
+
+1. Confirm the active harness discovers the skill.
+2. Invoke the skill using that harness's syntax. Launch the app and run doctor. Drive ONE mapped feature, capture evidence, and clean up. One is enough; the map exists so later runs can cover the rest.
+3. After cleanup, confirm the evidence still exists at the named location. A cleanup that eats the proof fails this step.
+4. Run change mode against a past commit that touches a mapped feature. It must pick that feature's flows and the adjacent flows its routing row lists.
+5. If the history has a docs-only commit, run change mode against it. It must report `INCONCLUSIVE` and run no app flows.
+
+Fix what fails, and run the generated cleanup after every failed iteration too, so broken attempts don't strand processes and ports. A generated skill that was never executed is a draft, not a deliverable.
 
 ## 5. Offer the maintenance loop
 

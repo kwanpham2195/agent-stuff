@@ -36,12 +36,26 @@ Each feature file starts with an H1 title and one paragraph describing the user-
 
 1. `Sub-features` lists short IDs with one line for each behavior.
 2. `How to get to it (user POV)` lists every user entry point.
-3. `Driving it with <harness>` starts with `Preconditions:` and uses labeled bullets that pair each user action with an exact command and observable result.
+3. `Driving it with <harness>` starts with `Preconditions:` and uses labeled bullets that pair each user action with an exact command and observable result. After each label, list the sub-feature IDs the step serves.
 4. `Gotchas` lists traps that can waste or invalidate a verification run.
 
-Keep implementation details out of the map. Name only user paths, stable handles, required state, commands, and observable proof.
+Keep implementation details out of the feature files. Name only user paths, stable handles, required state, commands, and observable proof. Source paths belong only in the change routing table.
 
 ## Features
 
 - [Create a note](./create-note.md) covers browser and CLI creation, cancellation, persistence, and cleanup.
 - [Search notes](./search.md) covers toolbar, keyboard, and CLI search with matching, empty, and clear states.
+
+## Change routing
+
+Change mode reads this table to pick flows for a diff. A flow is one sub-feature. Its recipe is every driving step tagged with its ID, in order, from the baseline state. Reports name a flow as `<file name without .md>/<sub-feature ID>`, such as `search/search-new-note`. Adjacent flows are flows in another feature that the change could break.
+
+| Source paths                                       | Features                          | Adjacent flows           |
+| -------------------------------------------------- | --------------------------------- | ------------------------ |
+| `web/src/editor/**`, `api/notes/**`                | [Create a note](./create-note.md) | `search/search-new-note` |
+| `web/src/search/**`, `api/search/**`               | [Search notes](./search.md)       | none                     |
+| `cli/commands/create.ts`                           | [Create a note](./create-note.md) | `search/search-new-note` |
+| `cli/commands/search.ts`                           | [Search notes](./search.md)       | none                     |
+| `package.json`, `pnpm-lock.yaml`, `vite.config.ts` | All features                      | none                     |
+
+Runners: browser steps use `control-notes browser`; terminal steps use `control-notes cli`. Both need the baseline launch and `control-notes doctor`. `search/search-new-note` always uses the browser runner, and the terminal runner for its terminal entry.
