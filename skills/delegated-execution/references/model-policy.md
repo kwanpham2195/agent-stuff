@@ -61,3 +61,8 @@ An authorized [code-review](../../code-review/SKILL.md) can run one read-only St
 one read-only Spec reviewer concurrently within the total cap and any lower runtime limits. When its
 Defects axis runs, its read-only group reviewers and additions auditor also count as review
 children, with at most three review children active within the total cap.
+
+### PR-risk-assessment exception
+
+An authorized [pr-risk-assessment](../../pr-risk-assessment/SKILL.md) can run its three read-only
+scorers concurrently within the total cap and any lower runtime limits.
