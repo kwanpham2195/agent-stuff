@@ -114,6 +114,16 @@ A scheduled run files tickets, replies in Slack threads and posts summaries with
 4. Offer one run the user watches before the schedule starts; recommend it for a new automation.
 5. Create the schedule with the host's scheduler. In T3 Code, call `schedule_task` with the trigger from Phase 1 as `schedule` and the prompt "Run the `<automation name>` triage automation: follow `HEARTBEAT.md` in `<automation root>`." Tell the user the next run time it returns. Scheduled runs never commit or push.
 
+## Changing an existing install
+
+When the automation root already exists, change it in place. Never rerun Phase 5 there: it would replace the notes, the reports index and the dashboard.
+
+1. Pause the schedule before changing anything. In T3 Code, call `schedule_task` with `enabled: false`, then wait until no run is in progress.
+2. To update the tool layer, copy the new `run_triage.py` and `templates/HEARTBEAT.md` together. A heartbeat and a tool layer from different versions can call commands the other lacks. Carry the filled "Routing & filing guidance" and "Authorization" sections into the new `HEARTBEAT.md`.
+3. To change channels or ticket destinations, show the change and get approval as in Phase 7 steps 1 and 2. Then run Phase 3 steps 2 to 5 for the new values, and rerun `check-access`.
+4. To change filing guidance, update `ticket_guidance` in `memory/config.json` and the "Routing & filing guidance" section of `HEARTBEAT.md` together.
+5. Resume the schedule and offer one run the user watches.
+
 ## Definition of done
 
 The automation root contains `HEARTBEAT.md` (with its guidance and authorization filled in), `run_triage.py`, `VISUAL.html`, `.gitignore`, `memory/config.json`, `memory/notes.md`, and an empty `reports/` directory; secrets are captured in `memory/secrets.json` (mode `600`, gitignored); `data/triage.db` and its SQLite sidecars are gitignored and the database is created by the tool layer on first use; `run_triage.py --help` and `check-access` run cleanly; and the schedule exists only if the user approved it.
