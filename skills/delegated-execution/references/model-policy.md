@@ -58,7 +58,7 @@ three total. A child that reviews and edits uses both role slots and counts once
 ### Code-review exception
 
 An authorized [code-review](../../code-review/SKILL.md) can run one read-only Standards reviewer and
-one read-only Spec reviewer concurrently within the total cap and any lower runtime limits. When its full Defects pipeline runs, its read-only group reviewers and additions auditor also count as review children, with at most three review children active within the total cap. A small-change review uses one combined reviewer. A standalone [defect-review](../../defect-review/SKILL.md) running its full pipeline has the same allowance for its group reviewers, repository-conventions reviewer and additions auditor: at most three review children active within the total cap.
+one read-only Spec reviewer concurrently within the total cap and any lower runtime limits. When its full Defects pipeline runs, its read-only group reviewers and additions auditor also count as review children, with at most three review children active within the total cap. A small-change review uses one combined reviewer. A standalone [defect-review](../../defect-review/SKILL.md) running its full pipeline has the same allowance for its group reviewers, repository-conventions reviewer and additions auditor: at most three review children active within the total cap. A [security-review](../../security-review/SKILL.md) Pass 1 has the same allowance for its group reviewers.
 
 ### PR-risk-assessment exception
 
