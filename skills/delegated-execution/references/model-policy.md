@@ -65,6 +65,11 @@ one read-only Spec reviewer concurrently within the total cap and any lower runt
 An authorized [pr-risk-assessment](../../pr-risk-assessment/SKILL.md) can run its three read-only
 scorers concurrently within the total cap and any lower runtime limits.
 
+### Simplify exception
+
+An authorized [simplify](../../simplify/SKILL.md) can run its three read-only reviewers
+concurrently within the total cap and any lower runtime limits.
+
 ### Mission validator exception
 
 A mission runner brief may authorize scrutiny reviewers or user-testing flow validators one level

@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+- Added `simplify`, adapted from Factory: three reviewers, in parallel where the runtime allows,
+  check a finished change for reuse, compatibility provenance and efficiency, then the agent fixes
+  the verified issues. It runs only when you name it, and `ayo` routes cleanup requests to it. In
+  Claude Code it replaces the bundled `/simplify`.
 - Made `onboard-project` offer optional setup in one question after the baseline: a repository
   `AGENTS.md`, worktree setup, a verification skill, a workspace model policy, workspace memory and
   sharing.
