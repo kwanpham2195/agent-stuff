@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- Made `onboard-project` offer optional setup in one question after the baseline: a repository
+  `AGENTS.md`, worktree setup, a verification skill, a workspace model policy, workspace memory and
+  sharing.
 - Added an optional security pass to automatic pull request review. It defaults to off.
 - Defaulted automatic review to P0 through P2 and excluded generated, build, coverage and lock
   files. Configs without `min_priority` now drop P3 findings and keep findings that have no priority.

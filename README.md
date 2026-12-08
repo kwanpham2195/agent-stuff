@@ -201,20 +201,20 @@ has the full trigger and rules.
 
 ### Plan and decide
 
-| Skill                                                        | What it does                                                                                            |
-| ------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------- |
-| [`ayo`](skills/ayo/SKILL.md)                                 | Maps your situation, such as a lost agent, a stubborn bug or old work, to the skill or playbook for it. |
-| [`define-outcome`](skills/define-outcome/SKILL.md)           | Writes an acceptance contract when the goal, scope or done check is unclear.                            |
-| [`delegated-execution`](skills/delegated-execution/SKILL.md) | Decides when to hand work to other agents and how to brief, review and recover them.                    |
-| [`egm`](skills/egm/SKILL.md)                                 | Applies the Elephant-Goldfish Model, only when you name it.                                             |
-| [`grill-for-unknowns`](skills/grill-for-unknowns/SKILL.md)   | Checks a plan against docs and source before unfamiliar or long work.                                   |
-| [`in-your-own-words`](skills/in-your-own-words/SKILL.md)     | Restates your goal and problem so you can correct the agent early.                                      |
-| [`onboard-project`](skills/onboard-project/SKILL.md)         | Sets up a codebase as a workspace: folder mapping, issue tracker and one check.                         |
-| [`prototype`](skills/prototype/SKILL.md)                     | Builds a throwaway prototype to answer a design question.                                               |
-| [`pstack`](skills/pstack/SKILL.md)                           | Applies a pinned pstack playbook, only when you name it.                                                |
-| [`sharpen`](skills/sharpen/SKILL.md)                         | Rewrites a task prompt to be deeper, not bigger, before it runs.                                        |
-| [`workstream-ledger`](skills/workstream-ledger/SKILL.md)     | Starts or continues a workstream tracked in a ledger.                                                   |
-| [`write-design-doc`](skills/write-design-doc/SKILL.md)       | Writes a design doc that settles key decisions before implementation.                                   |
+| Skill                                                        | What it does                                                                                                |
+| ------------------------------------------------------------ | ----------------------------------------------------------------------------------------------------------- |
+| [`ayo`](skills/ayo/SKILL.md)                                 | Maps your situation, such as a lost agent, a stubborn bug or old work, to the skill or playbook for it.     |
+| [`define-outcome`](skills/define-outcome/SKILL.md)           | Writes an acceptance contract when the goal, scope or done check is unclear.                                |
+| [`delegated-execution`](skills/delegated-execution/SKILL.md) | Decides when to hand work to other agents and how to brief, review and recover them.                        |
+| [`egm`](skills/egm/SKILL.md)                                 | Applies the Elephant-Goldfish Model, only when you name it.                                                 |
+| [`grill-for-unknowns`](skills/grill-for-unknowns/SKILL.md)   | Checks a plan against docs and source before unfamiliar or long work.                                       |
+| [`in-your-own-words`](skills/in-your-own-words/SKILL.md)     | Restates your goal and problem so you can correct the agent early.                                          |
+| [`onboard-project`](skills/onboard-project/SKILL.md)         | Sets up a codebase as a workspace: folder mapping, issue tracker and one check, then offers optional setup. |
+| [`prototype`](skills/prototype/SKILL.md)                     | Builds a throwaway prototype to answer a design question.                                                   |
+| [`pstack`](skills/pstack/SKILL.md)                           | Applies a pinned pstack playbook, only when you name it.                                                    |
+| [`sharpen`](skills/sharpen/SKILL.md)                         | Rewrites a task prompt to be deeper, not bigger, before it runs.                                            |
+| [`workstream-ledger`](skills/workstream-ledger/SKILL.md)     | Starts or continues a workstream tracked in a ledger.                                                       |
+| [`write-design-doc`](skills/write-design-doc/SKILL.md)       | Writes a design doc that settles key decisions before implementation.                                       |
 
 ### Explain and catch up
 

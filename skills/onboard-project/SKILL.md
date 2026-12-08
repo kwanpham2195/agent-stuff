@@ -1,13 +1,13 @@
 ---
 name: onboard-project
-description: "Onboard a new or existing codebase when the user asks to set up or onboard a project. Records the workspace mapping, the issue tracker choice and one documented check. Not for ordinary tasks in a repository that has no onboarding baseline yet."
+description: "Onboard a new or existing codebase when the user asks to set up or onboard a project. Records the workspace mapping, the issue tracker choice and one documented check, then offers optional setup. Not for ordinary tasks in a repository that has no onboarding baseline yet."
 ---
 
 # Onboard project
 
 Establish a working starting point for a new codebase or for an existing codebase when the user asks
 to set up or onboard a project. Both paths end with three outputs: a workspace mapping, an issue
-tracker choice, and one documented check of a user outcome.
+tracker choice, and one documented check of a user outcome. Then [offer optional setup](#offer-optional-setup).
 
 ## Shared setup
 
@@ -47,10 +47,10 @@ Reach one agreed first user outcome and one runnable check before writing produc
 3. **Record the starting point.** Save the workspace mapping, tracker choice, and planned first
    outcome check in the workspace `index.md` under `Onboarding baseline`. Record lasting stack or
    architecture choices in the workspace `decisions.md` under
-   [accepted decisions](../references/context-routing.md#accepted-decisions). Draft a short
-   repository `AGENTS.md` with [agents-md](../agents-md/SKILL.md) only when repository setup is authorized, and include only verified commands and real constraints.
-4. **Pause or hand off.** Onboarding alone does not authorize implementing the application. If the
-   user did not authorize building yet, pause for confirmation. Otherwise hand off to
+   [accepted decisions](../references/context-routing.md#accepted-decisions).
+4. **Pause or hand off.** [Offer optional setup](#offer-optional-setup) first. Onboarding alone
+   does not authorize implementing the application. If the user did not authorize building yet,
+   pause for confirmation. Otherwise hand off to
    [RPI local rules](../references/rpi-local.md) when design choices stay open, or to the
    [feature playbook](../ayo/references/feature.md) when the first slice is ready to build.
 
@@ -79,18 +79,36 @@ Establish an observed baseline of what already builds, runs, and passes before c
    the findings need more room. When the workspace spans multiple repositories, note the
    cross-repository boundary and whether a combined flow exists under
    [workspace verification](../references/workspace-verification.md).
-4. **Surface missing setup as separate options.** If the repository has no documented verification
-   check or no `AGENTS.md`, report the gap. Offer
-   [create-verification-skill](../create-verification-skill/SKILL.md) when scripted live
-   verification would help, or a draft `AGENTS.md` written with
-   [agents-md](../agents-md/SKILL.md). Offer [setup-environment](../setup-environment/SKILL.md)
-   when agents will work in fresh worktrees: onboarding records the result of one local check,
-   while `setup-environment` rehearses setup and a check in a fresh worktree. Do not edit the repository
-   without authorization.
+4. **Report gaps, then offer setup.** If the repository has no documented verification check or no `AGENTS.md`, report the gap. With or without a gap, [offer optional setup](#offer-optional-setup).
+
+## Offer optional setup
+
+After you record the baseline, or have it ready for a session-only report, offer the setup below that is missing. Skip an item that is already in place. In a session-only run, also skip the model policy, memory, and sharing items. Ask in one question-tool call, allowing several answers, with one line per item saying when it helps. If the tool limits the options per question, split the items across questions in that call. Then set up
+the chosen items one at a time in this order. Write nothing for an item the user did not choose,
+and do not edit a repository without authorization.
+
+- **Repository `AGENTS.md`**, when the repository has none: agents get its verified commands and
+  real constraints without exploring. Draft it with [agents-md](../agents-md/SKILL.md), using only
+  verified commands and real constraints.
+- **Worktree setup**, when agents will work in fresh T3 Code worktrees: each new worktree reaches a
+  working baseline before its agent starts. Use [setup-environment](../setup-environment/SKILL.md).
+  Onboarding records the result of one local check. `setup-environment` rehearses setup and a check
+  in a fresh worktree. On a new project whose first check does not run yet, leave it out of the question and report it as deferred until that check runs.
+- **Verification skill**, when scripted live verification would help:
+  [create-verification-skill](../create-verification-skill/SKILL.md). It runs only when the user invokes it. If they choose it, ask them to invoke it, and report it as deferred until they do.
+- **Workspace model policy**, when this workspace needs models other than the global defaults, such
+  as a client that requires one provider: a `model-policy.yaml` beside the workspace index that
+  lists only the roles that change. See
+  [model policy](../delegated-execution/references/model-policy.md).
+- **Workspace memory**, when reusable project knowledge should carry across sessions: agree the read and write scope with the user, then create `memory/MEMORY.md` and record that scope under
+  [workspace memory registration](../references/context-routing.md#workspace-memory-registration).
+- **Sharing**, when other people will use the workspace: follow
+  [share a workspace](../references/work-lifecycle.md#share-a-workspace), which sets `shared: true`
+  and `## People`.
 
 ## Report
 
-End with a compact summary covering all three outputs:
+End with a compact summary covering the three outputs and the optional setup:
 
 - **Workspace mapping:** workspace ID, directory hints, and repository identities, or session-only
   if the user declined registration.
@@ -99,3 +117,4 @@ End with a compact summary covering all three outputs:
   - New project: agreed first outcome, planned runnable check, and next authorized step.
   - Existing project: user entry point, exact check command, environment, `HEAD` commit SHA, exit
     status, observed result with date, and any blockers.
+- **Optional setup:** each offered or deferred item with its result: done, declined, deferred, or blocked. Give the reason for a deferred or blocked item.
