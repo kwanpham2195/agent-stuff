@@ -1,0 +1,5 @@
+interface:
+  display_name: "Simplify"
+  short_description: "Review a finished change for reuse, provenance and efficiency, then fix it."
+policy:
+  allow_implicit_invocation: false
