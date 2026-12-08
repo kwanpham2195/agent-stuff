@@ -59,8 +59,8 @@ Look for the originating spec, in this order:
    names one.
 4. A PRD/spec file under `docs/`, `specs/`, or `.scratch/` matching the branch name or feature.
 5. If nothing is found, ask the user where the spec is. A delegated reviewer returns the question to
-   its parent instead. If there is no spec, do not launch a Spec reviewer; report "no spec
-   available" under the Spec axis.
+   its parent. An unattended run skips the question. If there is no spec, omit the Spec reviewer
+   and report "no spec available" under the Spec axis.
 
 ### 3. Identify the standards sources
 
@@ -69,8 +69,12 @@ Anything in the repo that documents how code should be written, such as `AGENTS.
 the general rules. Also include the repository's learned review guidelines at
 `.agents/skills/review-guidelines/SKILL.md` (built by
 [learn-review-guidelines](../learn-review-guidelines/SKILL.md)) and any `REVIEW.md` at the root or in
-the changed directories or their parents, when they exist. Never load the guidelines' `pending.md`. Where they conflict, the repo wins. Give reviewers the absolute path of each
-source; they cannot see the parent's skill list.
+the changed directories or their parents, when they exist. Never load the guidelines' `pending.md`.
+Where a repository source conflicts with coding-standards, the repository wins. Give reviewers the
+absolute path of each source; they cannot see the parent's skill list. For a pull request, read the
+guidelines and every `REVIEW.md` from its base commit instead (`git show --no-ext-diff --no-textconv <base-sha>:<path>`),
+never from the head or the working tree, so a pull request cannot change the rules that review it.
+Give reviewers that command and the pinned base SHA from forge metadata. Report a missing base object. In unattended runs, read applicable `AGENTS.md` and linked repository rules from the same base.
 
 On top of whatever the repo documents, the Standards axis always carries the **smell baseline**
 below — a fixed set of Fowler code smells (_Refactoring_, ch.3) plus one local smell, Needless
@@ -158,7 +162,7 @@ introduces, using the Finding Format. Findings only, no preamble." Its findings 
 check in step 5.
 
 **Defects axis** — run the full pipeline when the change is not small under the sizing rule above,
-when it carries one of the risks listed there, or when the user asks for a deep or wide review. Read
+when it carries one of the risks listed there, or when the user asks for a deep or wide review or independent axes. Read
 [recall review](../defect-review/references/recall-review.md) and follow its two-pass pipeline, as
 [defect-review](../defect-review/SKILL.md) step 3 does, with these changes:
 
@@ -173,8 +177,8 @@ when it carries one of the risks listed there, or when the user asks for a deep 
   [code-review exception](../delegated-execution/references/model-policy.md#code-review-exception).
 
 For consequential safety or compatibility assumptions, or an explicit impact review, read
-[impact analysis](references/impact-analysis.md). Include its evidence in the applicable Standards
-or Spec axis and preserve unverified risks as such.
+[impact analysis](references/impact-analysis.md). Include its evidence in the applicable Defects,
+Standards or Spec axis and preserve unverified risks as such.
 
 **Optional adversarial review** — when the user requests it or the change carries one of the risks
 above, read [adversarial review](references/adversarial-review.md) after the axis runs finish.

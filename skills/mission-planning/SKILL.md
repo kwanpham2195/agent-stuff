@@ -223,7 +223,7 @@ Present blockers from both reports and concrete options to the user. After the u
 
 ### Resource Cost Classification
 
-Check the machine's total memory, CPU cores, and current utilization. Determine the **max concurrent validators** for each validation surface — up to 5. Consider: how much memory/CPU does each validator instance consume on this surface? How much headroom does the machine have? Some surfaces share infrastructure across validators; others multiply it. Factor in the actual weight of what gets multiplied.
+Check the machine's total memory, CPU cores, and current utilization. Determine the **max concurrent validators** for each validation surface — up to 5. Consider: how much memory/CPU does each validator instance consume on this surface? How much headroom does the machine have? Some surfaces share infrastructure across validators; others multiply it. Factor in the actual weight of what gets multiplied. The runner session runs at most three at once.
 
 **Use 70% of available headroom** when calculating max concurrency. Readiness-check profiles are estimates, and real usage may be unpredictable.
 

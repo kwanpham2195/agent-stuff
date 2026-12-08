@@ -56,7 +56,7 @@ For each worker type, create a skill in missionDir:
 skills/{worker-type}/SKILL.md
 ```
 
-**IMPORTANT:** Skills go in missionDir, NOT in any repository skills folder. Mission workers load skills from `{missionDir}/skills/`.
+**IMPORTANT:** Skills go in missionDir, NOT in any repository skills folder. Mission workers read the skill files directly from `{missionDir}/skills/`.
 
 ### Worker Skill Structure
 
@@ -76,7 +76,7 @@ description: { One-line description }
 
 # {Worker Type}
 
-NOTE: Startup and cleanup are handled by `worker-base`. This skill defines the WORK PROCEDURE.
+NOTE: Startup and cleanup are handled by `mission-worker-base`. This skill defines the WORK PROCEDURE.
 
 ## Required Skills and Tools
 
@@ -84,7 +84,7 @@ NOTE: Startup and cleanup are handled by `worker-base`. This skill defines the W
 
 ## Work Procedure
 
-{Step-by-step procedure - testing, implementation, verification. Be specific about tools, commands, and what thorough work looks like at each step.}
+{Step-by-step procedure: baseline checks, testing, implementation and verification. Name the tools, commands and expected evidence for each step.}
 
 ## Example Handoff
 
@@ -97,7 +97,7 @@ NOTE: Startup and cleanup are handled by `worker-base`. This skill defines the W
 
 **The Example Handoff defines the upper bound of worker effort.** Workers pattern-match against it; the effort you show is the effort you'll get back. Write the example with the depth the worker's scope warrants, covering the full breadth of responsibilities in the Work Procedure. Keep it grounded in what a real, thorough handoff for this worker would contain.
 
-**Handoff fields** (used by your handoff tool):
+**Handoff fields** (what each worker returns):
 
 | Field                            | Purpose                                                                                                                                                                                                          |
 | -------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -120,8 +120,6 @@ Examples of good `salientSummary` (be concrete, 1–4 sentences):
 - Requirements are ambiguous or contradictory
 - Existing bugs affect this feature
 
-```
-
 ---
 
 ## Checklist
@@ -137,4 +135,3 @@ Before proceeding to create mission artifacts:
 - [ ] Each skill's Work Procedure ends with a programmatic verification step that reflects the user-approved Programmatic Validation Plan
 
 > In T3 Code, the ledger's `promise.md` and `plan.md` live in `{ledgerDir}`, which the brief names (`work/<id>/ledger/`). The mission runner contract is [runner.md](../missions/references/runner.md).
-```

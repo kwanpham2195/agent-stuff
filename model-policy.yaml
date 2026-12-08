@@ -29,6 +29,10 @@ t3:
       provider: codex
       model: gpt-6.2-sol
       options: { reasoningEffort: high }
+    review-recall:
+      provider: codex
+      model: gpt-6.1-terra
+      options: { reasoningEffort: high }
     advisor:
       provider: claudeAgent
       model: claude-opus-5-5

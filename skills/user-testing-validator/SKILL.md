@@ -35,7 +35,7 @@ if [ -f "$SYNTHESIS_FILE" ]; then
 fi
 ```
 
-If it exists, this is a **re-run after fixes**. Test failed/blocked assertions and affected regression paths (see re-run logic below).
+If it exists, this is a **re-run after fixes**. Test failed, blocked and skipped assertions and affected regression paths (see re-run logic below).
 
 Follow explicit user-approved testing requirements. If generated guidance conflicts with them or adds a materially stronger assurance requirement, surface the conflict to the orchestrator rather than silently adopting or dropping it. Do not infer user authorization just from a requirement appearing in AGENTS.md.
 
@@ -62,8 +62,8 @@ Cross-reference with `validation-state.json`: only include assertions that are c
 
 Collect assertions to test from TWO sources:
 
-1. **Failed/blocked from prior synthesis:**
-   - Extract `failedAssertions` and `blockedAssertions` from the prior synthesis
+1. **Failed, blocked or skipped in the prior synthesis:**
+   - Extract `failedAssertions`, `blockedAssertions` and `skippedAssertions` from the prior synthesis
 
 2. **New assertions from fix features:**
    - Check features completed AFTER the prior synthesis
@@ -79,7 +79,7 @@ If, after collecting from the rules above, the set of assertions you need to tes
 
 - Skip Steps 2-6.
 - In Step 7, write a synthesis with `status: "pass"`, `assertionsSummary` totals reflecting 0 newly-tested assertions, and a `salientSummary` explaining that there was nothing in scope to test this round.
-- Proceed to Step 8 and call `your handoff` with `successState: "success"`.
+- Proceed to Step 8 and return your handoff with `successState: "success"`.
 
 ## 2) Setup (start services, seed data)
 
@@ -106,7 +106,10 @@ For API testing, `curl` works directly. The project may also have its own testin
 
 **Internal/fault assertions:** Use the appropriate approved direct integration or deterministic fault test for internal invariants that have no user surface. Record what it exercised and what it did not. Do not build new production-facing fault selectors just for validation. If a contract requires a different evidence level, report the gap to the orchestrator rather than silently marking it passed.
 
-**If setup issues arise**, try to resolve them — fix broken healthchecks, adjust ports, correct seed scripts, create test fixtures or seed data if missing. Do NOT modify production/business logic to work around setup issues (e.g., don't disable auth because login is hard to test).
+Resolve setup issues in mission records or disposable test data. Fix manifest healthchecks,
+adjust test ports and create missing fixtures or seed data outside tracked repository files.
+Report changes needed in repository files, including seed scripts, for an implementation worker.
+Do NOT modify production/business logic to work around setup issues, or ask a worker to (e.g., don't disable auth because login is hard to test).
 
 If you resolve setup issues, update `{missionDir}/library/user-testing.md` with what you learned or set up and `{missionDir}/services.yaml` if service definitions need correction. Track these in your synthesis as `appliedUpdates`.
 
@@ -139,7 +142,10 @@ For each surface, determine whether validators can operate concurrently without 
 
 ### 3d) Final parallelization decision
 
-Spawn up to the max concurrent validators for each surface (from 3a), constrained downward by current machine load (from 3b) and isolation (from 3c). If you have more assertion groups than your concurrency limit, run them in batches.
+Apply the [mission validator
+exception](../delegated-execution/references/model-policy.md#mission-validator-exception) across
+all surfaces. Use the lowest limit from that policy, the harness, each surface's resource ceiling,
+current machine load and isolation. Batch assertion groups above the limit.
 
 **Partition assertions across subagents:**
 
@@ -202,6 +208,8 @@ For each assertion tested, determine status:
 - **pass**: assertion behavior confirmed working
 - **fail**: assertion behavior does not match specification
 - **blocked**: prerequisite broken (e.g., login broken, can't test dashboard) OR the functionality to be tested does not yet exist (e.g., required page is implemented in a future milestone). Deferred assertions are blocked.
+- **skipped**: guidance explicitly prevents running the test. Preserve the reason and hand back the
+  untested assertion for an orchestrator decision.
 
 Keep raw failures, blocked/untested results, and evidence limitations intact. An orchestrator-approved acceptance change is not a passing test execution. Do not mark skipped assertions passed or edit expectations/implementation to make a validation result green. Optional report polish and stronger proof proposals are recommendations, not failed behavior assertions.
 
@@ -210,6 +218,9 @@ Update `{missionDir}/validation-state.json`:
 - `pass` → set status to `"passed"`, record `validatedAtMilestone`
 - `fail` → set status to `"failed"`, record issues
 - `blocked` → set status to `"failed"`, record blocking reason
+- `skipped` → set status to `"pending"`. Record the skip in the synthesis and include the
+  untested requirement in `whatWasLeftUndone`. Before a rerun, the orchestrator must resolve
+  the guidance or record an approved acceptance change.
 
 ## 5.5) Triage knowledge from flow reports
 
@@ -235,9 +246,10 @@ Create/update synthesis file:
   "status": "pass" | "fail",
   "assertionsSummary": {
     "total": 10,
-    "passed": 8,
+    "passed": 7,
     "failed": 1,
-    "blocked": 1
+    "blocked": 1,
+    "skipped": 1
   },
   "passedAssertions": ["VAL-AUTH-001", "VAL-AUTH-002", ...],
   "failedAssertions": [
@@ -245,6 +257,9 @@ Create/update synthesis file:
   ],
   "blockedAssertions": [
     { "id": "VAL-DASHBOARD-001", "blockedBy": "Login broken" }
+  ],
+  "skippedAssertions": [
+    { "id": "VAL-SYNC-001", "reason": "Validation guidance requires an isolated account" }
   ],
   "appliedUpdates": [
     { "target": "user-testing.md|services.yaml", "description": "...", "source": "setup|flow-report" }
@@ -255,7 +270,7 @@ Create/update synthesis file:
 
 ## 8) Return to orchestrator
 
-Call `your handoff` with `returnToOrchestrator: true` (always).
+Submit the handoff with `t3_submit_output`. Always set `returnToOrchestrator: true`.
 
 - `successState: "success"` — every assertion from step 1 passed. No exceptions.
 - `successState: "failure"` — any assertion did not pass (>=1 failed, blocked, or untested).

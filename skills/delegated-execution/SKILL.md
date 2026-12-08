@@ -58,8 +58,10 @@ resolves contradictions. Helpers return questions to their parent. Only the pare
 
 ## T3 exploration nesting
 
-A child may start read-only explorers one level deep only when its brief allows it. Explorers never
-delegate.
+A child may start read-only explorers one level deep only when its brief allows it. The
+[mission validator exception](references/model-policy.md#mission-validator-exception) also
+allows feature reviews and isolated flow tests when the runner brief authorizes them.
+Explorers and children of mission validators never delegate.
 
 ## Scope and ownership
 

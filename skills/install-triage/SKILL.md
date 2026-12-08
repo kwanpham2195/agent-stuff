@@ -112,7 +112,7 @@ A scheduled run files tickets, replies in Slack threads and posts summaries with
 2. Write the approved team or project keys to `approved_destinations` in `memory/config.json`. Fill the "Authorization" section of `HEARTBEAT.md` with that scope and the date and words of the approval, and record the decision in the workspace's decision log.
 3. Run `python3 run_triage.py check-access`. It checks the Slack token, the bot's access to each configured channel, and the rights to file, link and attach in each approved destination. It joins public channels the bot is not in yet. Fix every failed check with the user before going on: add a missing Slack scope and reinstall the app, invite the bot to a private channel, or ask a Jira admin for the missing permission. Confirm each check in `unverified` with the user; for Linear, that the API key has write access.
 4. Offer one run the user watches before the schedule starts; recommend it for a new automation.
-5. Create the schedule with the host's scheduler. In T3 Code, call `schedule_task` with the trigger from Phase 1 as `schedule` and the prompt "Run the `<automation name>` triage automation: follow `HEARTBEAT.md` in `<automation root>`." Tell the user the next run time it returns. Scheduled runs never commit or push.
+5. Create the schedule with the host's scheduler. In T3 Code, call `schedule_task` with the trigger from Phase 1 as `schedule`, `bindToCurrentThread: false`, `freshSession: true` and the prompt "Run the `<automation name>` triage automation: follow `HEARTBEAT.md` in `<automation root>`." Tell the user the next run time it returns. Scheduled runs never commit or push.
 
 ## Changing an existing install
 
@@ -124,7 +124,9 @@ When the automation root already exists, change it in place. Skip Phase 5: keep 
 4. To change channels or ticket destinations, resolve the proposed values first with Phase 3 steps 2 and 3. Ask for approval of the exact resolved scope, as in Phase 7 step 1. Then save the configuration and the authorization, as in Phase 3 step 5 and Phase 7 step 2.
 5. To change filing guidance, update `ticket_guidance` in `memory/config.json` and the "Routing & filing guidance" section of `HEARTBEAT.md` together.
 6. After every change, run the Phase 6 checks and `check-access`, and confirm any `unverified` checks with the user.
-7. Restore the schedule's recorded state only after those checks pass: call `schedule_task` with the same `scheduledTaskId`. Then offer one run the user watches.
+7. If a schedule exists, restore it after those checks pass. Call `schedule_task` with the same
+   `scheduledTaskId` and set `enabled` to the recorded value. When updating an older install,
+   also set `bindToCurrentThread: false` and `freshSession: true`. Then offer one run the user watches.
 
 ## New install checklist
 

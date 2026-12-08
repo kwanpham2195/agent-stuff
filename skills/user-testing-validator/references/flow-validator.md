@@ -16,7 +16,7 @@ The parent user-testing-validator has assigned you:
 
 ## Where things live
 
-- **missionDir**: Path provided in your task prompt. Contains `promise.md`, `validation-contract.md`, `validation-state.json`, `AGENTS.md`, `services.yaml`, `library/`
+- **missionDir**: Path provided in your task prompt. Contains `validation-contract.md`, `validation-state.json`, `AGENTS.md`, `services.yaml`, `library/`. The approved proposal, `promise.md`, is in the ledger beside it (`../ledger/`).
 
 **IMPORTANT:** Replace `{missionDir}` in all commands below with the actual path from your task prompt.
 

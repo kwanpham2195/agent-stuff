@@ -1,0 +1,18 @@
+# Changelog
+
+## Unreleased
+
+- Added an optional security pass to automatic pull request review. It defaults to off.
+- Defaulted automatic review to P0 through P2 and excluded generated, build, coverage and lock
+  files. Configs without `min_priority` now drop P3 findings and keep findings that have no priority.
+  Configs without `ignore_paths` now use the default skip list. Both filters are configurable.
+  An enabled security pass still checks changed lockfiles.
+- Pinned pull request review rules to the pull request's base commit.
+- Allowed read-only review helpers in unattended pull request reviews.
+- Limited CVE remediation to three assigned fix agents and queued additional tasks.
+- Set mission workers to Sol medium and validators to Terra high by default. Missions still
+  require distinct worker and validator models.
+- Added the `review-recall` role (Terra high). Defect review's first-pass reviewers now use it instead of `review`.
+- Reserved repository fixes for implementation workers during mission validation.
+- Restored the recorded enabled state after updating a triage schedule.
+- Required a configured status check before CVE remediation can automatically merge a low-severity fix.

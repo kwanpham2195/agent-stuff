@@ -35,11 +35,13 @@ If it exists, this is a **re-run after fixes**. You'll use it to determine what 
 
 Run the programmatic validators from `{missionDir}/services.yaml`: `commands.test`, `commands.typecheck`, `commands.lint`.
 
-If a validator fails, you may apply mechanical lint/format fixes within the mission's boundaries and re-check. Do not edit implementation behavior, test expectations, assertions, or snapshots to obtain green. Report test/type failures for an implementation worker to diagnose against the approved behavior. Preserve the original failing command and exit code even if a permitted mechanical fix succeeds.
+Report failures, including mechanical lint and format failures, for an implementation worker to
+fix and re-check. Preserve the failing command and exit code. Keep repository files read-only,
+including implementation, test expectations, assertions and snapshots.
 
-If validators still fail after your fix attempt (or the failures are non-trivial):
+If a required check fails:
 
-- Call `your handoff` with `successState: "failure"` and `returnToOrchestrator: true`
+- Return your handoff with `successState: "failure"` and `returnToOrchestrator: true`
 - Include failing commands and output in `handoff.verification.commandsRun`
 - Include failures in `handoff.discoveredIssues`
 - **Do not proceed to feature review**
@@ -105,7 +107,9 @@ delegate_task({
 })
 ```
 
-**Spawn subagents in parallel** when reviewing multiple features.
+Review multiple features in parallel within the [mission validator
+exception](../delegated-execution/references/model-policy.md#mission-validator-exception).
+Run in batches of at most three reviewers and respect any lower harness limit.
 
 Wait for all subagents to complete before proceeding.
 
@@ -200,7 +204,7 @@ Create/update synthesis file:
 
 ## 6) Return to orchestrator
 
-Call `your handoff` with `returnToOrchestrator: true` (always).
+Submit the handoff with `t3_submit_output`. Always set `returnToOrchestrator: true`.
 
 - If any blocking issues: `successState: "failure"`
 - If all passed: `successState: "success"`
