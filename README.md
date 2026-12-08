@@ -64,7 +64,7 @@ Claude Code or Codex. The installer is a plain shell script with no other depend
 3. Open a repository and start a new session there, so the agent loads the installed skills. In T3
    Code, start a new thread.
 
-4. Ask `Is the define-outcome skill available?` To list skills in T3 Code, see
+4. Ask `Is the define-goal skill available?` To list skills in T3 Code, see
    [Find skills in T3 Code](#find-skills-in-t3-code).
 
 5. Send a small first task that needs no external tools:
@@ -204,7 +204,7 @@ has the full trigger and rules. In Claude Code, `simplify` replaces the bundled 
 | Skill                                                        | What it does                                                                                                |
 | ------------------------------------------------------------ | ----------------------------------------------------------------------------------------------------------- |
 | [`ayo`](skills/ayo/SKILL.md)                                 | Maps your situation, such as a lost agent, a stubborn bug or old work, to the skill or playbook for it.     |
-| [`define-outcome`](skills/define-outcome/SKILL.md)           | Writes an acceptance contract when the goal, scope or done check is unclear.                                |
+| [`define-goal`](skills/define-goal/SKILL.md)           | Defines a goal before work: why, scope, non-goals, constraints and checks.                             |
 | [`delegated-execution`](skills/delegated-execution/SKILL.md) | Decides when to hand work to other agents and how to brief, review and recover them.                        |
 | [`egm`](skills/egm/SKILL.md)                                 | Applies the Elephant-Goldfish Model, only when you name it.                                                 |
 | [`grill-for-unknowns`](skills/grill-for-unknowns/SKILL.md)   | Checks a plan against docs and source before unfamiliar or long work.                                       |
@@ -407,7 +407,8 @@ To get new skills and fixes, pull this repository and run `./scripts/install --u
 
 Because it keeps your `AGENTS.md`, compare it with the [repository version](AGENTS.md) after an
 update. Merge the push and consent rules, the agent home setting, private instructions and startup
-changes, and keep your own changes.
+changes, and keep your own changes. When the [changelog](CHANGELOG.md) renames a skill, follow its
+migration note.
 
 `--update` does not delete files the repository no longer ships. If you installed an earlier version,
 remove these yourself:

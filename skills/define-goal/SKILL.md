@@ -1,14 +1,19 @@
 ---
-name: define-outcome
+name: define-goal
 description:
-  "Write an acceptance contract (objective, criteria with evidence, must-keep behavior,
-  stop-and-ask) when the outcome, scope, or done-check for a feature, fix, or change is unclear or
-  about to be planned."
+  "Write an acceptance contract before choosing a solution: objective, why, scope, non-goals,
+  constraints and checks. Use when the user wants to plan work or define a goal, or before
+  changing files without a stated done check, except for exploration and trivial edits."
 ---
 
 Deliver a compact acceptance contract that a fresh developer, agent, or reviewer can evaluate
 without the conversation. Reuse sufficient existing criteria. Scale to the work: a small change
 needs an objective, one A row, and K rows only for behavior it could break.
+
+The contract states what must be true and the limits any solution must respect. It does not choose
+the solution; the plan, PRD or design document does that. Spend words on what an agent cannot learn
+from the repository: decisions made elsewhere, why the work matters, its limits, and what done means
+this time.
 
 ## Establish the target
 
@@ -19,7 +24,10 @@ needs an objective, one A row, and K rows only for behavior it could break.
    criterion depends on a fact another party owns, such as a vendor limit or a tenant's field types,
    record its source and how it was checked. Probe or ask before fixing a number on an unchecked
    fact.
-2. Identify the user, situation, problem, scope, and exclusions. For discretionary new work, capture
+2. Identify the user, situation, problem, scope, non-goals and constraints. Non-goals are related
+   outcomes this work will not deliver. Constraints are limits any solution must respect, such as
+   "no schema changes" or "keep the API response shape", from the user, another owner or the
+   system. A preferred design is not a constraint. For discretionary new work, capture
    why it matters now and what evidence would make it unnecessary when those affect the decision.
    Reuse stated intent; do not require a business case for a routine fix. Write the result as the
    `Objective` line: outcome, evidence, and scope bounds. Reject pure activity goals such as "make
@@ -69,38 +77,26 @@ Keep small contracts inline. For durable work, follow
 from plans. Do not create a PRD or standalone outcome or acceptance file by default. Follow
 [work-lifecycle](../references/work-lifecycle.md) for checkpointing and resumption.
 
-Use this shape. For durable work, fill `Objective`, `Today`, `Stop and ask when`, the K and F rows,
-and `External facts` when any exist. Small inline contracts use only the fields that help.
+For durable work, write the contract from
+[the contract template](references/contract-template.md), whose sections follow RPI's documents.
 
-```text
-Objective: one sentence with the outcome, its evidence, and scope bounds
-User / situation / problem:
-Today: current behavior and what depends on it
-Scope / exclusions:
-Why now: when relevant
-Stop and ask when:
-External facts: fact, source, how checked
+- Required: `Objective`, `Today`, `Scope`, `Non-goals`, `Constraints`, `Success criteria` and
+  `Stop and ask when`. Success criteria need at least one A row, K rows for existing behavior the
+  change could break, and F rows for plausible failure paths; write `none` under a subsection with
+  nothing at risk. Write `none` under `Non-goals` or `Constraints` when there is
+  nothing to record.
+- Conditional: `Why` when the request does not already say it, `User and problem` when the user is
+  not obvious, `External facts` when a criterion depends on one, and `Open assumptions and
+  decisions` and `Approval` while anything is unconfirmed.
 
-A1: Given … when … then …
-Evidence: method, conditions, expected observation, limits of a pass
-Human decision owner: when required
-
-K1: Given existing … when … then it still …
-Evidence: method, conditions, expected observation, limits of a pass
-
-F1: Given … when … then … (from the pre-mortem; for a guard, cache, validator, or limit, include a
-bypass or poison case)
-Evidence: method, conditions, expected observation, limits of a pass
-
-Open assumptions and decisions:
-Approval: agreed requirements versus proposed additions
-```
+Small inline contracts use the same headings as labels and keep only the ones that help, as in the
+example under [Check and confirm](#check-and-confirm).
 
 Use stable criterion IDs when plans, issues, or tests need to reference them. When a PRD, design
 document, or issue already owns criteria, plans reference those IDs instead of duplicating them. For
 visual or interaction requirements, use [show-me](../show-me/SKILL.md) to include mockups, diagrams,
 sample outputs, or behavior sketches. Mark which details are required and which are illustrative.
-Specify implementation only when it is an actual constraint.
+Leave the solution out. Record a required approach only under `Constraints`.
 
 ## Check and confirm
 
@@ -109,20 +105,44 @@ Before presenting, check that the contract answers each applicable question:
 - What concrete thing will be true when this is done?
 - What evidence will prove it, and what quantitative or binary threshold defines success?
 - What does each passing check leave unverified?
-- Which scope boundaries matter, and what existing behavior must keep working?
+- What is out of scope, even though it is related?
+- What limits must any solution respect, and who set each one?
+- Does the contract leave the solution open?
+- What existing behavior must keep working?
 - For a guard, cache, validator, or limit: which input could pass one check and break a later step,
   and which F row covers it?
 - What should cause the agent to stop and ask?
 
-Good objective: "Reduce checkout API p95 latency below 250 ms on the documented slow path with the
-smallest safe server change; verify with `npm run test:checkout` and the local benchmark showing p95
-under 250 ms in 3 consecutive runs." Weak: "Make checkout faster."
+Good small contract:
+
+```text
+Objective: the nightly invoice export, which starts at 01:00, is ready before 06:00 for accounts
+with up to 200k invoices.
+Why: finance starts reconciliation at 06:00, and late files delay the month-end close.
+Constraints: keep the CSV columns and their order; no new infrastructure (platform team).
+Non-goals: a new export format; exporting credit notes.
+A1: run the export from a 01:00 start on the 200k-invoice fixture and show the file ready before
+06:00.
+```
+
+Non-goals name outcomes the work will not deliver. A limit on how to build it goes under
+`Constraints`. Weak: "Make the export faster."
 
 Present unresolved assumptions and proposed criteria for confirmation. Existing explicit
 requirements need no redundant approval. If an applicable answer is missing, return the unresolved
 decisions and who or what can settle them. Do not proceed past a consequential unresolved decision;
 research or prototypes may continue within authorized scope. Defining acceptance does not authorize
 implementation or publishing.
+
+## Suggest the next step
+
+After the user confirms the contract, name the next step. When RPI is already running, return to its
+next stage instead.
+
+- When [AGENTS.md](../../AGENTS.md) selects `rpi`, say that RPI comes next and why: the user asked
+  for it, or name the open design decisions or stages that call for it.
+- Otherwise suggest implementing directly against the contract, and mention `rpi` as an option if
+  the user wants staged research and design documents.
 
 ## Verify without redefining success
 

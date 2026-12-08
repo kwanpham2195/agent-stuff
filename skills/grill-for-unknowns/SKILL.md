@@ -51,12 +51,12 @@ This skill supplies the questions and the unknowns pass. It does not add a stage
 
 - Stay in read-only exploration and planning until every material unknown is resolved, defaulted or
   accepted as a labeled assumption.
-- [define-outcome](../define-outcome/SKILL.md) owns the acceptance contract. The unknowns you find
+- [define-goal](../define-goal/SKILL.md) owns the acceptance contract. The unknowns you find
   become its open assumptions and decisions, and its stop-and-ask line.
 - Follow the stage order from `rpi` and its [local rules](../references/rpi-local.md) when they
   apply. Use this skill inside their research and design steps.
 - Before building, ask the user to confirm only the open assumptions and proposed criteria, as
-  define-outcome's [Check and confirm](../define-outcome/SKILL.md#check-and-confirm) says. Existing
+  define-goal's [Check and confirm](../define-goal/SKILL.md#check-and-confirm) says. Existing
   explicit requirements need no redundant approval, so build within the existing authorization when
   nothing is open. The user can also authorize proceeding with labeled assumptions.
 - When the user says not to ask yet during a discussion, hold the questions in the queue and keep
@@ -236,7 +236,7 @@ Before the work is reported done:
 
 ## Report after the work
 
-Report to the user with the [define-outcome](../define-outcome/SKILL.md) results table, and add:
+Report to the user with the [define-goal](../define-goal/SKILL.md) results table, and add:
 
 - What changed and why.
 - Which unknowns were resolved.

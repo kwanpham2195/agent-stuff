@@ -91,7 +91,7 @@ Leave it absent while the outcome is unknown.
    to build or validate. Verify factual assumptions used to exclude work, or leave them as open
    questions. A discovered inventory does not limit the promise unless the user approves it as a
    scope boundary.
-3. Write `ledger/promise.md` with the [define-outcome](../define-outcome/SKILL.md) contract shape.
+3. Write `ledger/promise.md` with the [define-goal](../define-goal/SKILL.md) contract shape.
    Start with a heading that names the project. Include explicitly agreed technologies, methods and
    acceptance requirements. Add these sections:
    - **Sources of truth:** apply incorporated documents and designated sources within their agreed

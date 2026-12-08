@@ -182,7 +182,7 @@ steps below to RPI too. Read [Writing reviewable artifacts](writing.md) before d
 materially revising human-facing artifacts.
 
 1. Agree the outcome, scope, constraints, observable criteria and evidence. Use
-   [define-outcome](../define-outcome/SKILL.md) for ambiguity. Keep criteria inline or in their
+   [define-goal](../define-goal/SKILL.md) when [AGENTS.md](../../AGENTS.md) calls for it. Keep criteria inline or in their
    authoritative artifact, with proposals clearly marked.
 2. Inspect relevant code, callers, tests and conventions. Stop when the change, contracts and checks
    are understood. Use RPI research for consequential gaps.

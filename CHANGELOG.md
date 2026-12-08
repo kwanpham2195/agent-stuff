@@ -2,6 +2,15 @@
 
 ## Unreleased
 
+- Renamed `define-outcome` to `define-goal`. After `./scripts/install --update`, merge the new
+  `define-goal` trigger from the repository `AGENTS.md` into your installed `AGENTS.md`, and remove
+  the old `skills/define-outcome` folder from your agent home.
+- Made agents use `define-goal` when you ask to plan work or define a goal, and before changing
+  files when no stated check proves the work is done. Exploration and trivial edits skip it.
+- Added `Why`, `Non-goals` and `Constraints` to the `define-goal` contract and kept the solution
+  out of it. Durable contracts require `Non-goals` and `Constraints`, and include `Why` when the
+  request does not already say it. RPI PRDs carry non-goals and constraints in their Scope
+  section.
 - Added `simplify`, adapted from Factory: three reviewers, in parallel where the runtime allows,
   check a finished change for reuse, compatibility provenance and efficiency, then the agent fixes
   the verified issues. It runs only when you name it, and `ayo` routes cleanup requests to it. In

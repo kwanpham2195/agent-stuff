@@ -20,7 +20,7 @@ The upstream skill combines these sources:
   glossary only when one exists, and no `CONTEXT.md` is created.
 - Session ledger, implementation notes and launch packet templates are dropped. The work record and
   the delegated brief hold that content.
-- The confirmation step and the stage order defer to `define-outcome` and `rpi`. Confirmation covers
+- The confirmation step and the stage order defer to `define-goal` and `rpi`. Confirmation covers
   only open assumptions and proposed criteria.
 - Prototypes, the post-work explanation and the question tool rule link to local skills and rules.
 - The multi-subagent role split (docs scout, codebase scout, prototype scout, implementer, reviewer)
