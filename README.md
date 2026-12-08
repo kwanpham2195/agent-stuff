@@ -1,23 +1,92 @@
 # agent-stuff
 
-Personal agent instructions, reusable skills, and a local context management framework.
+agent-stuff is a shared setup for coding agents. It gives Claude Code, Codex, Cursor and T3 Code
+the same global rules, the same library of skills and a private folder for notes that last across
+sessions. You install it once into `~/.agents`, and each agent reads it from there.
 
-## Contents
+A skill is a folder of instructions, with a `SKILL.md` file, that an agent loads for a matching task. For example,
+`code-review` tells the agent how to review a branch, and `commit` tells it how to write a commit.
+You describe the task in plain words. The agent picks most skills for you.
 
-- [Changelog](CHANGELOG.md) lists user-visible changes.
-- `AGENTS.md` contains the global operating rules.
-- `skills/` contains the stable workflows and reference material loaded when a task needs them.
-- `context/templates/` contains empty templates for private and shared workspace records.
-- `templates/USER.md` is a blank profile the installer copies to `~/.agents/USER.md` when that file is missing.
-- `scripts/check-context-privacy.py` and `context/hooks/` check shared workspace records for private data.
-- `scripts/validate-skills.py` checks metadata and selected file references in `SKILL.md` files. Use separate checks for link anchors and external skills.
-- `model-policy.yaml` lists the default models and options agents read when selecting a model.
+The rules and skills record one person's workflow and permission choices: when to ask, when to
+commit, and which model reviews which work. Read [`AGENTS.md`](AGENTS.md) and the [skills](skills) before you install, and
+change what does not fit you.
 
-## Day-to-day usage
+## What you get
 
-Describe the task in ordinary language. You do not need to invoke every skill or prescribe their order. With the instructions and skills loaded, the agent uses the task to select relevant guidance. The skill catalog below is a reference for discovering capabilities and requesting a particular method.
+- [`AGENTS.md`](AGENTS.md) holds the global rules every session follows.
+- [`skills/`](skills) holds the skills, listed in [Skills](#skills).
+- [`model-policy.yaml`](model-policy.yaml) lists the default model and options for each kind of
+  work, such as implementation or review.
+- [`context/templates/`](context/templates) holds empty templates for the private notes folder. See
+  [Context folder](#context-folder).
+- [`templates/USER.md`](templates/USER.md) is a blank profile for your name, languages and writing
+  preferences.
+- [`scripts/check-context-privacy.py`](scripts/check-context-privacy.py) and
+  [`context/hooks/`](context/hooks) check shared notes for private data before you share them.
+- [`scripts/validate-skills.py`](scripts/validate-skills.py) checks skill metadata and the files each
+  `SKILL.md` refers to. Link anchors and external skills have separate checks.
+- The [changelog](CHANGELOG.md) lists changes you can notice.
 
-Start with [installation](#install) and ensure your agent loads the global instructions and discovers the installed skills. Skills provide instructions; they do not install the tools or credentials a task may require.
+This repository holds no notes, session transcripts, credentials or login data.
+
+## Quick start
+
+You need a macOS or Linux shell, Git, and Claude Code, Codex or Cursor. T3 Code works through
+Claude Code or Codex. The installer is a plain shell script with no other dependencies.
+
+1. Clone the repository.
+
+   ```bash
+   git clone https://github.com/kwanpham2195/agent-stuff.git
+   cd agent-stuff
+   ```
+
+2. Run the installer with the flag for each agent you use: `--claude`, `--codex` or `--cursor`. T3
+   Code runs Claude Code or Codex for you, so for T3 Code pass `--claude`, `--codex` or both. The
+   installer does not connect other T3 Code providers. For example, if you use Claude Code and Codex:
+
+   ```bash
+   ./scripts/install --claude --codex
+   ```
+
+   It copies the rules, skills, model policy, scripts, context templates and the
+   [privacy checker and Git hooks](skills/references/context-privacy-check.md) into `~/.agents`, and
+   it links each agent to them. It also creates `~/.agents/USER.md`, `~/.agents/context/index.md`
+   and `~/.agents/context/workspaces/` when they are missing. Run `./scripts/install --help` for all
+   flags.
+
+   If a destination already exists, such as `~/.claude/skills` or `~/.codex/AGENTS.md`, the
+   installer lists the path and changes nothing. Rename each listed path and run the installer
+   again. Then copy your own rules into `~/.agents/AGENTS.md` and your own skills into
+   `~/.agents/skills`.
+
+3. Open a repository and start a new session there, so the agent loads the installed skills. In T3
+   Code, start a new thread.
+
+4. Ask `Is the define-outcome skill available?` To list skills in T3 Code, see
+   [Find skills in T3 Code](#find-skills-in-t3-code).
+
+5. Send a small first task that needs no external tools:
+
+   > Register this folder as a workspace with local issues, then inspect README.md and report any
+   > broken links. Do not edit files.
+
+   The agent finds that no workspace owns the folder yet. It asks whether to register a new
+   workspace, attach the folder to an existing one, or continue without registering. After you
+   approve, it creates `workspaces/<id>/index.md` and `decisions.md` and records the folder in
+   `index.md`.
+
+6. Fill in `~/.agents/USER.md` with your name, languages, time zone and writing preferences. Then
+   review `~/.agents/AGENTS.md` and adjust the tool defaults for your machine.
+
+Some skills drive tools you install separately. See [Skill requirements](#skill-requirements) and
+[External skills](#external-skills) when a task needs them.
+
+## Use it
+
+Describe the task in ordinary language. You do not need to name skills or put them in order. A good
+request says three things:
 
 ```text
 Your request
@@ -30,39 +99,47 @@ Agent reads the project and selects relevant skills
 Work → verification → result, evidence, and remaining questions
 ```
 
-### Prompts you can reuse
+Skills give instructions only. They do not install the tools or credentials a task needs.
+
+### Example requests
 
 For a small task, one sentence is enough:
 
 > Fix the typo in the settings label and run the relevant check.
 
-For a feature, describe observable behavior:
+For a feature, describe what the user sees:
 
-> Add status filtering to the issues page. Keep the selection in the URL so reload and back navigation preserve it. Implement and verify it; stop before committing.
+> Add status filtering to the issues page. Keep the selection in the URL so reload and back
+> navigation preserve it. Implement and verify it; stop before committing.
 
-For a bug, give the symptom and expected result:
+For a bug, give the symptom and the expected result:
 
-> Switching projects resets my filters. Reproduce it, find the cause, fix it, and verify the original scenario. Show me the failure path briefly.
+> Switching projects resets my filters. Reproduce it, find the cause, fix it, and verify the original
+> scenario. Show me the failure path briefly.
 
-For a refactor, state what must stay the same:
+For a refactor, say what must stay the same:
 
-> Simplify notification state management without changing public behavior. Show the current and proposed structure before implementing, then wait for my approval.
+> Simplify notification state management without changing public behavior. Show the current and
+> proposed structure before implementing, then wait for my approval.
 
-For an investigation, state the write boundary:
+For an investigation, say what the agent may write:
 
-> Trace how authentication expires and refreshes. Explain the failure cases with a sequence diagram. Keep application files unchanged; save useful findings in this workspace's local context.
+> Trace how authentication expires and refreshes. Explain the failure cases with a sequence diagram.
+> Keep application files unchanged; save useful findings in this workspace's local context.
 
-For a review, identify the comparison and whether edits are allowed:
+For a review, name the comparison and whether edits are allowed:
 
-> Review this branch against the original request and repository standards. Report actionable findings with file references. Do not edit files.
+> Review this branch against the original request and repository standards. Report actionable
+> findings with file references. Do not edit files.
 
-If the outcome is uncertain, start there:
+If you are not sure of the outcome yet, start there:
 
-> I want onboarding to feel shorter. Help me define the outcome and compare options first. Stop before implementation.
+> I want onboarding to feel shorter. Help me define the outcome and compare options first. Stop
+> before implementation.
 
 ### Continue through feedback
 
-You can refine the same task without choosing another skill:
+You can steer the same task without choosing another skill:
 
 ```text
 You:   Show the proposed structure before implementing.
@@ -71,218 +148,297 @@ You:   Use option A, preserve the public API, then implement and verify.
 Agent: Makes the agreed change and reports the checks and limitations.
 ```
 
-Agents choose whether to work inline or delegate. A different model reviews each deliverable before
-the agent commits completed, verified changes locally by default. State any limits in your request. Pushes need separate authorization. Agents wait for explicit approval to implement a proposal, even when you ask a follow-up question.
+### What the agent does by default
 
-For work that must survive another session:
+- It decides whether to do the work itself or hand parts to other agents.
+- An agent on a different model reviews each result. After that review passes, the agent commits
+  finished, verified changes locally.
+- It pushes only when you ask.
+- It waits for your approval before it implements a proposal. A follow-up question is not approval.
 
-> Save a checkpoint with the decisions, verification results, blockers, and next step in this workspace's context. I will resume later.
+State any other limits in your request.
 
-Then resume with:
+### Resume work in a later session
 
-> Read the checkpoint for the notification refactor, reconcile it with the current branch, and continue the next authorized step.
+To save work for a later session:
 
-The agent may ask you to register or select a workspace before saving. Small tasks can stay in chat. "Read-only" requests need separate permission to save notes; see the [context model](#context-model).
+> Save a checkpoint with the decisions, verification results, blockers, and next step in this
+> workspace's context. I will resume later.
 
-To change how an agent replies mid-session, ask in plain language using the same wording across Claude Code, Codex, Cursor, and T3 Code: `"brief: what broke?"`, `"teach for this thread"`, `"for this thread, end every reply with the decision I need to make"`, or `"reset style"`. Requests apply to one reply unless you say `"for this thread"`. See [`skills/references/response-styles.md`](skills/references/response-styles.md).
+To resume:
+
+> Read the checkpoint for the notification refactor, reconcile it with the current branch, and
+> continue the next authorized step.
+
+The agent may ask you to register or select a workspace before it saves. Small tasks stay in chat. A
+read-only request needs your permission before the agent saves notes. See
+[Context folder](#context-folder).
+
+### Change how the agent replies
+
+Ask in plain words. The same wording works in Claude Code, Codex, Cursor and T3 Code:
+`"brief: what broke?"`, `"teach for this thread"`,
+`"for this thread, end every reply with the decision I need to make"` or `"reset style"`. A request
+applies to one reply unless you say `"for this thread"`. See
+[response styles](skills/references/response-styles.md).
 
 ### When to name a skill
 
-Name a skill when you want its specific method or deliverable, for example: "Use show-me to explain this flow" or "Use code-review to review this branch". Some skills require an explicit request or agreement. Use your agent's skill invocation mechanism when needed; command syntax and available tools depend on the agent. Naming one skill does not require listing every supporting skill it uses.
+Name a skill when you want its method or its result, for example "Use show-me to explain this flow"
+or "Use code-review to review this branch". Some skills run only when you ask for them by name or agree to them. How
+you call a skill depends on the agent. Naming one skill does not mean you must list the skills it
+uses.
 
-Use the [working vocabulary](skills/references/glossary.md) to specify scope, approval, or when to stop.
+The [working vocabulary](skills/references/glossary.md) has words for scope, approval and when to
+stop.
 
 ## Skills
 
-The package contains the stable skills below. Each skill is loaded when its task matches; you do not need to name every skill in a request.
+Most skills load when a task matches. These run only when you name them: `ayo`, `bro`, `correct`,
+`create-verification-skill`, `egm`, `in-your-own-words`, `ketchup`, `maintain-verification-skill`,
+`missions`, `pstack`, `retro`, `sharpen`, `workstream-ledger` and `write-design-doc`. Each `SKILL.md`
+has the full trigger and rules.
 
-### Planning, collaboration, and review
+### Plan and decide
 
-- [`define-outcome`](skills/define-outcome/SKILL.md)
-- [`delegated-execution`](skills/delegated-execution/SKILL.md)
-- [`docs-review`](skills/docs-review/SKILL.md)
-- [`egm`](skills/egm/SKILL.md)
-- [`grill-for-unknowns`](skills/grill-for-unknowns/SKILL.md)
-- [`in-your-own-words`](skills/in-your-own-words/SKILL.md)
-- [`ketchup`](skills/ketchup/SKILL.md)
-- [`ayo`](skills/ayo/SKILL.md)
-- [`onboard-project`](skills/onboard-project/SKILL.md)
-- [`pr-risk-assessment`](skills/pr-risk-assessment/SKILL.md)
-- [`prototype`](skills/prototype/SKILL.md)
-- [`pull-request-layer-manifest`](skills/pull-request-layer-manifest/SKILL.md)
-- [`recall`](skills/recall/SKILL.md)
-- [`retro`](skills/retro/SKILL.md)
-- [`sharpen`](skills/sharpen/SKILL.md)
-- [`show-me`](skills/show-me/SKILL.md)
-- [`triage-work`](skills/triage-work/SKILL.md)
-- [`walkthrough`](skills/walkthrough/SKILL.md)
-- [`workstream-ledger`](skills/workstream-ledger/SKILL.md)
+| Skill                                                        | What it does                                                                                            |
+| ------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------- |
+| [`ayo`](skills/ayo/SKILL.md)                                 | Maps your situation, such as a lost agent, a stubborn bug or old work, to the skill or playbook for it. |
+| [`define-outcome`](skills/define-outcome/SKILL.md)           | Writes an acceptance contract when the goal, scope or done check is unclear.                            |
+| [`delegated-execution`](skills/delegated-execution/SKILL.md) | Decides when to hand work to other agents and how to brief, review and recover them.                    |
+| [`egm`](skills/egm/SKILL.md)                                 | Applies the Elephant-Goldfish Model, only when you name it.                                             |
+| [`grill-for-unknowns`](skills/grill-for-unknowns/SKILL.md)   | Checks a plan against docs and source before unfamiliar or long work.                                   |
+| [`in-your-own-words`](skills/in-your-own-words/SKILL.md)     | Restates your goal and problem so you can correct the agent early.                                      |
+| [`onboard-project`](skills/onboard-project/SKILL.md)         | Sets up a codebase as a workspace: folder mapping, issue tracker and one check.                         |
+| [`prototype`](skills/prototype/SKILL.md)                     | Builds a throwaway prototype to answer a design question.                                               |
+| [`pstack`](skills/pstack/SKILL.md)                           | Applies a pinned pstack playbook, only when you name it.                                                |
+| [`sharpen`](skills/sharpen/SKILL.md)                         | Rewrites a task prompt to be deeper, not bigger, before it runs.                                        |
+| [`workstream-ledger`](skills/workstream-ledger/SKILL.md)     | Starts or continues a workstream tracked in a ledger.                                                   |
+| [`write-design-doc`](skills/write-design-doc/SKILL.md)       | Writes a design doc that settles key decisions before implementation.                                   |
 
-### Implementation and verification
+### Explain and catch up
 
-- [`code-review`](skills/code-review/SKILL.md)
-- [`coding-standards`](skills/coding-standards/SKILL.md)
-- [`correct`](skills/correct/SKILL.md)
-- [`create-verification-skill`](skills/create-verification-skill/SKILL.md)
-- [`cve-remediation`](skills/cve-remediation/SKILL.md)
-- [`defect-review`](skills/defect-review/SKILL.md)
-- [`go-coding-standards`](skills/go-coding-standards/SKILL.md)
-- [`learn-review-guidelines`](skills/learn-review-guidelines/SKILL.md)
-- [`maintain-verification-skill`](skills/maintain-verification-skill/SKILL.md)
-- [`pstack`](skills/pstack/SKILL.md)
-- [`readiness-fix`](skills/readiness-fix/SKILL.md)
-- [`readiness-report`](skills/readiness-report/SKILL.md)
-- [`security-review`](skills/security-review/SKILL.md)
-- [`typescript-coding-standards`](skills/typescript-coding-standards/SKILL.md)
+| Skill                                        | What it does                                                                        |
+| -------------------------------------------- | ----------------------------------------------------------------------------------- |
+| [`bro`](skills/bro/SKILL.md)                 | Explains the previous reply again in everyday words.                                |
+| [`ketchup`](skills/ketchup/SKILL.md)         | Summarizes what changed since your last message and lists decisions waiting on you. |
+| [`recall`](skills/recall/SKILL.md)           | Rebuilds the state of a workspace after compaction, a model change or a new thread. |
+| [`retro`](skills/retro/SKILL.md)             | Runs a retrospective on a coding session.                                           |
+| [`show-me`](skills/show-me/SKILL.md)         | Explains technical work with diagrams, structural diffs and short code.             |
+| [`triage-work`](skills/triage-work/SKILL.md) | Walks through a backlog with you, one decision at a time.                           |
+| [`walkthrough`](skills/walkthrough/SKILL.md) | Walks you through code or a change, one chapter per reply.                          |
 
-### Git, issues, and delivery
+### Write code
 
-- [`commit`](skills/commit/SKILL.md)
-- [`issue`](skills/issue/SKILL.md)
-- [`librarian`](skills/librarian/SKILL.md)
-- [`pr`](skills/pr/SKILL.md)
-- [`take`](skills/take/SKILL.md)
-- [`update-changelog`](skills/update-changelog/SKILL.md)
+| Skill                                                                        | What it does                                                                                 |
+| ---------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------- |
+| [`coding-standards`](skills/coding-standards/SKILL.md)                       | Shared engineering rules for any language.                                                   |
+| [`go-coding-standards`](skills/go-coding-standards/SKILL.md)                 | Go additions to the shared rules.                                                            |
+| [`typescript-coding-standards`](skills/typescript-coding-standards/SKILL.md) | TypeScript and Effect additions to the shared rules.                                         |
+| [`correct`](skills/correct/SKILL.md)                                         | Finds mistakes agents repeat in a repository and makes each one impossible.                  |
+| [`autoresearch`](skills/autoresearch/SKILL.md)                               | Improves a measured number by testing changes against a baseline, one experiment per agent.  |
+| [`create-verification-skill`](skills/create-verification-skill/SKILL.md)     | Generates a project skill that launches the app, drives a real user path and saves evidence. |
+| [`maintain-verification-skill`](skills/maintain-verification-skill/SKILL.md) | Keeps that verification skill and its feature map current.                                   |
 
-### Documentation and writing
+### Review
 
-- [`agents-md`](skills/agents-md/SKILL.md)
-- [`confluence`](skills/confluence/SKILL.md)
-- [`mermaid-png`](skills/mermaid-png/SKILL.md)
-- [`product-description`](skills/product-description/SKILL.md)
-- [`unslop`](skills/unslop/SKILL.md)
-- [`visual-explainer`](skills/visual-explainer/SKILL.md)
-- [`write-design-doc`](skills/write-design-doc/SKILL.md)
+| Skill                                                                        | What it does                                                                                                |
+| ---------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------- |
+| [`code-review`](skills/code-review/SKILL.md)                                 | Reviews changes for defects, then repository standards, then the original spec.                             |
+| [`defect-review`](skills/defect-review/SKILL.md)                             | Finds the bugs a change introduces in two passes: find broadly, then keep what the code confirms.           |
+| [`security-review`](skills/security-review/SKILL.md)                         | Reviews a change or repository with STRIDE, the OWASP Top 10, the OWASP LLM Top 10 and supply chain checks. |
+| [`pr-risk-assessment`](skills/pr-risk-assessment/SKILL.md)                   | Scores a pull request's risk and gives an Approve or Do not approve verdict.                                |
+| [`pull-request-layer-manifest`](skills/pull-request-layer-manifest/SKILL.md) | Splits a pull request into narrated layers for a reviewer, with checked diff coverage.                      |
+| [`learn-review-guidelines`](skills/learn-review-guidelines/SKILL.md)         | Learns a repository's review rules from past review comments that authors acted on.                         |
+| [`docs-review`](skills/docs-review/SKILL.md)                                 | Reviews documentation for facts, regressions, writing, structure and rendering.                             |
 
-For agent instructions and skill maintenance, see [Write rules for agents](skills/references/agent-instructions.md).
+### Git, issues and delivery
 
-### Local tools and setup
+| Skill                                                  | What it does                                                                           |
+| ------------------------------------------------------ | -------------------------------------------------------------------------------------- |
+| [`commit`](skills/commit/SKILL.md)                     | Commit scope, message format and limits, including checkouts shared with other agents. |
+| [`issue`](skills/issue/SKILL.md)                       | Records a request or hands off work as a local or remote issue.                        |
+| [`librarian`](skills/librarian/SKILL.md)               | Caches remote Git repositories for reading their source.                               |
+| [`pr`](skills/pr/SKILL.md)                             | Opens, repairs, watches and lands pull requests.                                       |
+| [`take`](skills/take/SKILL.md)                         | Takes a GitHub issue from assignment to an open pull request.                          |
+| [`update-changelog`](skills/update-changelog/SKILL.md) | Rules for updating a changelog.                                                        |
 
-- [`apple-notes`](skills/apple-notes/SKILL.md)
-- [`apple-reminders`](skills/apple-reminders/SKILL.md)
-- [`autoresearch`](skills/autoresearch/SKILL.md)
-- [`automation-memory`](skills/automation-memory/SKILL.md)
-- [`install-code-review`](skills/install-code-review/SKILL.md)
-- [`install-triage`](skills/install-triage/SKILL.md)
-- [`orbstack`](skills/orbstack/SKILL.md)
-- [`prepare-system-design-interview`](skills/prepare-system-design-interview/SKILL.md)
-- [`bro`](skills/bro/SKILL.md)
+### Missions
 
-This repository does not contain workspace records, session transcripts, credentials or authentication data.
+A mission is a large project that the agent plans with you into features and milestones. The T3
+Code mission runner then runs it with worker agents and checks each milestone with validators.
+Start one with `missions`. The mission loads the other five skills itself.
 
-## Install
+| Skill                                                              | What it does                                                 |
+| ------------------------------------------------------------------ | ------------------------------------------------------------ |
+| [`missions`](skills/missions/SKILL.md)                             | Starts, resumes or runs a mission.                           |
+| [`mission-planning`](skills/mission-planning/SKILL.md)             | Plans the mission with you, from requirements to milestones. |
+| [`define-mission-skills`](skills/define-mission-skills/SKILL.md)   | Designs the worker types and writes a skill for each.        |
+| [`mission-worker-base`](skills/mission-worker-base/SKILL.md)       | Startup, cleanup and handoff steps every worker follows.     |
+| [`scrutiny-validator`](skills/scrutiny-validator/SKILL.md)         | Checks a milestone with tests and per-feature review.        |
+| [`user-testing-validator`](skills/user-testing-validator/SKILL.md) | Checks a milestone the way a user would use it.              |
 
-Review `AGENTS.md` and the skills before installing them. These files encode personal workflow and permission choices that you may want to change.
+### Repository readiness and automation
 
-Follow these four steps to run a first task using the bundled skills. Install [external skills](#install-external-skills) and tools when a workflow needs them.
+| Skill                                                        | What it does                                                                                  |
+| ------------------------------------------------------------ | --------------------------------------------------------------------------------------------- |
+| [`readiness-report`](skills/readiness-report/SKILL.md)       | Scores how ready a repository is for agents, against 84 criteria.                             |
+| [`readiness-fix`](skills/readiness-fix/SKILL.md)             | Fixes failing readiness criteria through pull requests.                                       |
+| [`setup-environment`](skills/setup-environment/SKILL.md)     | Writes and tests a setup script so a fresh T3 Code worktree starts ready to work.             |
+| [`install-code-review`](skills/install-code-review/SKILL.md) | Sets up automatic review of new pull requests as draft comments.                              |
+| [`install-triage`](skills/install-triage/SKILL.md)           | Sets up a scheduled Slack triage bot that files Linear or Jira tickets.                       |
+| [`cve-remediation`](skills/cve-remediation/SKILL.md)         | Turns vulnerability scanner findings into tasks that fix agents take to merged pull requests. |
+| [`automation-memory`](skills/automation-memory/SKILL.md)     | Shows or corrects what a scheduled automation remembers between runs.                         |
 
-### 1. Install and connect your harness
+### Documents and writing
 
-Run the installer from a clone and pass the flag for each harness you use. T3 Code drives your Claude Code or Codex provider, so pass `--claude`, `--codex`, or both. Other T3 Code providers are not wired by this installer.
+| Skill                                                        | What it does                                                                      |
+| ------------------------------------------------------------ | --------------------------------------------------------------------------------- |
+| [`agents-md`](skills/agents-md/SKILL.md)                     | Creates, updates or audits a repository's `AGENTS.md`.                            |
+| [`confluence`](skills/confluence/SKILL.md)                   | Reads and writes Confluence Cloud pages and attachments.                          |
+| [`mermaid-png`](skills/mermaid-png/SKILL.md)                 | Renders Mermaid diagrams to PNG.                                                  |
+| [`product-description`](skills/product-description/SKILL.md) | Documents product behavior feature by feature from source, tests and live checks. |
+| [`unslop`](skills/unslop/SKILL.md)                           | Removes AI writing patterns from prose.                                           |
+| [`visual-explainer`](skills/visual-explainer/SKILL.md)       | Builds self-contained HTML explanations, slides and videos.                       |
 
-```bash
-# Example for T3 Code with both Claude Code and Codex
-./scripts/install --claude --codex
-```
+To write or maintain agent instructions and skills, see
+[Write rules for agents](skills/references/agent-instructions.md).
 
-Run `./scripts/install --help` for flags.
+### Personal tools
 
-The installer copies instructions, model policy, skills, scripts, context templates and the
-[privacy checker and Git hooks](skills/references/context-privacy-check.md) into the agent home.
-It creates a missing `USER.md`, `context/index.md` and `context/workspaces/`. A fresh install stops
-and lists destination collisions.
-
-If you already installed into `~/.agents` and want to connect another harness later, run `./scripts/install --link-only` with `--claude`, `--codex`, or `--cursor`. `--link-only` also creates `~/.agents/context/index.md` and `~/.agents/context/workspaces/` when they are missing. It does not update the installed skills.
-
-Run `./scripts/install --update` to refresh skills, context templates, hooks and shipped scripts.
-The installer lists type conflicts before updating, creates a missing context index and workspaces
-directory, and preserves your profile, model policy and workspace data.
-`--update` keeps your existing `AGENTS.md`. Compare it with the [repository guide](AGENTS.md) and
-merge the push and consent rules, agent-home resolution, private instructions, and startup changes.
-Keep your customizations.
-
-`--update` leaves files it no longer ships. From an earlier installation of this bundle, remove
-`mcp/`, `pptx/`, `video/`, and `extension.ts` from the installed `visual-explainer` skill directory. Also remove the installed `optimize-metric` skill directory; `autoresearch` replaces it.
-
-### 2. Verify skill discovery
-
-1. Start a new thread in T3 Code, or a new session in standalone Claude Code, Codex, or Cursor, so the provider loads your installed skills.
-2. Open any sample repository folder.
-3. Confirm that a named skill such as `define-outcome` or `bro` is available. Per the public T3 Code docs (not yet verified in a fresh T3 Code profile), typing `$` in the composer lists skills, or `/` when **Settings -> Chat -> Show skills in slash menu** is enabled. Those docs also state that Claude Code in T3 Code expects explicit-only skills (`disable-model-invocation: true`, such as `bro` or `ketchup`) one per message.
-
-### 3. Register a sample workspace
-
-Send your first task inside the sample repository folder. On startup, the agent reads `~/.agents/context/index.md`, finds no workspace owning the folder, and asks whether to register a new workspace, associate the folder with an existing workspace, or continue for this session without registration. For a new workspace, it also asks where issues should live. Once you approve, the agent creates `workspaces/<id>/index.md` and `decisions.md` and adds the mapping to `index.md`.
-
-### 4. Finish one useful task
-
-Try one small, self-contained prompt that needs no external tools:
-
-> Register this folder as a workspace with local issues, then inspect README.md and report any broken links. Do not edit files.
-
-Once that works, fill in `~/.agents/USER.md` with your name, languages, time zone, and writing preferences, and review `~/.agents/AGENTS.md` to adjust tool defaults for your machine.
-
-### Connect your harness
-
-The installer writes shared files to `~/.agents`. Each harness needs to find the instructions and skills there.
-
-| Harness     | Flag       | What it links                                                                                                                                                                                                                                                                                                                                                    |
-| ----------- | ---------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Claude Code | `--claude` | `~/.claude/CLAUDE.md` to `~/.agents/AGENTS.md`, and `~/.claude/skills` to `~/.agents/skills`. Claude Code (v2.1.277 or later) reads a project's `AGENTS.md` itself when the project has no `CLAUDE.md`, but its only user-level instruction file is `~/.claude/CLAUDE.md`, and it reads user skills only from `~/.claude/skills`, so both links are still needed |
-| Codex       | `--codex`  | `~/.codex/AGENTS.md` to `~/.agents/AGENTS.md`. Codex reads user skills from `~/.agents/skills` itself                                                                                                                                                                                                                                                            |
-| Cursor      | `--cursor` | Writes `~/.cursor/rules/agents.mdc` as an always-apply rule that tells the agent to read `~/.agents/AGENTS.md`. Cursor reads user skills from `~/.agents/skills` itself. Cursor has no global `AGENTS.md` file, and the rule points to the file instead of copying it, so edits to `AGENTS.md` apply without re-running the installer                            |
-
-Set `CLAUDE_HOME`, `CODEX_HOME`, or `CURSOR_HOME` to use other locations. The installer uses
-`CLAUDE_CONFIG_DIR` when `CLAUDE_HOME` is unset or empty. The session finder follows the same
-Claude and Codex settings.
-
-Set `AGENT_HOME` to install outside `~/.agents`. Keep it set in agent sessions so the guide can
-resolve its files. The installer stops if `CLAUDE.md`, `AGENTS.md`, `agents.mdc`, or `skills` already
-exists at a link destination. To connect another harness later, run `./scripts/install --link-only`
-with its flag.
-
-Agents read [model-policy.yaml](model-policy.yaml) directly and confirm the selected model and options in the active harness's catalog. Review the defaults for your providers before using delegation.
+| Skill                                                                                | What it does                                                                        |
+| ------------------------------------------------------------------------------------ | ----------------------------------------------------------------------------------- |
+| [`apple-notes`](skills/apple-notes/SKILL.md)                                         | Manages Apple Notes.                                                                |
+| [`apple-reminders`](skills/apple-reminders/SKILL.md)                                 | Manages Apple Reminders.                                                            |
+| [`orbstack`](skills/orbstack/SKILL.md)                                               | Checks and controls OrbStack and Docker on macOS.                                   |
+| [`prepare-system-design-interview`](skills/prepare-system-design-interview/SKILL.md) | Prepares a system design interview with a candidate brief and an interviewer guide. |
 
 ## Skill requirements
 
-Skills provide instructions; the tools they drive must be installed separately.
+Check this list before you use these skills. It covers tools, accounts, limits and defaults.
 
-- `triage-work` reads work records from the context folders. Create the folders from [`context/templates/`](context/templates) (see the [context model](#context-model)).
-- `apple-notes` and `apple-reminders` need macOS, with the [`memo`](https://github.com/antoniorodr/memo) and [`remindctl`](https://github.com/steipete/remindctl) command-line tools.
-- `install-triage` needs Python 3, a Slack bot token, and a Linear API key or a Jira API token. Scheduled runs need a host scheduler, such as T3 Code's `schedule_task`.
+- `triage-work` reads work records from the context folder. Create the folders from
+  [`context/templates/`](context/templates). See [Context folder](#context-folder).
+- `apple-notes` and `apple-reminders` need macOS, with the [`memo`](https://github.com/antoniorodr/memo)
+  and [`remindctl`](https://github.com/steipete/remindctl) command line tools.
+- `install-triage` needs Python 3, a Slack bot token, and a Linear API key or a Jira API token.
+  Scheduled runs need a host scheduler, such as T3 Code's `schedule_task`.
 - `orbstack` needs macOS with [OrbStack](https://orbstack.dev).
-- `pull-request-layer-manifest` needs Python 3 for its validator and page renderer, Node.js is needed only to show the page inline through the `visual-explainer` renderer.
-- `security-review` reads npm and PyPI metadata with `npm`, `curl` and `jq` when the network is allowed. Its deep option uses the external `security-audit` skill.
-- `install-code-review` needs the GitHub CLI, T3 Code with T3 Connect for the webhook URL, and the `post-draft-review` skill. It reviews with `defect-review` or `code-review`, plus an optional `security-review` pass that defaults to off. Automatic review skips generated, build, coverage and lock files and uses P2 as the default threshold for findings with a priority. Configure the path filter and priority threshold per installation. The security pass still reads changed lockfiles. It runs offline and skips package age and popularity checks.
-- `mermaid-png` needs Node.js, npm, and network access on first use. PNG output also needs
+- `pull-request-layer-manifest` needs Python 3 for its validator and page renderer. It needs Node.js
+  only to show the page inline through the `visual-explainer` renderer.
+- `security-review` reads npm and PyPI metadata with `npm`, `curl` and `jq` when the network is
+  allowed. Its deep option uses the external `security-audit` skill.
+- `install-code-review` needs the GitHub CLI, T3 Code with T3 Connect for the webhook URL, and the
+  `post-draft-review` skill. It reviews with `defect-review` or `code-review`. An optional
+  `security-review` pass is off by default.
+  - By default, automatic review skips generated, build, coverage and lock files. It drafts findings
+    of priority P0 to P2 and keeps findings that have no priority. You can change the path filter
+    and the priority threshold for each installation.
+  - The security pass still reads changed lock files. It runs offline, so it skips the package age
+    and popularity checks.
+- `mermaid-png` needs Node.js, npm and network access on first use. PNG output also needs
   `rsvg-convert` from librsvg. See [installation help](skills/mermaid-png/SKILL.md#when-it-fails).
-- `cve-remediation` assigns up to three fix agents at a time. Further tasks queue until a slot opens.
-- `missions` defaults to Sol medium for implementation and Terra high for validation in T3 Code.
-  You can select different supported models. The runner requires workers and validators to use
-  different models.
-- `readiness-report` evaluates 84 criteria across Factory's nine categories. Both readiness skills
-  use Git and need the GitHub CLI or `glab` for criteria that read the forge. The report uses a
-  temporary copy of the checkout for the bounded test check, devcontainer startup, and interactive
-  QA. Test checks use the repository's toolchain. Interactive QA needs consent before it runs, and
-  can use complete QA instructions as evidence if live execution is unavailable.
-- Web development servers use Portless under the [tool defaults](AGENTS.md#tools-and-delegation).
-- `visual-explainer` needs Node.js to render HTML. Its browser check also needs `playwright-core`
-  and Chrome or Playwright's Chromium.
-- The CLI route for `pr` needs [GitHub CLI](https://cli.github.com/). For stacked PRs, run
-  `gh extension install github/gh-stack`.
-- MP4 export needs ffmpeg and Chrome or Playwright's Chromium. The
-  [upstream renderer command](skills/visual-explainer/references/video.md#check-then-render)
-  includes Playwright (`playwright-core`).
+- `cve-remediation` runs up to three fix agents at a time. Further tasks wait in a queue until a slot
+  opens.
+- `missions` needs T3 Code. It defaults to Sol medium for workers and Terra high for validators. You
+  can choose other supported models, but workers and validators must use different models.
+- `readiness-report` checks 84 criteria in Factory's nine categories.
+  - Both readiness skills use Git. Criteria that read the forge need the GitHub CLI or `glab`.
+  - The report runs the bounded test check, devcontainer startup and interactive QA in a temporary
+    copy of the checkout. Test checks use the repository's own toolchain.
+  - Interactive QA runs only after you agree. If it cannot run, complete QA instructions count as
+    evidence.
+- Web development servers run through Portless, as the [tool defaults](AGENTS.md#tools-and-delegation)
+  say.
+- `visual-explainer` needs Node.js to render HTML. Its browser check also needs `playwright-core` and
+  Chrome or Playwright's Chromium.
+- MP4 export in `visual-explainer` needs ffmpeg and Chrome or Playwright's Chromium. The
+  [upstream renderer command](skills/visual-explainer/references/video.md#check-then-render) includes
+  Playwright (`playwright-core`).
+- The command line route of `pr` needs the [GitHub CLI](https://cli.github.com/). For stacked pull
+  requests, run `gh extension install github/gh-stack`.
 
-## Context model
+## How each agent is connected
 
-The framework treats a workspace as the boundary for related repositories, work records, and reusable local knowledge. [`skills/references/context-routing.md`](skills/references/context-routing.md) defines how an agent selects that workspace. [`skills/references/work-lifecycle.md`](skills/references/work-lifecycle.md) defines checkpoints, review pauses, acceptance, and resumption. [`skills/references/lifecycle-phases.md`](skills/references/lifecycle-phases.md) maps software delivery phases, owners, and post-land handoffs. [`skills/references/workspace-verification.md`](skills/references/workspace-verification.md) defines cross-repository verification procedures and combined revision receipts.
+The installer writes shared files to `~/.agents`. Each agent then needs to find the rules and skills
+there.
 
-The context folder is a plain directory of Markdown files, `~/.agents/context/` by default, kept out of this repository. You can point to another path in `~/.agents/USER.md`, and you may track the context folder in its own private Git repository. Small tasks remain in the conversation. Repository documentation, issue trackers, and accepted decision records remain authoritative when they already own the information.
+| Agent       | Flag       | What the installer does                                                                                                                                                                                                                                                                                                                       |
+| ----------- | ---------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Claude Code | `--claude` | Links `~/.claude/CLAUDE.md` to `~/.agents/AGENTS.md` and `~/.claude/skills` to `~/.agents/skills`. Claude Code reads user skills only from `~/.claude/skills`, and its only user instruction file is `~/.claude/CLAUDE.md`, so it needs both links. Since v2.1.277 it reads a project's `AGENTS.md` when the project has no `CLAUDE.md`.      |
+| Codex       | `--codex`  | Links `~/.codex/AGENTS.md` to `~/.agents/AGENTS.md`. Codex reads user skills from `~/.agents/skills` itself.                                                                                                                                                                                                                                  |
+| Cursor      | `--cursor` | Writes `~/.cursor/rules/agents.mdc`, a rule that always applies and tells the agent to read `~/.agents/AGENTS.md`. Cursor reads user skills from `~/.agents/skills` itself. Cursor has no global `AGENTS.md` file. The rule points to the file instead of copying it, so your edits to `AGENTS.md` apply without running the installer again. |
 
-### Set up your context folder
+Agents read [model-policy.yaml](model-policy.yaml) and confirm each model and option in the current
+agent's list of models. Review the defaults for your providers before you let agents delegate.
 
-The installer copies the empty templates to `~/.agents/context/templates/` and creates `~/.agents/context/workspaces/` and `~/.agents/context/index.md` when they are missing. If you choose a custom context root in `~/.agents/USER.md`, initialize it manually:
+### Find skills in T3 Code
+
+Type `$` in the message box to list skills, or `/` when **Settings -> Chat -> Show skills in slash
+menu** is on. These steps come from T3 Code's public docs and have not been checked in a fresh T3 Code
+profile. The same docs say that Claude Code in T3 Code expects explicit-only skills, such as `bro` or
+`ketchup`, one per message. Explicit-only skills set `disable-model-invocation: true`.
+
+### Use other locations
+
+Set these variables to install or link somewhere else:
+
+- Set `CLAUDE_HOME`, `CODEX_HOME` or `CURSOR_HOME`. When `CLAUDE_HOME` is unset or empty, the
+  installer uses `CLAUDE_CONFIG_DIR`. The session finder follows the same Claude and Codex settings.
+- Set `AGENT_HOME` to install somewhere other than `~/.agents`. Keep it set in agent sessions, so the
+  rules can find their files.
+
+The installer stops if `CLAUDE.md`, `AGENTS.md`, `agents.mdc` or `skills` already exists where it
+would create a link.
+
+## Update or add an agent
+
+To connect another agent to an existing install, run `./scripts/install --link-only` with its flag.
+`--link-only` also creates `~/.agents/context/index.md` and `~/.agents/context/workspaces/` when they
+are missing. It does not update the installed skills.
+
+To get new skills and fixes, pull this repository and run `./scripts/install --update`.
+
+- It refreshes skills, context templates, hooks and scripts.
+- It lists type conflicts before it updates, and it creates a missing context index and
+  `workspaces/` folder.
+- It keeps your profile, model policy, notes and `AGENTS.md`.
+
+Because it keeps your `AGENTS.md`, compare it with the [repository version](AGENTS.md) after an
+update. Merge the push and consent rules, the agent home setting, private instructions and startup
+changes, and keep your own changes.
+
+`--update` does not delete files the repository no longer ships. If you installed an earlier version,
+remove these yourself:
+
+- `mcp/`, `pptx/`, `video/` and `extension.ts` in the installed `visual-explainer` skill folder.
+- The installed `optimize-metric` skill folder. `autoresearch` replaces it.
+
+## Context folder
+
+The agent keeps notes that outlast a session in a context folder, `~/.agents/context/` by default.
+The folder holds plain Markdown files and stays out of this repository. You can choose another path in
+`~/.agents/USER.md`, and you can track the folder in its own private Git repository.
+
+A workspace groups related repositories, their work records and what the agent learned about them.
+Small tasks stay in the conversation. Repository docs, issue trackers and accepted decision records
+stay the source of truth for what they already hold.
+
+These references define how it works:
+
+- [Context routing](skills/references/context-routing.md) says how the agent picks a workspace.
+- [Work lifecycle](skills/references/work-lifecycle.md) covers checkpoints, review pauses, acceptance
+  and resuming.
+- [Lifecycle phases](skills/references/lifecycle-phases.md) maps delivery phases, owners and handoffs
+  after a merge.
+- [Workspace verification](skills/references/workspace-verification.md) covers checks across
+  repositories and combined revision receipts.
+
+### Set up the folder
+
+The installer copies the templates to `~/.agents/context/templates/` and creates
+`~/.agents/context/workspaces/` and `~/.agents/context/index.md` when they are missing. If you choose
+another context folder in `~/.agents/USER.md`, set it up yourself:
 
 ```bash
 mkdir -p "<context-root>/workspaces"
@@ -296,58 +452,68 @@ fi
 Then:
 
 1. Start an agent session in a repository. The agent follows
-   [workspace routing](skills/references/context-routing.md#context-and-artifact-routing).
-   For a new workspace, follow [context setup](skills/references/work-lifecycle.md#initialize-local-context-history).
-   To set up a project after registration, use [onboard-project](skills/onboard-project/SKILL.md).
-2. Durable work then lives under `workspaces/<id>/work/<work-id>/`, using the `work.md` template. `project.md` and `research.md` are used for larger efforts and saved findings.
+   [workspace routing](skills/references/context-routing.md#context-and-artifact-routing). For a new
+   workspace, it follows [context setup](skills/references/work-lifecycle.md#initialize-local-context-history).
+   To set up a project after it is registered, use [onboard-project](skills/onboard-project/SKILL.md).
+2. Longer work then lives in `workspaces/<id>/work/<work-id>/`, from the `work.md` template. Larger
+   efforts and saved findings use `project.md` and `research.md`.
 
-The agent reads the workspace index and decision log at startup. It records lasting decisions in
-`decisions.md` using the [accepted decision criteria](skills/references/context-routing.md#accepted-decisions).
-
-The agent asks before registering or merging workspaces, and it keeps secrets out of context files.
+The agent reads the workspace index and decision log when a session starts. It records lasting
+decisions in `decisions.md`, using the
+[accepted decision criteria](skills/references/context-routing.md#accepted-decisions). It asks before
+it registers or merges workspaces, and it keeps secrets out of context files.
 
 ### Share a workspace
 
 [Share a reviewed snapshot](skills/references/work-lifecycle.md#share-a-workspace) through a private
-remote. Each member [registers their checkout](skills/references/work-lifecycle.md#join-a-shared-workspace).
+remote. Each member then [registers their checkout](skills/references/work-lifecycle.md#join-a-shared-workspace).
 
 ### Optional pieces
 
-- **Overview board.** You can build an Obsidian Base (a Kanban view over the work notes' properties) for a cross-workspace overview. This repository does not ship one. Without it, agents read the work notes directly. The `obsidian-markdown` and `obsidian-bases` skills help build one; install them separately.
-- **Formatting and writing checks.** Add them to the workspace repository as needed.
+- **Overview board.** You can build an Obsidian Base, a Kanban view over the work notes' properties,
+  to see all workspaces at once. This repository does not ship one. Without it, agents read the work
+  notes directly. The `obsidian-markdown` and `obsidian-bases` skills help you build one. Install
+  them separately.
+- **Formatting and writing checks.** Add them to the workspace repository when you need them.
 
-## Install external skills
+## External skills
 
-Install the skills your workflow requires.
+The rules name some skills from other repositories. Install the ones your work needs:
 
-- `rpi` for staged work under [the global guide](AGENTS.md) and `visual-pr` when requested by name.
-- `agent-memory-repo` when you configure a global memory repository.
-- `technical-writing` and `writing-guidelines` for reviewable artifacts, as the
-  [writing reference](skills/references/writing.md) requires. It applies the remaining skills when one
-  is unavailable.
-- `statechart` for event-order diagnostics.
-- `agent-browser` and `agent-desktop` for browser and native desktop work, respectively, under the
-  global tool defaults. Use `terminal-control` when the user or workflow selects it.
+- `rpi` for work in agreed stages under the [global rules](AGENTS.md), and `visual-pr` when you ask
+  for it by name.
+- `agent-memory-repo` when you set up a global memory repository.
+- `technical-writing` and `writing-guidelines` for documents a person reviews, as the
+  [writing reference](skills/references/writing.md) asks. Without one of them, the agent applies the
+  others and says which check it skipped.
+- `statechart` for questions about event order.
+- `agent-browser` for browser work and `agent-desktop` for native desktop apps, as the global tool
+  defaults say. `terminal-control` drives terminal apps when you or a workflow choose it.
 
-The remaining skills in the block below support optional workflows. Review each skill before installing it.
+The other skills in the block below support optional workflows. Review each skill before you install
+it.
 
 ```bash
-# Staged work, visual PRs, and global memory
+# Work in stages, visual PRs and global memory
 npx skills add humanlayer/skills -g --skill rpi
 npx skills add humanlayer/skills -g --skill visual-pr
 npx skills add AgentMemoryRepo/agentmemoryrepo -g --skill agent-memory-repo
 
-# Writing checks for reviewable artifacts
+# Writing checks for documents a person reviews
 npx skills add cursor/plugins -g --skill technical-writing
 npx skills add vercel-labs/agent-skills -g --skill writing-guidelines
 
-# State-machine checks for event ordering questions
+# State machine checks for event order questions
 npx skills add cursor/plugins -g --skill statechart
 
 # Browser automation and visual PR evidence
 npx skills add vercel-labs/agent-browser -g --skill agent-browser
 npx skills add vercel-labs/agent-desktop -g --skill agent-desktop
 npx skills add vercel-labs/before-and-after -g --skill before-and-after
+
+# Draft review comments for install-code-review, and the deep option of security-review
+npx skills add agent-substrate/substrate -g --skill post-draft-review
+npx skills add cloudflare/security-audit-skill -g --skill security-audit
 
 # Document conversion
 npx skills add firecrawl/anydoc -g --skill convert-documents-to-markdown
@@ -360,37 +526,40 @@ cargo install terminal-control
 npx skills add alibaba/open-code-review -g --skill open-code-review-delegate
 ```
 
-The instructions also name `rex` for servers, watchers, logs and background terminal work. The Rex app installs that skill itself (`rex skill setup`); it is not available through `npx skills`.
+The rules also name `rex` for servers, watchers, logs and background terminals. The Rex app installs
+that skill itself with `rex skill setup`. It is not available through `npx skills`.
 
-The `skill-creator` skill is supplied by Codex as a system skill in this setup, so this repository does not install a separate copy.
+Codex supplies `skill-creator` as a built-in skill, so this repository does not install a copy.
 
-Install and configure the applications a skill drives only when you use that workflow.
+Install the apps a skill drives only when you use that workflow.
 
 ## Run repository checks
 
 Run [`scripts/check`](scripts/check) from a clone. It validates skill metadata, checks Markdown links
-in the checkout and a fresh install, and checks formatting and lint. It also scans for secrets and
-absolute home paths and runs the script tests. GitHub Actions runs the same command.
+in the checkout and in a fresh install, and checks formatting and lint. It also scans for secrets and
+absolute home paths, and it runs the script tests. GitHub Actions runs the same command.
 
 Install ShellCheck and Gitleaks with your package manager. Install Oxfmt with
-`npm install --global oxfmt`. Activate a Python virtual environment outside the clone and run
+`npm install --global oxfmt`. Activate a Python virtual environment outside the clone, then run
 `python3 -m pip install pytest markdown-it-py pyyaml ruff`. The check can also run Ruff through `uvx`.
 
-## Maintaining this repository
+## Maintain this repository
 
 See [Contributing](CONTRIBUTING.md) for the review process and the
-[load check](CONTRIBUTING.md#run-the-load-check), which confirms that a harness loads the guide.
+[load check](CONTRIBUTING.md#run-the-load-check), which confirms that an agent loads the rules.
 
-### Re-checking the new-user path
+### Re-check the new user path
 
-Whenever a change touches `scripts/install`, startup instructions in `AGENTS.md`, or provider connection steps in this guide, run these checks before merging:
+When a change touches `scripts/install`, the startup rules in `AGENTS.md` or the connection steps in
+this guide, run these checks before you merge:
 
 ```bash
 python3 scripts/validate-skills.py
 HOME="$(mktemp -d)" ./scripts/install --claude --codex --cursor
 ```
 
-When a provider changes how it discovers instructions or skills, also re-walk the four setup steps under [Install](#install) in a clean profile with one provider signed in and record any steps that required outside help.
+When an agent changes how it finds rules or skills, also walk through [Quick start](#quick-start) in
+a clean profile with one provider signed in. Record any step that needed outside help.
 
 ## License
 
