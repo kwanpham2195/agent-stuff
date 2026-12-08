@@ -233,6 +233,7 @@ commands:
   build: turbo build
   test: npm run test
   lint: npm run lint
+  start: ./scripts/start-app
 
 services:
   postgres:
@@ -250,14 +251,14 @@ services:
     depends_on: []
 
   api:
-    start: PORT=3100 npm run dev:api
+    start: sh -c 'PORT=3100 nohup npm run dev:api > /tmp/mission-api-3100.log 2>&1 < /dev/null &'
     stop: lsof -ti :3100 | xargs kill
     healthcheck: curl -sf http://localhost:3100/health
     port: 3100
     depends_on: [postgres, redis]
 
   web:
-    start: PORT=3101 npm run dev:web
+    start: sh -c 'PORT=3101 nohup npm run dev:web > /tmp/mission-web-3101.log 2>&1 < /dev/null &'
     stop: lsof -ti :3101 | xargs kill
     healthcheck: curl -sf http://localhost:3101
     port: 3101
@@ -274,6 +275,10 @@ services:
   - `start`, `stop`, `healthcheck` - Commands with port hardcoded in the string
   - `port` - Declares which port this service uses (for conflict detection - does NOT auto-inject into commands)
   - `depends_on` - Services that must be running first
+- Each `start` returns after launching its service. Use the service manager's detached mode or
+  background the process and redirect its output to a log named in the manifest.
+- Give `commands` a `start` entry that starts the whole application in dependency order. The
+  example assumes the mission supplies `scripts/start-app`. Check readiness with the healthchecks.
 
 **Resource-aware test commands:** Users may be on resource-constrained machines. Before finalizing the manifest, check machine resources. Then configure test parallelism appropriately (e.g., `max(1, floor(cpus / 2))` for conservative, or `cpus - 1` for capable machines). Most test runners support a max workers/threads flag.
 

@@ -104,9 +104,10 @@ Never install a missing language runtime or launch a full test suite for this au
 
 Delete the copy at the end. Do not install dependencies or change any file in the checkout; record `HEAD` and `git status --porcelain` before and after, and report any difference.
 
-Run independent groups of criteria in parallel read-only helpers within the
-[concurrency caps](../delegated-execution/references/model-policy.md#concurrent-subagents), on
-the model policy's `exploration` role. The task owner merges their results.
+For a large repository or several applications, split independent groups of criteria across
+permitted read-only helpers on the model policy's `exploration` role. Apply the
+[concurrency caps](../delegated-execution/references/model-policy.md#concurrent-subagents)
+and merge their results. Evaluate inline for smaller scopes or when dispatch is unavailable.
 
 ### 5. Validate
 
@@ -123,8 +124,9 @@ Leave out criteria with a `null` numerator. Each remaining criterion scores
 the average of those scores. For example, criteria scoring 3/5, 1/1 and 0/2 give
 (0.6 + 1.0 + 0.0) / 3 = 53.3 percent.
 
-Count evaluated criteria and recalculate the pass rate and level from the exact validated
-`report` object before saving. Use those values in the displayed summary.
+Run step 5's ID, denominator and numerator checks with a short script outside the checkout.
+Use the exact validated `report` object to compute the pass rate and level in the same script.
+Use its results in the displayed summary.
 
 | Pass rate              | Level |
 | ---------------------- | ----- |

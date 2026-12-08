@@ -2,8 +2,9 @@
 
 The mission runner is a T3 Code file workflow named `mission`. It plays the part of Factory's
 `start_mission_run`: it runs features in order, adds the milestone validators, and hands control
-back to the orchestrator thread. Code owns every transition below. Agents never change a feature's
-`status`.
+back to the orchestrator thread. Workers and validators never set a feature's status. The runner
+owns transitions during a run. While it is stopped or waiting for an answer, the orchestrator may
+cancel a pending feature or record independently verified completion.
 
 ## Start and resume
 
@@ -25,6 +26,19 @@ t3 workflow start mission --key '<mission-id>/run-<n>' --input '<json>'
 | `skipScrutiny`       | Skip `scrutiny-validator`. Only when the user asked. Default false.                 |
 | `skipUserTesting`    | Skip `user-testing-validator`. Only when the user asked. Default false.             |
 | `agentTimeout`       | Time limit for one worker or validator session. Default `"4 hours"`.                |
+
+Resolve both model inputs before starting. Honor the user's selections, then use the
+[model table](../../../model-policy.yaml) defaults: `implementation` for workers (Sol medium)
+and `review-recall` for validators (Terra high). If `review-recall` is absent, use `review`.
+When a default validator choice matches the worker model, apply the
+[review pairing rule](../../delegated-execution/references/model-policy.md#review-pairing)
+to choose a distinct validator. When the user selected the validator and the default worker
+matches, choose a distinct worker from the fallback order with the worker role's effort.
+Confirm both selections in the harness catalog and name them in the approval summary.
+For an authorized outage fallback on either role, follow the
+[fallback order](../../delegated-execution/references/model-policy.md#fallback-order) and preserve
+its effort. Skip any fallback that matches the other role's selected model. Resolve an explicitly
+requested collision with the user. The runner rejects matching models across provider instances.
 
 A run ends when every feature is done, when the orchestrator answers `stop`, or when it is
 cancelled. To continue after that, start a new run with a new key and the same `missionDir`. All

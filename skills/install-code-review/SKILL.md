@@ -30,7 +30,7 @@ Run these together:
 - T3 Code has a project for the repository's checkout. Runs read the repository there through Git objects and never change its working tree. If no project exists, ask the user to add one.
 - This setup runs in a thread in that project. A secret entered with `request_secret` works only in the T3 project where it was entered, so `schedule_task` in step 5 rejects one entered in another project's thread. If this thread is in another project, ask the user to start setup from a thread in the repository's project.
 - `schedule_task` is available. A webhook trigger needs T3 Connect; step 5 confirms it.
-- The `defect-review`, `code-review` and `post-draft-review` skills are installed where a fresh T3 session loads them.
+- The `defect-review`, `code-review` and `post-draft-review` skills are installed where a fresh T3 session loads them. Verify that `security-review` is also installed if you enable the security pass.
 
 Tell the user the cost and exposure before going on. On a public repository, anyone who opens a pull request, including from a fork, starts an automatic review on the user's model quota. The run reads that author's text and code. It never runs the pull request's code or loads its hooks, skills or configuration.
 
@@ -44,7 +44,12 @@ Ask with the question tool, in one call:
 
 At least one of auto-review or the comment command must be on. If the user turned both off, say: "At least one trigger must be on. Turn on auto-review or the `/review` command."
 
-Then use the question tool to ask which paths to skip, such as `docs/**` or `*.lock`. An empty answer means review all paths.
+Then offer these settings in one question tool call. Apply the stated defaults when the user gives no preference.
+
+1. **Security pass**. Default **Off**. Offer **On** for an additional offline security review. It skips package age and popularity checks.
+2. **Paths to skip**. Default **Generated, build, coverage and lock files**. Offer **Review all paths**
+   or custom globs. An enabled security pass still checks changed package manifests and lockfiles.
+3. **Lowest priority**. Default **P2**, which includes P0 through P2. Accept P0 through P3.
 
 ## Step 3: Write the automation
 
@@ -60,11 +65,15 @@ The automation lives at `automations/<slug>/` in the owning workspace's private 
   "auto_review": "defects",
   "review_command": "full",
   "max_auto_runs": 5,
-  "ignore_paths": ["docs/**"]
+  "security_review": "off",
+  "min_priority": "P2"
 }
 ```
 
-`auto_review` and `review_command` are each `"defects"`, `"full"` or `"off"`. `max_auto_runs` is `0` for no limit.
+`auto_review` and `review_command` are each `"defects"`, `"full"` or `"off"`. `max_auto_runs` is `0` for no limit. Use optional `security_review` (`"on"` or `"off"`) and `min_priority` (`"P0"` through `"P3"`).
+Omit `ignore_paths` for the default list in the [run template](templates/HEARTBEAT.md#run-flow).
+Set it to repository-root-relative globs to replace that list, or to `[]` to review all paths.
+Existing explicit lists still apply.
 
 3. Create `memory/state.json` as `{"pulls": {}}`, an empty `memory/queue/` folder and an empty `memory/run-log.md`.
 
@@ -147,8 +156,11 @@ Run only the items for the triggers that are on. For each review, check that its
 ## Changing or removing
 
 - To change settings, edit `memory/config.json` after the user approves the change. Runs read it each time. When turning on auto-review or the `/review` command, also call `schedule_task` with the `scheduledTaskId` and the full webhook `schedule` from step 5: `type`, all filters, `dedupe`, `maxDeliveryAgeMinutes`, and `signature` with `header`, `encoding` and `prefix` but no `secretRef`, so the stored secret is kept. Update the GitHub webhook's events (step 6) as well; otherwise its deliveries never arrive.
-- Switching a trigger between `defects` and `full` needs only the config edit, once the automation's `HEARTBEAT.md` is current.
-- To upgrade an automation set up from an older version of this skill, pause the task as below, so no new run loads the old file. Wait until the task thread shows no active run and `memory/.run.lock` is absent. Check that `defect-review` is installed where a fresh T3 session loads it, as step 1 requires. Then copy [templates/HEARTBEAT.md](templates/HEARTBEAT.md) over the automation's `HEARTBEAT.md`, update the task's `prompt` to step 5's text with `schedule_task` and the `scheduledTaskId`, and resume the task with `enabled: true`. Without the new prompt, the new `HEARTBEAT.md` finds no delivery fields and stops every run. The config, state, queue, run log and webhook stay as they are, and an older config keeps working: `true` reads as `full` and `false` as `off`. Change settings afterwards as the first item in this list describes. A delivery sent while the task is paused may not start a run. To catch a pull request up, comment `/review` on it when that command is on, or push a new commit when only auto-review is on, after resetting its count as the last item below describes if it has reached the run limit.
+- Switching between `defects` and `full` or changing `security_review`, `ignore_paths` or
+  `min_priority` needs only the config edit once `HEARTBEAT.md` is current. Verify
+  `security-review` is installed before enabling it.
+- To upgrade an automation set up from an older version of this skill, pause the task as below, so no new run loads the old file. Wait until the task thread shows no active run and `memory/.run.lock` is absent. Check that `defect-review`, and `security-review` when its pass is on, are installed where a fresh T3 session loads them, as step 1 requires. Then copy [templates/HEARTBEAT.md](templates/HEARTBEAT.md) over the automation's `HEARTBEAT.md`, update the task's `prompt` to step 5's text with `schedule_task` and the `scheduledTaskId`, and resume the task with `enabled: true`. Without the new prompt, the new `HEARTBEAT.md` finds no delivery fields and stops every run. The config, state, queue, run log and webhook stay as they are, and an older config keeps working: `true` reads as `full` and `false` as `off`. Change settings afterwards as the first item in this list describes. A delivery sent while the task is paused may not start a run. To catch a pull request up, comment `/review` on it when that command is on, or push a new commit when only auto-review is on, after resetting its count as the last item below describes if it has reached the run limit.
+  A config without `min_priority` now uses P2 as the threshold for findings with a priority. A config without `ignore_paths` now uses the default skip list.
 - To pause, call `schedule_task` with the task's `scheduledTaskId` and `enabled: false`. To remove, delete the GitHub webhook first, then the task with `delete_scheduled_task`.
 - To review one pull request again, the user comments `/review` on it. That reviews the whole pull request, even at a head already reviewed or over the run limit. It does not reset the automatic count.
 - While your pending review on a pull request is unsubmitted, new runs put their findings in the run thread instead. Submit or delete the draft to get inline drafts again.

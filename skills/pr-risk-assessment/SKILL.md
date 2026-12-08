@@ -39,6 +39,8 @@ Remember where each piece lives; the scorer briefs below take those paths as `<i
 
 Launch three read-only subagents so they run in parallel, one per category below, on the [model policy](../delegated-execution/references/model-policy.md)'s `risk-scorer` role, or `review` where it is missing. The [pr-risk-assessment exception](../delegated-execution/references/model-policy.md#pr-risk-assessment-exception) allows the three at once; under a lower runtime limit, run them one after another. Each brief must be self-contained: the subagent sees nothing of this skill or the evidence you gathered. Paste the shared preamble followed by the category brief, and replace `<inventoryPath>`, `<diffPath>`, and `<headTreePath>` with the paths from Phase 0. Wait for all three reports before moving on.
 
+Without permitted dispatch, score the three categories yourself, one after another, from the same briefs. Label the result "not independently reviewed" and say so in the Certainty assessment.
+
 ### Shared preamble
 
 ```text

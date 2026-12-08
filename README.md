@@ -4,6 +4,7 @@ Personal agent instructions, reusable skills, and a local context management fra
 
 ## Contents
 
+- [Changelog](CHANGELOG.md) lists user-visible changes.
 - `AGENTS.md` contains the global operating rules.
 - `skills/` contains the stable workflows and reference material loaded when a task needs them.
 - `context/templates/` contains empty templates for private and shared workspace records.
@@ -252,9 +253,13 @@ Skills provide instructions; the tools they drive must be installed separately.
 - `orbstack` needs macOS with [OrbStack](https://orbstack.dev).
 - `pull-request-layer-manifest` needs Python 3 for its validator and page renderer, Node.js is needed only to show the page inline through the `visual-explainer` renderer.
 - `security-review` reads npm and PyPI metadata with `npm`, `curl` and `jq` when the network is allowed. Its deep option uses the external `security-audit` skill.
-- `install-code-review` needs the GitHub CLI, T3 Code with T3 Connect for the webhook URL, and the `post-draft-review` skill. It reviews with `defect-review` or `code-review`, both in this repository.
+- `install-code-review` needs the GitHub CLI, T3 Code with T3 Connect for the webhook URL, and the `post-draft-review` skill. It reviews with `defect-review` or `code-review`, plus an optional `security-review` pass that defaults to off. Automatic review skips generated, build, coverage and lock files and uses P2 as the default threshold for findings with a priority. Configure the path filter and priority threshold per installation. The security pass still reads changed lockfiles. It runs offline and skips package age and popularity checks.
 - `mermaid-png` needs Node.js, npm, and network access on first use. PNG output also needs
   `rsvg-convert` from librsvg. See [installation help](skills/mermaid-png/SKILL.md#when-it-fails).
+- `cve-remediation` assigns up to three fix agents at a time. Further tasks queue until a slot opens.
+- `missions` defaults to Sol medium for implementation and Terra high for validation in T3 Code.
+  You can select different supported models. The runner requires workers and validators to use
+  different models.
 - `readiness-report` evaluates 84 criteria across Factory's nine categories. Both readiness skills
   use Git and need the GitHub CLI or `glab` for criteria that read the forge. The report uses a
   temporary copy of the checkout for the bounded test check, devcontainer startup, and interactive

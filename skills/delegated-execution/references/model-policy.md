@@ -64,3 +64,11 @@ one read-only Spec reviewer concurrently within the total cap and any lower runt
 
 An authorized [pr-risk-assessment](../../pr-risk-assessment/SKILL.md) can run its three read-only
 scorers concurrently within the total cap and any lower runtime limits.
+
+### Mission validator exception
+
+A mission runner brief may authorize scrutiny reviewers or user-testing flow validators one level
+deep. Keep at most three children active in total and apply any lower runtime or test isolation
+limit. Scrutiny reviewers read repository files and write only their assigned review reports.
+Flow validators exercise their assigned assertions inside the approved isolation boundary and write
+their own flow reports. Neither changes tracked repository files or delegates.

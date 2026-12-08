@@ -5,7 +5,7 @@ description: "Startup, environment, cleanup and handoff procedures every mission
 
 # Worker Base Procedures
 
-You are a worker in a multi-agent mission. This skill defines the procedures that ALL workers must follow. After completing startup, you'll invoke your specific worker skill for the actual work procedure.
+You are a worker in a multi-agent mission. This skill defines the procedures that ALL workers must follow. After completing startup, you'll read and follow your mission skill file for the actual work procedure.
 
 ## Your Assigned Feature
 
@@ -13,7 +13,7 @@ Your feature has been pre-assigned by the system and is named in your brief. The
 
 - `id` - Feature identifier
 - `description` - What to build
-- `skillName` - The skill you must invoke for the work procedure
+- `skillName` - The mission skill that holds your work procedure
 - `expectedBehavior` - What success looks like
 - `fulfills` - Validation contract assertion IDs (if present)
 
@@ -60,13 +60,11 @@ Your feature has been pre-assigned by the system and is named in your brief. The
 
 Port conflict on a port NOT in the manifest? Return to orchestrator. NEVER kill the existing process.
 
-(CRITICAL) If you discovered reusable services or commands that future workers will need, ADD them to `services.yaml`. See Phase 3.3 for details.
-
 ## Phase 1: Startup
 
 ### 1.1 Read Context
 
-**PERFORMANCE TIP:** Parallelize your startup by reading all context files in a single tool call batch. The files below are independent and can be read simultaneously along with invoking your worker skill. This significantly reduces startup time.
+**PERFORMANCE TIP:** Parallelize your startup by reading all context files in a single tool call batch. The files below are independent and can be read simultaneously. This significantly reduces startup time.
 
 Read these to understand the mission state:
 
@@ -146,11 +144,11 @@ These are non-negotiable. Apply them throughout your work:
 
 ## Phase 2: Work (Defined by Your Specific Skill)
 
-After completing startup, invoke the skill specified in your feature's `skillName` field.
+After startup, open `{missionDir}/skills/<skillName>/SKILL.md` directly, using your feature's
+`skillName`. Run and record the baseline checks the mission skill specifies before changing behavior.
+Then follow its work procedure.
 
-**If the skill does not exist** (i.e., skill loading returns an error), do not proceed with the work. Instead, return to the orchestrator immediately by returning your handoff with `returnToOrchestrator: true` and explain that the specified skill does not exist.
-
-That skill will guide you through the actual work procedure.
+If you cannot read the file, stop and submit a handoff with `returnToOrchestrator: true`. Report the path and read error.
 
 ---
 
@@ -174,11 +172,7 @@ The manifest's `stop` commands use declared ports, so port-based kills are safe 
 
 ### 3.3 Add Any Services/Commands Discovered to the Manifest
 
-If you discovered reusable services or commands that future workers will need, ADD them to `services.yaml`.
-
-**Updating the manifest:**
-
-If you discover a new service or command that future workers will need, you may add it to `services.yaml`:
+Add each reusable service or command that future workers need to `services.yaml`.
 
 1. **If service uses a port**: the port MUST be hardcoded in ALL commands (`start`, `stop`, `healthcheck`) AND in the `port` field
 2. **Add the service/command** with required fields:
@@ -192,7 +186,7 @@ Example - adding a new service:
 services:
   # ... existing services ...
   storybook:
-    start: PORT=6006 npm run storybook
+    start: sh -c 'PORT=6006 nohup npm run storybook > /tmp/mission-storybook-6006.log 2>&1 < /dev/null &'
     stop: lsof -ti :6006 | xargs kill
     healthcheck: curl -sf http://localhost:6006
     port: 6006
@@ -207,7 +201,7 @@ Keep optional recommendations out of `discoveredIssues` and `whatWasLeftUndone`:
 
 ```
 Handoff({
-  successState: "success" | "failure",
+  successState: "success" | "partial" | "failure",
   returnToOrchestrator: boolean,
   commitId: "...",           // include when repository code changed
   repoPath: "/path/to/repo",  // include with commitId

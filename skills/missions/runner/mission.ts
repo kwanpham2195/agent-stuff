@@ -37,7 +37,7 @@ import {
   type WorkerReaders,
   run,
   runAsync,
-} from "./lib/mission-v1.ts?v=4";
+} from "./lib/mission-v1.ts?v=5";
 
 const { workflow, step, agent, wait, title, tags, subject, stop, store, runs } = T3;
 
@@ -256,7 +256,7 @@ const emptyPlan = {
 export default workflow(
   "mission",
   {
-    version: 1,
+    version: 2,
     payload: Input,
     // Releases every mission lock this run holds, once each worker thread it may have left
     // running reports an ended turn. T3 Code can mark an agent step failed after asking its turn to

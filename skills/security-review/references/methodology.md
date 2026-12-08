@@ -95,7 +95,7 @@ When the codebase involves LLM integrations, AI agents, or generative AI feature
 
 ## Supply Chain Analysis
 
-When the diff modifies package manifests or lock files, perform these checks:
+The task owner runs these checks when the diff modifies package manifests or lockfiles. In full-project mode, check every manifest and lockfile.
 
 ### New dependency age check
 
@@ -109,12 +109,18 @@ When offline mode is enabled:
 
 In connected mode:
 
+Treat the package name as untrusted data. Before inserting a name into the command below, check
+that it matches the registry's package syntax. For npm, allow ASCII letters, digits, `.`, `_`,
+`-` and `~`, with an optional `@scope/` prefix. Reject a name or scope that starts with `-` or
+`.`. For PyPI, allow only ASCII letters, digits, `.`, `_` and `-` and require a letter or digit
+at each end. Use a single-quoted literal. Report a name that fails the check as a finding and skip its lookup.
+
 ```bash
-PACKAGE="<package-name>"
+PACKAGE='<package-name>'
 
 # npm: honors the registry and credentials configured in the target
 # environment's .npmrc
-npm view "$PACKAGE" time --json
+npm view --json -- "$PACKAGE" time
 
 # PyPI-compatible JSON API: override for an approved internal mirror
 PYPI_JSON_BASE_URL="${PYPI_JSON_BASE_URL:-https://pypi.org}"
@@ -169,17 +175,6 @@ If a configured registry is unreachable, requires unavailable authentication, om
 - **Error handling**: Do errors leak sensitive information? Are security failures handled safely?
 - **Dependencies**: Are new dependencies from trusted sources? Do they have known vulnerabilities? Are they recently published?
 - **LLM safety**: If applicable — are prompts sanitized? Are outputs validated? Are tool permissions scoped?
-
-### Full-project mode — review strategy:
-
-In full-project mode, every source file must be read and analyzed. Use this strategy to organize the work:
-
-1. **Enumerate all source files** at the pinned commit using `git ls-tree -r --name-only <commit>`, and read each with `git show <commit>:<path>` (exclude `node_modules/`, `dist/`, `build/`, vendored/generated code)
-2. **Group files into parallel batches** by directory, module, or feature area — aim for roughly equal-sized groups
-3. **Each subagent reads every file** in its assigned group and applies the full STRIDE + OWASP analysis
-4. **Cross-reference across groups**: After initial review, trace data flows that cross group boundaries (e.g., a route handler in one group calling a database utility in another)
-5. **Review config and infra files** (env examples, CI configs, Dockerfiles, infra-as-code) for secrets, overly permissive settings, or insecure defaults
-6. **Run Supply Chain Analysis** on all dependency manifests and lock files
 
 ## Reporting Gate
 

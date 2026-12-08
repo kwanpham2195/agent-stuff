@@ -242,7 +242,7 @@ export const inputProblems = (config: MissionConfig): Array<string> => {
   }
   if (sameModel(config.workerModel, config.validatorModel)) {
     problems.push(
-      `validatorModel must differ from workerModel; both use ${config.workerModel.model}`,
+      `validatorModel must differ from workerModel; both use ${config.workerModel.model.trim()}. Resolve separate implementation and review-recall selections`,
     );
   }
   if (!Number.isInteger(config.maxAttempts) || config.maxAttempts < 1) {
@@ -1276,8 +1276,8 @@ const HANDOFF_RULES = `Submit the handoff once with t3_submit_output:
 - validatorsPassed: true only when the required checks ran and passed.
 - commitId and repoPath: the commit you made and the worktree path, when repository code changed.
 - handoff.whatWasLeftUndone: empty only when the feature is truly complete.
-- handoff.discoveredIssues: every problem you found that this feature does not fix.
-- returnToOrchestrator: true when the orchestrator must decide something before the next feature.`;
+- handoff.discoveredIssues: confirmed defects or blockers that need action. Put optional recommendations in salientSummary.
+- returnToOrchestrator: true for every validator handoff and when a worker needs an orchestrator decision.`;
 
 /** The brief for one worker or validator session. */
 export const sessionBrief = (input: {
@@ -1297,9 +1297,13 @@ export const sessionBrief = (input: {
   const { config, feature, worktree } = input;
   const dir = config.missionDir;
   const ledger = ledgerDir(dir);
-  const skills = isValidator(feature)
-    ? `Load the \`${feature.skillName}\` skill and follow it to validate milestone ${feature.milestone}.`
+  const validator = isValidator(feature);
+  const skills = validator
+    ? `Load the \`${feature.skillName}\` skill and follow it to validate milestone ${feature.milestone}. You may delegate only the feature reviews or isolated flow tests that skill specifies, within its caps.`
     : `Load the \`${WORKER_BASE_SKILL}\` skill and follow it. Then read and follow the mission skill at ${join(dir, "skills", feature.skillName, "SKILL.md")}.`;
+  const repositoryWork = validator
+    ? "Leave repository fixes to implementation workers. Write mission validation records and use disposable fixtures outside tracked repository files."
+    : "Commit your changes there.";
   const earlier =
     input.earlier.length === 0
       ? "This feature has no earlier handoffs."
@@ -1320,7 +1324,7 @@ export const sessionBrief = (input: {
 
 1. ${skills}
 2. The mission folder (missionDir) is ${dir}. The ledger ({ledgerDir}) is ${ledger}: promise.md is the approved proposal and plan.md the approach, milestones and infrastructure. Read the files your skill names, such as promise.md and plan.md in the ledger and AGENTS.md, validation-contract.md and validation-state.json in the mission folder.
-3. Work only in the mission worktree ${worktree.path} (branch ${worktree.branch}). Commit your changes there. Do not push.
+3. Work only in the mission worktree ${worktree.path} (branch ${worktree.branch}). ${repositoryWork} Do not push.
 4. This is session ${input.number} for the feature. After ${config.maxAttempts} failed attempts the run hands the feature back to the orchestrator. ${earlier}${review}
 
 The feature:

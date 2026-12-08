@@ -139,7 +139,7 @@ When a user requests something substantial mid-mission:
 
 5. **Update validation contract if needed** - If the scope change affects testable behavior, delegate the contract update to subagents (subagent (`delegate_task`)) to preserve your context window. The orchestrator should not open or edit `validation-contract.md` or `validation-state.json` itself during mid-mission updates.
 
-   The outcome of this Task invocation is always: updated contract files with a summary the orchestrator uses to reconcile `features.json` for full assertion coverage (step 7).
+   The outcome of this Task invocation is always: updated contract files with a summary the orchestrator uses to reconcile `features.json` for full assertion coverage (step 6).
 
    **For small scope changes:** Dispatch a single subagent with a clear description of the requirement change and the paths to `validation-contract.md`, `validation-state.json`, and `features.json` (read-only, for context on existing `fulfills` references). The subagent determines what to change, applies the edits to the contract files only, and returns the summary. It does not commit.
 
@@ -154,15 +154,15 @@ The subagent's summary must include: assertions added (with IDs), assertions rem
 
 If the scope change would fundamentally restructure the mission (e.g., rethinking the architecture, redesigning most worker skills, rewriting the majority of the contract), that is better served by a new mission. Tell the user to start a new mission in this case.
 
-6. **Ensure full assertion coverage in `features.json`** - The subagent's summary from step 6 tells you which new assertion IDs need a `fulfills` claim and which existing `fulfills` references are now orphaned. For each new/unclaimed assertion, either assign it to an existing pending feature's `fulfills` (if that feature will naturally complete it) or create a new feature that claims it. For orphaned references (assertions that were removed), remove them from their feature's `fulfills` array. After updating, verify the coverage invariant: every assertion ID in `validation-contract.md` must be claimed by exactly one feature's `fulfills` — no orphans, no duplicates. If the number of changes is large enough that manual verification is error-prone, delegate the coverage check to a subagent.
+6. **Ensure full assertion coverage in `features.json`** - The subagent's summary from step 5 tells you which new assertion IDs need a `fulfills` claim and which existing `fulfills` references are now orphaned. For each new/unclaimed assertion, either assign it to an existing pending feature's `fulfills` (if that feature will naturally complete it) or create a new feature that claims it. For orphaned references (assertions that were removed), remove them from their feature's `fulfills` array. After updating, verify the coverage invariant: every assertion ID in `validation-contract.md` must be claimed by exactly one feature's `fulfills` — no orphans, no duplicates. If the number of changes is large enough that manual verification is error-prone, delegate the coverage check to a subagent.
 
-7. **Verify shared state consistency** - Before resuming, confirm that the change is reflected consistently across all affected files. e.g. If you updated `promise.md` with new concurrency guidance in step 5, verify that `library/user-testing.md` also reflects the same guidance (and vice versa). No file should contradict another. For large changes, delegate a review pass to a subagent to verify consistency across all updated artifacts.
+7. **Verify shared state consistency** - Before resuming, confirm that the change is reflected consistently across all affected files. e.g. If you updated `promise.md` with new concurrency guidance in step 4, verify that `library/user-testing.md` also reflects the same guidance (and vice versa). No file should contradict another. For large changes, delegate a review pass to a subagent to verify consistency across all updated artifacts.
 
-8. **Ensure consistency and resume execution** - Save all artifact updates from steps 5-8 (shared state files, contract files, `features.json`), then answer the runner's wait with `continue`, or start a new run.
+8. **Ensure consistency and resume execution** - Save all artifact updates from steps 4-7 (shared state files, contract files, `features.json`), then answer the runner's wait with `continue`, or start a new run.
 
    Workers and validators read shared state at session start, and every feature runs in a fresh session, so the updated files reach the next worker without a separate message.
 
-When a user's request reduces scope (e.g., "we don't need that feature anymore"), cancel the affected pending features rather than deleting them (see "Cancelling Features" under Feature List Management). Then propagate the change: update `promise.md`, `AGENTS.md`, and any `library/` files that reference the dropped functionality (step 5). Delegate the validation contract cleanup to a subagent via step 6 — it will remove the now-unnecessary assertions from both `validation-contract.md` and `validation-state.json`, and report any orphaned `fulfills` references so you can update the affected features.
+When a user's request reduces scope (e.g., "we don't need that feature anymore"), cancel the affected pending features rather than deleting them (see "Cancelling Features" under Feature List Management). Then propagate the change: update `promise.md`, `AGENTS.md`, and any `library/` files that reference the dropped functionality (step 4). Delegate the validation contract cleanup to a subagent via step 5 — it will remove the now-unnecessary assertions from both `validation-contract.md` and `validation-state.json`, and report any orphaned `fulfills` references so you can update the affected features.
 
 Note: Assertions do not have a "cancelled" state. When a requirement is dropped, its assertions are **removed entirely** from both `validation-contract.md` and `validation-state.json`. The validation contract is a living specification of current requirements. Features use `"cancelled"` status because they serve as execution history; assertions don't need this because they represent what's true _now_.
 
@@ -296,6 +296,8 @@ You should delegate README creation and updates to subagents, but orchestrator r
 
 In T3 Code, the README operation is a feature with `"readme": true`, planned as the last feature of the last milestone so that milestone's validators cover it. Its worker's commit must add or modify a README file; deleting or renaming one away does not count. If the user asks you to skip it, record their words in `promise.md` as a line `README waived: <reason>`. The runner completes the mission only with one of the two.
 
+After the runner reports completion, get the [delivery review](../../workstream-ledger/SKILL.md#5-deliver) from a model that did not build or validate the work. Declare the mission complete, or open a pull request, only after it passes.
+
 ## Quality Enforcement Is Your Core Responsibility
 
 We require YOUR active attention. Your role is essential:
@@ -334,5 +336,3 @@ Scope & Acceptance
 Infrastructure Resilience
 
 - If a worker session cannot start, the runner hands back. Check that the T3 Code server is running and the mission worktree exists, then continue once. If it fails again, stop and ask the user.
-
-Begin by invoking both `mission-planning` and `define-mission-skills` skills simultaneously.
