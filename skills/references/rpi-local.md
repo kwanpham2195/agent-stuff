@@ -17,7 +17,7 @@ agreed outcome + evidence ─► the lightest steps that fit ─► verify: each
 ### 1. Agree the outcome first
 
 - Before research questions, write the acceptance contract with
-  [define-outcome](../define-outcome/SKILL.md); its template owns the fields.
+  [define-goal](../define-goal/SKILL.md); its template owns the fields.
 - Put it in the request document, or inline in chat for small work. Reuse criteria an issue or
   earlier document already holds.
 - Use [grill-for-unknowns](../grill-for-unknowns/SKILL.md) to frame questions for the user and check
@@ -39,7 +39,9 @@ flow question. The user's requested step or flow wins, then the work item's reco
 | Reversible, known files, no open decision    | code-first: the change or a sketch, with the diff as the review artifact; `workflow: oneshot` |
 | Trivial edits, lookups, answers from context | inline, no documents                                                                          |
 
-In a PRD, the Success section holds the A, K and F criteria. Switch to a heavier step when a sketch
+In a PRD, the Success section holds the A, K and F criteria, and the Scope section holds the
+contract's scope, non-goals and constraints. Constraints stay in Scope, not Deferred to TDD, because
+they can rule out product options. Switch to a heavier step when a sketch
 exposes a consequential decision or the change keeps growing. When the user says to skip the
 workflow, implement directly.
 

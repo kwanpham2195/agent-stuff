@@ -13,7 +13,7 @@ within the task. Read linked sections when their trigger applies.
    [recall](../recall/SKILL.md) first to reconcile the owner, current evidence, pending gates and
    uncertain operations.
 3. Read the accepted outcome from the work record or request, and the action skill. Use
-   [define-outcome](../define-outcome/SKILL.md) when there is no accepted outcome. Pick the work
+   [define-goal](../define-goal/SKILL.md) when [AGENTS.md](../../AGENTS.md) calls for it. Pick the work
    mode under [choose the smallest mode](work-lifecycle.md#choose-the-smallest-mode). Delegate under
    [delegated execution](../delegated-execution/SKILL.md).
 

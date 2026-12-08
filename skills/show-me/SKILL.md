@@ -183,7 +183,7 @@ When designing or evaluating code in any language, apply [coding-standards](../c
 ## Developer review and discussion
 
 - When this artifact is for human review before further work, follow [the review pause](../references/work-lifecycle.md#pause-for-human-review): present the ready view and decision needed, then end the turn. Do not advance dependent implementation or revise the review target while awaiting the answer.
-- Show or link the acceptance contract. If the intended outcome is unclear, read [define-outcome](../define-outcome/SKILL.md). Distinguish required visual/behavior details from illustrative ones; tie review questions to unresolved criteria and identify required human decisions.
+- Show or link the acceptance contract. If the intended outcome is unclear, read [define-goal](../define-goal/SKILL.md). Distinguish required visual/behavior details from illustrative ones; tie review questions to unresolved criteria and identify required human decisions.
 
 When iterating, show the current proposal, the meaningful change from the previous version, and the specific feedback or decision needed. Label experiments and accepted decisions separately. Retain a brief reason for rejected alternatives when it informs the discussion; avoid reproducing every prior version.
 

@@ -74,7 +74,7 @@ Follow [REVIEW.md](REVIEW.md) for review order and comment resolution.
 
 ## When there is not enough context yet
 
-If the problem, constraints, users, or success criteria are still vague, do not draft. Use [define-outcome](../define-outcome/SKILL.md) to settle intent and observable acceptance. Resolve missing facts through RPI's research steps. Draft only when you can answer step 1 and step 2.
+If the problem, constraints, users, or success criteria are still vague, do not draft. Use [define-goal](../define-goal/SKILL.md) to settle intent and observable acceptance. Resolve missing facts through RPI's research steps. Draft only when you can answer step 1 and step 2.
 
 Facts are your job: if a question can be answered by reading the codebase or the docs, read them instead of asking.
 

@@ -2,7 +2,7 @@
 
 Use for an authorized change to user-visible behavior. Follow the [entrypoint](../SKILL.md) for lifecycle and permissions.
 
-1. Reuse the issue, accepted design, and observable success criteria. Use [define-outcome](../../define-outcome/SKILL.md) when product intent is incomplete. Pause for consequential user choices before implementing the uncertain part.
+1. Reuse the issue, accepted design, and observable success criteria. Use [define-goal](../../define-goal/SKILL.md) when [AGENTS.md](../../../AGENTS.md) calls for it. Pause for consequential user choices before implementing the uncertain part.
 2. Inspect the relevant implementation, callers, tests, and repository instructions. Use RPI's research steps for a remaining consequential question. When past decisions constrain the feature, read the [historical investigation reference](../../references/historical-investigation.md).
 3. For a substantial behavior change, use [show-me](../../show-me/SKILL.md) to show the proposed user flow or concrete input/output before implementing. Compare consequential alternatives when a decision is needed; otherwise continue within scope. If a durable design or phased plan is warranted, propose the [write-design-doc](../../write-design-doc/SKILL.md) skill or a proportional plan under [work lifecycle](../../references/work-lifecycle.md#plan-act-verify-accept) and obtain agreement. Reuse an accepted plan rather than creating another.
 4. Implement the smallest slice that satisfies the agreed criteria. Follow [coding standards](../../coding-standards/SKILL.md) for shared rules and applicable language additions, and [discoverable code](../../coding-standards/references/discoverable-code.md) for naming.
