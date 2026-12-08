@@ -204,7 +204,7 @@ has the full trigger and rules. In Claude Code, `simplify` replaces the bundled 
 | Skill                                                        | What it does                                                                                                |
 | ------------------------------------------------------------ | ----------------------------------------------------------------------------------------------------------- |
 | [`ayo`](skills/ayo/SKILL.md)                                 | Maps your situation, such as a lost agent, a stubborn bug or old work, to the skill or playbook for it.     |
-| [`define-goal`](skills/define-goal/SKILL.md)           | Defines a goal before work: why, scope, non-goals, constraints and checks.                             |
+| [`define-goal`](skills/define-goal/SKILL.md)                 | Defines a goal before work: why, scope, non-goals, constraints and checks.                                  |
 | [`delegated-execution`](skills/delegated-execution/SKILL.md) | Decides when to hand work to other agents and how to brief, review and recover them.                        |
 | [`egm`](skills/egm/SKILL.md)                                 | Applies the Elephant-Goldfish Model, only when you name it.                                                 |
 | [`grill-for-unknowns`](skills/grill-for-unknowns/SKILL.md)   | Checks a plan against docs and source before unfamiliar or long work.                                       |
