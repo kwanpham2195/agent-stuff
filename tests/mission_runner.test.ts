@@ -1906,7 +1906,7 @@ test("local folders become placeholders, and repository paths stay", () => {
     "/tmp/copy/x",
     join(tmpdir(), "scratch-1"),
     `${home}/.local/bin/tool`,
-    "~/.agents/skills/x",
+    "~/.codex/x",
     "src/tmp/a.ts and /tmpfile",
   ].join(" | ");
   assert.equal(
@@ -1919,7 +1919,7 @@ test("local folders become placeholders, and repository paths stay", () => {
       "<scratch>/copy/x",
       "<scratch>/scratch-1",
       "<home>/.local/bin/tool",
-      "<agent folder>/skills/x",
+      "<agent folder>/x",
       "src/tmp/a.ts and /tmpfile",
     ].join(" | "),
   );

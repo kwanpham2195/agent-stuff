@@ -2186,14 +2186,18 @@ export const savePrepared = (input: {
       input.config.missionDir,
       {
         ...loadState(input.config.missionDir),
-        worktree: portable(
-          checked.worktree,
-          localRoots({
-            worktreePath: seen === null ? null : seen.toplevel,
-            missionDir: input.config.missionDir,
-            repository: input.config.repository,
-          }),
-        ),
+        // Only setup carries free text; the branch must stay as git names it.
+        worktree: {
+          ...checked.worktree,
+          setup: portable(
+            checked.worktree.setup,
+            localRoots({
+              worktreePath: seen === null ? null : seen.toplevel,
+              missionDir: input.config.missionDir,
+              repository: input.config.repository,
+            }),
+          ),
+        },
       },
       null,
     );
