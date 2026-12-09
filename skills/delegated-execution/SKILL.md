@@ -10,7 +10,9 @@ Work inline when the user asks, as AGENTS.md (Tools and delegation) says. Otherw
 chooses the approach likely to complete and verify the task efficiently. Direct work, tool batching
 or code mode when supported by the harness, and subagents are all options. Consider expected elapsed
 time, context and token cost, coordination overhead, and the value of independent evidence. Keep
-tightly coupled work in one place, inline or with one worker.
+tightly coupled work in one place, inline or with one worker. When the harness can
+start a child with the parent's context, decide whether it inherits that context or starts fresh
+from a brief.
 
 Scheduled runs delegate only when their contract allows it; a run and its children share the run's
 cap.
