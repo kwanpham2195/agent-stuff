@@ -5,10 +5,13 @@ Use the [working vocabulary](glossary.md) for terms that set scope, authority, a
 - Keep rules that change a decision, action or check. Cut setup narration, filler and explanations
   that repeat the rule. State the trigger and action. Keep inputs,
   exceptions, permission boundaries and completion evidence when the reader needs them to act.
+- Open with the goal in one sentence. Write each rule as a bold lead-in ending in a period, then
+  one line of new detail, with a number where one applies. Show the output with one good example,
+  and a bad one when the mistake is common. Keep connected prose for explanations, not for rules.
 - Give each rule one home. Put rules for all workspaces in the global guide, repository defaults
   in its `AGENTS.md` and task-specific rules in the owning skill or reference. Link the exact
   section where the decision arises. Remove an overlap only when each runner still gets the rule.
-- Point to the source for facts that change. Keep examples that resolve ambiguity. For agent
+- Point to the source for facts that change. Keep examples; do not cut them as repetition. For agent
   work records, follow [context routing](context-routing.md#place-context-and-artifacts).
 - When you edit instructions, list every removed or changed rule line in the PR description, or in
   your handback when there is no PR. Mark each one as moved (destination), reworded (what changed in
