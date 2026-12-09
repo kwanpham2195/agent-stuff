@@ -73,7 +73,9 @@ concurrently within the total cap and any lower runtime limits.
 ### Mission validator exception
 
 A mission runner brief may authorize scrutiny reviewers or user-testing flow validators one level
-deep. Keep at most three children active in total and apply any lower runtime or test isolation
-limit. Scrutiny reviewers read repository files and write only their assigned review reports.
-Flow validators exercise their assigned assertions inside the approved isolation boundary and write
-their own flow reports. Neither changes tracked repository files or delegates.
+deep, on the one helper model it names. Keep at most the brief's count per milestone active, never
+more than three, and apply any lower runtime or test isolation limit. A usage limit allows no
+other model: the validator hands back so the user can choose. Scrutiny reviewers read repository
+files and write only their assigned review reports. Flow validators exercise their assigned
+assertions inside the approved isolation boundary and write their own flow reports. Neither changes
+tracked repository files or delegates.

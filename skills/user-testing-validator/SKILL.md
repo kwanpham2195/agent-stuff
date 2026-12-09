@@ -144,14 +144,16 @@ For each surface, determine whether validators can operate concurrently without 
 
 Apply the [mission validator
 exception](../delegated-execution/references/model-policy.md#mission-validator-exception) across
-all surfaces. Use the lowest limit from that policy, the harness, each surface's resource ceiling,
-current machine load and isolation. Batch assertion groups above the limit.
+all surfaces. Use the lowest limit from your brief's `testersPerMilestone`, that policy, the
+harness, each surface's resource ceiling, current machine load and isolation. Batch assertion groups
+above the limit.
 
 **Partition assertions across subagents:**
 
+- Make `testersPerMilestone` groups, as even as possible, and never more groups than assertions. With one, all assertions go to one subagent, across surfaces and tools
 - Group related assertions together (e.g., all auth assertions to one subagent)
-- Assertions that mutually interfere through shared global state go in the same subagent or run serially
-- Aim for 3-8 assertions per subagent
+- Assertions that mutually interfere through shared global state go in the same group, even if group sizes become uneven
+- Give each group an ID that no earlier round used, so an old report is never taken for a new one
 - Ensure each subagent's assertions can be tested within its assigned isolation boundary
 
 **Prepare isolation resources.** Before spawning subagents, set up whatever your partitioning scheme requires — user accounts, data directories, additional server instances on different ports, working directory copies, etc. Each subagent must be given all the isolation context it needs to operate independently.
@@ -168,6 +170,7 @@ For each assertion group, spawn a subagent:
 delegate_task({
   title: "Test assertions <group-name>",
   role: "test",
+  target: <the helper target from your brief>,
   task: `
     Load the user-testing-validator skill and follow its references/flow-validator.md.
 
@@ -179,15 +182,19 @@ delegate_task({
     <include all relevant isolation details based on the partitioning scheme: app URL, credentials, data directory, namespace, port, working directory, etc.>
 
     Mission dir: <missionDir>
+    Mission worktree: <path from your brief>
 
-    Testing tool: <tool-or-skill-name>
+    Testing tools: <tool-or-skill-names>
     (If it's a built-in skill like `agent-browser` or `terminal-control`, invoke it
     via skill loading at the start of your session for full usage documentation.)
 
     Write your test report to this path: {missionDir}/validation/<milestone>/user-testing/flows/<group-id>.json
     Save evidence files to this directory: <missionDir>/evidence/<milestone>/<group-id>/
 
-    Flow validator guidance section: "Flow Validator Guidance: <surface>"
+    Flow validator guidance sections: "Flow Validator Guidance: <surface>" for each surface
+
+    In the report, write paths relative to the repository or the mission folder, with the
+    placeholders <mission worktree> and <scratch>.
 
     IMPORTANT: Stay within your isolation boundary. Do not access or create resources
     outside what is assigned to you.
@@ -197,7 +204,7 @@ delegate_task({
 
 Spawn subagents according to the concurrency guidance from Step 3.
 
-Wait for all subagents to complete before proceeding.
+Start, wait for and account for every flow tester as [validator helpers](../missions/references/validator-helpers.md) says. To wait, end your turn; a tester's completion wakes you. Leave services running while you wait, and submit your handoff only when every tester has settled. A tester that ends without a report leaves its assertions untested, and a usage limit stops the session without a model change.
 
 ## 5) Synthesize results
 

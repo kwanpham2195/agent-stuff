@@ -14,31 +14,47 @@ The orchestrator starts a run from its own thread:
 t3 workflow start mission --key '<mission-id>/run-<n>' --input '<json>'
 ```
 
-| Input field          | Meaning                                                                             |
-| -------------------- | ----------------------------------------------------------------------------------- |
-| `missionDir`         | Absolute path of the mission folder, `work/<id>/mission/` in the workspace records. |
-| `repository`         | Absolute path of the main checkout the mission changes.                             |
-| `baseRef`            | Ref the mission worktree starts from, such as `origin/main`.                        |
-| `orchestratorThread` | Thread id of the orchestrator, which receives every handback.                       |
-| `workerModel`        | `{ instanceId, model, options? }` for workers.                                      |
-| `validatorModel`     | `{ instanceId, model, options? }` for validators. Must differ from `workerModel`.   |
-| `maxAttempts`        | Attempts per feature before the run hands back. Default 3.                          |
-| `skipScrutiny`       | Skip `scrutiny-validator`. Only when the user asked. Default false.                 |
-| `skipUserTesting`    | Skip `user-testing-validator`. Only when the user asked. Default false.             |
-| `agentTimeout`       | Time limit for one worker or validator session. Default `"4 hours"`.                |
+| Input field             | Meaning                                                                                               |
+| ----------------------- | ----------------------------------------------------------------------------------------------------- |
+| `missionDir`            | Absolute path of the mission folder, `work/<id>/evidence/<YYYYMMDD>-mission/`.                        |
+| `repository`            | Absolute path of the main checkout the mission changes.                                               |
+| `baseRef`               | Ref the mission worktree starts from, such as `origin/main`.                                          |
+| `orchestratorThread`    | Thread id of the orchestrator, which receives every handback.                                         |
+| `workerModel`           | `{ instanceId, model, options? }` for workers.                                                        |
+| `validatorModel`        | `{ instanceId, model, options? }` for validators. Must differ from `workerModel`.                     |
+| `helperModel`           | `{ instanceId, model, options? }` for every reviewer and flow tester. Must differ from `workerModel`. |
+| `reviewersPerMilestone` | Scrutiny reviewers per milestone, 1 or more. Default 1.                                               |
+| `testersPerMilestone`   | Flow testers per milestone, 1 or more. Default 1.                                                     |
+| `maxAttempts`           | Attempts per feature before the run hands back. Default 3.                                            |
+| `skipScrutiny`          | Skip `scrutiny-validator`. Only when the user asked. Default false.                                   |
+| `skipUserTesting`       | Skip `user-testing-validator`. Only when the user asked. Default false.                               |
+| `agentTimeout`          | Time limit for one worker or validator session. Default `"4 hours"`.                                  |
 
-Resolve both model inputs before starting. Honor the user's selections, then use the
-[model table](../../../model-policy.yaml) defaults: `implementation` for workers (Sol medium)
-and `review-recall` for validators (Terra high). If `review-recall` is absent, use `review`.
-When a default validator choice matches the worker model, apply the
-[review pairing rule](../../delegated-execution/references/model-policy.md#review-pairing)
-to choose a distinct validator. When the user selected the validator and the default worker
-matches, choose a distinct worker from the fallback order with the worker role's effort.
-Confirm both selections in the harness catalog and name them in the approval summary.
-For an authorized outage fallback on either role, follow the
-[fallback order](../../delegated-execution/references/model-policy.md#fallback-order) and preserve
-its effort. Skip any fallback that matches the other role's selected model. Resolve an explicitly
-requested collision with the user. The runner rejects matching models across provider instances.
+Resolve the three model inputs before the first run. Honor the user's selections, then use the
+[model table](../../../model-policy.yaml) defaults: `implementation` for workers (Sol medium),
+`review-recall` for validators (Terra high) and `review` for helpers (Sol high). If `review-recall`
+is absent, use `review`. When a default validator or helper choice matches the worker model, apply
+the [review pairing rule](../../delegated-execution/references/model-policy.md#review-pairing)
+to choose a distinct one. With the default table this applies to the helper: `review` and
+`implementation` name the same model. When the user selected the validator or helper and the
+default worker matches, choose a distinct worker from the fallback order with the worker role's
+effort. Resolve an explicitly requested collision with the user. The runner rejects a validator or
+helper model that matches the worker model across provider instances. The validator and the helper
+may share a model.
+
+Confirm the selections in the harness catalog and the five values with the user during
+[planning](../../mission-planning/SKILL.md#phase-8-create-mission-proposal), which records them in
+`plan.md` under "Validation settings". Pass those values on every run start and resume.
+
+When a selected model is unavailable or hits a usage limit, in a worker, validator or helper
+session, stop and ask the user. Do not fall back unasked: an earlier authorization or the fallback
+order alone is not enough. When the user authorizes a fallback at that time, follow the
+[fallback order](../../delegated-execution/references/model-policy.md#fallback-order), preserve
+the role's effort and skip a model that matches the worker where it must differ. Record the new
+value under "Validation settings", answer the waiting run with `stop`, and start a new run with it.
+
+`<mission-id>` is unique per mission folder: `<work-id>-<YYYYMMDD>` for
+`work/<id>/evidence/<YYYYMMDD>-mission/`, and `<work-id>` for the earlier `work/<id>/mission/`.
 
 A run ends when every feature is done, when the orchestrator answers `stop`, or when it is
 cancelled. To continue after that, start a new run with a new key and the same `missionDir`. All
@@ -100,11 +116,12 @@ registered T3 Code project.
 On the first run, the runner starts one agent in a new T3 Code worktree from `baseRef`, fetching
 it first when it is a remote branch such as `origin/main`. That agent runs the repository's setup
 (the T3 Code setup action when present, otherwise `init.sh` from the mission folder) and returns.
-The runner reads the worktree path, branch and `HEAD` from Git and saves them in
+The runner saves the worktree's branch and `HEAD` in
 `runner-state.json` only when `git worktree list` for `repository` lists it as a worktree other
-than the main checkout. Every later worker and validator runs in that worktree, one at a time,
-launched with T3 Code's `existing_worktree` workspace. Before each session the runner checks again
-that the worktree exists and is still registered, and hands back if not. T3 Code may run the
+than the main checkout. It does not save the path: before each session it asks
+`git worktree list` for the worktree on that branch, and hands back when there is none. Keep the
+mission worktree on its branch. Every later worker and validator runs in that worktree, one at a
+time, launched with T3 Code's `existing_worktree` workspace. T3 Code may run the
 project's setup action again at each of those launches, so keep it idempotent and fast. Workers
 commit there. Nothing pushes.
 
@@ -127,8 +144,13 @@ The runner owns `runner-state.json` and writes each handoff to
 validators can read what the worker did. `runner-state.json` keeps, for each completed feature, the
 handoff of the session that completed it. The scrutiny brief lists those handoff paths.
 
-The ledger, `ledger/` beside `missionDir`, holds `promise.md` and `plan.md`. Every brief names it as
-`{ledgerDir}`.
+The ledger, the work item's `ledger/`, holds `promise.md` and `plan.md`. Every brief names it as
+`{ledgerDir}`. A mission folder from before this layout, `work/<id>/mission/`, still works.
+
+The mission folder is committed, so the runner replaces local folders with placeholders such as
+`<mission worktree>`, `<mission folder>`, `<scratch>` and `<home>` in the handoffs and the state it
+writes. It does not rewrite `features.json` or files that sessions write themselves; each brief
+tells them to write relative paths and placeholders.
 
 ## Gates the runner enforces
 
@@ -166,7 +188,13 @@ fixed.
    mission skills, the validator model for validators. The brief tells it to use
    `mission-worker-base` (workers only) and then its skill, and names the mission folder, the
    ledger and the feature. A scrutiny brief also lists each feature to review with its handoff path
-   and report path. Its typed result is the handoff below.
+   and report path. A validator brief names the helper target and counts. Its typed result is the
+   handoff below. A validator ends its turn to wait for its [helpers](validator-helpers.md); each
+   completion wakes it, and it submits the handoff once all have settled. The runner asks for the
+   handoff only after the thread had no turn for `agentTimeout`. The step's own `agentTimeout`
+   counts from its start, so it usually ends a stuck session first, as a failed attempt. A run cancelled while a validator
+   waits can release its lock while a helper still runs, so check the validator's helpers before you
+   start another run.
 5. Before anything else, confirm that the session's thread reports an ended turn; until then the
    session stays open and the runner hands back (see [Worker still running](#worker-still-running)).
    Then save the handoff. If the agent changed `features.json`, restore the earlier copy and add a
@@ -211,7 +239,7 @@ again. Otherwise cancel the feature or move its work to another feature.
   returnToOrchestrator: boolean;
   validatorsPassed: boolean; // true only when the required checks ran and passed
   commitId?: string; // when repository code changed
-  repoPath?: string; // with commitId
+  repoPath?: string; // saved as "<mission worktree>"
   handoff: {
     salientSummary: string; // 1 to 4 sentences
     whatWasImplemented: string;

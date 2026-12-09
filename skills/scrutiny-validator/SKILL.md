@@ -61,7 +61,7 @@ jq --arg m "$MILESTONE" '
 ' "{missionDir}/features.json"
 ```
 
-The runner accepts a pass only when every feature in your brief has its review report in `{missionDir}/validation/<milestone>/scrutiny/reviews/<feature-id>.json`: a JSON object in the format of `references/feature-reviewer.md`, whose `featureId` is the feature and whose `handoffPath` is the handoff path from your brief. The runner also requires `status` (`pass` or `fail`), `reviewedAt`, `transcriptSkeletonReviewed: true`, `diffReviewed: true` (`false` only when the handoff names no `commitId`), `codeReview.summary`, `codeReview.issues`, `sharedStateObservations` and `summary`. Your brief marks each feature whose report is missing or lacks these fields as "review needed".
+The runner accepts a pass only when every feature in your brief has its review report in `{missionDir}/validation/<milestone>/scrutiny/reviews/<feature-id>.json`: a JSON object in the format of `references/feature-reviewer.md`, whose `featureId` is the feature and whose `handoffPath` is the handoff path from your brief, relative to the mission folder (`handoffs/<feature-id>-<n>.json`). The runner also requires `status` (`pass` or `fail`), `reviewedAt`, `transcriptSkeletonReviewed: true`, `diffReviewed: true` (`false` only when the handoff names no `commitId`), `codeReview.summary`, `codeReview.issues`, `sharedStateObservations` and `summary`. Your brief marks each feature whose report is missing or lacks these fields as "review needed".
 
 ### Re-run (prior synthesis exists)
 
@@ -75,28 +75,34 @@ The fix reviewer will examine BOTH the original failed feature AND the fix featu
 
 ## 3) Spawn review subagents with `delegate_task`
 
-For each feature needing review, spawn a subagent:
+Split the features needing review among reviewers, as evenly as possible. Use
+`reviewersPerMilestone` reviewers from your brief, and never more than there are features. A fix and
+the failed feature it fixes go to the same reviewer. For each reviewer, spawn one subagent with the
+`target` from your brief:
 
 ```
 delegate_task({
-  title: "Review feature <feature-id>",
+  title: "Review features <feature-ids>",
   role: "review",
+  target: <the helper target from your brief>,
   task: `
     Load the scrutiny-validator skill and follow its references/feature-reviewer.md.
 
-    You are reviewing feature "<feature-id>" for milestone "<milestone>".
+    You are reviewing these features for milestone "<milestone>". Write one report per feature.
+    In reports, write paths relative to the repository or the mission folder, with the
+    placeholders <mission worktree> and <scratch>.
 
-    Feature details:
+    For each feature:
     - ID: <feature-id>
     - Description: <description>
     - Handoff file: <the feature's handoff path from your brief>
     - Worker thread: <workerThread from that handoff file>
+    - Report path: {missionDir}/validation/<milestone>/scrutiny/reviews/<feature-id>.json
 
     Mission dir: <missionDir>
+    Mission worktree: <path from your brief>
 
-    Write your review report to this path: {missionDir}/validation/<milestone>/scrutiny/reviews/<feature-id>.json
-
-    [For re-runs only:]
+    [For a fix feature on a re-run:]
     This is reviewing a FIX for a prior failure. Also examine:
     - Original failed feature: <original-feature-id>
     - Prior review: {missionDir}/validation/<milestone>/scrutiny/reviews/<original-feature-id>.json
@@ -107,11 +113,11 @@ delegate_task({
 })
 ```
 
-Review multiple features in parallel within the [mission validator
-exception](../delegated-execution/references/model-policy.md#mission-validator-exception).
-Run in batches of at most three reviewers and respect any lower harness limit.
+Run at most the brief's count at once, never more than three, within the [mission validator
+exception](../delegated-execution/references/model-policy.md#mission-validator-exception) and any
+lower harness limit. With one reviewer, there is nothing to batch.
 
-Wait for all subagents to complete before proceeding.
+Start, wait for and account for every reviewer as [validator helpers](../missions/references/validator-helpers.md) says. To wait, end your turn; a reviewer's completion wakes you. Submit your handoff only when every reviewer has settled. A reviewer that ends without a report is a failed review of that feature, and a usage limit stops the session without a model change.
 
 ## 4) Synthesize and triage shared state observations
 
@@ -209,7 +215,7 @@ Submit the handoff with `t3_submit_output`. Always set `returnToOrchestrator: tr
 - If any blocking issues: `successState: "failure"`
 - If all passed: `successState: "success"`
 
-Include the synthesis file path in `handoff.salientSummary` (e.g., "Synthesis: {missionDir}/validation/<milestone>/scrutiny/synthesis.json").
+Include the synthesis file path in `handoff.salientSummary` (e.g., "Synthesis: validation/<milestone>/scrutiny/synthesis.json").
 
 Put only confirmed actionable defects/blockers in `discoveredIssues` and unmet assigned work in `whatWasLeftUndone`. Optional recommendations remain in the synthesis (for example, `suggestedGuidanceUpdates` or a deferred disposition in `rejectedObservations`), not in actionable handoff fields. Do not call failure merely to force optional work into the queue.
 

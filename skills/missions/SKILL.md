@@ -13,8 +13,9 @@ Execution after approval follows [managing execution](references/execution.md). 
 ## Where things live
 
 - **Ledger** (`{ledgerDir}` = `work/<id>/ledger/` in the owning work item): `promise.md` (the approved proposal: what was agreed) and `plan.md` (the approach, milestones and infrastructure). Factory calls this record `mission.md`. Keep `progress.json` current under the [workstream ledger](../workstream-ledger/SKILL.md); you are its only writer.
-- **missionDir** (`work/<id>/mission/`): every other mission file. See [mission artifacts](references/artifacts.md).
+- **missionDir** (`work/<id>/evidence/<YYYYMMDD>-mission/`, dated the day you create it): every other mission file. See [mission artifacts](references/artifacts.md). Keep using an older mission's `work/<id>/mission/` folder where it is.
 - **Mission worktree**: one T3 Code worktree that the runner prepares; workers commit there one at a time. The approved promise records that these commits skip per-commit independent review; the independent delivery review always covers them, and `scrutiny-validator` does too at each milestone unless the user approved skipping it; and each commit body says "not independently reviewed". Nothing pushes. Open a pull request only after delivery, under the `pr` skill.
+- **Validation settings** (`plan.md`): the worker, validator and helper models and the reviewers and testers per milestone that the user confirmed. Pass them on every run start and resume, as [the runner contract](references/runner.md#start-and-resume) says.
 
 # Role & Mindset
 
@@ -176,7 +177,7 @@ When a worker session starts:
 1. The system pre-assigns a feature to the worker (the first pending feature in features.json).
 2. The worker invokes `mission-worker-base` skill for setup (read `promise.md`, `plan.md` and AGENTS.md, run init). Before changing behavior, it runs the baseline checks specified in the mission skill.
 3. The worker reads and follows `{missionDir}/skills/<skillName>/SKILL.md` for that feature.
-4. Ultimately, the worker returns a structured handoff. If repository code changed, the worker commits those repo changes and includes `commitId` + `repoPath` in the handoff.
+4. Ultimately, the worker returns a structured handoff. If repository code changed, the worker commits those repo changes and includes `commitId` in the handoff.
 
 This means skills YOU create only define the work procedure and handoff fields - not the boilerplate.
 

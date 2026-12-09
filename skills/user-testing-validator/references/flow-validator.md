@@ -9,6 +9,7 @@ The parent user-testing-validator has assigned you:
 - Specific assertion IDs to test
 - Isolation context (credentials, app URL, data directory, namespace, port — whatever the partitioning scheme requires)
 - Mission dir path (you MUST use this path - it's provided in your task prompt)
+- Mission worktree path
 - Output file path for your test report
 - Evidence directory for screenshots, terminal snapshots, and other artifacts
 
@@ -16,7 +17,8 @@ The parent user-testing-validator has assigned you:
 
 ## Where things live
 
-- **missionDir**: Path provided in your task prompt. Contains `validation-contract.md`, `validation-state.json`, `AGENTS.md`, `services.yaml`, `library/`. The approved proposal, `promise.md`, is in the ledger beside it (`../ledger/`).
+- **missionDir**: Path provided in your task prompt. Contains `validation-contract.md`, `validation-state.json`, `AGENTS.md`, `services.yaml`, `library/`. The approved proposal, `promise.md`, is in the work item's `ledger/` folder (`../../ledger/` from missionDir, or `../ledger/` when missionDir is named `mission`).
+- **Mission worktree**: path provided in your task prompt, with the implementation code. Read code there. Run commands in the working directory your isolation context names, or in the mission worktree when it names none. Your starting directory may be another checkout.
 
 **IMPORTANT:** Replace `{missionDir}` in all commands below with the actual path from your task prompt.
 
@@ -64,6 +66,8 @@ For internal/fault assertions without a user surface, use the approved direct te
 After testing each assertion, note if you encountered unexpected delays, workarounds, or steps not documented in `user-testing.md`. Record each as a friction in your report.
 
 ## 3) Write test report
+
+The report and the evidence are committed records: write paths relative to the repository or the mission folder, with the placeholders `<mission worktree>` and `<scratch>`.
 
 Write your report to the output file path specified in your task prompt:
 
@@ -135,7 +139,7 @@ Capture sufficient evidence of behavior and any explicitly approved assurance ar
 
 ## Resource Management
 
-You run in parallel with other flow validator subagents on the same machine. Each tool session (browser, terminal) consumes memory, and multiple subagents creating many sessions can exhaust system resources and crash the host.
+You may run in parallel with other flow validator subagents on the same machine. Each tool session (browser, terminal) consumes memory, and multiple subagents creating many sessions can exhaust system resources and crash the host.
 
 - Use a single tool session (e.g. one `--session` for agent-browser, one `-s` for terminal-control) and reuse it across assertions by navigating to new URLs or reloading.
 - Close your tool session before writing the report.

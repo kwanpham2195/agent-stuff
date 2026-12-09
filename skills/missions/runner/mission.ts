@@ -37,7 +37,7 @@ import {
   type WorkerReaders,
   run,
   runAsync,
-} from "./lib/mission-v1.ts?v=5";
+} from "./lib/mission-v1.ts?v=7";
 
 const { workflow, step, agent, wait, title, tags, subject, stop, store, runs } = T3;
 
@@ -58,6 +58,9 @@ const Input = Schema.Struct({
   orchestratorThread: S,
   workerModel: Model,
   validatorModel: Model,
+  helperModel: Model,
+  reviewersPerMilestone: Schema.optional(N),
+  testersPerMilestone: Schema.optional(N),
   maxAttempts: Schema.optional(N),
   skipScrutiny: Schema.optional(B),
   skipUserTesting: Schema.optional(B),
@@ -256,7 +259,7 @@ const emptyPlan = {
 export default workflow(
   "mission",
   {
-    version: 2,
+    version: 3,
     payload: Input,
     // Releases every mission lock this run holds, once each worker thread it may have left
     // running reports an ended turn. T3 Code can mark an agent step failed after asking its turn to
@@ -502,6 +505,8 @@ export default workflow(
         workspace: { type: "existing_worktree", worktreePath: plan.worktreePath },
         brief: plan.brief,
         returns: Handoff,
+        // A validator ends its turn while its helpers run, and a completion wakes it.
+        quiet: plan.validator ? config.agentTimeout : undefined,
       });
       // T3 Code can return a failed session while its turn still runs. Nothing restores or writes
       // features.json until the session's own thread reports an ended turn, or the orchestrator

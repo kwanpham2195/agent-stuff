@@ -2,10 +2,10 @@
 
 You work with two separate directories.
 
-| Directory        | What it is                                                                                                                                                                                                       | Files to create                                                                                                                                       |
-| ---------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------- |
-| **missionDir**   | `work/<id>/mission/` in the owning work item. Stores mission-specific state and runtime artifacts. Writing mission files anywhere else breaks the mission, because the runner and workers read only this folder. | `architecture.md`, `validation-contract.md`, `validation-state.json`, `features.json`, `AGENTS.md`, `skills/`, `services.yaml`, `init.sh`, `library/` |
-| **repo root(s)** | The git repositories where implementation work happens.                                                                                                                                                          | implementation code / commits                                                                                                                         |
+| Directory        | What it is                                                                                                                                                                                                                           | Files to create                                                                                                                                       |
+| ---------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **missionDir**   | `work/<id>/evidence/<YYYYMMDD>-mission/` in the owning work item. Stores mission-specific state and runtime artifacts. Writing mission files anywhere else breaks the mission, because the runner and workers read only this folder. | `architecture.md`, `validation-contract.md`, `validation-state.json`, `features.json`, `AGENTS.md`, `skills/`, `services.yaml`, `init.sh`, `library/` |
+| **repo root(s)** | The git repositories where implementation work happens.                                                                                                                                                                              | implementation code / commits                                                                                                                         |
 
 You must create ALL of these files before starting the mission run. Details for each file are below.
 
@@ -19,6 +19,10 @@ Create the following artifacts in this order:
 If you discover knowledge gaps during decomposition, pause and spawn research subagents to fill those gaps before proceeding.
 
 Note: the approved proposal is the ledger's `promise.md` and `plan.md` in `work/<id>/ledger/` (see the `workstream-ledger` skill). Factory calls this record `mission.md`; here `promise.md` holds what was agreed and `plan.md` holds the approach, milestones and infrastructure.
+
+The mission folder and the ledger are committed records. In every file you or a session writes there,
+use paths relative to the repository or the mission folder, and the placeholders `<mission worktree>`
+and `<scratch>`. Write no absolute local path.
 
 ---
 
@@ -251,14 +255,14 @@ services:
     depends_on: []
 
   api:
-    start: sh -c 'PORT=3100 nohup npm run dev:api > /tmp/mission-api-3100.log 2>&1 < /dev/null &'
+    start: sh -c 'PORT=3100 nohup npm run dev:api > "${TMPDIR:-/tmp}/mission-api-3100.log" 2>&1 < /dev/null &'
     stop: lsof -ti :3100 | xargs kill
     healthcheck: curl -sf http://localhost:3100/health
     port: 3100
     depends_on: [postgres, redis]
 
   web:
-    start: sh -c 'PORT=3101 nohup npm run dev:web > /tmp/mission-web-3101.log 2>&1 < /dev/null &'
+    start: sh -c 'PORT=3101 nohup npm run dev:web > "${TMPDIR:-/tmp}/mission-web-3101.log" 2>&1 < /dev/null &'
     stop: lsof -ti :3101 | xargs kill
     healthcheck: curl -sf http://localhost:3101
     port: 3101
