@@ -10,12 +10,12 @@ Use [model policy](model-policy.md) to choose a model, then use the current harn
 | Schedule | Use `schedule_task` when the user asks for a schedule.                                                                                                                                                                                                                                                                                                  |
 | Worktree | Use `isolation: "worktree"` when the user requests a separate checkout or when authorized parallel writers would share one checkout. The child returns its branch and head SHA. The parent reviews and integrates the change. Before deleting a worktree, audit its path, branch, uncommitted work and running processes, then get the user’s approval. |
 
-| Claude Code | Procedure                                                                         |
-| ----------- | --------------------------------------------------------------------------------- |
-| Start       | Use the native `Agent` tool with the approved brief and supported model settings. |
-| Result      | Read the tool result or wait for the background completion notification.          |
-| Schedule    | Use a supported scheduler only when the user asks.                                |
-| Worktree    | Keep shared checkout writes serial. Use T3 isolation for parallel writers.        |
+| Claude Code | Procedure                                                                  |
+| ----------- | -------------------------------------------------------------------------- |
+| Start       | Use the native `Agent` tool with the brief and supported model settings.   |
+| Result      | Read the tool result or wait for the background completion notification.   |
+| Schedule    | Use a supported scheduler only when the user asks.                         |
+| Worktree    | Keep shared checkout writes serial. Use T3 isolation for parallel writers. |
 
 | Codex    | Procedure                                                                           |
 | -------- | ----------------------------------------------------------------------------------- |

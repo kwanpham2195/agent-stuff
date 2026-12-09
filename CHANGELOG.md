@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+- Tightened `delegated-execution` after a prompt audit. Children now return deviation questions to
+  their parent instead of asking the user, and only workers and long runs get the deviation policy.
+  Agents choose whether a child inherits the parent's context or starts from a brief. The advisor
+  runs a one-shot consultation when dialogue is unavailable, and review-and-fix reviewers use a
+  different model. Removed fixed steps and model names that current models do not need.
 - Added wrapped skills: a local skill that runs an upstream skill at a pinned revision with local
   overrides. `skills/references/upstream-pins.json` holds one revision per upstream repository, and
   `wrapped-skills.sh` extracts that revision into a read-only cache folder.

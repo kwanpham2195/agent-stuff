@@ -9,7 +9,7 @@ Use when the user asks an agent to review work and also change it. The request a
    - the change set: commit SHAs or the diff base, and where the intent lives (issue, spec, or the user's request);
    - the repository rules to read first, such as `AGENTS.md`, the applicable coding standards, and the writing rules;
    - any upstream or source material to compare against, marked read-only;
-   - what to check: fidelity to the source idea, contradiction with or duplication of neighboring rules (search before calling something missing), steps a fresh reader could misread, conflicts with the user's rules, broken links and paths, and wording;
+   - what to check: the review skill for this artifact type from [what to load](../../references/lifecycle-phases.md#what-to-load), plus any concerns the user named. For instruction files and skills, also check fidelity to the source idea, contradiction with or duplication of neighboring rules (search before calling something missing), steps a fresh reader could misread, conflicts with the user's rules, broken links and paths, and wording;
    - the edit scope: named paths only, minimal edits that keep the intent, no new features or files;
    - what it must not do: commit, stage, stash, reset, push, install, change schedules or live configuration, start subagents, or message other threads, unless the user allowed it;
    - the checks to run and report with their exact results;
@@ -20,7 +20,7 @@ Use when the user asks an agent to review work and also change it. The request a
 
 1. Read the full diff of every changed file. Treat each edit as a proposal. Check it against the source idea and the user's rules, and revert or ask about any edit that adds scope.
 2. Re-run the checks yourself. Do not rely on the child's report.
-3. The child's edits need [artifact review](../../references/work-lifecycle.md#artifact-review) by an agent other than the child. Then install and commit under the repository's commit rules, using explicit paths. Leave the user's other uncommitted work alone.
+3. The child's edits need [artifact review](../../references/work-lifecycle.md#artifact-review) by a fresh agent on a different model from the child. Then install and commit under the repository's commit rules, using explicit paths. Leave the user's other uncommitted work alone.
 4. Report to the user what the child found, what changed, what you left alone, and what remains unverified.
 
 A second round is a new delegation with a new brief.

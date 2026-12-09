@@ -49,7 +49,7 @@ Give the advisor enough context to understand the problem without steering it to
 3. The parent challenges a consequential assumption or failure scenario using evidence. Do not manufacture disagreement or prescribe a fixed number of rounds. Revisit the recommendation when new evidence warrants it.
 4. End with a supported decision, a bounded experiment that will settle the question, or an explicit unresolved blocker. Stop when the user asks, agreed limits are reached, or further exchange adds no evidence.
 
-Use supervisor dialogue and retained context when the harness supports them. Do not leave a waiting advisor without a response. If dialogue is unavailable, report that limitation and ask before substituting a one-shot consultation, unless the user already requested that mode. Follow the harness's stop and resume protocol rather than restarting or resending blindly.
+Use supervisor dialogue and retained context when the harness supports them. Do not leave a waiting advisor without a response. If dialogue is unavailable, run a one-shot consultation and tell the user it replaced the dialogue. Follow the harness's stop and resume protocol rather than restarting or resending blindly.
 
 ## Return and record
 

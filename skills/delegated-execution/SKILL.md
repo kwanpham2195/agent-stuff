@@ -46,10 +46,9 @@ resolves contradictions. Helpers return questions to their parent. Only the pare
 - **Worker:** assist the accountable execution owner with a bounded implementation task within its
   assigned scope. Exploration or review does not authorize implementation. An explicit no-assistance
   or no-descendant contract keeps implementation inline. When a script can apply the same edit to
-  every unit in one pass, run it yourself instead of delegating hand edits. Edit the first unit by
-  hand, then run the script on that unit's original state and diff the result with the hand edit
-  before running it on the rest. When workers share one procedure, put its steps, verification
-  contract and the paths they must not touch in one file outside their write scope.
+  every unit in one pass, run it yourself instead of delegating hand edits, and check its result on
+  one unit before the rest. When workers share one procedure, put its steps, verification contract
+  and the paths they must not touch in one file outside their write scope.
 - **Reviewer:** independently assess completed work against requirements and evidence. Default to no
   edits or owner messaging. Return findings to the parent and retain responsibility for the
   independent verdict. When the user asks an agent to review and also change the work, read
@@ -96,10 +95,8 @@ these when the assignment needs them, resolving paths relative to this skill dir
 - Authorized commits: [commit](../commit/SKILL.md). Authorized PR work: [pr](../pr/SKILL.md), which
   routes to PR writing standards.
 
-For implementation, have the worker inspect relevant code, callers, tests, and conventions before
-editing. It should identify the change location, the affected contracts, and the verification
-approach. Ordinary exploration needs no research artifact. If an uncertainty prevents a safe change,
-report the bounded question and investigate within scope or request the missing authority.
+Ordinary exploration needs no research artifact. If an uncertainty prevents a safe change, report
+the bounded question and investigate within scope or request the missing authority.
 
 ## Dispatch and report formats
 
@@ -116,7 +113,8 @@ Give the child the following information.
 - Accepted decisions, and the user's instructions and limits that apply
 - Verification commands, expected observations and stop conditions
 - Reporting route and artifact ownership
-- The [deviation policy](#unknowns-and-deviations), with unknowns for complex or unfamiliar work
+- For workers and long runs, the [deviation policy](#unknowns-and-deviations). For complex or
+  unfamiliar work, add its unknowns.
 - For a long check, name a permitted route that preserves partial results. Have the child record
   each completed item there before starting the next. Use bounded batches when no incremental route
   is available.
@@ -137,9 +135,9 @@ For complex or unfamiliar work, add to the brief the unknowns from
   editing.
 - Taste criteria taken from prototypes or references.
 
-Include the deviation policy in every long-run or subagent brief. Name where to log deviations.
-For low-risk local choices, choose the conservative option, log it and continue. Stop and ask
-when a deviation changes architecture, data migration, security, cost or user-facing behavior.
+Name where the child logs deviations. For low-risk local choices, choose the conservative option,
+log it and continue. When a deviation changes architecture, data migration, security, cost or
+user-facing behavior, stop and return the question to the parent.
 When docs or source contradict the plan, trust the evidence and update the plan.
 
 ## Review and recovery

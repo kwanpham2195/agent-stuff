@@ -25,14 +25,13 @@ Confirm the selected model in `orchestrator_capabilities` or the active harness�
 the table’s `provider` is the provider instance ID. Pass the selected provider, model, and options
 using the [dispatch tool](tools.md). Enable fast mode only when asked.
 
-Give Terra a one-step brief with exact scope. Use Sol for multi-file implementation; Terra keeps
-exploration and research. Reuse findings and give independent reviewers fresh context.
+Reuse findings and give independent reviewers fresh context.
 
 ## Fallback order
 
 If the selected provider or model is unavailable or out of quota, report it. In T3, switch only when
 the user has authorized a fallback for this task. In direct harnesses, ask before replacing a model
-or provider he explicitly selected.
+or provider the user explicitly selected.
 
 When fallback is authorized, try the configured entries in order. Skip the failed entry and any
 entry the active harness cannot run. Preserve the configured effort using the fallback provider’s
