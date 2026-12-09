@@ -3,7 +3,8 @@
 
 Usage: upstream-diff.py <repository> [--to REV] [--patch] [--check]
 
---check only confirms that every wrapped path exists at the pinned revision.
+--check only confirms that every wrapped path exists at the pinned revision, and that a wrapper of a
+single upstream SKILL.md keeps that file's frontmatter word for word.
 """
 
 from __future__ import annotations
@@ -30,6 +31,11 @@ def wrapped_paths(repository: str) -> dict[str, list[str]]:
         if match and match.group(1) == repository:
             found[skill.parent.name] = re.findall(r"`([^`]+)`", match.group(2))
     return found
+
+
+def frontmatter(text: str) -> str:
+    """Return the YAML frontmatter block of a SKILL.md, or an empty string."""
+    return text[: text.index("\n---", 4) + 4] if text.startswith("---\n") else ""
 
 
 def git(checkout: str, *args: str) -> str:
@@ -86,8 +92,18 @@ def main() -> int:
             f == path or f.startswith(path) or fnmatch.fnmatch(f, path) for f in files
         )
     ]
+    for name, paths in wrappers.items():
+        if (
+            len(paths) == 1
+            and paths[0].endswith("SKILL.md")
+            and not any(m.startswith(f"{name}: ") for m in missing)
+        ):
+            upstream = git(checkout, "show", f"{pin}:{paths[0]}")
+            local = (ROOT / "skills" / name / "SKILL.md").read_text(encoding="utf-8")
+            if frontmatter(upstream) != frontmatter(local):
+                missing.append(f"{name}: frontmatter differs from {paths[0]}")
     for line in missing:
-        print(f"Missing at pin {pin[:12]}: {line}", file=sys.stderr)
+        print(f"At pin {pin[:12]}: {line}", file=sys.stderr)
     if missing:
         return 1
     if args.check:

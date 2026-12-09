@@ -1,6 +1,6 @@
 ---
 name: why
-description: "Use when explicitly invoked to explain why code works the way it does, from commits, PR discussions and other records."
+description: "Use for 'why does X work this way', 'why we picked Y', design rationale, regressions, postmortems, or data-backed thresholds. Returns a cited read on decisions and tradeoffs. Use how for runtime behavior."
 disable-model-invocation: true
 ---
 

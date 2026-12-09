@@ -7,7 +7,9 @@ names the upstream repository and path on one line:
 Upstream: `cursor/plugins` · `pstack/skills/teach/SKILL.md`
 ```
 
-[upstream-pins.json](upstream-pins.json) holds one revision per upstream repository. Every wrapper of
+Copy the upstream `SKILL.md` frontmatter word for word, so the wrapper keeps upstream's name,
+trigger and invocation policy. [upstream-pins.json](upstream-pins.json) holds one revision per
+upstream repository. Every wrapper of
 that repository uses it.
 
 ## Load upstream
