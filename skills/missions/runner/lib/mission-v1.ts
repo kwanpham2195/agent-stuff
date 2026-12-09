@@ -1326,7 +1326,7 @@ const helperSettings = (config: MissionConfig): string => {
 };
 
 const PORTABLE_RULE =
-  "The mission records are committed. In your handoff and in every file you write in the mission folder or the ledger, and in the task of any helper you start, say that paths are written relative to the repository or the mission folder, with the placeholders <mission worktree> and <scratch>, and write no absolute local path.";
+  "The mission records are committed. In your handoff and in every file you write in the mission folder or the ledger, write paths relative to the repository or the mission folder, with the placeholders <mission worktree> and <scratch>. Write no absolute local path there, and give any helper you start the same rule.";
 
 /** The brief for one worker or validator session. */
 export const sessionBrief = (input: {
