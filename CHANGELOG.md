@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Added a `Principles` section to `coding-standards`: a named one-line summary of each shared
+  reference, in the style of pstack's principle index.
 - Added the mission run inputs `helperModel`, `reviewersPerMilestone` and `testersPerMilestone`.
   Planning asks you to confirm them. Each milestone now starts one reviewer and one tester by
   default, and one reviewer can cover several features. A new run needs `helperModel`.
