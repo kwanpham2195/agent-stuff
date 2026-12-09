@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- `ketchup` now replies in the `catch-up` format and asks each waiting call as `decisions` says,
+  one per message, instead of listing every call in one long reply.
 - Added `catch-up`, `decisions` and `first-principles`, copied unchanged from Kit Langton's skills.
   Status replies from `next-action`, `recall` and `ayo` now follow `catch-up`. Questions to the user
   in AGENTS.md, `grill-for-unknowns` and `triage-work` now follow `decisions`, which asks in chat

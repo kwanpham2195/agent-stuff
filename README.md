@@ -225,7 +225,7 @@ has the full trigger and rules. In Claude Code, `simplify` replaces the bundled 
 | [`bro`](skills/bro/SKILL.md)                 | Explains the previous reply again in everyday words.                                 |
 | [`catch-up`](skills/catch-up/SKILL.md)       | Gives a short status summary grouped by theme, for "catch me up" or "where are we".  |
 | [`how`](skills/how/SKILL.md)                 | Explains how code works, using pstack's `how` at a pinned revision.                  |
-| [`ketchup`](skills/ketchup/SKILL.md)         | Summarizes what changed since your last message and lists decisions waiting on you.  |
+| [`ketchup`](skills/ketchup/SKILL.md)         | Catches you up since your last message, then takes waiting decisions one at a time.  |
 | [`recall`](skills/recall/SKILL.md)           | Rebuilds the state of a workspace after compaction, a model change or a new thread.  |
 | [`retro`](skills/retro/SKILL.md)             | Runs a retrospective on a coding session.                                            |
 | [`show-me`](skills/show-me/SKILL.md)         | Explains technical work with diagrams, structural diffs and short code.              |
