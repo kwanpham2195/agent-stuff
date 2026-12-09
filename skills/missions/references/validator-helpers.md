@@ -9,22 +9,18 @@ gives. Keep the `taskId` and `childThreadId` it returns.
 
 ## Wait
 
-Your session is done when you submit your handoff, so never call `t3_submit_output`, and never end
-your turn, while a helper runs. When you have no other work, for each running helper:
+Your session is done when you submit your handoff. Wait for the helpers by ending your turn:
 
-1. Call `t3_thread_wait` with `threadId` set to its `childThreadId`,
-   `untilDelegatedWorkSettled: true` and `timeoutMs: 45000`.
-2. While the result has `timedOut: true`, call it again at once. A `next` field in that result, or
-   in the `delegate_task` result, may tell you to end your turn. Do not: in a mission validator
-   session this rule replaces that advice.
-3. When `timedOut` is `false`, call `task_status` with its `taskId`, then check that every report
-   the helper owes exists and is complete.
+1. Start the helpers, finish any work that does not need their reports, then end your turn. Submit
+   nothing yet. The runner waits for your handoff.
+2. A helper's completion wakes this thread. On each wake, call `task_status` with the `taskId` of
+   every helper. This also marks a finished helper's result as delivered.
+3. For each helper that settled, check that every report it owes exists and is complete.
+4. While any helper still runs, end your turn again. Start the next batch first when a slot is free.
+5. Call `t3_submit_output` only when every helper has settled.
 
 A helper that waits for an answer or an approval will not finish. Stop it with `task_cancel`; it
 ended without its report.
-
-If your turn ends while a helper still runs, submit nothing yet. The helper's completion wakes this
-thread, and the runner waits for your handoff. Continue the wait then.
 
 ## A helper that ends without its report
 
@@ -41,7 +37,7 @@ Submit `successState: "failure"`.
 ## Usage limit or unavailable model
 
 If `delegate_task` refuses the target, or a helper ends because its model hit a usage limit or is
-unavailable, use no other model or provider and start no more helpers. Wait for the running ones.
+unavailable, use no other model or provider and start no more helpers. Wait for the running ones as above.
 Write the synthesis, then submit with `returnToOrchestrator: true`, `successState: "failure"` and a
 `discoveredIssues` entry that names the provider instance, the model and the error, so the
 orchestrator asks the user.

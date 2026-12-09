@@ -203,7 +203,7 @@ delegate_task({
 
 Spawn subagents according to the concurrency guidance from Step 3.
 
-Start, wait for and account for every flow tester as [validator helpers](../missions/references/validator-helpers.md) says. Never submit your handoff or end your turn while a tester runs. A tester that ends without a report leaves its assertions untested, and a usage limit stops the session without a model change.
+Start, wait for and account for every flow tester as [validator helpers](../missions/references/validator-helpers.md) says. To wait, end your turn; a tester's completion wakes you. Leave services running while you wait, and submit your handoff only when every tester has settled. A tester that ends without a report leaves its assertions untested, and a usage limit stops the session without a model change.
 
 ## 5) Synthesize results
 

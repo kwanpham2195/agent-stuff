@@ -116,7 +116,7 @@ Run at most the brief's count at once, never more than three, within the [missio
 exception](../delegated-execution/references/model-policy.md#mission-validator-exception) and any
 lower harness limit. With one reviewer, there is nothing to batch.
 
-Start, wait for and account for every reviewer as [validator helpers](../missions/references/validator-helpers.md) says. Never submit your handoff or end your turn while a reviewer runs. A reviewer that ends without a report is a failed review of that feature, and a usage limit stops the session without a model change.
+Start, wait for and account for every reviewer as [validator helpers](../missions/references/validator-helpers.md) says. To wait, end your turn; a reviewer's completion wakes you. Submit your handoff only when every reviewer has settled. A reviewer that ends without a report is a failed review of that feature, and a usage limit stops the session without a model change.
 
 ## 4) Synthesize and triage shared state observations
 
