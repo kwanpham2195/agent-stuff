@@ -61,7 +61,7 @@ jq --arg m "$MILESTONE" '
 ' "{missionDir}/features.json"
 ```
 
-The runner accepts a pass only when every feature in your brief has its review report in `{missionDir}/validation/<milestone>/scrutiny/reviews/<feature-id>.json`: a JSON object in the format of `references/feature-reviewer.md`, whose `featureId` is the feature and whose `handoffPath` is the handoff path from your brief. The runner also requires `status` (`pass` or `fail`), `reviewedAt`, `transcriptSkeletonReviewed: true`, `diffReviewed: true` (`false` only when the handoff names no `commitId`), `codeReview.summary`, `codeReview.issues`, `sharedStateObservations` and `summary`. Your brief marks each feature whose report is missing or lacks these fields as "review needed".
+The runner accepts a pass only when every feature in your brief has its review report in `{missionDir}/validation/<milestone>/scrutiny/reviews/<feature-id>.json`: a JSON object in the format of `references/feature-reviewer.md`, whose `featureId` is the feature and whose `handoffPath` is the handoff path from your brief, relative to the mission folder (`handoffs/<feature-id>-<n>.json`). The runner also requires `status` (`pass` or `fail`), `reviewedAt`, `transcriptSkeletonReviewed: true`, `diffReviewed: true` (`false` only when the handoff names no `commitId`), `codeReview.summary`, `codeReview.issues`, `sharedStateObservations` and `summary`. Your brief marks each feature whose report is missing or lacks these fields as "review needed".
 
 ### Re-run (prior synthesis exists)
 
@@ -209,7 +209,7 @@ Submit the handoff with `t3_submit_output`. Always set `returnToOrchestrator: tr
 - If any blocking issues: `successState: "failure"`
 - If all passed: `successState: "success"`
 
-Include the synthesis file path in `handoff.salientSummary` (e.g., "Synthesis: {missionDir}/validation/<milestone>/scrutiny/synthesis.json").
+Include the synthesis file path in `handoff.salientSummary` (e.g., "Synthesis: validation/<milestone>/scrutiny/synthesis.json").
 
 Put only confirmed actionable defects/blockers in `discoveredIssues` and unmet assigned work in `whatWasLeftUndone`. Optional recommendations remain in the synthesis (for example, `suggestedGuidanceUpdates` or a deferred disposition in `rejectedObservations`), not in actionable handoff fields. Do not call failure merely to force optional work into the queue.
 

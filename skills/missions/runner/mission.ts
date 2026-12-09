@@ -37,7 +37,7 @@ import {
   type WorkerReaders,
   run,
   runAsync,
-} from "./lib/mission-v1.ts?v=5";
+} from "./lib/mission-v1.ts?v=6";
 
 const { workflow, step, agent, wait, title, tags, subject, stop, store, runs } = T3;
 

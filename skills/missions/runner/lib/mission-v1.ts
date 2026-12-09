@@ -19,6 +19,7 @@ import {
   rmSync,
   writeFileSync,
 } from "node:fs";
+import { homedir, tmpdir } from "node:os";
 import { basename, dirname, isAbsolute, join, resolve } from "node:path";
 
 export const SCRUTINY = "scrutiny-validator";
@@ -111,8 +112,11 @@ export type AgentResult =
   | { readonly outcome: "done"; readonly value: AgentHandoff }
   | { readonly outcome: "failed"; readonly reason: string };
 
+/**
+ * The mission worktree as saved. Its path is local to one machine and runner-state.json is
+ * committed with the mission records, so `git worktree list` gives the path from the branch.
+ */
 export interface Worktree {
-  readonly path: string;
   readonly branch: string;
   readonly head: string;
   readonly baseRef: string;
@@ -1056,8 +1060,8 @@ export interface Snapshot {
   readonly missionSkills: ReadonlyArray<string>;
   readonly handoffNames: ReadonlyArray<string>;
   readonly unresolvedHandoffText: string | null;
-  /** The saved worktree exists and is still one of the repository's registered worktrees. */
-  readonly worktreeRegistered: boolean;
+  /** Where the repository's worktree on the saved branch is now, or null when there is none. */
+  readonly worktreePath: string | null;
   /** For each feature whose latest handoff records a retry decision: that handoff and reason. */
   readonly retries: Readonly<Record<string, { readonly handoffPath: string; readonly reason: string }>>;
   /** For each completed README feature: whether its accepted commit changed a README file. */
@@ -1100,16 +1104,26 @@ export interface Planned {
   readonly featuresText: string | null;
 }
 
-/** The mission's ID: the folder above `mission/`, or the mission folder's own name. */
+/**
+ * The work item that holds the mission folder: two levels up from
+ * `work/<id>/evidence/<YYYYMMDD>-mission/`, and one level up from the earlier `work/<id>/mission/`.
+ */
+const workItemDir = (missionDir: string): string => {
+  const parent = dirname(missionDir.replace(/\/+$/, ""));
+  return basename(parent) === "evidence" ? dirname(parent) : parent;
+};
+
+/** The mission's ID: the work item's name, or the mission folder's own name elsewhere. */
 export const missionId = (missionDir: string): string => {
   const trimmed = missionDir.replace(/\/+$/, "");
   const name = basename(trimmed);
-  return name === "mission" ? basename(dirname(trimmed)) : name;
+  return name === "mission" || basename(dirname(trimmed)) === "evidence"
+    ? basename(workItemDir(trimmed))
+    : name;
 };
 
-/** The ledger folder: `ledger/` beside the mission folder, with promise.md and plan.md. */
-export const ledgerDir = (missionDir: string): string =>
-  join(dirname(missionDir.replace(/\/+$/, "")), "ledger");
+/** The ledger folder: the work item's `ledger/`, with promise.md and plan.md. */
+export const ledgerDir = (missionDir: string): string => join(workItemDir(missionDir), "ledger");
 
 /**
  * One round's decision. In order: the open handback must be dealt with, features in_progress go
@@ -1170,16 +1184,17 @@ export const planRound = (
 
   const worktree = state.worktree;
   if (worktree === null) return write({ kind: "prepare", reuse: null });
-  if (!snapshot.worktreeRegistered) {
+  const worktreePath = snapshot.worktreePath;
+  if (worktreePath === null) {
     return write({
       kind: "handback",
       about: "worktree",
       reasons: [
-        `the mission worktree ${worktree.path} no longer exists or is no longer a registered worktree of ${config.repository}`,
+        `no worktree of ${config.repository} is on the mission branch ${worktree.branch}; check that branch out again in the mission worktree`,
       ],
     });
   }
-  if (!worktree.ready) return write({ kind: "prepare", reuse: worktree.path });
+  if (!worktree.ready) return write({ kind: "prepare", reuse: worktreePath });
 
   const injected = injectValidators(features, state, config);
   features = injected.features;
@@ -1252,6 +1267,7 @@ export const planRound = (
       feature: { ...next, status: "in_progress" },
       number,
       worktree,
+      worktreePath,
       earlier,
       reviews:
         next.skillName === SCRUTINY
@@ -1267,17 +1283,20 @@ export const planRound = (
             }))
           : [],
     }),
-    worktreePath: worktree.path,
+    worktreePath,
   });
 };
 
 const HANDOFF_RULES = `Submit the handoff once with t3_submit_output:
 - successState: "success" only when the feature is complete, "partial" when some of it is done, "failure" otherwise.
 - validatorsPassed: true only when the required checks ran and passed.
-- commitId and repoPath: the commit you made and the worktree path, when repository code changed.
+- commitId: the commit you made, when repository code changed. repoPath: leave it out.
 - handoff.whatWasLeftUndone: empty only when the feature is truly complete.
 - handoff.discoveredIssues: confirmed defects or blockers that need action. Put optional recommendations in salientSummary.
 - returnToOrchestrator: true for every validator handoff and when a worker needs an orchestrator decision.`;
+
+const PORTABLE_RULE =
+  "The mission records are committed. In your handoff and in every file you write in the mission folder or the ledger, and in the task of any helper you start, say that paths are written relative to the repository or the mission folder, with the placeholders <mission worktree> and <scratch>, and write no absolute local path.";
 
 /** The brief for one worker or validator session. */
 export const sessionBrief = (input: {
@@ -1285,6 +1304,7 @@ export const sessionBrief = (input: {
   readonly feature: Feature;
   readonly number: number;
   readonly worktree: Worktree;
+  readonly worktreePath: string;
   readonly earlier: ReadonlyArray<string>;
   /** For scrutiny: the features to review, with the handoff that completed each. */
   readonly reviews?: ReadonlyArray<{
@@ -1314,7 +1334,7 @@ export const sessionBrief = (input: {
       ? ""
       : reviews.length === 0
         ? `\n\nMilestone ${feature.milestone} has no completed implementation features to review.`
-        : `\n\nFeatures to review in milestone ${feature.milestone}. Each handoff names the worker's T3 Code thread in \`workerThread\`. Give each reviewer the feature's handoff path and its report path. The runner accepts a pass only when every feature below has a usable report in the format of the scrutiny-validator skill's references/feature-reviewer.md, whose \`featureId\` is the feature and whose \`handoffPath\` is the handoff path below. Review again every feature marked \"review needed\", even on a re-run.\n${reviews
+        : `\n\nFeatures to review in milestone ${feature.milestone}. Each handoff names the worker's T3 Code thread in \`workerThread\`. Give each reviewer the feature's handoff path and its report path. The runner accepts a pass only when every feature below has a usable report in the format of the scrutiny-validator skill's references/feature-reviewer.md, whose \`featureId\` is the feature and whose \`handoffPath\` is the handoff path below, written relative to the mission folder (\`handoffs/...\`). Review again every feature marked \"review needed\", even on a re-run.\n${reviews
             .map(
               (entry) =>
                 `- ${entry.featureId}: handoff ${entry.handoffPath === null ? "none recorded (completed without a runner session)" : join(dir, entry.handoffPath)}; report ${join(dir, reviewsDir(feature.milestone), `${entry.featureId}.json`)} (${entry.problem === null ? "usable" : `review needed: ${entry.problem}`})`,
@@ -1324,8 +1344,9 @@ export const sessionBrief = (input: {
 
 1. ${skills}
 2. The mission folder (missionDir) is ${dir}. The ledger ({ledgerDir}) is ${ledger}: promise.md is the approved proposal and plan.md the approach, milestones and infrastructure. Read the files your skill names, such as promise.md and plan.md in the ledger and AGENTS.md, validation-contract.md and validation-state.json in the mission folder.
-3. Work only in the mission worktree ${worktree.path} (branch ${worktree.branch}). ${repositoryWork} Do not push.
+3. Work only in the mission worktree ${input.worktreePath} (branch ${worktree.branch}). ${repositoryWork} Do not push.
 4. This is session ${input.number} for the feature. After ${config.maxAttempts} failed attempts the run hands the feature back to the orchestrator. ${earlier}${review}
+5. ${PORTABLE_RULE}
 
 The feature:
 ${JSON.stringify(feature, null, 2)}
@@ -1374,7 +1395,7 @@ export const preparedWorktree = (input: {
     readonly head: string;
   } | null;
   /** The repository's worktrees from `git worktree list`, main checkout first; null on failure. */
-  readonly registered: ReadonlyArray<string> | null;
+  readonly registered: ReadonlyArray<RegisteredWorktree> | null;
   readonly now: string;
 }): { worktree: Worktree | null; problems: Array<string> } => {
   const { prepared, observed, registered } = input;
@@ -1394,21 +1415,27 @@ export const preparedWorktree = (input: {
       problems: [`git could not list the worktrees of ${input.config.repository}`],
     };
   }
-  if (observed.toplevel === registered[0]) {
+  if (observed.toplevel === registered[0]!.path) {
     return {
       worktree: null,
       problems: [`${prepared.worktreePath} is the main checkout, not a new worktree`],
     };
   }
-  if (!registered.slice(1).includes(observed.toplevel)) {
+  const listed = registered.slice(1).find((entry) => entry.path === observed.toplevel);
+  if (listed === undefined) {
     return {
       worktree: null,
       problems: [`${observed.toplevel} is not a registered worktree of ${input.config.repository}`],
     };
   }
+  if (listed.branch === null) {
+    return {
+      worktree: null,
+      problems: [`${observed.toplevel} is on no branch; the mission worktree needs one`],
+    };
+  }
   const worktree: Worktree = {
-    path: observed.toplevel,
-    branch: observed.branch,
+    branch: listed.branch,
     head: observed.head,
     baseRef: input.config.baseRef,
     ready: prepared.setupOk,
@@ -1541,7 +1568,11 @@ export const loadState = (missionDir: string): RunnerState => {
   const data = JSON.parse(text) as RunnerState;
   if (data.version !== 1)
     throw new Error(`runner-state.json has version ${String(data.version)}, expected 1`);
-  return { ...emptyState(), ...data };
+  const state = { ...emptyState(), ...data };
+  if (state.worktree === null) return state;
+  // An earlier runner saved the worktree's absolute path; the branch beside it is enough.
+  const { path: _path, ...worktree } = state.worktree as Worktree & { readonly path?: string };
+  return { ...state, worktree };
 };
 
 const stateText = (state: RunnerState) => `${JSON.stringify(state, null, 2)}\n`;
@@ -1608,15 +1639,30 @@ export const canonical = (path: string): string => {
   }
 };
 
-/** The paths in `git worktree list --porcelain` output, main checkout first. */
-export const parseWorktreeList = (porcelain: string): Array<string> =>
-  porcelain
-    .split("\n")
-    .filter((line) => line.startsWith("worktree "))
-    .map((line) => canonical(line.slice("worktree ".length)));
+export interface RegisteredWorktree {
+  readonly path: string;
+  /** The checked-out branch, or null for a detached or bare worktree. */
+  readonly branch: string | null;
+}
+
+export type ListWorktrees = (repository: string) => ReadonlyArray<RegisteredWorktree> | null;
+
+/** The worktrees in `git worktree list --porcelain` output, main checkout first. */
+export const parseWorktreeList = (porcelain: string): Array<RegisteredWorktree> =>
+  porcelain.split("\n\n").flatMap((block) => {
+    const value = (key: string) =>
+      block
+        .split("\n")
+        .find((line) => line.startsWith(`${key} `))
+        ?.slice(key.length + 1);
+    const path = value("worktree");
+    if (path === undefined) return [];
+    const branch = value("branch")?.replace(/^refs\/heads\//, "") ?? null;
+    return [{ path: canonical(path), branch }];
+  });
 
 /** The repository's registered worktrees, main checkout first, or null when git fails. */
-export const registeredWorktrees = (repository: string): Array<string> | null => {
+export const registeredWorktrees: ListWorktrees = (repository) => {
   try {
     return parseWorktreeList(
       run("git", ["-C", repository, "worktree", "list", "--porcelain"], { cwd: repository }),
@@ -1626,15 +1672,76 @@ export const registeredWorktrees = (repository: string): Array<string> | null =>
   }
 };
 
-/** Whether the path exists and is one of the repository's worktrees other than the main checkout. */
-export const isMissionWorktree = (
+/**
+ * Where the existing worktree on this branch is, other than the main checkout, or null when the
+ * repository has none.
+ */
+export const missionWorktreePath = (
   repository: string,
-  path: string,
-  registered: (repository: string) => ReadonlyArray<string> | null = registeredWorktrees,
-): boolean => {
-  if (!existsSync(path)) return false;
-  const list = registered(repository);
-  return list !== null && list.slice(1).includes(canonical(path));
+  branch: string,
+  registered: ListWorktrees = registeredWorktrees,
+): string | null => {
+  const found = registered(repository)
+    ?.slice(1)
+    .find((entry) => entry.branch === branch);
+  return found !== undefined && existsSync(found.path) ? found.path : null;
+};
+
+/**
+ * The local folders replaced by placeholders in what the runner saves, longest first, so a folder
+ * inside another one keeps its own name.
+ */
+export const localRoots = (input: {
+  readonly worktreePath: string | null;
+  readonly missionDir: string;
+  readonly repository: string;
+  readonly home?: string;
+}): Array<readonly [string, string]> => {
+  const named: Array<readonly [string | null, string]> = [
+    [input.worktreePath, "<mission worktree>"],
+    [input.missionDir, "<mission folder>"],
+    [ledgerDir(input.missionDir), "<ledger>"],
+    [input.repository, "<repository>"],
+    [tmpdir(), "<scratch>"],
+    ["/tmp", "<scratch>"],
+    ["/private/tmp", "<scratch>"],
+    [input.home ?? homedir(), "<home>"],
+  ];
+  const roots = new Map<string, string>();
+  for (const [folder, placeholder] of named) {
+    if (folder === null) continue;
+    for (const spelling of [folder, canonical(folder)]) {
+      const root = spelling.replace(/\/+$/, "");
+      if (root !== "" && !roots.has(root)) roots.set(root, placeholder);
+    }
+  }
+  return [...roots].sort(([a], [b]) => b.length - a.length);
+};
+
+const escapeRegExp = (text: string) => text.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+
+/** A copy of the value with the local folders in every string replaced by their placeholders. */
+export const portable = <A>(value: A, roots: ReadonlyArray<readonly [string, string]>): A => {
+  const clean = (text: string) =>
+    roots
+      .reduce(
+        (done, [root, placeholder]) =>
+          done.replace(
+            new RegExp(`(?<![\\w.~-])${escapeRegExp(root)}(?![\\w-]|\\.\\w)`, "g"),
+            placeholder,
+          ),
+        text,
+      )
+      .replace(/(?<![\w.-])(?:~|\$HOME|\$\{HOME\})(?=\/)/g, "<home>")
+      // A harness folder under home is local detail too.
+      .replace(/<home>\/\.(?:agents|claude|codex|cursor|opencode|pi|t3)(?![\w-])/g, "<agent folder>");
+  const walk = (item: unknown): unknown => {
+    if (typeof item === "string") return clean(item);
+    if (Array.isArray(item)) return item.map(walk);
+    if (typeof item !== "object" || item === null) return item;
+    return Object.fromEntries(Object.entries(item).map(([key, entry]) => [key, walk(entry)]));
+  };
+  return walk(value) as A;
 };
 
 /** The `commitId` a saved handoff names, or null when it names none or cannot be read. */
@@ -1667,7 +1774,7 @@ export const changedInCommit = (worktree: string, commit: string): Array<string>
 
 export const readSnapshot = (
   config: Pick<MissionConfig, "missionDir" | "repository">,
-  registered: (repository: string) => ReadonlyArray<string> | null = registeredWorktrees,
+  registered: ListWorktrees = registeredWorktrees,
   changedFiles: (worktree: string, commit: string) => ReadonlyArray<string> | null = changedInCommit,
 ): Snapshot => {
   const missionDir = config.missionDir;
@@ -1684,6 +1791,10 @@ export const readSnapshot = (
     const reason = retryReason(readText(join(missionDir, handoffPath)));
     if (reason !== null) retries[feature.id] = { handoffPath, reason };
   }
+  const worktreePath =
+    state.worktree === null
+      ? null
+      : missionWorktreePath(config.repository, state.worktree.branch, registered);
   // A README feature counts only when the commit of the session that completed it changed a
   // README file in the mission worktree.
   const readmeChanged: Record<string, boolean> = {};
@@ -1691,7 +1802,7 @@ export const readSnapshot = (
     if (feature.readme !== true || feature.status !== "completed") continue;
     const commit = handoffCommit(missionDir, state.accepted[feature.id]);
     const changed =
-      commit !== null && state.worktree !== null ? changedFiles(state.worktree.path, commit) : null;
+      commit !== null && worktreePath !== null ? changedFiles(worktreePath, commit) : null;
     readmeChanged[feature.id] = changed !== null && changed.some(isReadmePath);
   }
   const validation = join(missionDir, "validation");
@@ -1716,9 +1827,7 @@ export const readSnapshot = (
     handoffNames,
     unresolvedHandoffText:
       state.unresolved === null ? null : readText(join(missionDir, state.unresolved.handoffPath)),
-    worktreeRegistered:
-      state.worktree !== null &&
-      isMissionWorktree(config.repository, state.worktree.path, registered),
+    worktreePath,
     retries,
     readmeChanged,
     reviewReports,
@@ -1908,7 +2017,7 @@ export const pendingWarnings = (missionDir: string): ReadonlyArray<string> =>
  */
 export const planStep = (
   config: MissionConfig,
-  registered: (repository: string) => ReadonlyArray<string> | null = registeredWorktrees,
+  registered: ListWorktrees = registeredWorktrees,
   dispatch: string = randomBytes(8).toString("hex"),
   session: { readonly runId: string; readonly step: string } | null = null,
 ): Plan => {
@@ -1932,6 +2041,7 @@ export const applyStep = (input: {
   readonly commitExists: (worktree: string, commit: string) => boolean;
   readonly now: string;
   readonly workerThread?: string | null;
+  readonly registered?: ListWorktrees;
 }): Decision => {
   const dir = input.config.missionDir;
   recover(dir);
@@ -1946,9 +2056,13 @@ export const applyStep = (input: {
     );
   }
   const commit = input.result.outcome === "done" ? input.result.value.commitId : undefined;
+  const worktreePath =
+    state.worktree === null
+      ? null
+      : missionWorktreePath(input.config.repository, state.worktree.branch, input.registered);
   const commitExists =
     typeof commit === "string" && commit.trim() !== "" && state.worktree !== null
-      ? input.commitExists(state.worktree.path, commit.trim())
+      ? worktreePath !== null && input.commitExists(worktreePath, commit.trim())
       : null;
   const milestone = parseFeatures(active.snapshot).features.find(
     (feature) => feature.id === active.featureId,
@@ -1974,12 +2088,23 @@ export const applyStep = (input: {
       Object.entries(state.accepted).map(([id, path]) => [id, handoffCommit(dir, path)]),
     ),
   });
-  writeAtomic(
-    join(dir, applied.decision.handoffPath),
-    `${JSON.stringify(applied.handoff, null, 2)}\n`,
+  const roots = localRoots({
+    worktreePath,
+    missionDir: dir,
+    repository: input.config.repository,
+  });
+  const decision = portable(applied.decision, roots);
+  // repoPath names the mission worktree however the agent spelled it.
+  const repoPath = applied.handoff.repoPath;
+  const saved = portable(
+    typeof repoPath === "string" && repoPath !== ""
+      ? { ...applied.handoff, repoPath: "<mission worktree>" }
+      : applied.handoff,
+    roots,
   );
-  commitFiles(dir, applied.state, applied.featuresText);
-  return applied.decision;
+  writeAtomic(join(dir, decision.handoffPath), `${JSON.stringify(saved, null, 2)}\n`);
+  commitFiles(dir, { ...applied.state, last: decision }, applied.featuresText);
+  return decision;
 };
 
 /** Saves the prepared worktree in runner-state.json and gives the problems to hand back. */
@@ -1990,7 +2115,7 @@ export const savePrepared = (input: {
     | { readonly outcome: "failed"; readonly reason: string };
   readonly inspect: (path: string) => { toplevel: string; branch: string; head: string } | null;
   readonly now: string;
-  readonly registered?: (repository: string) => ReadonlyArray<string> | null;
+  readonly registered?: ListWorktrees;
 }): Array<string> => {
   if (input.result.outcome === "failed")
     return [`the prepare agent could not run: ${input.result.reason}`];
@@ -2010,7 +2135,17 @@ export const savePrepared = (input: {
     recover(input.config.missionDir);
     commitFiles(
       input.config.missionDir,
-      { ...loadState(input.config.missionDir), worktree: checked.worktree },
+      {
+        ...loadState(input.config.missionDir),
+        worktree: portable(
+          checked.worktree,
+          localRoots({
+            worktreePath: seen === null ? null : seen.toplevel,
+            missionDir: input.config.missionDir,
+            repository: input.config.repository,
+          }),
+        ),
+      },
       null,
     );
   }

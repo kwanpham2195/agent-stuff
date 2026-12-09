@@ -16,8 +16,8 @@ The parent scrutiny-validator has assigned you a specific feature to review. The
 
 ## Where things live
 
-- **missionDir**: Path provided in your task prompt. Contains `architecture.md`, `validation-contract.md`, `AGENTS.md`, `features.json`, `handoffs/` (each handoff names its `workerThread`), `services.yaml`, `library/`, `skills/`. The approved proposal, `promise.md`, is in the ledger beside it (`../ledger/`).
-- **`repoPath`** from handoffs: implementation code.
+- **missionDir**: Path provided in your task prompt. Contains `architecture.md`, `validation-contract.md`, `AGENTS.md`, `features.json`, `handoffs/` (each handoff names its `workerThread`), `services.yaml`, `library/`, `skills/`. The approved proposal, `promise.md`, is in the work item's `ledger/` folder (`../../ledger/` from missionDir, or `../ledger/` when missionDir is named `mission`).
+- **Your current directory**: the mission worktree, with the implementation code.
 
 **IMPORTANT:** Replace `{missionDir}` in all commands below with the actual path from your task prompt.
 
@@ -43,16 +43,15 @@ cat "$HANDOFF_FILE"
 jq -r '.workerThread' "$HANDOFF_FILE"
 ```
 
-2. **Git diff** (use `commitId` and `repoPath` from handoff when present):
+2. **Git diff** (use `commitId` from the handoff when present, in your current directory):
 
 ```bash
-REPO_PATH=$(jq -r '.repoPath' "$HANDOFF_FILE")
 COMMIT_ID=$(jq -r '.commitId' "$HANDOFF_FILE")
-git -C "$REPO_PATH" show "$COMMIT_ID" --stat
-git -C "$REPO_PATH" show "$COMMIT_ID"
+git show "$COMMIT_ID" --stat
+git show "$COMMIT_ID"
 ```
 
-If the handoff has a `commitId` but no `repoPath`, use the current working directory as the legacy single-repo fallback. If the handoff has no `commitId`, do not run git diff commands; set `diffReviewed` to false and:
+If the handoff has no `commitId`, do not run git diff commands; set `diffReviewed` to false and:
 
 - Pass only if the feature required no repository code changes.
 - Fail if repository code changes were expected but no commit was provided.
@@ -107,16 +106,17 @@ If you're reviewing a FIX for a prior failure:
 
 ## 7) Write review report
 
+The report is a committed record: write paths relative to the repository or the mission folder, with the placeholders `<mission worktree>` and `<scratch>`.
+
 Write your review to the output file path specified in your task prompt. The mission runner rejects a report that lacks `featureId`, `handoffPath`, `status`, `reviewedAt`, `transcriptSkeletonReviewed: true`, `diffReviewed: true` (`false` only when the handoff names no `commitId`), `codeReview.summary`, `codeReview.issues`, `sharedStateObservations` or `summary`:
 
 ```json
 // {missionDir}/validation/<milestone>/scrutiny/reviews/<feature-id>.json
 {
   "featureId": "<feature-id>",
-  "handoffPath": "<the handoff file path from your task prompt>",
+  "handoffPath": "handoffs/<feature-id>-<n>.json",
   "reviewedAt": "<ISO timestamp>",
   "commitId": "<commit from handoff, or null>",
-  "repoPath": "<repo path from handoff, or null>",
   "transcriptSkeletonReviewed": true,
   "diffReviewed": true,  // false only when no commitId was provided
   "status": "pass" | "fail",
@@ -131,7 +131,7 @@ Write your review to the output file path specified in your task prompt. The mis
     // { "area": "skills", "observation": "Skill says to manually verify UI, but worker couldn't get past the login screen — no test credentials documented in the skill. Worker spent time reverse-engineering auth setup.", "evidence": "Transcript shows 4 tool calls exploring auth config before worker could verify. skillFeedback.deviations confirms this blocker." }
     // { "area": "services", "observation": "Worker started storybook on port 6006 manually — not in services.yaml", "evidence": "Transcript shows: PORT=6006 npm run storybook" }
   ],
-  "addressesFailureFrom": null,  // or path to prior review on fix reviews
+  "addressesFailureFrom": null,  // or the prior review path, relative to the mission folder, on fix reviews
   "summary": "Human-readable summary of the review"
 }
 ```

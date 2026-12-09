@@ -16,7 +16,7 @@ The parent user-testing-validator has assigned you:
 
 ## Where things live
 
-- **missionDir**: Path provided in your task prompt. Contains `validation-contract.md`, `validation-state.json`, `AGENTS.md`, `services.yaml`, `library/`. The approved proposal, `promise.md`, is in the ledger beside it (`../ledger/`).
+- **missionDir**: Path provided in your task prompt. Contains `validation-contract.md`, `validation-state.json`, `AGENTS.md`, `services.yaml`, `library/`. The approved proposal, `promise.md`, is in the work item's `ledger/` folder (`../../ledger/` from missionDir, or `../ledger/` when missionDir is named `mission`).
 
 **IMPORTANT:** Replace `{missionDir}` in all commands below with the actual path from your task prompt.
 
@@ -64,6 +64,8 @@ For internal/fault assertions without a user surface, use the approved direct te
 After testing each assertion, note if you encountered unexpected delays, workarounds, or steps not documented in `user-testing.md`. Record each as a friction in your report.
 
 ## 3) Write test report
+
+The report and the evidence are committed records: write paths relative to the repository or the mission folder, with the placeholders `<mission worktree>` and `<scratch>`.
 
 Write your report to the output file path specified in your task prompt:
 

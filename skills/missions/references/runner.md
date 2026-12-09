@@ -14,18 +14,18 @@ The orchestrator starts a run from its own thread:
 t3 workflow start mission --key '<mission-id>/run-<n>' --input '<json>'
 ```
 
-| Input field          | Meaning                                                                             |
-| -------------------- | ----------------------------------------------------------------------------------- |
-| `missionDir`         | Absolute path of the mission folder, `work/<id>/mission/` in the workspace records. |
-| `repository`         | Absolute path of the main checkout the mission changes.                             |
-| `baseRef`            | Ref the mission worktree starts from, such as `origin/main`.                        |
-| `orchestratorThread` | Thread id of the orchestrator, which receives every handback.                       |
-| `workerModel`        | `{ instanceId, model, options? }` for workers.                                      |
-| `validatorModel`     | `{ instanceId, model, options? }` for validators. Must differ from `workerModel`.   |
-| `maxAttempts`        | Attempts per feature before the run hands back. Default 3.                          |
-| `skipScrutiny`       | Skip `scrutiny-validator`. Only when the user asked. Default false.                 |
-| `skipUserTesting`    | Skip `user-testing-validator`. Only when the user asked. Default false.             |
-| `agentTimeout`       | Time limit for one worker or validator session. Default `"4 hours"`.                |
+| Input field          | Meaning                                                                           |
+| -------------------- | --------------------------------------------------------------------------------- |
+| `missionDir`         | Absolute path of the mission folder, `work/<id>/evidence/<YYYYMMDD>-mission/`.    |
+| `repository`         | Absolute path of the main checkout the mission changes.                           |
+| `baseRef`            | Ref the mission worktree starts from, such as `origin/main`.                      |
+| `orchestratorThread` | Thread id of the orchestrator, which receives every handback.                     |
+| `workerModel`        | `{ instanceId, model, options? }` for workers.                                    |
+| `validatorModel`     | `{ instanceId, model, options? }` for validators. Must differ from `workerModel`. |
+| `maxAttempts`        | Attempts per feature before the run hands back. Default 3.                        |
+| `skipScrutiny`       | Skip `scrutiny-validator`. Only when the user asked. Default false.               |
+| `skipUserTesting`    | Skip `user-testing-validator`. Only when the user asked. Default false.           |
+| `agentTimeout`       | Time limit for one worker or validator session. Default `"4 hours"`.              |
 
 Resolve both model inputs before starting. Honor the user's selections, then use the
 [model table](../../../model-policy.yaml) defaults: `implementation` for workers (Sol medium)
@@ -100,11 +100,12 @@ registered T3 Code project.
 On the first run, the runner starts one agent in a new T3 Code worktree from `baseRef`, fetching
 it first when it is a remote branch such as `origin/main`. That agent runs the repository's setup
 (the T3 Code setup action when present, otherwise `init.sh` from the mission folder) and returns.
-The runner reads the worktree path, branch and `HEAD` from Git and saves them in
+The runner saves the worktree's branch and `HEAD` in
 `runner-state.json` only when `git worktree list` for `repository` lists it as a worktree other
-than the main checkout. Every later worker and validator runs in that worktree, one at a time,
-launched with T3 Code's `existing_worktree` workspace. Before each session the runner checks again
-that the worktree exists and is still registered, and hands back if not. T3 Code may run the
+than the main checkout. It does not save the path: before each session it asks
+`git worktree list` for the worktree on that branch, and hands back when there is none. Keep the
+mission worktree on its branch. Every later worker and validator runs in that worktree, one at a
+time, launched with T3 Code's `existing_worktree` workspace. T3 Code may run the
 project's setup action again at each of those launches, so keep it idempotent and fast. Workers
 commit there. Nothing pushes.
 
@@ -127,8 +128,13 @@ The runner owns `runner-state.json` and writes each handoff to
 validators can read what the worker did. `runner-state.json` keeps, for each completed feature, the
 handoff of the session that completed it. The scrutiny brief lists those handoff paths.
 
-The ledger, `ledger/` beside `missionDir`, holds `promise.md` and `plan.md`. Every brief names it as
-`{ledgerDir}`.
+The ledger, the work item's `ledger/`, holds `promise.md` and `plan.md`. Every brief names it as
+`{ledgerDir}`. A mission folder from before this layout, `work/<id>/mission/`, still works.
+
+The mission folder is committed, so the runner replaces local folders with placeholders such as
+`<mission worktree>`, `<mission folder>`, `<scratch>` and `<home>` in the handoffs and the state it
+writes. It does not rewrite `features.json` or files that sessions write themselves; each brief
+tells them to write relative paths and placeholders.
 
 ## Gates the runner enforces
 
@@ -211,7 +217,7 @@ again. Otherwise cancel the feature or move its work to another feature.
   returnToOrchestrator: boolean;
   validatorsPassed: boolean; // true only when the required checks ran and passed
   commitId?: string; // when repository code changed
-  repoPath?: string; // with commitId
+  repoPath?: string; // saved as "<mission worktree>"
   handoff: {
     salientSummary: string; // 1 to 4 sentences
     whatWasImplemented: string;

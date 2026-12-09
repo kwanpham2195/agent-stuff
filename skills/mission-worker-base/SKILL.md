@@ -186,7 +186,7 @@ Example - adding a new service:
 services:
   # ... existing services ...
   storybook:
-    start: sh -c 'PORT=6006 nohup npm run storybook > /tmp/mission-storybook-6006.log 2>&1 < /dev/null &'
+    start: sh -c 'PORT=6006 nohup npm run storybook > "${TMPDIR:-/tmp}/mission-storybook-6006.log" 2>&1 < /dev/null &'
     stop: lsof -ti :6006 | xargs kill
     healthcheck: curl -sf http://localhost:6006
     port: 6006
@@ -194,6 +194,8 @@ services:
 ```
 
 ### 3.4 Return your handoff
+
+The mission records are committed. In your handoff and in every file you write in the mission folder, use paths relative to the repository or the mission folder, and the placeholders `<mission worktree>` and `<scratch>`.
 
 Report your results. Your specific worker skill defines what a thorough handoff looks like - follow its Example Handoff.
 
@@ -204,7 +206,6 @@ Handoff({
   successState: "success" | "partial" | "failure",
   returnToOrchestrator: boolean,
   commitId: "...",           // include when repository code changed
-  repoPath: "/path/to/repo",  // include with commitId
   validatorsPassed: boolean, // required true if success
   handoff: {
     salientSummary: "...",  // 1–4 sentences

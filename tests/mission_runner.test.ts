@@ -5,7 +5,7 @@ import { execFileSync } from "node:child_process";
 import { existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, realpathSync, rmSync, symlinkSync, writeFileSync } from "node:fs";
 import { createServer } from "node:http";
 import type { AddressInfo } from "node:net";
-import { tmpdir } from "node:os";
+import { homedir, tmpdir } from "node:os";
 import { basename, dirname, join } from "node:path";
 import { test } from "node:test";
 
@@ -28,16 +28,19 @@ import {
   hash,
   injectValidators,
   inputProblems,
-  isMissionWorktree,
   ledgerDir,
   loadState,
+  localRoots,
   markValidated,
+  missionId,
+  missionWorktreePath,
   nextFeature,
   notifyOnce,
   parseFeatures,
   parseWorktreeList,
   planRound,
   planStep,
+  portable,
   preparedWorktree,
   readSnapshot,
   readmeProblems,
@@ -59,7 +62,7 @@ import {
   type RunnerState,
   type Snapshot,
   type Worktree,
-} from "../skills/missions/runner/lib/mission-v1.ts?v=4";
+} from "../skills/missions/runner/lib/mission-v1.ts?v=6";
 
 // No test may reach the real `t3` CLI: a stand-in that always fails comes first on PATH, and
 // tests that expect messages put their own stand-in before it.
@@ -116,7 +119,6 @@ const handoff = (fields: Partial<AgentHandoff> = {}, inner: Partial<AgentHandoff
 });
 
 const worktree: Worktree = {
-  path: "/wt",
   branch: "mission/m1",
   head: "abc",
   baseRef: "origin/main",
@@ -135,7 +137,7 @@ const snapshot = (features: ReadonlyArray<Feature>, fields: Partial<Snapshot> = 
   missionSkills: ["backend"],
   handoffNames: [],
   unresolvedHandoffText: null,
-  worktreeRegistered: true,
+  worktreePath: "/wt",
   retries: {},
   readmeChanged: {},
   reviewReports: {},
@@ -303,7 +305,7 @@ test("the first run prepares the worktree before any feature runs", () => {
 
 test("a missing worktree hands back, and a worktree whose setup failed is prepared again in place", () => {
   const features = [feature("a", { fulfills: ["VAL-API-001", "VAL-API-002"] })];
-  assert.equal(planRound(snapshot(features, { worktreeRegistered: false }), config()).plan.kind, "handback");
+  assert.equal(planRound(snapshot(features, { worktreePath: null }), config()).plan.kind, "handback");
   const failed = { ...emptyState(), worktree: { ...worktree, ready: false } };
   assert.deepEqual(planRound(snapshot(features, { state: failed }), config()).plan, { kind: "prepare", reuse: "/wt" });
 });
@@ -594,13 +596,16 @@ test("a features.json write cut off half way is finished on the next step", () =
 });
 
 // The mission worktree as the only registered worktree besides the main checkout.
-const registered = (path: string) => () => ["/repo", realpathSync(path)];
+const registered = (path: string) => () => [
+  { path: "/repo", branch: "main" },
+  { path: realpathSync(path), branch: worktree.branch },
+];
 
 test("plan and apply steps on real files: start, save the handoff, and apply a session only once", () => {
   const dir = missionDir();
   try {
     const cfg = config({ missionDir: dir });
-    commitFiles(dir, { ...emptyState(), worktree: { ...worktree, path: dir } }, null);
+    commitFiles(dir, { ...emptyState(), worktree }, null);
     const plan = planStep(cfg, registered(dir));
     assert.equal(plan.kind, "run");
     assert.deepEqual(statuses(readFileSync(join(dir, "features.json"), "utf8")), ["a:in_progress", "b:pending"]);
@@ -669,17 +674,19 @@ test("the prepared worktree must be a registered worktree of the repository, che
     assert.equal(saved?.branch, "mission/m1");
     assert.equal(saved?.head, git(repo, "rev-parse", "HEAD"));
     assert.equal(saved?.ready, true);
-    assert.equal(isMissionWorktree(repo, saved!.path), true);
-    assert.equal(isMissionWorktree(repo, join(root, "other-wt")), false);
+    // The saved state names the branch only; Git gives the path on each machine.
+    assert.equal(missionWorktreePath(repo, saved!.branch), realpathSync(join(root, "wt")));
+    assert.equal(missionWorktreePath(repo, "elsewhere"), null);
+    assert.equal(missionWorktreePath(repo, "main"), null);
 
     // Checked before every session: once the worktree is removed from the repository, the next
     // round hands back instead of binding a session to it.
     git(repo, "worktree", "remove", "--force", join(root, "wt"));
     mkdirSync(join(root, "wt"));
-    assert.equal(isMissionWorktree(repo, saved!.path), false);
+    assert.equal(missionWorktreePath(repo, saved!.branch), null);
     const plan = planStep(cfg);
     assert.equal(plan.kind, "handback");
-    assert.match(JSON.stringify(plan), /no longer a registered worktree/);
+    assert.match(JSON.stringify(plan), /is on the mission branch mission\/m1/);
   } finally {
     rmSync(root, { recursive: true, force: true });
     rmSync(dirname(dir), { recursive: true, force: true });
@@ -691,7 +698,10 @@ test("a failed setup keeps the worktree but not ready", () => {
     config: config(),
     prepared: { worktreePath: "/wt", branch: "b", head: "h", setup: "init.sh", setupOk: false, notes: "npm ci failed" },
     observed: { toplevel: "/wt", branch: "b", head: "h" },
-    registered: ["/repo", "/wt"],
+    registered: [
+      { path: "/repo", branch: "main" },
+      { path: "/wt", branch: "b" },
+    ],
     now: "t",
   });
   assert.equal(out.worktree?.ready, false);
@@ -1170,7 +1180,7 @@ test("a replacement run restores features.json from the interrupted session befo
   const dir = missionDir();
   try {
     const cfg = config({ missionDir: dir });
-    commitFiles(dir, { ...emptyState(), worktree: { ...worktree, path: dir } }, null);
+    commitFiles(dir, { ...emptyState(), worktree }, null);
     assert.equal(planStep(cfg, registered(dir)).kind, "run");
     const before = loadState(dir).active!.snapshot;
     // The worker marks its own feature completed, then the run is cancelled before applying.
@@ -1296,7 +1306,7 @@ test("a review report path that is a directory does not count", () => {
     const cfg = config({ missionDir: dir, skipUserTesting: true });
     const done = [feature("a", { status: "completed", fulfills: ["VAL-API-001", "VAL-API-002"] })];
     writeFileSync(join(dir, "features.json"), text(done));
-    commitFiles(dir, { ...emptyState(), worktree: { ...worktree, path: dir } }, null);
+    commitFiles(dir, { ...emptyState(), worktree }, null);
     const plan = planStep(cfg, registered(dir));
     assert.equal(plan.kind === "run" && plan.featureId, "scrutiny-validator-m1");
     mkdirSync(join(dir, "validation", "m1", "scrutiny", "reviews", "a.json"), { recursive: true });
@@ -1314,6 +1324,7 @@ test("the scrutiny brief names each feature's accepted handoff and report path",
     feature: feature("scrutiny-validator-m1", { skillName: "scrutiny-validator" }),
     number: 1,
     worktree,
+    worktreePath: "/wt",
     earlier: [],
     reviews: [
       { featureId: "a", handoffPath: "handoffs/a-2.json", problem: null },
@@ -1332,7 +1343,7 @@ test("a feature that used its attempts is not dispatched again without a recorde
   const dir = missionDir();
   try {
     const cfg = config({ missionDir: dir, maxAttempts: 1 });
-    commitFiles(dir, { ...emptyState(), worktree: { ...worktree, path: dir } }, null);
+    commitFiles(dir, { ...emptyState(), worktree }, null);
     assert.equal(planStep(cfg, registered(dir)).kind, "run");
     applyStep({ config: cfg, featureId: "a", number: 1, result: { outcome: "done", value: handoff({ successState: "failure" }) }, commitExists: () => true, now: "t" });
     const file = join(dir, "handoffs", "a-1.json");
@@ -1357,7 +1368,7 @@ test("a feature that used its attempts is not dispatched again without a recorde
 // ---- Finding 9: briefs and handbacks name the T3 inputs
 
 test("the worker brief names the ledger with promise.md and plan.md, not mission.md", () => {
-  const brief = sessionBrief({ config: config(), feature: feature("a"), number: 1, worktree, earlier: [] });
+  const brief = sessionBrief({ config: config(), feature: feature("a"), number: 1, worktree, worktreePath: "/wt", earlier: [] });
   assert.ok(brief.includes("The ledger ({ledgerDir}) is /work/m1/ledger: promise.md is the approved proposal and plan.md"));
   assert.doesNotMatch(brief, /mission\.md/);
 });
@@ -1395,8 +1406,11 @@ test("completion needs a completed README feature or the user's waiver in promis
   assert.equal(planRound(snapshot(withReadme, { state, promiseText: null, readmeChanged: { readme: false } }), config()).plan.kind, "handback");
 });
 
-test("git worktree list output is read as paths, main checkout first", () => {
-  assert.deepEqual(parseWorktreeList("worktree /nonexistent/repo\nHEAD abc\nbranch refs/heads/main\n\nworktree /nonexistent/wt\nHEAD def\ndetached\n"), ["/nonexistent/repo", "/nonexistent/wt"]);
+test("git worktree list output is read with each branch, main checkout first", () => {
+  assert.deepEqual(parseWorktreeList("worktree /nonexistent/repo\nHEAD abc\nbranch refs/heads/main\n\nworktree /nonexistent/wt\nHEAD def\ndetached\n"), [
+    { path: "/nonexistent/repo", branch: "main" },
+    { path: "/nonexistent/wt", branch: null },
+  ]);
 });
 
 // ---- Recheck 1: a cancelled run keeps the lock until its workers are confirmed stopped
@@ -1459,7 +1473,7 @@ test("a retry decision authorizes one dispatch; a replay of that dispatch reuses
   const dir = missionDir();
   try {
     const cfg = config({ missionDir: dir, maxAttempts: 1 });
-    commitFiles(dir, { ...emptyState(), worktree: { ...worktree, path: dir } }, null);
+    commitFiles(dir, { ...emptyState(), worktree }, null);
     assert.equal(planStep(cfg, registered(dir), "run-1/round/1").kind, "run");
     applyStep({ config: cfg, featureId: "a", number: 1, result: { outcome: "done", value: handoff({ successState: "failure" }) }, commitExists: () => true, now: "t" });
     const file = join(dir, "handoffs", "a-1.json");
@@ -1496,7 +1510,7 @@ test("every handback repeats the recovery warning until the orchestrator answers
     const wtReal = realpathSync(wt);
     // An earlier run left session 1 of feature a open, and its worker changed features.json.
     const runner = text([feature("a", { status: "in_progress", fulfills: ["VAL-API-001"] }), feature("b", { fulfills: ["VAL-API-002"] })]);
-    commitFiles(dir, { ...emptyState(), worktree: { ...worktree, path: wtReal, branch: "mission/m1" }, active: { featureId: "a", number: 1, snapshot: runner, runId: "run-0", step: "round/2/agent" } }, runner);
+    commitFiles(dir, { ...emptyState(), worktree, active: { featureId: "a", number: 1, snapshot: runner, runId: "run-0", step: "round/2/agent" } }, runner);
     t3.runs({ "run-0": [{ name: "round/2/agent", kind: "agent", status: "failed", threadId: "thread-old" }] });
     writeFileSync(join(dir, "features.json"), text([feature("a", { status: "completed", fulfills: ["VAL-API-001"] }), feature("b", { fulfills: ["VAL-API-002"] })]));
     let waits = 0;
@@ -1540,7 +1554,7 @@ test("a completed README feature counts only when its accepted commit changed a 
     writeFileSync(join(dir, "features.json"), text(features));
     const check = (commitId: string) => {
       writeAtomic(join(dir, "handoffs", "docs-1.json"), JSON.stringify({ featureId: "docs", commitId }));
-      commitFiles(dir, { ...emptyState(), worktree: { ...worktree, path: realpathSync(wt) }, accepted: { docs: "handoffs/docs-1.json" } }, null);
+      commitFiles(dir, { ...emptyState(), worktree, accepted: { docs: "handoffs/docs-1.json" } }, null);
       return readSnapshot({ missionDir: dir, repository: repo }).readmeChanged.docs;
     };
     assert.equal(check(codeOnly), false);
@@ -1559,7 +1573,7 @@ test("a session that returns failed while its thread still runs stays open, unap
   const t3 = await fakeT3(root);
   try {
     const { repo, wt } = gitRepo(root);
-    commitFiles(dir, { ...emptyState(), worktree: { ...worktree, path: realpathSync(wt), branch: "mission/m1" } }, null);
+    commitFiles(dir, { ...emptyState(), worktree }, null);
     const workerEdit = text([feature("a", { status: "completed", fulfills: ["VAL-API-001"] }), feature("b", { fulfills: ["VAL-API-002"] })]);
     // T3 Code marked the agent step failed (a timeout), but the worker's turn goes on, and it has
     // already edited features.json.
@@ -1621,7 +1635,7 @@ test("a session whose thread reports an unknown status is not applied; one whose
   const t3 = await fakeT3(root);
   try {
     const { repo, wt } = gitRepo(root);
-    commitFiles(dir, { ...emptyState(), worktree: { ...worktree, path: realpathSync(wt), branch: "mission/m1" } }, null);
+    commitFiles(dir, { ...emptyState(), worktree }, null);
     t3.threads({}, null);
     let checks = 0;
     const fake: Fake = {
@@ -1661,7 +1675,7 @@ test("a session an earlier run left open is not restored while its thread runs o
     const runner = text([feature("a", { status: "in_progress", fulfills: ["VAL-API-001"] }), feature("b", { fulfills: ["VAL-API-002"] })]);
     commitFiles(
       dir,
-      { ...emptyState(), worktree: { ...worktree, path: realpathSync(wt), branch: "mission/m1" }, active: { featureId: "a", number: 1, snapshot: runner, runId: "run-0", step: "round/2/agent" } },
+      { ...emptyState(), worktree, active: { featureId: "a", number: 1, snapshot: runner, runId: "run-0", step: "round/2/agent" } },
       runner,
     );
     const workerEdit = text([feature("a", { status: "completed", fulfills: ["VAL-API-001"] }), feature("b", { fulfills: ["VAL-API-002"] })]);
@@ -1732,7 +1746,7 @@ test("a README feature whose commit only deletes or renames away a README does n
     writeFileSync(join(dir, "features.json"), text([feature("a", { status: "completed", fulfills: ["VAL-API-001", "VAL-API-002"] }), feature("docs", { readme: true, status: "completed" })]));
     const check = (commitId: string) => {
       writeAtomic(join(dir, "handoffs", "docs-1.json"), JSON.stringify({ featureId: "docs", commitId }));
-      commitFiles(dir, { ...emptyState(), worktree: { ...worktree, path: realpathSync(wt) }, accepted: { docs: "handoffs/docs-1.json" } }, null);
+      commitFiles(dir, { ...emptyState(), worktree, accepted: { docs: "handoffs/docs-1.json" } }, null);
       return readSnapshot({ missionDir: dir, repository: repo }).readmeChanged.docs;
     };
     assert.equal(check(modified), true);
@@ -1755,7 +1769,7 @@ test("scrutiny needs transcriptSkeletonReviewed true, and diffReviewed true when
     // a's accepted handoff names a commit; b's names none.
     writeAtomic(join(dir, "handoffs", "a-1.json"), JSON.stringify({ featureId: "a", commitId: "abc123" }));
     writeAtomic(join(dir, "handoffs", "b-1.json"), JSON.stringify({ featureId: "b" }));
-    commitFiles(dir, { ...emptyState(), worktree: { ...worktree, path: dir }, accepted: { a: "handoffs/a-1.json", b: "handoffs/b-1.json" } }, null);
+    commitFiles(dir, { ...emptyState(), worktree, accepted: { a: "handoffs/a-1.json", b: "handoffs/b-1.json" } }, null);
     const reviews = join(dir, "validation", "m1", "scrutiny", "reviews");
     const write = (a: Record<string, unknown>, b: Record<string, unknown> = {}) => {
       writeAtomic(join(reviews, "a.json"), reviewReport("a", join(dir, "handoffs", "a-1.json"), a));
@@ -1813,7 +1827,7 @@ test("a README whose path git would quote still counts", () => {
     writeFileSync(join(dir, "features.json"), text([feature("a", { status: "completed", fulfills: ["VAL-API-001", "VAL-API-002"] }), feature("docs", { readme: true, status: "completed" })]));
     const check = (commitId: string) => {
       writeAtomic(join(dir, "handoffs", "docs-1.json"), JSON.stringify({ featureId: "docs", commitId }));
-      commitFiles(dir, { ...emptyState(), worktree: { ...worktree, path: realpathSync(wt) }, accepted: { docs: "handoffs/docs-1.json" } }, null);
+      commitFiles(dir, { ...emptyState(), worktree, accepted: { docs: "handoffs/docs-1.json" } }, null);
       return readSnapshot({ missionDir: dir, repository: repo }).readmeChanged.docs;
     };
     assert.equal(check(translated), true);
@@ -1821,5 +1835,90 @@ test("a README whose path git would quote still counts", () => {
     assert.deepEqual(changedInCommit(realpathSync(wt), quoted), ['say "hi"/README.md']);
   } finally {
     rmSync(root, { recursive: true, force: true });
+  }
+});
+
+// ---- Mission folder placement and portable records
+
+test("the ledger and mission ID come from the work item, for the current and the earlier mission folder", () => {
+  for (const dir of ["/records/work/20261209-docs/evidence/20261209-mission", "/records/work/20261209-docs/mission/"]) {
+    assert.equal(ledgerDir(dir), "/records/work/20261209-docs/ledger");
+    assert.equal(missionId(dir), "20261209-docs");
+  }
+});
+
+test("local folders become placeholders, and repository paths stay", () => {
+  const home = homedir();
+  const roots = localRoots({
+    worktreePath: join(home, ".t3", "worktrees", "app", "m1"),
+    missionDir: join(home, "records", "work", "w", "evidence", "20261209-mission"),
+    repository: join(home, "code", "app"),
+  });
+  const text = [
+    `${join(home, ".t3", "worktrees", "app", "m1")}/src/a.ts`,
+    `${join(home, "records", "work", "w", "evidence", "20261209-mission")}/handoffs/a-1.json`,
+    `${join(home, "records", "work", "w", "ledger")}.`,
+    `${join(home, "code", "app")}`,
+    "/tmp/copy/x",
+    join(tmpdir(), "scratch-1"),
+    `${home}/.local/bin/tool`,
+    "~/.agents/skills/x",
+    "src/tmp/a.ts and /tmpfile",
+  ].join(" | ");
+  assert.equal(
+    portable({ text: [text] }, roots).text[0],
+    [
+      "<mission worktree>/src/a.ts",
+      "<mission folder>/handoffs/a-1.json",
+      "<ledger>.",
+      "<repository>",
+      "<scratch>/copy/x",
+      "<scratch>/scratch-1",
+      "<home>/.local/bin/tool",
+      "<agent folder>/skills/x",
+      "src/tmp/a.ts and /tmpfile",
+    ].join(" | "),
+  );
+});
+
+test("what the runner saves in the mission folder names no absolute local path", () => {
+  const dir = missionDir();
+  const root = dirname(dir);
+  try {
+    const { repo, wt, head, wtReal } = gitRepo(root);
+    const cfg = config({ missionDir: dir, repository: repo });
+    const inspect = () => ({ toplevel: wtReal, branch: "mission/m1", head });
+    const notes = `ran ${join(dir, "init.sh")} in ${wt}`;
+    savePrepared({ config: cfg, result: { outcome: "done", value: { worktreePath: wt, branch: "mission/m1", head, setup: "init.sh", setupOk: true, notes } }, inspect, now: "t" });
+    assert.equal(planStep(cfg).kind, "run");
+    const decision = applyStep({
+      config: cfg,
+      featureId: "a",
+      number: 1,
+      result: {
+        outcome: "done",
+        value: handoff(
+          { commitId: head, repoPath: wt },
+          { salientSummary: `Copied ${wtReal} to /tmp/copy with ${homedir()}/.local/bin/tool.`, discoveredIssues: [{ severity: "low", description: `see ${repo}/a` }] },
+        ),
+      },
+      commitExists: () => true,
+      now: "t",
+    });
+    const saved = readFileSync(join(dir, "runner-state.json"), "utf8") + readFileSync(join(dir, decision.handoffPath), "utf8");
+    for (const local of [root, realpathSync(root), homedir(), "/tmp/copy"]) assert.ok(!saved.includes(local), `${local} in ${saved}`);
+    assert.equal(JSON.parse(readFileSync(join(dir, decision.handoffPath), "utf8")).repoPath, "<mission worktree>");
+  } finally {
+    rmSync(root, { recursive: true, force: true });
+  }
+});
+
+test("a worktree path saved by an earlier runner is dropped on load", () => {
+  const dir = missionDir();
+  try {
+    writeFileSync(join(dir, "runner-state.json"), JSON.stringify({ version: 1, worktree: { ...worktree, path: join(homedir(), "wt") } }));
+    assert.deepEqual(loadState(dir).worktree, worktree);
+  } finally {
+    rmSync(dirname(dir), { recursive: true, force: true });
   }
 });
