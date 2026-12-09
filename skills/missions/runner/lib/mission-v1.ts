@@ -1322,7 +1322,7 @@ const helperSettings = (config: MissionConfig): string => {
     model,
     options: Object.fromEntries(options.map((option) => [option.id, option.value])),
   };
-  return `Validation settings for this run: reviewersPerMilestone ${config.reviewersPerMilestone}, testersPerMilestone ${config.testersPerMilestone}. Start every reviewer and flow tester with \`delegate_task\` and this exact \`target\`: ${JSON.stringify(target)}. If that model hits a usage limit or cannot run, use no other model: submit your handoff with \`returnToOrchestrator: true\` and name the model, so the orchestrator asks the user.`;
+  return `Validation settings for this run: reviewersPerMilestone ${config.reviewersPerMilestone}, testersPerMilestone ${config.testersPerMilestone}. Start every reviewer and flow tester with \`delegate_task\` and this exact \`target\`: ${JSON.stringify(target)}. Never call \`t3_submit_output\` or end your turn while a helper runs: wait for each with \`t3_thread_wait\` on its \`childThreadId\` until it reports \`timedOut: false\`, even when a result says to end your turn, as the skill's helper rules say. If that model hits a usage limit or cannot run, use no other model: submit your handoff with \`returnToOrchestrator: true\` and name the model, so the orchestrator asks the user.`;
 };
 
 const PORTABLE_RULE =

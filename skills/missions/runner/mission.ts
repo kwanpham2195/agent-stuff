@@ -148,6 +148,10 @@ const attempt = <A>(work: () => A) => Effect.try({ try: work, catch: asError });
 const attemptAsync = <A>(work: () => Promise<A>) =>
   Effect.tryPromise({ try: work, catch: asError });
 
+// A validator waits for its helpers in one turn. If its turn ends early anyway, a helper's
+// completion wakes it, so the step waits this long without a turn before it asks for the handoff.
+const VALIDATOR_QUIET = "1 hour";
+
 const now = () => new Date().toISOString();
 
 const git = (cwd: string, ...args: Array<string>) =>
@@ -505,6 +509,7 @@ export default workflow(
         workspace: { type: "existing_worktree", worktreePath: plan.worktreePath },
         brief: plan.brief,
         returns: Handoff,
+        quiet: plan.validator ? VALIDATOR_QUIET : undefined,
       });
       // T3 Code can return a failed session while its turn still runs. Nothing restores or writes
       // features.json until the session's own thread reports an ended turn, or the orchestrator

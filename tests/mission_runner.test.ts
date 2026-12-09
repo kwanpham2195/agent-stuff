@@ -1024,6 +1024,8 @@ test("the workflow body runs a mission end to end: prepare, work, validators, ha
       { name: "round/5/agent", model: gpt.model, workspace: "existing_worktree" },
       { name: "round/6/agent", model: gpt.model, workspace: "existing_worktree" },
     ]);
+    // Only a validator may end a turn while its helpers run and hand off from a later one.
+    assert.deepEqual(fake.agents.slice(1).map((a) => a.options.quiet), [undefined, undefined, undefined, "1 hour", "1 hour"]);
     assert.ok(fake.agents.slice(1).every((a) => (a.options.workspace as { worktreePath: string }).worktreePath === wtReal));
     assert.ok(fake.steps.includes("handback/1"));
 

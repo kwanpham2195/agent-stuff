@@ -185,7 +185,11 @@ fixed.
    mission skills, the validator model for validators. The brief tells it to use
    `mission-worker-base` (workers only) and then its skill, and names the mission folder, the
    ledger and the feature. A scrutiny brief also lists each feature to review with its handoff path
-   and report path. Its typed result is the handoff below.
+   and report path. A validator brief names the helper target and counts. Its typed result is the
+   handoff below. A validator keeps its turn open until its [helpers](validator-helpers.md) end. If
+   its turn ends early anyway, the runner waits for a later turn to submit the handoff and asks for
+   it only after the thread had no turn for one hour. A run cancelled during such a gap can release
+   its lock while a helper still runs, so check the validator's helpers before you start another run.
 5. Before anything else, confirm that the session's thread reports an ended turn; until then the
    session stays open and the runner hands back (see [Worker still running](#worker-still-running)).
    Then save the handoff. If the agent changed `features.json`, restore the earlier copy and add a
