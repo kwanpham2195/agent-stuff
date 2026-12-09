@@ -75,28 +75,33 @@ The fix reviewer will examine BOTH the original failed feature AND the fix featu
 
 ## 3) Spawn review subagents with `delegate_task`
 
-For each feature needing review, spawn a subagent:
+Split the features needing review among reviewers, as evenly as possible. Use
+`reviewersPerMilestone` reviewers from your brief, and never more than there are features. A fix and
+the failed feature it fixes go to the same reviewer. For each reviewer, spawn one subagent with the
+`target` from your brief:
 
 ```
 delegate_task({
-  title: "Review feature <feature-id>",
+  title: "Review features <feature-ids>",
   role: "review",
+  target: <the helper target from your brief>,
   task: `
     Load the scrutiny-validator skill and follow its references/feature-reviewer.md.
 
-    You are reviewing feature "<feature-id>" for milestone "<milestone>".
+    You are reviewing these features for milestone "<milestone>". Write one report per feature.
+    In reports, write paths relative to the repository or the mission folder, with the
+    placeholders <mission worktree> and <scratch>.
 
-    Feature details:
+    For each feature:
     - ID: <feature-id>
     - Description: <description>
     - Handoff file: <the feature's handoff path from your brief>
     - Worker thread: <workerThread from that handoff file>
+    - Report path: {missionDir}/validation/<milestone>/scrutiny/reviews/<feature-id>.json
 
     Mission dir: <missionDir>
 
-    Write your review report to this path: {missionDir}/validation/<milestone>/scrutiny/reviews/<feature-id>.json
-
-    [For re-runs only:]
+    [For a fix feature on a re-run:]
     This is reviewing a FIX for a prior failure. Also examine:
     - Original failed feature: <original-feature-id>
     - Prior review: {missionDir}/validation/<milestone>/scrutiny/reviews/<original-feature-id>.json
@@ -107,9 +112,9 @@ delegate_task({
 })
 ```
 
-Review multiple features in parallel within the [mission validator
-exception](../delegated-execution/references/model-policy.md#mission-validator-exception).
-Run in batches of at most three reviewers and respect any lower harness limit.
+Run at most the brief's count at once, never more than three, within the [mission validator
+exception](../delegated-execution/references/model-policy.md#mission-validator-exception) and any
+lower harness limit. With one reviewer, there is nothing to batch.
 
 Wait for all subagents to complete before proceeding.
 

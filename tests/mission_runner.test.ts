@@ -86,6 +86,7 @@ const config = (fields: Partial<MissionConfig> = {}): MissionConfig =>
     orchestratorThread: "thread-1",
     workerModel: sonnet,
     validatorModel: gpt,
+    helperModel: gpt,
     ...fields,
   });
 
@@ -175,12 +176,43 @@ test("defaults fill the optional input fields", () => {
   assert.equal(filled.skipScrutiny, false);
   assert.equal(filled.skipUserTesting, false);
   assert.equal(filled.agentTimeout, "4 hours");
+  assert.equal(filled.reviewersPerMilestone, 1);
+  assert.equal(filled.testersPerMilestone, 1);
   assert.deepEqual(inputProblems(filled), []);
 });
 
 test("a validator model equal to the worker model is rejected at start", () => {
   const problems = inputProblems(config({ validatorModel: { instanceId: "other", model: sonnet.model } }));
   assert.match(problems.join(), /validatorModel must differ from workerModel/);
+});
+
+test("a helper model equal to the worker model is rejected at start", () => {
+  const problems = inputProblems(config({ helperModel: { instanceId: "other", model: sonnet.model } }));
+  assert.match(problems.join(), /helperModel must differ from workerModel/);
+});
+
+test("reviewers and testers per milestone must be whole numbers of at least 1", () => {
+  for (const count of [0, -1, 1.5, Number.NaN]) {
+    const problems = inputProblems(config({ reviewersPerMilestone: count, testersPerMilestone: count })).join("\n");
+    assert.match(problems, /reviewersPerMilestone must be a whole number of at least 1/);
+    assert.match(problems, /testersPerMilestone must be a whole number of at least 1/);
+  }
+  assert.deepEqual(inputProblems(config({ reviewersPerMilestone: 2, testersPerMilestone: 4 })), []);
+});
+
+test("a validator brief carries the helper target and both counts; a worker brief does not", () => {
+  const cfg = config({
+    helperModel: { instanceId: "codex", model: "gpt-6", options: [{ id: "reasoningEffort", value: "high" }] },
+    reviewersPerMilestone: 2,
+    testersPerMilestone: 3,
+  });
+  const brief = (skillName: string) =>
+    sessionBrief({ config: cfg, feature: feature("v", { skillName }), number: 1, worktree, worktreePath: "/wt", earlier: [] });
+  for (const skillName of ["scrutiny-validator", "user-testing-validator"]) {
+    assert.ok(brief(skillName).includes("reviewersPerMilestone 2, testersPerMilestone 3"));
+    assert.ok(brief(skillName).includes('{"providerInstanceId":"codex","model":"gpt-6","options":{"reasoningEffort":"high"}}'));
+  }
+  assert.ok(!brief("backend").includes("delegate_task"));
 });
 
 test("relative paths, zero attempts and an unreadable timeout are rejected", () => {
@@ -827,6 +859,7 @@ const input = (dir: string, repository: string) => ({
   orchestratorThread: "thread-1",
   workerModel: sonnet,
   validatorModel: gpt,
+  helperModel: gpt,
 });
 
 // A stand-in for the `t3` CLI. `thread send`, like the real one, asks the running server to
@@ -1032,7 +1065,7 @@ test("the workflow body stops at once when the validator model is the worker mod
   const wf = await loadWorkflow(fake);
   await assert.rejects(
     wf.body(
-      { missionDir: "/m/mission", repository: "/r", baseRef: "main", orchestratorThread: "t", workerModel: sonnet, validatorModel: sonnet },
+      { missionDir: "/m/mission", repository: "/r", baseRef: "main", orchestratorThread: "t", workerModel: sonnet, validatorModel: sonnet, helperModel: gpt },
       { id: "run-2" },
     ),
     (error: Error) => error instanceof Stopped && /validatorModel must differ/.test(error.message),

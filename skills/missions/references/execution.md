@@ -17,7 +17,7 @@ Never commit uncommitted implementation changes from workers. All implementation
 
 When all artifacts are ready and saved, start or continue the mission runner to begin execution.
 
-**The mission runner owns execution.** Start it with `t3 workflow start mission` as described in [the runner contract](runner.md), then end your turn. The runner spawns workers sequentially, each executing one feature, and messages this thread when it needs you. Do not edit `features.json` while a worker is running; edit it only while the runner is waiting for your answer.
+**The mission runner owns execution.** Start it with `t3 workflow start mission` as described in [the runner contract](runner.md), with the values under "Validation settings" in `plan.md`, then end your turn. The runner spawns workers sequentially, each executing one feature, and messages this thread when it needs you. Do not edit `features.json` while a worker is running; edit it only while the runner is waiting for your answer.
 
 The runner hands back when:
 
@@ -228,7 +228,7 @@ This is a lifecycle rule, not a requirement to build a completion certificate, i
 
 When all implementation features in a milestone complete, the system automatically injects two sequential validation features:
 
-1. **scrutiny-validator** — Runs programmatic validators (eg test, typecheck, lint), spawns review subagents for each completed feature, synthesizes findings. If it fails, goes back to pending for re-run after fixes.
+1. **scrutiny-validator** — Runs programmatic validators (eg test, typecheck, lint), has review subagents review each completed feature, synthesizes findings. If it fails, goes back to pending for re-run after fixes.
 2. **user-testing-validator** — Determines testable assertions from features' `fulfills` field, sets up environment, spawns flow validator subagents, synthesizes results, updates `validation-state.json`. If it fails, goes back to pending for re-run after fixes.
 
 **You do NOT create these yourself** — the system injects them automatically.
@@ -241,8 +241,8 @@ Validator features are injected exactly once per milestone, when implementation 
 
 - Runs the programmatic validators (eg test, typecheck, lint) as the milestone hard gate
 - Reads previous scrutiny report (if re-run) to determine what needs review
-- First run: spawns one review subagent per completed feature
-- Re-run: spawns subagents only for fix features (reviews fix + original together)
+- First run: splits the completed features among at most `reviewersPerMilestone` review subagents
+- Re-run: reviews only fix features and reports that do not count (reviews fix + original together)
 - Writes reports to `validation/<milestone>/scrutiny/`
 
 **User testing validator:**
@@ -253,7 +253,7 @@ Validator features are injected exactly once per milestone, when implementation 
 - May update `library/user-testing.md` and `services.yaml` with findings, corrections, and testing infrastructure it created
 - Plans isolation strategy (assertion grouping, state partitioning, isolation resources)
 
-- Spawns flow validator subagents to test assertions
+- Splits the assertions into at most `testersPerMilestone` flow validator subagents
 - Synthesizes results, updates `validation-state.json`
 - Writes reports to `validation/<milestone>/user-testing/`
 
@@ -335,4 +335,4 @@ Scope & Acceptance
 
 Infrastructure Resilience
 
-- If a worker session cannot start, the runner hands back. Check that the T3 Code server is running and the mission worktree exists, then continue once. If it fails again, stop and ask the user.
+- If a worker session cannot start, the runner hands back. Check that the T3 Code server is running and the mission worktree exists, then continue once. If it fails again, stop and ask the user. A usage limit or an unavailable model, in a handback or a validator's handoff, is not retried: ask the user at once, under [the runner contract](runner.md#start-and-resume).

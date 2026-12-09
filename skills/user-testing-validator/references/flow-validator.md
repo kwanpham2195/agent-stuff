@@ -137,7 +137,7 @@ Capture sufficient evidence of behavior and any explicitly approved assurance ar
 
 ## Resource Management
 
-You run in parallel with other flow validator subagents on the same machine. Each tool session (browser, terminal) consumes memory, and multiple subagents creating many sessions can exhaust system resources and crash the host.
+You may run in parallel with other flow validator subagents on the same machine. Each tool session (browser, terminal) consumes memory, and multiple subagents creating many sessions can exhaust system resources and crash the host.
 
 - Use a single tool session (e.g. one `--session` for agent-browser, one `-s` for terminal-control) and reuse it across assertions by navigating to new URLs or reloading.
 - Close your tool session before writing the report.

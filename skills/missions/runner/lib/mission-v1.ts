@@ -31,6 +31,8 @@ export type Status = (typeof STATUSES)[number];
 
 export const DEFAULTS = {
   maxAttempts: 3,
+  reviewersPerMilestone: 1,
+  testersPerMilestone: 1,
   skipScrutiny: false,
   skipUserTesting: false,
   agentTimeout: "4 hours",
@@ -49,6 +51,10 @@ export interface MissionInput {
   readonly orchestratorThread: string;
   readonly workerModel: ModelSelection;
   readonly validatorModel: ModelSelection;
+  /** The one model for scrutiny reviewers and flow testers. */
+  readonly helperModel: ModelSelection;
+  readonly reviewersPerMilestone?: number | undefined;
+  readonly testersPerMilestone?: number | undefined;
   readonly maxAttempts?: number | undefined;
   readonly skipScrutiny?: boolean | undefined;
   readonly skipUserTesting?: boolean | undefined;
@@ -62,6 +68,9 @@ export interface MissionConfig {
   readonly orchestratorThread: string;
   readonly workerModel: ModelSelection;
   readonly validatorModel: ModelSelection;
+  readonly helperModel: ModelSelection;
+  readonly reviewersPerMilestone: number;
+  readonly testersPerMilestone: number;
   readonly maxAttempts: number;
   readonly skipScrutiny: boolean;
   readonly skipUserTesting: boolean;
@@ -222,13 +231,16 @@ export const withDefaults = (input: MissionInput): MissionConfig => ({
   orchestratorThread: input.orchestratorThread,
   workerModel: input.workerModel,
   validatorModel: input.validatorModel,
+  helperModel: input.helperModel,
+  reviewersPerMilestone: input.reviewersPerMilestone ?? DEFAULTS.reviewersPerMilestone,
+  testersPerMilestone: input.testersPerMilestone ?? DEFAULTS.testersPerMilestone,
   maxAttempts: input.maxAttempts ?? DEFAULTS.maxAttempts,
   skipScrutiny: input.skipScrutiny ?? DEFAULTS.skipScrutiny,
   skipUserTesting: input.skipUserTesting ?? DEFAULTS.skipUserTesting,
   agentTimeout: input.agentTimeout ?? DEFAULTS.agentTimeout,
 });
 
-/** Problems that reject a run at start. Validators must run on a model the workers do not use. */
+/** Problems that reject a run at start. Validators and their helpers must not use the workers' model. */
 export const inputProblems = (config: MissionConfig): Array<string> => {
   const problems: Array<string> = [];
   if (!isAbsolute(config.missionDir))
@@ -240,6 +252,7 @@ export const inputProblems = (config: MissionConfig): Array<string> => {
   for (const [name, model] of [
     ["workerModel", config.workerModel],
     ["validatorModel", config.validatorModel],
+    ["helperModel", config.helperModel],
   ] as const) {
     if (model.instanceId.trim() === "" || model.model.trim() === "")
       problems.push(`${name} needs an instanceId and a model`);
@@ -249,8 +262,14 @@ export const inputProblems = (config: MissionConfig): Array<string> => {
       `validatorModel must differ from workerModel; both use ${config.workerModel.model.trim()}. Resolve separate implementation and review-recall selections`,
     );
   }
-  if (!Number.isInteger(config.maxAttempts) || config.maxAttempts < 1) {
-    problems.push(`maxAttempts must be a whole number of at least 1, got ${config.maxAttempts}`);
+  if (sameModel(config.workerModel, config.helperModel)) {
+    problems.push(
+      `helperModel must differ from workerModel; both use ${config.workerModel.model.trim()}. Resolve the review role with the review pairing rule`,
+    );
+  }
+  for (const name of ["maxAttempts", "reviewersPerMilestone", "testersPerMilestone"] as const) {
+    if (!Number.isInteger(config[name]) || config[name] < 1)
+      problems.push(`${name} must be a whole number of at least 1, got ${config[name]}`);
   }
   if (!DURATION.test(config.agentTimeout.trim())) {
     problems.push(
@@ -1295,6 +1314,17 @@ const HANDOFF_RULES = `Submit the handoff once with t3_submit_output:
 - handoff.discoveredIssues: confirmed defects or blockers that need action. Put optional recommendations in salientSummary.
 - returnToOrchestrator: true for every validator handoff and when a worker needs an orchestrator decision.`;
 
+/** What a validator passes to delegate_task for every reviewer or flow tester. */
+const helperSettings = (config: MissionConfig): string => {
+  const { instanceId, model, options = [] } = config.helperModel;
+  const target = {
+    providerInstanceId: instanceId,
+    model,
+    options: Object.fromEntries(options.map((option) => [option.id, option.value])),
+  };
+  return `Validation settings for this run: reviewersPerMilestone ${config.reviewersPerMilestone}, testersPerMilestone ${config.testersPerMilestone}. Start every reviewer and flow tester with \`delegate_task\` and this exact \`target\`: ${JSON.stringify(target)}. If that model hits a usage limit or cannot run, use no other model: submit your handoff with \`returnToOrchestrator: true\` and name the model, so the orchestrator asks the user.`;
+};
+
 const PORTABLE_RULE =
   "The mission records are committed. In your handoff and in every file you write in the mission folder or the ledger, and in the task of any helper you start, say that paths are written relative to the repository or the mission folder, with the placeholders <mission worktree> and <scratch>, and write no absolute local path.";
 
@@ -1319,7 +1349,7 @@ export const sessionBrief = (input: {
   const ledger = ledgerDir(dir);
   const validator = isValidator(feature);
   const skills = validator
-    ? `Load the \`${feature.skillName}\` skill and follow it to validate milestone ${feature.milestone}. You may delegate only the feature reviews or isolated flow tests that skill specifies, within its caps.`
+    ? `Load the \`${feature.skillName}\` skill and follow it to validate milestone ${feature.milestone}. You may delegate only the feature reviews or isolated flow tests that skill specifies, within its caps. ${helperSettings(config)}`
     : `Load the \`${WORKER_BASE_SKILL}\` skill and follow it. Then read and follow the mission skill at ${join(dir, "skills", feature.skillName, "SKILL.md")}.`;
   const repositoryWork = validator
     ? "Leave repository fixes to implementation workers. Write mission validation records and use disposable fixtures outside tracked repository files."

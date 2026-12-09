@@ -58,6 +58,9 @@ const Input = Schema.Struct({
   orchestratorThread: S,
   workerModel: Model,
   validatorModel: Model,
+  helperModel: Model,
+  reviewersPerMilestone: Schema.optional(N),
+  testersPerMilestone: Schema.optional(N),
   maxAttempts: Schema.optional(N),
   skipScrutiny: Schema.optional(B),
   skipUserTesting: Schema.optional(B),
@@ -256,7 +259,7 @@ const emptyPlan = {
 export default workflow(
   "mission",
   {
-    version: 2,
+    version: 3,
     payload: Input,
     // Releases every mission lock this run holds, once each worker thread it may have left
     // running reports an ended turn. T3 Code can mark an agent step failed after asking its turn to
