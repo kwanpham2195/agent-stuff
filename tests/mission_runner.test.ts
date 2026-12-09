@@ -719,6 +719,7 @@ test("the prepared worktree must be a registered worktree of the repository, che
     const plan = planStep(cfg);
     assert.equal(plan.kind, "handback");
     assert.match(JSON.stringify(plan), /is on the mission branch mission\/m1/);
+    assert.match(JSON.stringify(plan), /Registered worktrees: [^"]*\(main, main checkout\)/);
   } finally {
     rmSync(root, { recursive: true, force: true });
     rmSync(dirname(dir), { recursive: true, force: true });

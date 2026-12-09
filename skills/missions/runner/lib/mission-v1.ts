@@ -1081,6 +1081,8 @@ export interface Snapshot {
   readonly unresolvedHandoffText: string | null;
   /** Where the repository's worktree on the saved branch is now, or null when there is none. */
   readonly worktreePath: string | null;
+  /** When there is none: the registered worktrees, or null when git cannot list them. */
+  readonly registered?: ReadonlyArray<RegisteredWorktree> | null;
   /** For each feature whose latest handoff records a retry decision: that handoff and reason. */
   readonly retries: Readonly<Record<string, { readonly handoffPath: string; readonly reason: string }>>;
   /** For each completed README feature: whether its accepted commit changed a README file. */
@@ -1148,6 +1150,16 @@ export const missionId = (missionDir: string): string => {
 /** The ledger folder: the work item's `ledger/`, with promise.md and plan.md. */
 export const ledgerDir = (missionDir: string): string => join(workItemDir(missionDir), "ledger");
 
+const registeredText = (registered: ReadonlyArray<RegisteredWorktree> | null | undefined) =>
+  registered == null
+    ? "Git could not list the registered worktrees."
+    : `Registered worktrees: ${registered
+        .map(
+          (entry, index) =>
+            `${entry.path} (${entry.branch ?? "no branch"}${index === 0 ? ", main checkout" : ""})`,
+        )
+        .join("; ")}.`;
+
 /**
  * One round's decision. In order: the open handback must be dealt with, features in_progress go
  * back to pending, the gates must pass, the worktree must be ready and registered, validators are
@@ -1213,7 +1225,7 @@ export const planRound = (
       kind: "handback",
       about: "worktree",
       reasons: [
-        `no worktree of ${config.repository} is on the mission branch ${worktree.branch}; check that branch out again in the mission worktree`,
+        `no worktree of ${config.repository} is on the mission branch ${worktree.branch}; check that branch out again in the mission worktree. ${registeredText(snapshot.registered)}`,
       ],
     });
   }
@@ -1862,6 +1874,9 @@ export const readSnapshot = (
     unresolvedHandoffText:
       state.unresolved === null ? null : readText(join(missionDir, state.unresolved.handoffPath)),
     worktreePath,
+    ...(state.worktree !== null && worktreePath === null
+      ? { registered: registered(config.repository) }
+      : {}),
     retries,
     readmeChanged,
     reviewReports,
