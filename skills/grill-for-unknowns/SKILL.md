@@ -8,7 +8,8 @@ license: MIT
 ---
 
 Before building, identify the questions whose answers could change the plan. Ask the user to
-resolve only the decisions that require their judgment. See [upstream attribution](references/upstream.md)
+resolve only the decisions that require their judgment. When the plan stalls on an apparent tool,
+API or library limit, use [first-principles](../first-principles/SKILL.md) before accepting it. See [upstream attribution](references/upstream.md)
 for Nico Bailon's MIT-licensed `grill-for-unknowns`.
 
 A subagent that runs this skill returns its questions and its unknowns list to its parent. Only the
@@ -131,8 +132,8 @@ Bad questions:
   prototype or a reference to discuss that preference.
 - An open "anything else?" with no context.
 
-Ask with the harness's question tool when it has one, and in chat otherwise. When an answer blocks
-progress, ask one question in this shape:
+Ask as [decisions](../decisions/SKILL.md) says. When an answer blocks progress, ask one question in
+this shape:
 
 ```text
 Blocking question: <question>

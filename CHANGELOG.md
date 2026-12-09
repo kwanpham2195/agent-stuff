@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+- Added `catch-up`, `decisions` and `first-principles`, copied unchanged from Kit Langton's skills.
+  Status replies from `next-action`, `recall` and `ayo` now follow `catch-up`. Questions to the user
+  in AGENTS.md, `grill-for-unknowns` and `triage-work` now follow `decisions`, which asks in chat
+  instead of a question widget. `grill-for-unknowns` sends apparent tool limits to
+  `first-principles`.
 - Tightened `delegated-execution` after a prompt audit. Children now return deviation questions to
   their parent instead of asking the user, and only workers and long runs get the deviation policy.
   Agents choose whether a child inherits the parent's context or starts from a brief. The advisor

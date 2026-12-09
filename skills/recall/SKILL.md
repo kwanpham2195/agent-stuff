@@ -64,7 +64,7 @@ belongs to the workspace, and read the fewest turns that settle a question.
    - **Citations.** For each decision or rule you rely on, open the cited line or section and
      confirm it states the claim. Existence of the file is not enough. Move an unconfirmed claim to
      "unverified".
-7. **Brief and write back.** In one screen, report each item’s state, last decision, open questions,
+7. **Brief and write back.** Following [catch-up](../catch-up/SKILL.md), report each item’s state, last decision, open questions,
    next action and verification gaps. Name omissions. For unshared items, include the last harness
    and session if known. Report unanswered questions found in the owner thread.
    When the user asks what to do next across the workspace, end with one recommended work item and

@@ -40,3 +40,6 @@ before installing it.
 The `agents-md` skill is adapted from the `agents-md` skill in
 [agent-substrate/substrate](https://github.com/agent-substrate/substrate) under the Apache
 License 2.0, kept in `skills/agents-md/LICENSE`. It was edited for this repository.
+
+The `catch-up`, `decisions` and `first-principles` skills are copied unchanged from
+[Kit Langton's skills](https://skills.kitlangton.com/). The site states no license.

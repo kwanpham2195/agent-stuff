@@ -1,7 +1,7 @@
 # Next action
 
 Read this reference when the user has lost track of ongoing work and asks where things stand or what
-to do next, such as "I'm lost", "what next?", or "where were we?". A question about how to do a
+to do next, such as "I'm lost", "what next?", "where were we?" or "catch me up". A question about how to do a
 specific task is an ordinary request. Wait for the user's cue before running this route. Do not
 interrupt ordinary turns with unsolicited catch-up summaries.
 
@@ -28,11 +28,5 @@ their own write rules.
 
 ## Reply format
 
-Reply in plain language with three short parts:
-
-- **Current state.** Write one to three sentences on where the work stands now.
-- **Waiting on you.** Name the specific open decision, review, or blocker waiting on the user, or
-  say that nothing waits on the user.
-- **Recommended next action.** Pick one concrete next step, state why it comes first, and give the
-  short reply or command that starts it. Do not list an unranked menu of every option. Mention one
-  secondary alternative only when the choice depends on user preference.
+Reply as [catch-up](../catch-up/SKILL.md) says. When something waits on the user, present it as
+[decisions](../decisions/SKILL.md) says.

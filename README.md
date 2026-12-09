@@ -201,26 +201,29 @@ has the full trigger and rules. In Claude Code, `simplify` replaces the bundled 
 
 ### Plan and decide
 
-| Skill                                                        | What it does                                                                                                |
-| ------------------------------------------------------------ | ----------------------------------------------------------------------------------------------------------- |
-| [`ayo`](skills/ayo/SKILL.md)                                 | Maps your situation, such as a lost agent, a stubborn bug or old work, to the skill or playbook for it.     |
-| [`define-goal`](skills/define-goal/SKILL.md)                 | Defines a goal before work: why, scope, non-goals, constraints and checks.                                  |
-| [`delegated-execution`](skills/delegated-execution/SKILL.md) | Decides when to hand work to other agents and how to brief, review and recover them.                        |
-| [`egm`](skills/egm/SKILL.md)                                 | Applies the Elephant-Goldfish Model, only when you name it.                                                 |
-| [`grill-for-unknowns`](skills/grill-for-unknowns/SKILL.md)   | Checks a plan against docs and source before unfamiliar or long work.                                       |
-| [`in-your-own-words`](skills/in-your-own-words/SKILL.md)     | Restates your goal and problem so you can correct the agent early.                                          |
-| [`onboard-project`](skills/onboard-project/SKILL.md)         | Sets up a codebase as a workspace: folder mapping, issue tracker and one check, then offers optional setup. |
-| [`prototype`](skills/prototype/SKILL.md)                     | Builds a throwaway prototype to answer a design question.                                                   |
-| [`pstack`](skills/pstack/SKILL.md)                           | Applies a pinned pstack playbook, only when you name it.                                                    |
-| [`sharpen`](skills/sharpen/SKILL.md)                         | Rewrites a task prompt to be deeper, not bigger, before it runs.                                            |
-| [`workstream-ledger`](skills/workstream-ledger/SKILL.md)     | Starts or continues a workstream tracked in a ledger.                                                       |
-| [`write-design-doc`](skills/write-design-doc/SKILL.md)       | Writes a design doc that settles key decisions before implementation.                                       |
+| Skill                                                        | What it does                                                                                                 |
+| ------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------ |
+| [`ayo`](skills/ayo/SKILL.md)                                 | Maps your situation, such as a lost agent, a stubborn bug or old work, to the skill or playbook for it.      |
+| [`decisions`](skills/decisions/SKILL.md)                     | Walks you through open decisions, one per message, with its pick on top.                                     |
+| [`define-goal`](skills/define-goal/SKILL.md)                 | Defines a goal before work: why, scope, non-goals, constraints and checks.                                   |
+| [`delegated-execution`](skills/delegated-execution/SKILL.md) | Decides when to hand work to other agents and how to brief, review and recover them.                         |
+| [`egm`](skills/egm/SKILL.md)                                 | Applies the Elephant-Goldfish Model, only when you name it.                                                  |
+| [`first-principles`](skills/first-principles/SKILL.md)       | Tests an apparent tool, API or library limit at the layer that enforces it before settling for a workaround. |
+| [`grill-for-unknowns`](skills/grill-for-unknowns/SKILL.md)   | Checks a plan against docs and source before unfamiliar or long work.                                        |
+| [`in-your-own-words`](skills/in-your-own-words/SKILL.md)     | Restates your goal and problem so you can correct the agent early.                                           |
+| [`onboard-project`](skills/onboard-project/SKILL.md)         | Sets up a codebase as a workspace: folder mapping, issue tracker and one check, then offers optional setup.  |
+| [`prototype`](skills/prototype/SKILL.md)                     | Builds a throwaway prototype to answer a design question.                                                    |
+| [`pstack`](skills/pstack/SKILL.md)                           | Applies a pinned pstack playbook, only when you name it.                                                     |
+| [`sharpen`](skills/sharpen/SKILL.md)                         | Rewrites a task prompt to be deeper, not bigger, before it runs.                                             |
+| [`workstream-ledger`](skills/workstream-ledger/SKILL.md)     | Starts or continues a workstream tracked in a ledger.                                                        |
+| [`write-design-doc`](skills/write-design-doc/SKILL.md)       | Writes a design doc that settles key decisions before implementation.                                        |
 
 ### Explain and catch up
 
 | Skill                                        | What it does                                                                         |
 | -------------------------------------------- | ------------------------------------------------------------------------------------ |
 | [`bro`](skills/bro/SKILL.md)                 | Explains the previous reply again in everyday words.                                 |
+| [`catch-up`](skills/catch-up/SKILL.md)       | Gives a short status summary grouped by theme, for "catch me up" or "where are we".  |
 | [`how`](skills/how/SKILL.md)                 | Explains how code works, using pstack's `how` at a pinned revision.                  |
 | [`ketchup`](skills/ketchup/SKILL.md)         | Summarizes what changed since your last message and lists decisions waiting on you.  |
 | [`recall`](skills/recall/SKILL.md)           | Rebuilds the state of a workspace after compaction, a model change or a new thread.  |
