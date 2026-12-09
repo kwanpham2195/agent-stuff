@@ -7,6 +7,9 @@
   in AGENTS.md, `grill-for-unknowns` and `triage-work` now follow `decisions`, which asks in chat
   instead of a question widget. `grill-for-unknowns` sends apparent tool limits to
   `first-principles`.
+- Judgment calls in `cve-remediation` triage, `readiness-fix`, `security-review`, `egm` and
+  `autoresearch` proposals now follow `decisions`. Approvals and settings forms, such as mission
+  and CVE approvals and install settings, keep the question popup so T3 shows the thread as waiting.
 - Tightened `delegated-execution` after a prompt audit. Children now return deviation questions to
   their parent instead of asking the user, and only workers and long runs get the deviation policy.
   Agents choose whether a child inherits the parent's context or starts from a brief. The advisor

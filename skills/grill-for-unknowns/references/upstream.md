@@ -22,7 +22,7 @@ The upstream skill combines these sources:
   the delegated brief hold that content.
 - The confirmation step and the stage order defer to `define-goal` and `rpi`. Confirmation covers
   only open assumptions and proposed criteria.
-- Prototypes, the post-work explanation and the question tool rule link to local skills and rules.
+- Prototypes, the post-work explanation and the question rule link to local skills and rules.
 - The multi-subagent role split (docs scout, codebase scout, prototype scout, implementer, reviewer)
   is dropped. `delegated-execution` owns role choice.
 - The `version`, `author` and `related_skills` fields and the Hermes metadata are removed, and the

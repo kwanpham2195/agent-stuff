@@ -56,7 +56,7 @@ Each step says what must be true before the next one starts.
    baseline, and evidence that every required check passed. Every experiment is measured the way `E-00` was,
    because a result compares only with `E-00`, the run's only baseline. When the measurement must
    change, such as a fix to a broken setup, start a new run with a fresh `E-00`. In approval mode,
-   ask with the question tool, 1 question per proposal; the user approves, edits or declines each,
+   ask as [decisions](../decisions/SKILL.md) says, 1 question per proposal; the user approves, edits or declines each,
    and a declined idea is marked `declined`. In autonomous mode, choose the proposals with the best
    expected effect for their cost. Each chosen proposal is a `queued` file with its testing method
    and bar in `notes`.

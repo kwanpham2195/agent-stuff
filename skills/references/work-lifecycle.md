@@ -65,8 +65,9 @@ ownership before replacement or another consequential action. Confirm T3 identit
 
 ## Human contact and direct steering
 
-Ask the user directly in the owner thread, without relays. Use the harness's question tool when it
-has one, so T3 marks the thread as waiting. Lead with the decision or result needed. Include the
+Ask the user directly in the owner thread, without relays. For an approval or a set of settings, use
+the harness's question tool when it has one, so T3 marks the thread as waiting. Ask judgment calls
+as [decisions](../decisions/SKILL.md) says. Lead with the decision or result needed. Include the
 exact question, a link and review version, and any supported recommendation and consequence. Keep
 the gate in that thread and pause dependent work.
 

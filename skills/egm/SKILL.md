@@ -52,7 +52,7 @@ Each rule below replaces the upstream behaviour it names. Everything else runs a
   - Record the page ID, version and export date.
   - Publishing edits back needs the user's approval for that change.
 - **Upstream publish steps.** Steps that write to `docs/designs/`, update a design index or publish an RFC run only when the user asks for that destination.
-- **Question gates.** Ask EGM's single-select gates with the harness question tool. Ask open-ended inputs in chat.
+- **Question gates.** Ask EGM's gates and open-ended inputs as [decisions](../decisions/SKILL.md) says.
 - **Preset choice.** If the user asked for a report rather than a walkthrough, choose the uninterrupted preset and say so in the reply.
 - **Writing.** Apply [writing](../references/writing.md) to every file the user reads. Keep upstream lint-heavy raw reports in `evidence/`.
 - **Verification.** Before reporting a Blocker or a code claim as confirmed, spot-check it against the source yourself. Report what was checked, and what was not run or not verified (deployed config, live services, installed schema).

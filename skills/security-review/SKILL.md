@@ -68,8 +68,7 @@ Read code only. Pass `--no-ext-diff --no-textconv` to every `git diff`, `git sho
   check everything, or asks for a full security review. Also the default when the current branch is
   the default branch and no pull request is named.
 
-Never pick the scope silently. Unless the user already stated it, show the suggested mode with the
-harness's question tool and let the user confirm or change it before any analysis, for example:
+Never pick the scope silently. Unless the user already stated it, show the suggested mode as [decisions](../decisions/SKILL.md) says and let the user confirm or change it before any analysis, for example:
 
 > Suggested scope: **diff mode** (current branch differs from `main`).
 >

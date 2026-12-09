@@ -29,7 +29,7 @@ changed, proposes a list to choose from, and delivers each fix as its own pull r
    the report before choosing a fix for it.
    Without a focus, propose the report's action items, then the other failures, lowest level first.
    With or without a focus, re-check candidates against the current default branch before proposing them. Drop criteria that
-   already pass. Show what each remaining fix changes and use the harness's question tool to ask
+   already pass. Show what each remaining fix changes and ask as [decisions](../decisions/SKILL.md) says
    which to fix.
 3. **Fix each criterion,** one, or a few closely related ones, per pull request:
    - Start each fix on its own new branch from the current default branch, with the user's consent

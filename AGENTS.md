@@ -75,8 +75,9 @@ Other writes during read-only requests need permission. Record the user’s last
 workspace [decision log](skills/references/context-routing.md#accepted-decisions) when the user makes
 them. If you own a work item, save review artifacts, receipts, sources and closure as they are added.
 
-Verify against the agreed outcome and evidence. Walk the user through open
-decisions with [decisions](skills/decisions/SKILL.md). Collect secrets through the harness's secret dialog when available. Keep
+Verify against the agreed outcome and evidence. Ask for approvals and settings with
+the harness's question tool when it has one. Walk the user through judgment calls with
+[decisions](skills/decisions/SKILL.md). Collect secrets through the harness's secret dialog when available. Keep
 secrets out of chat. Pause dependent work
 for required decisions and reviews. Silence or closing a review surface leaves approval pending.
 
