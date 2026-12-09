@@ -1132,13 +1132,17 @@ const workItemDir = (missionDir: string): string => {
   return basename(parent) === "evidence" ? dirname(parent) : parent;
 };
 
-/** The mission's ID: the work item's name, or the mission folder's own name elsewhere. */
+/**
+ * The mission's ID, unique per mission folder: `<work-id>-<YYYYMMDD>` for
+ * `work/<id>/evidence/<YYYYMMDD>-mission/`, the work item's name for the earlier
+ * `work/<id>/mission/`, and the folder's own name elsewhere.
+ */
 export const missionId = (missionDir: string): string => {
   const trimmed = missionDir.replace(/\/+$/, "");
   const name = basename(trimmed);
-  return name === "mission" || basename(dirname(trimmed)) === "evidence"
-    ? basename(workItemDir(trimmed))
-    : name;
+  const work = basename(workItemDir(trimmed));
+  if (basename(dirname(trimmed)) === "evidence") return `${work}-${name.replace(/-mission$/, "")}`;
+  return name === "mission" ? work : name;
 };
 
 /** The ledger folder: the work item's `ledger/`, with promise.md and plan.md. */

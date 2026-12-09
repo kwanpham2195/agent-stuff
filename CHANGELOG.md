@@ -8,8 +8,8 @@
 - Fixed mission validators that handed off while their reviewers or testers still ran. A usage limit
   now stops the validator and asks you, with no model change.
 - Moved the mission folder to `work/<id>/evidence/<YYYYMMDD>-mission/`; an older `work/<id>/mission/`
-  folder still works. The runner no longer saves absolute local paths in mission records. Keep the
-  mission worktree on its branch.
+  folder still works. Run keys for the new folder use `<work-id>-<YYYYMMDD>`. The runner no longer
+  saves absolute local paths in mission records. Keep the mission worktree on its branch.
 - Raised the `mission` workflow to version 3. Finish or stop running missions before you install it.
 - Renamed `define-outcome` to `define-goal`. After `./scripts/install --update`, merge the new
   `define-goal` trigger from the repository `AGENTS.md` into your installed `AGENTS.md`, and remove

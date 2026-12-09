@@ -1876,10 +1876,18 @@ test("a README whose path git would quote still counts", () => {
 // ---- Mission folder placement and portable records
 
 test("the ledger and mission ID come from the work item, for the current and the earlier mission folder", () => {
-  for (const dir of ["/records/work/20261209-docs/evidence/20261209-mission", "/records/work/20261209-docs/mission/"]) {
+  for (const [dir, id] of [
+    ["/records/work/20261209-docs/evidence/20261209-mission", "20261209-docs-20261209"],
+    ["/records/work/20261209-docs/mission/", "20261209-docs"],
+  ] as const) {
     assert.equal(ledgerDir(dir), "/records/work/20261209-docs/ledger");
-    assert.equal(missionId(dir), "20261209-docs");
+    assert.equal(missionId(dir), id);
   }
+});
+
+test("two missions in one work item have different mission IDs", () => {
+  const evidence = "/records/work/20261209-docs/evidence";
+  assert.notEqual(missionId(`${evidence}/20261209-mission/`), missionId(`${evidence}/20261215-mission/`));
 });
 
 test("local folders become placeholders, and repository paths stay", () => {

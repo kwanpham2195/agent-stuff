@@ -53,6 +53,9 @@ order alone is not enough. When the user authorizes a fallback at that time, fol
 the role's effort and skip a model that matches the worker where it must differ. Record the new
 value under "Validation settings", answer the waiting run with `stop`, and start a new run with it.
 
+`<mission-id>` is unique per mission folder: `<work-id>-<YYYYMMDD>` for
+`work/<id>/evidence/<YYYYMMDD>-mission/`, and `<work-id>` for the earlier `work/<id>/mission/`.
+
 A run ends when every feature is done, when the orchestrator answers `stop`, or when it is
 cancelled. To continue after that, start a new run with a new key and the same `missionDir`. All
 mission state lives in files, so the new run picks up where the old one stopped. A feature that was
