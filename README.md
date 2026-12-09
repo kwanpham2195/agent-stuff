@@ -341,8 +341,10 @@ Check this list before you use these skills. It covers tools, accounts, limits a
   `rsvg-convert` from librsvg. See [installation help](skills/mermaid-png/SKILL.md#when-it-fails).
 - `cve-remediation` runs up to three fix agents at a time. Further tasks wait in a queue until a slot
   opens.
-- `missions` needs T3 Code. It defaults to Sol medium for workers and Terra high for validators. You
-  can choose other supported models, but workers and validators must use different models.
+- `missions` needs T3 Code. It defaults to Sol medium for workers and Terra high for validators.
+  Validators start one reviewer and one tester per milestone, on the review role's model (Sonnet 5.5
+  high by default, because Sol already builds). Planning asks you to confirm these settings. You can
+  choose other supported models, but validators and their helpers cannot use the workers' model.
 - `readiness-report` checks 84 criteria in Factory's nine categories.
   - Both readiness skills use Git. Criteria that read the forge need the GitHub CLI or `glab`.
   - The report runs the bounded test check, devcontainer startup and interactive QA in a temporary
