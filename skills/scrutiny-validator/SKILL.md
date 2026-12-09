@@ -100,6 +100,7 @@ delegate_task({
     - Report path: {missionDir}/validation/<milestone>/scrutiny/reviews/<feature-id>.json
 
     Mission dir: <missionDir>
+    Mission worktree: <path from your brief>
 
     [For a fix feature on a re-run:]
     This is reviewing a FIX for a prior failure. Also examine:

@@ -182,6 +182,7 @@ delegate_task({
     <include all relevant isolation details based on the partitioning scheme: app URL, credentials, data directory, namespace, port, working directory, etc.>
 
     Mission dir: <missionDir>
+    Mission worktree: <path from your brief>
 
     Testing tools: <tool-or-skill-names>
     (If it's a built-in skill like `agent-browser` or `terminal-control`, invoke it

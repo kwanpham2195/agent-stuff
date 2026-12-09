@@ -9,6 +9,7 @@ The parent user-testing-validator has assigned you:
 - Specific assertion IDs to test
 - Isolation context (credentials, app URL, data directory, namespace, port — whatever the partitioning scheme requires)
 - Mission dir path (you MUST use this path - it's provided in your task prompt)
+- Mission worktree path
 - Output file path for your test report
 - Evidence directory for screenshots, terminal snapshots, and other artifacts
 
@@ -17,6 +18,7 @@ The parent user-testing-validator has assigned you:
 ## Where things live
 
 - **missionDir**: Path provided in your task prompt. Contains `validation-contract.md`, `validation-state.json`, `AGENTS.md`, `services.yaml`, `library/`. The approved proposal, `promise.md`, is in the work item's `ledger/` folder (`../../ledger/` from missionDir, or `../ledger/` when missionDir is named `mission`).
+- **Mission worktree**: path provided in your task prompt, with the implementation code. Work there: run commands and read code in it. Your starting directory may be another checkout.
 
 **IMPORTANT:** Replace `{missionDir}` in all commands below with the actual path from your task prompt.
 

@@ -9,6 +9,7 @@ Your job: deep code review of each assigned feature's implementation. You do NOT
 The parent scrutiny-validator has assigned you one or more features to review. The details are in the task prompt:
 
 - Mission dir path (you MUST use this path - it's provided in your task prompt)
+- Mission worktree path
 - For each feature: its ID, handoff file path, the worker's thread (`workerThread` in that file) and the output path for its report
 - (For fix reviews) Original failed feature ID and prior review path
 
@@ -17,7 +18,7 @@ Do every step below for one feature and write its report, then start the next. E
 ## Where things live
 
 - **missionDir**: Path provided in your task prompt. Contains `architecture.md`, `validation-contract.md`, `AGENTS.md`, `features.json`, `handoffs/` (each handoff names its `workerThread`), `services.yaml`, `library/`, `skills/`. The approved proposal, `promise.md`, is in the work item's `ledger/` folder (`../../ledger/` from missionDir, or `../ledger/` when missionDir is named `mission`).
-- **Your current directory**: the mission worktree, with the implementation code.
+- **Mission worktree**: path provided in your task prompt, with the implementation code. Work there: `cd` to it before you run any command below. Your starting directory may be another checkout.
 
 **IMPORTANT:** Replace `{missionDir}` in all commands below with the actual path from your task prompt.
 
@@ -43,7 +44,7 @@ cat "$HANDOFF_FILE"
 jq -r '.workerThread' "$HANDOFF_FILE"
 ```
 
-2. **Git diff** (use `commitId` from the handoff when present, in your current directory):
+2. **Git diff** (use `commitId` from the handoff when present, in the mission worktree):
 
 ```bash
 COMMIT_ID=$(jq -r '.commitId' "$HANDOFF_FILE")
