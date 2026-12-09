@@ -17,14 +17,14 @@ SKILLS_DIRS = (STABLE_SKILLS,)
 EXTERNAL_SKILLS = {
     "agent-browser",
     "agent-memory-repo",
-    "rpi",
     "statechart",
     "terminal-control",
-    "visual-pr",
     "writing-guidelines",
 }
 LONG_DESCRIPTION_LIMIT = 350
 DEAD_SKILL_NAMES = ("github-pr-workflow",)
+UPSTREAM_PINS = STABLE_SKILLS / "references" / "upstream-pins.json"
+UPSTREAM_LINE = re.compile(r"^Upstream: `([^`]+)`(?: · `[^`]+`)+\s*$", re.MULTILINE)
 
 
 def load_frontmatter(path: Path) -> tuple[dict[str, Any] | None, str | None]:
@@ -155,6 +155,33 @@ def should_check_refs(path: Path) -> bool:
     return True
 
 
+def validate_upstream_pins(skill_paths: list[Path]) -> list[str]:
+    """Check that every wrapped skill names a repository pinned in upstream-pins.json."""
+    errors: list[str] = []
+    try:
+        pins = json.loads(UPSTREAM_PINS.read_text(encoding="utf-8"))
+    except FileNotFoundError:
+        pins = {}
+    except Exception as exc:
+        return [f"{UPSTREAM_PINS.relative_to(ROOT)}: invalid JSON: {exc}"]
+    for repository, revision in pins.items():
+        if not isinstance(revision, str) or not re.fullmatch(r"[0-9a-f]{40}", revision):
+            errors.append(
+                f"{UPSTREAM_PINS.relative_to(ROOT)}: `{repository}` needs a full commit ID"
+            )
+    for path in skill_paths:
+        text = path.read_text(encoding="utf-8")
+        rel = path.relative_to(ROOT)
+        if not text.count("\nUpstream: "):
+            continue
+        match = UPSTREAM_LINE.search(text)
+        if not match:
+            errors.append(f"{rel}: malformed `Upstream:` line")
+        elif match.group(1) not in pins:
+            errors.append(f"{rel}: `{match.group(1)}` has no pin in upstream-pins.json")
+    return errors
+
+
 def validate_lockfile() -> list[str]:
     lock_path = ROOT / ".skill-lock.json"
     if not lock_path.exists():
@@ -256,6 +283,7 @@ def main() -> int:
         if should_check_refs(path):
             errors.extend(validate_refs(path, text))
 
+    errors.extend(validate_upstream_pins(skill_paths))
     warnings.extend(validate_lockfile())
 
     for warning in warnings:

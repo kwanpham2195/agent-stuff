@@ -61,7 +61,7 @@ Run `git status --short` before planning. Preserve unrelated changes and ask bef
 
 For a trivial issue, write a short checklist drawn from the issue, its acceptance criteria, what you learned from the code, and the patterns the repository already uses.
 
-If the issue is more than a trivial edit, use `rpi` under the [RPI local rules](../references/rpi-local.md), with the issue as the request. Resume any RPI documents already written, starting at the first stage that is not finished. RPI's research, design, and outline stages replace the checklist. In step 5, follow its implement stage. Steps 6 to 8 still apply. Settle technical unknowns through RPI research or an authorized [prototype](../prototype/SKILL.md). If a prototype is inconclusive or cannot run, hold back the work that depends on it.
+If the issue is more than a trivial edit, use [rpi](../rpi/SKILL.md), with the issue as the request. Resume any RPI documents already written, starting at the first stage that is not finished. RPI's research, design, and outline stages replace the checklist. In step 5, follow its implement stage. Steps 6 to 8 still apply. Settle technical unknowns through RPI research or an authorized [prototype](../prototype/SKILL.md). If a prototype is inconclusive or cannot run, hold back the work that depends on it.
 
 ### 5. Build
 

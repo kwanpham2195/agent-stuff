@@ -7,9 +7,11 @@ description: "Only use when the user explicitly mentions EGM or the Elephant-Gol
 
 Run a flow from Google's [Elephant-Goldfish Model](https://github.com/google/elephant-goldfish-model) without installing its plugin. The upstream skill files own each flow's steps. This file says where they live and how they run here.
 
+Upstream: `google/elephant-goldfish-model` · `skills/` · `resources/` · `agents/` · `docs/`
+
 ## 1. Load the upstream source
 
-1. Refresh the cache: `bash ../librarian/checkout.sh google/elephant-goldfish-model --path-only`, with the path resolved from this skill's directory (the `checkout.sh` script in the installed [librarian](../librarian/SKILL.md) skill). Call the printed path `EGM`, and record `git -C "$EGM" rev-parse --short=10 HEAD` in the work record.
+1. Load the pinned upstream as [wrapped skills](../references/wrapped-skills.md) says. Call the printed folder `EGM`, and record the pinned revision in the work record.
 2. Pick the flow from the user's words. If they name none, ask which one.
 
    | User wants                                                        | Upstream skill     |
@@ -28,7 +30,7 @@ Run a flow from Google's [Elephant-Goldfish Model](https://github.com/google/ele
 
 ## 2. Local overrides
 
-Each rule below replaces the upstream behaviour it names. Everything else runs as written.
+Each rule below replaces the upstream behaviour it names. Everything else runs as written, under the [wrapped skills](../references/wrapped-skills.md) precedence.
 
 - **Plugin paths.** `${CLAUDE_PLUGIN_ROOT}`, `<plugin-root>` and skill-relative paths mean `$EGM`. Pass reviewers absolute paths into `$EGM`.
 - **Goldfish reviewers.** Run each Goldfish as a fresh subagent with no conversation history, following [delegated-execution](../delegated-execution/SKILL.md). Take its model from the model policy's `goldfish` role, or the `review` role where `goldfish` is missing (Codex runs it as `review`). Pair it under [review pairing](../delegated-execution/references/model-policy.md#review-pairing). Brief each reviewer with:
@@ -65,7 +67,7 @@ Each rule below replaces the upstream behaviour it names. Everything else runs a
 End with:
 
 - the flow and preset;
-- the EGM commit;
+- the pinned EGM revision;
 - the reviewers and models used;
 - links to the files the user reads;
 - counts by severity;

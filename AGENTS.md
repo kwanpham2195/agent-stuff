@@ -31,10 +31,9 @@ trigger rule for `define-goal`; other skills point here.
 Use [grill-for-unknowns](skills/grill-for-unknowns/SKILL.md) to test assumptions when work depends
 on unfamiliar docs, APIs or code, when a prior attempt failed on assumptions, or before a long
 delegated run. Use
-`rpi` (installed separately) when the user requests it, a consequential design decision is open, or the
-work needs an agreed sequence of stages. A match counts as invoking it. Read
-[RPI local rules](skills/references/rpi-local.md) whenever `rpi` or `visual-pr` runs. `rpi` owns
-stage order and artifacts. [ayo](skills/ayo/SKILL.md) playbooks guide implementation.
+[rpi](skills/rpi/SKILL.md) when the user requests it, a consequential design decision is open, or
+the work needs an agreed sequence of stages. A match counts as invoking it. `rpi` owns stage order
+and artifacts. [ayo](skills/ayo/SKILL.md) playbooks guide implementation.
 
 Skills own tool workflows. Install external skills with `npx skills`. If a mentioned skill is absent
 from the listed skills, look in project-local skills first, then the agent home's `skills/`.

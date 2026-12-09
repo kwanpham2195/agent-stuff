@@ -195,8 +195,8 @@ stop.
 ## Skills
 
 Most skills load when a task matches. These run only when you name them: `ayo`, `bro`, `correct`,
-`create-verification-skill`, `egm`, `in-your-own-words`, `ketchup`, `maintain-verification-skill`,
-`missions`, `pstack`, `retro`, `sharpen`, `simplify`, `workstream-ledger` and `write-design-doc`. Each `SKILL.md`
+`create-verification-skill`, `egm`, `how`, `in-your-own-words`, `ketchup`, `maintain-verification-skill`,
+`missions`, `pstack`, `retro`, `sharpen`, `simplify`, `teach`, `why`, `workstream-ledger` and `write-design-doc`. Each `SKILL.md`
 has the full trigger and rules. In Claude Code, `simplify` replaces the bundled `/simplify`.
 
 ### Plan and decide
@@ -218,15 +218,18 @@ has the full trigger and rules. In Claude Code, `simplify` replaces the bundled 
 
 ### Explain and catch up
 
-| Skill                                        | What it does                                                                        |
-| -------------------------------------------- | ----------------------------------------------------------------------------------- |
-| [`bro`](skills/bro/SKILL.md)                 | Explains the previous reply again in everyday words.                                |
-| [`ketchup`](skills/ketchup/SKILL.md)         | Summarizes what changed since your last message and lists decisions waiting on you. |
-| [`recall`](skills/recall/SKILL.md)           | Rebuilds the state of a workspace after compaction, a model change or a new thread. |
-| [`retro`](skills/retro/SKILL.md)             | Runs a retrospective on a coding session.                                           |
-| [`show-me`](skills/show-me/SKILL.md)         | Explains technical work with diagrams, structural diffs and short code.             |
-| [`triage-work`](skills/triage-work/SKILL.md) | Walks through a backlog with you, one decision at a time.                           |
-| [`walkthrough`](skills/walkthrough/SKILL.md) | Walks you through code or a change, one chapter per reply.                          |
+| Skill                                        | What it does                                                                         |
+| -------------------------------------------- | ------------------------------------------------------------------------------------ |
+| [`bro`](skills/bro/SKILL.md)                 | Explains the previous reply again in everyday words.                                 |
+| [`how`](skills/how/SKILL.md)                 | Explains how code works, using pstack's `how` at a pinned revision.                  |
+| [`ketchup`](skills/ketchup/SKILL.md)         | Summarizes what changed since your last message and lists decisions waiting on you.  |
+| [`recall`](skills/recall/SKILL.md)           | Rebuilds the state of a workspace after compaction, a model change or a new thread.  |
+| [`retro`](skills/retro/SKILL.md)             | Runs a retrospective on a coding session.                                            |
+| [`show-me`](skills/show-me/SKILL.md)         | Explains technical work with diagrams, structural diffs and short code.              |
+| [`teach`](skills/teach/SKILL.md)             | Teaches a change or subsystem with `how`, `why` and figures, using pstack's `teach`. |
+| [`triage-work`](skills/triage-work/SKILL.md) | Walks through a backlog with you, one decision at a time.                            |
+| [`walkthrough`](skills/walkthrough/SKILL.md) | Walks you through code or a change, one chapter per reply.                           |
+| [`why`](skills/why/SKILL.md)                 | Explains why code is built a certain way, from commits and PR discussions.           |
 
 ### Write code
 
@@ -482,10 +485,12 @@ remote. Each member then [registers their checkout](skills/references/work-lifec
 
 ## External skills
 
+`egm`, `how`, `pstack`, `rpi`, `teach`, `visual-pr` and `why` are wrapped skills. They ship here and
+load their upstream source at a pinned revision, as [wrapped skills](skills/references/wrapped-skills.md)
+describes. Do not install those upstream skills separately.
+
 The rules name some skills from other repositories. Install the ones your work needs:
 
-- `rpi` for work in agreed stages under the [global rules](AGENTS.md), and `visual-pr` when you ask
-  for it by name.
 - `agent-memory-repo` when you set up a global memory repository.
 - `technical-writing` and `writing-guidelines` for documents a person reviews, as the
   [writing reference](skills/references/writing.md) asks. Without one of them, the agent applies the
@@ -498,9 +503,7 @@ The other skills in the block below support optional workflows. Review each skil
 it.
 
 ```bash
-# Work in stages, visual PRs and global memory
-npx skills add humanlayer/skills -g --skill rpi
-npx skills add humanlayer/skills -g --skill visual-pr
+# Global memory
 npx skills add AgentMemoryRepo/agentmemoryrepo -g --skill agent-memory-repo
 
 # Writing checks for documents a person reviews

@@ -2,6 +2,16 @@
 
 ## Unreleased
 
+- Added wrapped skills: a local skill that runs an upstream skill at a pinned revision with local
+  overrides. `skills/references/upstream-pins.json` holds one revision per upstream repository, and
+  `wrapped-skills.sh` extracts that revision into a read-only cache folder.
+  `scripts/upstream-diff.py` shows what changed upstream before you bump a pin, and
+  `validate-skills.py` checks that every wrapper's repository is pinned.
+- Added `teach`, `how` and `why`, which wrap pstack's skills. `pstack` and `egm` now load upstream
+  the same way, and `egm` uses a pinned revision instead of the latest commit.
+- Made `rpi` and `visual-pr` wrapped skills and retired `skills/references/rpi-local.md`; its rules
+  are now the wrappers' overrides. Remove the `npx`-installed `rpi` and `visual-pr` from your agent
+  home after you update.
 - Stopped writing "not independently reviewed" in commit messages and published artifacts. Agents
   now report it only in chat, the handback and local records.
 - Added a `Principles` section to `coding-standards`: a named one-line summary of each shared

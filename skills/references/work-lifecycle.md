@@ -177,7 +177,7 @@ the question tested.
 
 ## Plan, act, verify, accept
 
-When selected under [AGENTS.md](../../AGENTS.md), `rpi` and its [local rules](rpi-local.md) own stage order and artifacts. Apply the verification and acceptance
+When selected under [AGENTS.md](../../AGENTS.md), [rpi](../rpi/SKILL.md) owns stage order and artifacts. Apply the verification and acceptance
 steps below to RPI too. Read [Writing reviewable artifacts](writing.md) before drafting or
 materially revising human-facing artifacts.
 

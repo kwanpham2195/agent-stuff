@@ -53,8 +53,8 @@ This skill supplies the questions and the unknowns pass. It does not add a stage
   accepted as a labeled assumption.
 - [define-goal](../define-goal/SKILL.md) owns the acceptance contract. The unknowns you find
   become its open assumptions and decisions, and its stop-and-ask line.
-- Follow the stage order from `rpi` and its [local rules](../references/rpi-local.md) when they
-  apply. Use this skill inside their research and design steps.
+- Follow the stage order from [rpi](../rpi/SKILL.md) when it applies. Use this skill inside its
+  research and design steps.
 - Before building, ask the user to confirm only the open assumptions and proposed criteria, as
   define-goal's [Check and confirm](../define-goal/SKILL.md#check-and-confirm) says. Existing
   explicit requirements need no redundant approval, so build within the existing authorization when

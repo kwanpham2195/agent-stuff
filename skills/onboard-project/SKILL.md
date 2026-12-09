@@ -51,7 +51,7 @@ Reach one agreed first user outcome and one runnable check before writing produc
 4. **Pause or hand off.** [Offer optional setup](#offer-optional-setup) first. Onboarding alone
    does not authorize implementing the application. If the user did not authorize building yet,
    pause for confirmation. Otherwise hand off to
-   [RPI local rules](../references/rpi-local.md) when design choices stay open, or to the
+   [rpi](../rpi/SKILL.md) when design choices stay open, or to the
    [feature playbook](../ayo/references/feature.md) when the first slice is ready to build.
 
 ## Existing project

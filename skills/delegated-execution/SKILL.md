@@ -86,8 +86,8 @@ these when the assignment needs them, resolving paths relative to this skill dir
   selected by the [tool defaults](../../AGENTS.md#tools-and-delegation) or the user. Pass the
   original scenario, surface, and profile. Include implementation skills if fixing.
 - Explicit research or deeper investigation of a consequential uncertainty: the research steps of
-  `rpi` (installed separately), with subagents launched under
-  [RPI local rules](../references/rpi-local.md#subagents-and-models).
+  [rpi](../rpi/SKILL.md), with subagents launched under its
+  [subagent rules](../rpi/SKILL.md#subagents-and-models).
 - Human-facing artifacts, including any file saved under a workspace `review/` folder:
   [Writing reviewable artifacts](../references/writing.md) and the writing skills it names. The
   brief carries those links.
