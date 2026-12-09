@@ -284,7 +284,8 @@ commits, publishing and dependent work until a review runs or the user decides. 
 explicitly approving that version without review. A request that bans helpers and asks for a commit
 is that approval for its own commit. A contract the user approved, such as a scheduled job's, may
 give that approval in advance for its own commits. It must say so explicitly. If you commit without
-independent review, put "not independently reviewed" in the commit body and the handback.
+independent review, say so in the handback. Keep the label in chat and local records, never in
+commit messages, PRs, comments or other published artifacts.
 
 ## Pause for human review
 

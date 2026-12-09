@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Stopped writing "not independently reviewed" in commit messages and published artifacts. Agents
+  now report it only in chat, the handback and local records.
 - Added a `Principles` section to `coding-standards`: a named one-line summary of each shared
   reference, in the style of pstack's principle index.
 - Added the mission run inputs `helperModel`, `reviewersPerMilestone` and `testersPerMilestone`.

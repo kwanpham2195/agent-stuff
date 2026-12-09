@@ -116,9 +116,10 @@ commit. Commit it anyway only with one of these approvals:
 - A request bans helpers and asks for a commit.
 - A contract the user approved explicitly allows it.
 
-If you commit without independent review, put "not independently reviewed" in the commit body and
-the handback. Explicit task restrictions and repository rules take precedence. This grants no push,
-amend, or branch-change permission.
+If you commit without independent review, say so in the handback. Keep the "not independently
+reviewed" label in chat and local records, never in commit messages, PRs, comments or other
+published artifacts. Explicit task restrictions and repository rules take precedence. This grants
+no push, amend, or branch-change permission.
 
 For branch or PR work, follow [pr](skills/pr/SKILL.md).
 

@@ -166,7 +166,7 @@ Before returning your handoff, stop all services you started:
 
 1. **Stop services using manifest commands**: For each service you started, run its `stop` command from `services.yaml`
 2. **Stop any other processes YOU started**: By their specific PID (not by port or name)
-3. **Ensure clean git status in repos you changed**: Commit or stash repository changes. MissionDir artifact-only changes do not need commits. The approved promise allows these commits in the mission worktree without a per-commit independent review; write "not independently reviewed" in each commit body. Never push.
+3. **Ensure clean git status in repos you changed**: Commit or stash repository changes. MissionDir artifact-only changes do not need commits. The approved promise allows these commits in the mission worktree without a per-commit independent review. Never push.
 
 The manifest's `stop` commands use declared ports, so port-based kills are safe for those. Do NOT kill processes on ports not declared in the manifest.
 
