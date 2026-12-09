@@ -191,7 +191,8 @@ fixed.
    and report path. A validator brief names the helper target and counts. Its typed result is the
    handoff below. A validator ends its turn to wait for its [helpers](validator-helpers.md); each
    completion wakes it, and it submits the handoff once all have settled. The runner asks for the
-   handoff only after the thread had no turn for `agentTimeout`. A run cancelled while a validator
+   handoff only after the thread had no turn for `agentTimeout`. The step's own `agentTimeout`
+   counts from its start, so it usually ends a stuck session first, as a failed attempt. A run cancelled while a validator
    waits can release its lock while a helper still runs, so check the validator's helpers before you
    start another run.
 5. Before anything else, confirm that the session's thread reports an ended turn; until then the

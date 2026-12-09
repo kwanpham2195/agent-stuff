@@ -18,7 +18,7 @@ The parent user-testing-validator has assigned you:
 ## Where things live
 
 - **missionDir**: Path provided in your task prompt. Contains `validation-contract.md`, `validation-state.json`, `AGENTS.md`, `services.yaml`, `library/`. The approved proposal, `promise.md`, is in the work item's `ledger/` folder (`../../ledger/` from missionDir, or `../ledger/` when missionDir is named `mission`).
-- **Mission worktree**: path provided in your task prompt, with the implementation code. Work there: run commands and read code in it. Your starting directory may be another checkout.
+- **Mission worktree**: path provided in your task prompt, with the implementation code. Read code there. Run commands in the working directory your isolation context names, or in the mission worktree when it names none. Your starting directory may be another checkout.
 
 **IMPORTANT:** Replace `{missionDir}` in all commands below with the actual path from your task prompt.
 

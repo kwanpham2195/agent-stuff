@@ -37,7 +37,8 @@ Submit `successState: "failure"`.
 ## Usage limit or unavailable model
 
 If `delegate_task` refuses the target, or a helper ends because its model hit a usage limit or is
-unavailable, use no other model or provider and start no more helpers. Wait for the running ones as above.
+unavailable, use no other model or provider and start no more helpers. Wait for the running ones
+as above.
 Write the synthesis, then submit with `returnToOrchestrator: true`, `successState: "failure"` and a
 `discoveredIssues` entry that names the provider instance, the model and the error, so the
 orchestrator asks the user.

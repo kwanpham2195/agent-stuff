@@ -1008,7 +1008,7 @@ test("the workflow body runs a mission end to end: prepare, work, validators, ha
     };
     const wf = await loadWorkflow(fake);
     assert.equal(wf.name, "mission");
-    const result = await withPath(t3.bin, () => wf.body(input(dir, repo), { id: "run-1" }));
+    const result = await withPath(t3.bin, () => wf.body({ ...input(dir, repo), agentTimeout: "90 minutes" }, { id: "run-1" }));
     assert.deepEqual(result, { mission: basename(root), outcome: "complete", features: 4, rounds: 7 });
 
     // Who ran where: prepare in a new worktree, everything else bound to it, validators on gpt.
@@ -1026,7 +1026,7 @@ test("the workflow body runs a mission end to end: prepare, work, validators, ha
       { name: "round/6/agent", model: gpt.model, workspace: "existing_worktree" },
     ]);
     // Only a validator may end a turn while its helpers run and hand off from a later one.
-    assert.deepEqual(fake.agents.slice(1).map((a) => a.options.quiet), [undefined, undefined, undefined, "4 hours", "4 hours"]);
+    assert.deepEqual(fake.agents.slice(1).map((a) => a.options.quiet), [undefined, undefined, undefined, "90 minutes", "90 minutes"]);
     assert.ok(fake.agents.slice(1).every((a) => (a.options.workspace as { worktreePath: string }).worktreePath === wtReal));
     assert.ok(fake.steps.includes("handback/1"));
 
