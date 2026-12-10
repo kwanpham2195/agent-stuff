@@ -88,9 +88,10 @@ Reproduce a bug before you fix it or write its regression test. No test-driven d
 workers excepted, as their worker skill says) or tests that mirror the implementation; note the
 GitHub issue number beside a regression test.
 
-Update documentation and the changelog for user-visible behavior changes. When a fix or refactor
-replaces a code path, delete the old path. Always ask before removing other functionality or code
-that appears intentional.
+Update documentation for user-visible behavior changes, and the changelog when the repository keeps
+one. Do not create a changelog, release notes or another kind of file the repository has no
+convention for unless the task asks for it. When a fix or refactor replaces a code path, delete the
+old path. Always ask before removing other functionality or code that appears intentional.
 
 ## Git and PRs
 

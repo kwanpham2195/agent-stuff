@@ -51,9 +51,10 @@ instructions that apply.
 Report these steps after [PR landing](../pr/references/landing.md) confirms that changes reached the
 base branch. Do not start a step that needs a separate request:
 
-1. **Changelog check.** The changelog entry belongs in the pull request before it lands. After
-   landing, report whether the landed change included the entry. If the entry is missing, report the
-   gap and offer a follow-up pull request. Do not commit to the base branch as part of landing.
+1. **Changelog check.** When the repository keeps a changelog, the entry belongs in the pull request
+   before it lands. After landing, report whether the landed change included the entry. If the entry
+   is missing, report the gap and offer a follow-up pull request. Do not commit to the base branch as
+   part of landing.
 2. **Deployment and live checks.** Merging does not authorize deployment, database migrations,
    feature-flag changes, or rollback. Read the target repository's release or operations runbook and
    wait for explicit user authorization before running any release or production command.
