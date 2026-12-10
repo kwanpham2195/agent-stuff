@@ -9,7 +9,8 @@ disable-model-invocation: true
 The top-level thread owns the workstream. Use the ledger to record the outcome, plan, progress and
 evidence. Work inline or delegate under [delegated execution](../delegated-execution/SKILL.md).
 Read [work lifecycle](../references/work-lifecycle.md) before planning. Those files still own
-planning, delegation, review and permissions; this skill adds records and gates.
+planning, delegation, review and permissions, except where this skill sets its own rule for pending
+decisions and pilots.
 
 The sections below describe responsibilities, not a fixed sequence. Agree the outcome and scope
 with the user, then deliver that outcome with adequate evidence. You own the agreement and the
@@ -31,14 +32,10 @@ delegated tasks or several pull requests, you may suggest one. Do not start it o
 
 To start partway, continue from existing records or establish the missing agreement. Reuse the
 existing work record, decisions, reviews and completed evidence, and take completed work into
-account. While a decision is pending, continue independent work only if it is already authorized, cannot prejudice the decision, and the user has not requested a full pause. State which independent work will continue. A milestone runner can use the same ledger in the owning work item. Before taking over from one:
-
-1. Confirm the runner and its workers reached a safe checkpoint and stopped writing.
-2. Reconcile pending approvals, actions in flight and verification receipts.
-3. Transfer ownership through
-   [resume and hand off](../references/work-lifecycle.md#resume-and-hand-off).
-4. Resume only work already authorized. If the pause, ownership or a write result is uncertain,
-   hold the affected steps.
+account. Unrelated work need not stop unless it would commit the workstream to an unapproved
+choice. A milestone runner can use the same ledger in the owning work item. To take over from one,
+stop the runner, confirm its workers' threads have stopped, then follow
+[resume and hand off](../references/work-lifecycle.md#resume-and-hand-off).
 
 ## Records
 
@@ -124,9 +121,10 @@ Leave it absent while the outcome is unknown.
    part of the actual work, done before the rest depends on it. An approach pilot shows the
    approach works on a small end-to-end slice. An acceptance pilot shows the user will accept the
    output; it matters most when similar changes repeat across many units and acceptance depends on
-   judgment. Choose units that represent the hard and varied cases, not the easiest. Run a pilot
-   during planning if its scope is already authorized, or during execution. If the user must review
-   an execution pilot, record that review as a reserved decision.
+   judgment. Choose units that represent the hard and varied cases, not the easiest. You can run a
+   pilot before approval or during execution. A pilot grants no push, merge, branch change or
+   publication. If the user must review an execution pilot, record that review as a
+   reserved decision.
 9. Make consequential design choices concrete enough for the user to judge. Use the existing app,
    supplied designs or established conventions. Where needed, show a preview sized to the decision,
    such as a mockup, interactive prototype or sample report. Use a diagram when it helps the user
@@ -145,7 +143,9 @@ Leave it absent while the outcome is unknown.
     data, processes, network state, settings and devices. Get permission before anything likely to
     disrupt the user or their environment.
 13. Settle the decisions and permissions you can foresee during planning, before asking for
-    approval. Defer only a decision that needs evidence from later work. While a decision is pending, continue independent work only if it is already authorized, cannot prejudice the decision, and the user has not requested a full pause. State which independent work will continue.
+    approval. Defer only a decision that needs evidence from later work. While a decision is
+    pending, unrelated work need not stop unless it would commit the workstream to an unapproved
+    choice.
 
 ## 2. Get one approval
 
@@ -178,7 +178,8 @@ rules when adding a decision, review artifact, receipt, source or closure.
 - Reply to every user message as it arrives, before other work.
 - At a reserved decision or a required human review, pause dependent work under
   [pause for human review](../references/work-lifecycle.md#pause-for-human-review). Bring affected
-  workers to a safe checkpoint. Continue independent work only as that rule permits.
+  workers to a safe checkpoint. Unrelated work need not stop unless it would commit the workstream
+  to an unapproved choice.
 - Brief each delegated agent with what it needs, since it does not see the conversation.
 - Keep `plan.md` current when the approach changes materially.
 - A change to the promise or its scope, or a large increase in time, cost or risk, needs the user's
@@ -216,10 +217,12 @@ stayed hidden.
 
 ## 5. Deliver
 
-1. Get an independent delivery review from a reviewer on a different model that did not build or
-   validate the work. Give it the user's original request and decisions, the approved promise and
-   its governing sources, the governing instructions, the exact deliverable and evidence revisions,
-   and the instruments that produced the evidence. Ask whether the deliverables and evidence
+1. Get an independent delivery review from a fresh reviewer that did not build or validate the
+   work, on the model that
+   [model policy](../delegated-execution/references/model-policy.md#review-pairing) picks. Give it
+   the user's original request and decisions, the approved promise and its governing sources, the
+   governing instructions, the exact deliverable and evidence revisions, and the instruments that
+   produced the evidence. Ask whether the deliverables and evidence
    establish the promise. Ask for material unmet obligations or unsupported claims, each backed by
    an observation. A preference for another design, or for more testing, is not a finding by
    itself.
@@ -230,7 +233,7 @@ stayed hidden.
    obligation is open, except those the user waived. Reuse earlier evidence only after identifying
    changes since the check and explaining why those changes leave the evidence applicable.
 4. Present the deliverables and their justification. Name approved differences, waivers, and
-   anything uncertain or unvalidated. Update `progress.json`. Close the work record after any required human acceptance.
+   anything uncertain or unvalidated. Update `progress.json`.
 
 A follow-up request does not always need full validation. For an authorized, small follow-up
 within the promise, run checks that fit the change, apply artifact review and reply promptly.

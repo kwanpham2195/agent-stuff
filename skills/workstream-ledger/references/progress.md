@@ -36,9 +36,8 @@ affect that picture. Link supporting evidence and execution detail from their ow
 
 Keep `progress.json` current from planning through delivery. It is the user's main way to follow
 the workstream. Keep the summary, efforts, assignments and remaining work current from planning
-through delivery. The current owner writes `progress.json`. A helper may prepare an update using
-this complete format and return it to the owner. Confirm any ownership transfer before the new owner
-writes. Before you end a turn or ask for approval, check whether it needs an update.
+through delivery. Prefer to update it yourself. If you delegate an update, give the agent this
+complete format. Before you end a turn or ask for approval, check whether it needs an update.
 `progressEstimate` and `current` change most turns; `history` only sometimes.
 
 ## Fields

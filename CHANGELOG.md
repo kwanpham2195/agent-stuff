@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+- `workstream-ledger` follows Factory's original more closely. Unrelated work continues while a
+  decision is pending, pilots can run before approval, and the agent writes `progress.json` itself
+  or delegates it with the full format. The delivery reviewer comes from model policy, a runner
+  takeover follows the shared resume rules, and the ledger no longer adds its own closure gate.
 - `ketchup` now replies in the `catch-up` format and asks each waiting call as `decisions` says,
   one per message, instead of listing every call in one long reply.
 - Added `catch-up`, `decisions` and `first-principles`, copied unchanged from Kit Langton's skills.
