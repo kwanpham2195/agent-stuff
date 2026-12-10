@@ -25,6 +25,8 @@ EXTERNAL_SKILLS = {
     Path("skills/writing-guidelines/SKILL.md"),
 }
 TEMPLATE_LINKS = {
+    (Path("context/templates/workspace.md"), ".agents/workspace/decisions.md"),
+    (Path("context/templates/workspace.md"), "AGENTS.local.md"),
     (Path("skills/product-description/references/README-template.md"), "glossary.md"),
     (
         Path("skills/product-description/references/document-template.md"),

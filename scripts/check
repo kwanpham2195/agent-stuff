@@ -48,8 +48,8 @@ fi
 run 'Skill metadata and references' python3 scripts/validate-skills.py
 run 'Markdown, YAML and JSON formatting' oxfmt --check '**/*.md' '**/*.yml' '**/*.yaml' '**/*.json'
 run 'Markdown links in the repo and scratch install' python3 scripts/check-markdown-links.py
-run 'Python lint' "$@" check . scripts/eval
-run 'Python formatting' "$@" format --check . scripts/eval
+run 'Python lint' "$@" check . scripts/eval scripts/link-workspace
+run 'Python formatting' "$@" format --check . scripts/eval scripts/link-workspace
 run 'Shell lint' shellcheck -s sh -x -P SCRIPTDIR scripts/install context/hooks/*
 run 'Secrets in the working tree' gitleaks dir --redact --no-banner .
 run 'Absolute home paths in tracked files' check_home_paths

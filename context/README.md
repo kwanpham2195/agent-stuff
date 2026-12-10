@@ -21,6 +21,7 @@ workspaces/<id>/
 ├── issues/        # local tracker, when selected
 ├── memory/        # optional project knowledge, with a MEMORY.md index
 ├── projects/      # optional goals that group work
+├── skills/        # optional workspace skills, named <id>-<name>/
 ├── verification/  # optional cross-repository check procedures
 └── work/          # one folder per bounded outcome
 ```

@@ -1,0 +1,568 @@
+#!/usr/bin/env python3
+"""Link a workspace's shared AGENTS.md, prefixed skills and local rules into a code root.
+
+Creates symlinks for AGENTS.md, CLAUDE.md, optional AGENTS.local.md / CLAUDE.local.md,
+.agents/workspace and .claude/skills/<id>-*, and maintains managed copies of <id>-*
+skills under .agents/skills/ (so tools that ignore symlinked workspace skills load them).
+Never modifies tracked files, real files, foreign symlinks, or the workspace repo itself.
+"""
+
+from __future__ import annotations
+
+import argparse
+import hashlib
+import json
+import os
+import re
+import shutil
+import subprocess
+import sys
+from pathlib import Path
+
+MARKER_NAME = ".link-workspace-managed"
+MANAGED_BY = "link-workspace"
+
+
+def machine_local_section(text: str, workspace: str):
+    in_machine_local = False
+    in_workspace = False
+    fence = None
+    for line in text.splitlines():
+        if fence:
+            if re.fullmatch(rf" {{0,3}}{fence[0]}{{{len(fence)},}}[ \t]*", line):
+                fence = None
+            continue
+        opening = re.fullmatch(r" {0,3}(?:(`{3,})[^`]*|(~{3,}).*)", line)
+        if opening:
+            fence = opening[1] or opening[2]
+            continue
+        heading = re.fullmatch(r"(#{1,6})[ \t]+(.+?)\s*", line)
+        if heading:
+            level, title = heading.groups()
+            if len(level) <= 2:
+                if in_workspace:
+                    return
+                in_machine_local = (
+                    level == "##" and title == "Machine-local workspace data"
+                )
+            elif in_machine_local and level == "###":
+                if in_workspace:
+                    return
+                in_workspace = title == workspace
+        elif in_workspace:
+            yield line
+
+
+def registered_directories(lines) -> list[str]:
+    directories: list[str] = []
+    list_indent: int | None = None
+    for line in lines:
+        registration = re.fullmatch(
+            r"([ \t]*)(?:- )?Registered (directory|directories):[ \t]*(.*)", line
+        )
+        if registration:
+            directories.extend(re.findall(r"`((?:/|~/)[^`]+)`", registration[3]))
+            list_indent = (
+                len(registration[1]) if registration[2] == "directories" else None
+            )
+        elif list_indent is not None:
+            if not line.strip():
+                continue
+            item = re.fullmatch(r"([ \t]+)-[ \t]+(.*)", line)
+            if item and len(item[1]) > list_indent:
+                directories.extend(re.findall(r"`((?:/|~/)[^`]+)`", item[2]))
+            else:
+                list_indent = None
+    return list(dict.fromkeys(directories))
+
+
+def resolve_context_root(workspace_dir: Path, explicit: Path | None) -> Path:
+    if explicit is not None:
+        return explicit.expanduser().resolve()
+    if (
+        workspace_dir.parent.name == "workspaces"
+        and (workspace_dir.parent.parent / "index.md").is_file()
+    ):
+        return workspace_dir.parent.parent.resolve()
+    agent_home = Path(os.environ.get("AGENT_HOME") or Path.home() / ".agents")
+    return (agent_home / "context").expanduser().resolve()
+
+
+def private_code_roots(context_root: Path, workspace_id: str) -> list[Path]:
+    """Read code roots from the member's private root index only."""
+    root_index = context_root / "index.md"
+    if not root_index.is_file():
+        return []
+    text = root_index.read_text(encoding="utf-8", errors="replace")
+    raw = registered_directories(machine_local_section(text, workspace_id))
+    return [Path(entry).expanduser().resolve() for entry in raw]
+
+
+def git_capture(repo: Path, *args: str) -> tuple[int, str]:
+    result = subprocess.run(
+        ["git", "-C", str(repo), *args],
+        stdout=subprocess.PIPE,
+        stderr=subprocess.PIPE,
+        text=True,
+    )
+    return result.returncode, result.stdout.strip()
+
+
+def git_info(code_root: Path) -> tuple[Path, Path] | None:
+    """Return (toplevel, info_exclude_path) if code_root is inside a Git repo."""
+    code, top = git_capture(code_root, "rev-parse", "--show-toplevel")
+    if code != 0 or not top:
+        return None
+    code, exclude = git_capture(code_root, "rev-parse", "--git-path", "info/exclude")
+    if code != 0 or not exclude:
+        return None
+    exclude_path = Path(exclude)
+    if not exclude_path.is_absolute():
+        exclude_path = (code_root / exclude_path).resolve()
+    return Path(top).resolve(), exclude_path
+
+
+def is_git_tracked(toplevel: Path, path: Path) -> bool:
+    try:
+        rel = path.relative_to(toplevel)
+    except ValueError:
+        return False
+    code, _ = git_capture(toplevel, "ls-files", "--error-unmatch", "--", rel.as_posix())
+    return code == 0
+
+
+def directory_digest(directory: Path) -> str:
+    hasher = hashlib.sha256()
+    for root, dirs, files in os.walk(directory):
+        dirs.sort()
+        files.sort()
+        rel_root = Path(root).relative_to(directory)
+        for name in files:
+            if rel_root == Path(".") and name == MARKER_NAME:
+                continue
+            full = Path(root) / name
+            rel = (rel_root / name).as_posix()
+            hasher.update(rel.encode("utf-8"))
+            hasher.update(b"\0")
+            if full.is_symlink():
+                hasher.update(b"L")
+                hasher.update(
+                    os.readlink(full).encode("utf-8", errors="surrogateescape")
+                )
+            else:
+                mode_tag = b"X" if (full.stat().st_mode & 0o111) else b"F"
+                hasher.update(mode_tag)
+                hasher.update(full.read_bytes())
+            hasher.update(b"\0")
+    return hasher.hexdigest()
+
+
+def read_marker(directory: Path) -> dict | None:
+    marker = directory / MARKER_NAME
+    if not marker.is_file() or marker.is_symlink():
+        return None
+    try:
+        data = json.loads(marker.read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return None
+    if isinstance(data, dict) and data.get("managed_by") == MANAGED_BY:
+        return data
+    return None
+
+
+def workspace_skills(workspace_dir: Path, workspace_id: str) -> dict[str, Path]:
+    skills_dir = workspace_dir / "skills"
+    if not skills_dir.is_dir():
+        return {}
+    prefix = f"{workspace_id}-"
+    found: dict[str, Path] = {}
+    for entry in sorted(skills_dir.iterdir()):
+        if (
+            not entry.is_symlink()
+            and entry.is_dir()
+            and entry.name.startswith(prefix)
+            and len(entry.name) > len(prefix)
+            and (entry / "SKILL.md").is_file()
+        ):
+            found[entry.name] = entry.resolve()
+    return found
+
+
+def resolve_symlink(link: Path) -> Path:
+    raw = Path(os.readlink(link))
+    return (link.parent / raw).resolve() if not raw.is_absolute() else raw.resolve()
+
+
+def same_symlink(link: Path, expected: Path) -> bool:
+    if not link.is_symlink():
+        return False
+    return resolve_symlink(link) == expected.resolve()
+
+
+def path_inside(target: Path, parent: Path) -> bool:
+    try:
+        target.relative_to(parent)
+        return True
+    except ValueError:
+        return False
+
+
+def update_git_exclude(
+    toplevel: Path, exclude_path: Path, workspace_id: str, managed_paths: list[Path]
+) -> None:
+    begin = f"# BEGIN link-workspace ({workspace_id})"
+    end = f"# END link-workspace ({workspace_id})"
+    rel_patterns: list[str] = []
+    for path in managed_paths:
+        try:
+            rel = path.relative_to(toplevel).as_posix()
+        except ValueError:
+            continue
+        rel_patterns.append(f"/{rel}")
+    rel_patterns = sorted(dict.fromkeys(rel_patterns))
+
+    existing = (
+        exclude_path.read_text(encoding="utf-8") if exclude_path.is_file() else ""
+    )
+    lines = existing.splitlines()
+    kept: list[str] = []
+    skipping = False
+    for line in lines:
+        if line == begin:
+            skipping = True
+            continue
+        if skipping and line == end:
+            skipping = False
+            continue
+        if not skipping:
+            kept.append(line)
+
+    while kept and not kept[-1].strip():
+        kept.pop()
+
+    if rel_patterns:
+        if kept:
+            kept.append("")
+        kept.append(begin)
+        kept.extend(rel_patterns)
+        kept.append(end)
+
+    exclude_path.parent.mkdir(parents=True, exist_ok=True)
+    new_content = ("\n".join(kept) + "\n") if kept else ""
+    if new_content != existing:
+        exclude_path.write_text(new_content, encoding="utf-8")
+
+
+def sync_symlink(
+    dest: Path,
+    target: Path,
+    *,
+    check: bool,
+    findings: list[str],
+    conflicts: list[str],
+) -> bool:
+    """Ensure dest is a symlink to target. Returns True if dest is managed."""
+    if dest.is_symlink():
+        if not dest.exists():
+            if check:
+                findings.append(f"dangling link: {dest}")
+                return False
+            if same_symlink(dest, target):
+                dest.unlink()
+            else:
+                conflicts.append(
+                    f"skipped foreign dangling link (leaving untouched): {dest}"
+                )
+                return False
+        elif same_symlink(dest, target):
+            return True
+        else:
+            msg = f"link points elsewhere: {dest} -> {os.readlink(dest)}"
+            if check:
+                findings.append(msg)
+            else:
+                conflicts.append(f"skipped {msg}")
+            return False
+    elif dest.exists():
+        msg = f"existing file is not a managed link: {dest}"
+        if check:
+            findings.append(msg)
+        else:
+            conflicts.append(f"skipped {msg}")
+        return False
+
+    if check:
+        findings.append(f"missing link: {dest} -> {target}")
+        return False
+
+    dest.parent.mkdir(parents=True, exist_ok=True)
+    dest.symlink_to(target)
+    return True
+
+
+def sync_optional_local_link(
+    dest: Path,
+    local_file: Path,
+    *,
+    check: bool,
+    findings: list[str],
+    conflicts: list[str],
+) -> bool:
+    if local_file.is_file():
+        return sync_symlink(
+            dest, local_file, check=check, findings=findings, conflicts=conflicts
+        )
+    if dest.is_symlink():
+        if not dest.exists():
+            if check:
+                findings.append(f"dangling link: {dest}")
+            elif same_symlink(dest, local_file):
+                dest.unlink()
+            else:
+                conflicts.append(
+                    f"skipped foreign dangling link (leaving untouched): {dest}"
+                )
+        elif not same_symlink(dest, local_file):
+            msg = f"link points elsewhere: {dest} -> {os.readlink(dest)}"
+            if check:
+                findings.append(msg)
+            else:
+                conflicts.append(f"skipped {msg}")
+    return False
+
+
+def sync_code_root(
+    workspace_dir: Path,
+    code_root: Path,
+    context_root: Path,
+    *,
+    check: bool,
+) -> tuple[list[str], list[str]]:
+    findings: list[str] = []
+    conflicts: list[str] = []
+    workspace_id = workspace_dir.name
+    ws_agents = workspace_dir / "AGENTS.md"
+    local_file = context_root / "notes" / workspace_id / "AGENTS.local.md"
+    skills = workspace_skills(workspace_dir, workspace_id)
+    git_meta = git_info(code_root)
+    managed_paths: list[Path] = []
+
+    if not ws_agents.is_file():
+        findings.append(f"missing workspace AGENTS.md: {ws_agents}")
+        return findings, conflicts
+
+    # 1. AGENTS.md and CLAUDE.md
+    for name in ("AGENTS.md", "CLAUDE.md"):
+        dest = code_root / name
+        if git_meta and is_git_tracked(git_meta[0], dest):
+            msg = f"tracked in Git code root (left untouched): {dest}"
+            if check:
+                findings.append(msg)
+            else:
+                conflicts.append(msg)
+            continue
+        if sync_symlink(
+            dest, ws_agents, check=check, findings=findings, conflicts=conflicts
+        ):
+            managed_paths.append(dest)
+
+    # 2. Optional AGENTS.local.md and CLAUDE.local.md
+    for name in ("AGENTS.local.md", "CLAUDE.local.md"):
+        dest = code_root / name
+        if git_meta and is_git_tracked(git_meta[0], dest):
+            continue
+        if sync_optional_local_link(
+            dest, local_file, check=check, findings=findings, conflicts=conflicts
+        ):
+            managed_paths.append(dest)
+
+    # 3. .agents/workspace
+    ws_link = code_root / ".agents" / "workspace"
+    if sync_symlink(
+        ws_link, workspace_dir, check=check, findings=findings, conflicts=conflicts
+    ):
+        managed_paths.append(ws_link)
+
+    # 4. .claude/skills/<id>-* symlinks
+    claude_skills_dir = code_root / ".claude" / "skills"
+    ws_skills_root = (workspace_dir / "skills").resolve()
+    if claude_skills_dir.is_dir():
+        for entry in sorted(claude_skills_dir.iterdir()):
+            if not entry.is_symlink():
+                continue
+            resolved = resolve_symlink(entry)
+            if not entry.exists():
+                if check:
+                    if path_inside(resolved, ws_skills_root) or entry.name.startswith(
+                        f"{workspace_id}-"
+                    ):
+                        findings.append(f"dangling link: {entry}")
+                elif path_inside(resolved, ws_skills_root):
+                    entry.unlink()
+            elif path_inside(resolved, ws_skills_root) and entry.name not in skills:
+                if check:
+                    findings.append(f"stale skill link: {entry}")
+                else:
+                    entry.unlink()
+
+    for name, src in skills.items():
+        dest = claude_skills_dir / name
+        if sync_symlink(dest, src, check=check, findings=findings, conflicts=conflicts):
+            managed_paths.append(dest)
+
+    # 5. .agents/skills/<id>-* managed copies
+    agents_skills_dir = code_root / ".agents" / "skills"
+    if agents_skills_dir.is_dir():
+        for entry in sorted(agents_skills_dir.iterdir()):
+            if entry.is_symlink():
+                if not entry.exists() and check:
+                    resolved = resolve_symlink(entry)
+                    if path_inside(resolved, ws_skills_root) or entry.name.startswith(
+                        f"{workspace_id}-"
+                    ):
+                        findings.append(f"dangling link: {entry}")
+                continue
+            if not entry.is_dir():
+                continue
+            marker = read_marker(entry)
+            if marker and marker.get("workspace") == str(workspace_dir):
+                if entry.name not in skills:
+                    if check:
+                        findings.append(
+                            f"stale managed copy (removed upstream): {entry}"
+                        )
+                    else:
+                        shutil.rmtree(entry)
+
+    for name, src in skills.items():
+        dest = agents_skills_dir / name
+        src_digest = directory_digest(src)
+        if dest.is_symlink() or (dest.exists() and not dest.is_dir()):
+            msg = f"existing skill path is not a managed copy: {dest}"
+            if check:
+                findings.append(msg)
+            else:
+                conflicts.append(f"skipped {msg}")
+            continue
+        if dest.is_dir():
+            marker = read_marker(dest)
+            if marker is None:
+                msg = f"existing skill folder lacks managed marker: {dest}"
+                if check:
+                    findings.append(msg)
+                else:
+                    conflicts.append(f"skipped {msg}")
+                continue
+            if marker.get("workspace") != str(workspace_dir):
+                msg = f"skill folder managed by another workspace: {dest}"
+                if check:
+                    findings.append(msg)
+                else:
+                    conflicts.append(f"skipped {msg}")
+                continue
+            dest_digest = directory_digest(dest)
+            if marker.get("digest") == src_digest and dest_digest == src_digest:
+                managed_paths.append(dest)
+                continue
+            if check:
+                findings.append(f"stale managed copy: {dest}")
+                continue
+            shutil.rmtree(dest)
+        elif check:
+            findings.append(f"missing managed skill copy: {dest}")
+            continue
+
+        agents_skills_dir.mkdir(parents=True, exist_ok=True)
+        shutil.copytree(src, dest, symlinks=True)
+        marker_data = {
+            "managed_by": MANAGED_BY,
+            "workspace": str(workspace_dir),
+            "skill": name,
+            "digest": src_digest,
+        }
+        (dest / MARKER_NAME).write_text(
+            json.dumps(marker_data, indent=2) + "\n", encoding="utf-8"
+        )
+        managed_paths.append(dest)
+
+    # 6. Git info/exclude for Git code roots
+    if git_meta and not check:
+        update_git_exclude(git_meta[0], git_meta[1], workspace_id, managed_paths)
+
+    return findings, conflicts
+
+
+def main(argv: list[str] | None = None) -> int:
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("workspace_dir", type=Path, help="path to workspaces/<id>")
+    parser.add_argument(
+        "code_root",
+        nargs="?",
+        type=Path,
+        help="path to the code root (defaults to Registered directories in the private root index)",
+    )
+    mode = parser.add_mutually_exclusive_group()
+    mode.add_argument(
+        "--check",
+        action="store_true",
+        help="verify links and managed copies without changing files",
+    )
+    mode.add_argument(
+        "--sync",
+        action="store_true",
+        help="sync links and managed copies (safe to call from Git hooks)",
+    )
+    parser.add_argument(
+        "--context-root",
+        type=Path,
+        default=None,
+        help="override the private context root",
+    )
+    args = parser.parse_args(argv)
+
+    workspace_dir = args.workspace_dir.expanduser().resolve()
+    if not workspace_dir.is_dir():
+        print(f"error: workspace directory not found: {workspace_dir}", file=sys.stderr)
+        return 2
+
+    context_root = resolve_context_root(workspace_dir, args.context_root)
+    if args.code_root is not None:
+        code_roots = [args.code_root.expanduser().resolve()]
+    else:
+        code_roots = private_code_roots(context_root, workspace_dir.name)
+        if not code_roots:
+            if args.sync:
+                return 0
+            print(
+                f"error: no registered directories for {workspace_dir.name!r} in {context_root / 'index.md'}",
+                file=sys.stderr,
+            )
+            return 2
+
+    all_findings: list[str] = []
+    all_conflicts: list[str] = []
+    for root in code_roots:
+        if not root.is_dir():
+            if args.sync:
+                print(f"warning: registered code root missing: {root}", file=sys.stderr)
+                continue
+            all_findings.append(f"code root not found: {root}")
+            continue
+        findings, conflicts = sync_code_root(
+            workspace_dir, root, context_root, check=args.check
+        )
+        all_findings.extend(findings)
+        all_conflicts.extend(conflicts)
+
+    for line in all_conflicts:
+        print(line, file=sys.stderr)
+    for line in all_findings:
+        print(line, file=sys.stderr)
+
+    if args.check:
+        return 1 if all_findings else 0
+    return 1 if all_findings else 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

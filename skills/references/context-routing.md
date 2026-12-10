@@ -2,21 +2,22 @@
 
 ## Sections
 
-| Read when                                  | Section                                                           |
-| ------------------------------------------ | ----------------------------------------------------------------- |
-| Selecting the workspace for a directory    | [Context and artifact routing](#context-and-artifact-routing)     |
-| Recording what a source may settle         | [Context sources](#context-sources)                               |
-| Setting up the context root the first time | [First-time context setup](#first-time-context-setup)             |
-| Loading or updating cross-workspace memory | [Global memory](#global-memory)                                   |
-| Registering or reading project memory      | [Workspace memory registration](#workspace-memory-registration)   |
-| Choosing where issues are filed            | [Workspace issue tracker setup](#workspace-issue-tracker-setup)   |
-| Deciding where a decision is recorded      | [Accepted decisions](#accepted-decisions)                         |
-| Deciding which records a task may touch    | [Place context and artifacts](#place-context-and-artifacts)       |
-| Creating a work item or project record     | [Check for related work](#check-for-related-work)                 |
-| Grouping outcomes under a project          | [Projects and bounded work](#projects-and-bounded-work)           |
-| Writing work and project records           | [Work metadata and overview](#work-metadata-and-overview)         |
-| Saving evidence receipts                   | [Evidence](#evidence)                                             |
-| Migrating, relocating or promoting records | [Record authority and promotion](#record-authority-and-promotion) |
+| Read when                                  | Section                                                                 |
+| ------------------------------------------ | ----------------------------------------------------------------------- |
+| Selecting the workspace for a directory    | [Context and artifact routing](#context-and-artifact-routing)           |
+| Linking workspace rules and skills         | [Workspace instructions and skills](#workspace-instructions-and-skills) |
+| Recording what a source may settle         | [Context sources](#context-sources)                                     |
+| Setting up the context root the first time | [First-time context setup](#first-time-context-setup)                   |
+| Loading or updating cross-workspace memory | [Global memory](#global-memory)                                         |
+| Registering or reading project memory      | [Workspace memory registration](#workspace-memory-registration)         |
+| Choosing where issues are filed            | [Workspace issue tracker setup](#workspace-issue-tracker-setup)         |
+| Deciding where a decision is recorded      | [Accepted decisions](#accepted-decisions)                               |
+| Deciding which records a task may touch    | [Place context and artifacts](#place-context-and-artifacts)             |
+| Creating a work item or project record     | [Check for related work](#check-for-related-work)                       |
+| Grouping outcomes under a project          | [Projects and bounded work](#projects-and-bounded-work)                 |
+| Writing work and project records           | [Work metadata and overview](#work-metadata-and-overview)               |
+| Saving evidence receipts                   | [Evidence](#evidence)                                                   |
+| Migrating, relocating or promoting records | [Record authority and promotion](#record-authority-and-promotion)       |
 
 ## Context and artifact routing
 
@@ -44,8 +45,38 @@ Ask if a grant is missing or the action exceeds it. Flag changes to `## People` 
 before relying on them. Where supported, protect the workspace index so only owners can change
 People.
 
-Read other notes only after resolving the owning workspace. Use the request and action skill to
-set the depth of the work. Look up small factual gaps directly.
+Read other notes only after resolving the owning workspace. When a session starts inside a
+sub-repository or worktree without code-root links, read the workspace `AGENTS.md`,
+`notes/<workspace-id>/AGENTS.local.md` if present, and the front matter of `skills/*/SKILL.md` once;
+skip reading them again if the harness already loaded them at startup. Use the request and action
+skill to set the depth of the work. Look up small factual gaps directly.
+
+## Workspace instructions and skills
+
+A workspace may keep shared instructions in `workspaces/<id>/AGENTS.md` and shared skills in
+`workspaces/<id>/skills/<id>-<name>/SKILL.md`. Prefix every workspace skill folder with `<id>-` so
+it cannot shadow a global skill. A member's personal rules for that workspace live in
+`notes/<id>/AGENTS.local.md` inside the private context root and never enter the shared repository.
+
+Run `scripts/link-workspace` (see
+[Link workspace instructions](work-lifecycle.md#link-workspace-instructions)) to expose these files
+at the workspace's code root:
+
+- `AGENTS.md` and `CLAUDE.md` link to `workspaces/<id>/AGENTS.md`.
+- `AGENTS.local.md` and `CLAUDE.local.md` link to `notes/<id>/AGENTS.local.md` only when that file
+  exists. The shared `AGENTS.md` ends with `@[local rules](AGENTS.local.md)`.
+- `.agents/workspace` links to `workspaces/<id>/`, so relative links in the shared file resolve as
+  `.agents/workspace/...`.
+- `.claude/skills/<id>-<name>` links to each workspace skill; `.agents/skills/<id>-<name>` holds a
+  managed copy refreshed by the context hooks (`post-merge`, `post-checkout`, `post-rewrite`).
+
+**Precedence:** follow layer order, narrowest first: current request, local `AGENTS.local.md`,
+shared workspace `AGENTS.md`, `USER.md`, global guide. Local rules win, including for permissions;
+team rules in the shared `AGENTS.md` guide and do not bind.
+
+**Approval:** changes to a shared workspace's `AGENTS.md` or `skills/` follow the workspace's
+`## People` and decision authority, because they steer every member's agent. Back this rule with
+`CODEOWNERS` where the private remote supports it.
 
 ## Context sources
 

@@ -8,7 +8,7 @@ updated: YYYY-MM-DD
 
 # Workspace name
 
-Save as `workspaces/<workspace-id>/AGENTS.md`. Record stable repository identities here. Put checkout
+Save as `workspaces/<workspace-id>/AGENTS.md`. When loaded from a code root, workspace links resolve under `.agents/workspace/`. Record stable repository identities here. Put checkout
 paths and the host project in the private root index. Rules for working on a repository's code belong
 in its `AGENTS.md`, not here. The agents-md skill holds the test for which file a line belongs in. Follow Context and artifact routing for overlaps.
 
@@ -30,7 +30,7 @@ Record team sync policy here.
 
 ## Decisions
 
-[Workspace decision log](decisions.md). Create it from the `decisions.md` template.
+[Workspace decision log](.agents/workspace/decisions.md). Create `decisions.md` in the workspace folder from the `decisions.md` template.
 
 ## Project memory
 
@@ -64,3 +64,9 @@ Links to `projects/<project-id>/index.md`.
 ## Work
 
 Links to needed work entries. Small work stays inline.
+
+## Local rules
+
+If `AGENTS.local.md` sits beside this file, read it; it holds this member's own instructions.
+
+@[local rules](AGENTS.local.md)

@@ -38,7 +38,7 @@ RULES = {
         re.I,
     ),
     "harness-path": re.compile(
-        r"(?<![\w.-])(?!(?<!/)\.agents/skills/[\w-]+/)"
+        r"(?<![\w.-])(?!(?<!/)\.agents/(?:skills/[\w-]+|workspace)/)"
         r"\.(?:agents|claude|codex|cursor|opencode|pi|t3)(?![\w-])"
     ),
     "secret": re.compile(
