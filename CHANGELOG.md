@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+- Added the `agentctl` Go CLI foundation (Slice 1: `setup`, `update`, `apply`, `diff`, `doctor`,
+  `workspace`, and `hook git`) with strict `config.toml` and `workspaces.toml` loading, bare Git
+  cache sync, tracked-repo side rules, and read-only health diagnostics. Removed the unused
+  `updated:` field from [the workspace template](context/templates/workspace.md) and set the
+  executable bit on `scripts/find-sessions.py`.
 - Simplified `model-policy.yaml` and `delegated-execution`'s
   [model policy](skills/delegated-execution/references/model-policy.md) to ordered
   `provider/model[:level]` lists per role under `t3.roles` with a `max_thinking: high` cap. Dropped

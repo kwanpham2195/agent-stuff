@@ -21,6 +21,10 @@ jobs:
       - uses: actions/setup-node@v6
         with:
           node-version: "24"
+      - uses: actions/setup-go@v6
+        with:
+          go-version-file: go.mod
+          check-latest: true
       - name: Install check tools
         run: |
           python3 -m pip install ruff pytest markdown-it-py pyyaml
@@ -33,4 +37,15 @@ jobs:
           printf '%s  %s\n' 551f6fc83ea457d62a0d98237cbad105af8d557003051f41f3e7ca7b3f2470eb gitleaks.tar.gz | sha256sum --check
           tar -xzf gitleaks.tar.gz gitleaks
           echo "$RUNNER_TEMP" >> "$GITHUB_PATH"
+      - name: Check Go formatting
+        run: test -z "$(gofmt -l .)"
+      - name: Go vet
+        run: go vet ./...
+      - name: Build agentctl
+        run: CGO_ENABLED=0 go build -o "$RUNNER_TEMP/agentctl" ./cmd/agentctl
+      - name: Go tests
+        run: go test -race ./...
+      - uses: golangci/golangci-lint-action@v7
+        with:
+          version: v2.15.0
       - run: scripts/check

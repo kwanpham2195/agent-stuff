@@ -3,7 +3,6 @@ type: workspace
 id: replace-with-workspace-id
 status: active
 shared: false
-updated: YYYY-MM-DD
 ---
 
 # Workspace name

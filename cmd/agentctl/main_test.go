@@ -1,0 +1,239 @@
+package main_test
+
+import (
+	"bytes"
+	"encoding/json"
+	"errors"
+	"os"
+	"os/exec"
+	"path/filepath"
+	"strings"
+	"testing"
+)
+
+func buildCLI(t *testing.T) string {
+	t.Helper()
+	bin := filepath.Join(t.TempDir(), "agentctl")
+	cmd := exec.CommandContext(t.Context(), "go", "build", "-o", bin, ".")
+	if out, err := cmd.CombinedOutput(); err != nil {
+		t.Fatalf("go build ./cmd/agentctl: %v\n%s", err, out)
+	}
+	return bin
+}
+
+func runCLI(t *testing.T, bin string, env []string, args ...string) (int, string, string) {
+	t.Helper()
+	cmd := exec.CommandContext(t.Context(), bin, args...)
+	cmd.Env = env
+	var stdout, stderr bytes.Buffer
+	cmd.Stdout = &stdout
+	cmd.Stderr = &stderr
+	err := cmd.Run()
+	code := 0
+	if err != nil {
+		var ee *exec.ExitError
+		if errors.As(err, &ee) {
+			code = ee.ExitCode()
+		} else {
+			t.Fatalf("exec agentctl %v: %v", args, err)
+		}
+	}
+	return code, stdout.String(), stderr.String()
+}
+
+func runGit(t *testing.T, dir string, args ...string) string {
+	t.Helper()
+	cmd := exec.CommandContext(t.Context(), "git", append([]string{"-C", dir}, args...)...)
+	out, err := cmd.CombinedOutput()
+	if err != nil {
+		t.Fatalf("git %v: %v\n%s", args, err, out)
+	}
+	return strings.TrimSpace(string(out))
+}
+
+func seedFakeAgentStuff(t *testing.T, dir string) {
+	t.Helper()
+	for _, rel := range []string{
+		"AGENTS.md",
+		"model-policy.yaml",
+		"context/templates/workspace.md",
+		"scripts/find-sessions.py",
+		"skills/commit/SKILL.md",
+	} {
+		full := filepath.Join(dir, filepath.FromSlash(rel))
+		if err := os.MkdirAll(filepath.Dir(full), 0o755); err != nil {
+			t.Fatalf("mkdir %s: %v", full, err)
+		}
+		mode := os.FileMode(0o644)
+		if rel == "scripts/find-sessions.py" {
+			mode = 0o755
+		}
+		if err := os.WriteFile(full, []byte("seed "+rel+"\n"), mode); err != nil {
+			t.Fatalf("write %s: %v", full, err)
+		}
+	}
+	runGit(t, filepath.Dir(dir), "init", dir)
+	runGit(t, dir, "checkout", "-b", "main")
+	runGit(t, dir, "config", "user.name", "Test")
+	runGit(t, dir, "config", "user.email", "test@example.com")
+	runGit(t, dir, "add", ".")
+	runGit(t, dir, "commit", "-m", "initial")
+}
+
+func TestCLIEndToEndLifecycleExitCodesAndJSON(t *testing.T) {
+	t.Parallel()
+
+	bin := buildCLI(t)
+	tmp := t.TempDir()
+	homeDir := filepath.Join(tmp, "userhome")
+	agentHome := filepath.Join(homeDir, ".agents")
+	cacheDir := filepath.Join(tmp, "cache")
+	upstream := filepath.Join(tmp, "upstream")
+	seedFakeAgentStuff(t, upstream)
+
+	if err := os.MkdirAll(filepath.Join(homeDir, ".gemini", "config"), 0o755); err != nil {
+		t.Fatalf("mkdir .gemini/config: %v", err)
+	}
+
+	env := append(os.Environ(),
+		"HOME="+homeDir,
+		"AGENT_HOME="+agentHome,
+	)
+
+	// Invalid config.toml returns exit 2.
+	if err := os.MkdirAll(agentHome, 0o755); err != nil {
+		t.Fatalf("mkdir agentHome: %v", err)
+	}
+	badConfigPath := filepath.Join(agentHome, "config.toml")
+	if err := os.WriteFile(badConfigPath, []byte("version = 1\ntypo = 1\n"), 0o644); err != nil {
+		t.Fatalf("write bad config: %v", err)
+	}
+	code, _, stderr := runCLI(t, bin, env, "diff")
+	if code != 2 {
+		t.Fatalf("diff invalid config exit = %d, want 2 (stderr=%s)", code, stderr)
+	}
+	if err := os.Remove(badConfigPath); err != nil {
+		t.Fatalf("rm bad config: %v", err)
+	}
+
+	// Write config.toml pointing at local fake upstream.
+	cfgTOML := "version = 1\n\n[home]\nsource_repo = \"" + upstream + "\"\npinned_ref = \"main\"\n"
+	if err := os.WriteFile(badConfigPath, []byte(cfgTOML), 0o644); err != nil {
+		t.Fatalf("write config.toml: %v", err)
+	}
+
+	// Run setup.
+	code, stdout, stderr := runCLI(t, bin, env, "setup", "--cache-dir", cacheDir)
+	if code != 0 {
+		t.Fatalf("setup exit = %d, want 0\nstdout:\n%s\nstderr:\n%s", code, stdout, stderr)
+	}
+
+	// Doctor healthy -> exit 0; diff clean -> exit 0.
+	code, stdout, stderr = runCLI(t, bin, env, "doctor", "--json")
+	if code != 0 {
+		t.Fatalf("doctor --json exit = %d, want 0\nstdout:\n%s\nstderr:\n%s", code, stdout, stderr)
+	}
+	var docParsed map[string]any
+	if err := json.Unmarshal([]byte(stdout), &docParsed); err != nil {
+		t.Fatalf("doctor --json invalid JSON: %v\n%s", err, stdout)
+	}
+
+	// Initialize workspace and link a repo with tracked CLAUDE.md.
+	code, stdout, stderr = runCLI(t, bin, env, "workspace", "init", "demo")
+	if code != 0 {
+		t.Fatalf("workspace init exit = %d, want 0\n%s\n%s", code, stdout, stderr)
+	}
+
+	wsSkill := filepath.Join(agentHome, "workspaces", "demo", "skills", "demo-run")
+	if err := os.MkdirAll(wsSkill, 0o755); err != nil {
+		t.Fatalf("mkdir wsSkill: %v", err)
+	}
+	if err := os.WriteFile(filepath.Join(wsSkill, "SKILL.md"), []byte("run v1\n"), 0o644); err != nil {
+		t.Fatalf("write wsSkill: %v", err)
+	}
+	runGit(t, filepath.Join(agentHome, "workspaces", "demo"), "add", ".")
+	runGit(t, filepath.Join(agentHome, "workspaces", "demo"), "commit", "-m", "ws skill")
+
+	appRepo := filepath.Join(homeDir, "Projects", "app")
+	if err := os.MkdirAll(appRepo, 0o755); err != nil {
+		t.Fatalf("mkdir appRepo: %v", err)
+	}
+	runGit(t, filepath.Dir(appRepo), "init", appRepo)
+	runGit(t, appRepo, "config", "user.name", "Test")
+	runGit(t, appRepo, "config", "user.email", "test@example.com")
+	if err := os.WriteFile(filepath.Join(appRepo, "CLAUDE.md"), []byte("tracked\n"), 0o644); err != nil {
+		t.Fatalf("write tracked CLAUDE.md: %v", err)
+	}
+	runGit(t, appRepo, "add", "CLAUDE.md")
+	runGit(t, appRepo, "commit", "-m", "initial")
+
+	code, stdout, stderr = runCLI(t, bin, env, "workspace", "link", "demo", appRepo)
+	if code != 0 {
+		t.Fatalf("workspace link exit = %d, want 0\n%s\n%s", code, stdout, stderr)
+	}
+	if !strings.Contains(stdout, "SkipTracked") {
+		t.Errorf("workspace link output missing SkipTracked:\n%s", stdout)
+	}
+
+	// diff --json -> exit 0 even with SkipTracked.
+	code, stdout, stderr = runCLI(t, bin, env, "diff", "--json")
+	if code != 0 {
+		t.Fatalf("diff --json with SkipTracked exit = %d, want 0\n%s\n%s", code, stdout, stderr)
+	}
+
+	// Update workspace skill and commit -> post-merge hook inside workspace repo refreshes code-root copy!
+	if err := os.WriteFile(filepath.Join(wsSkill, "SKILL.md"), []byte("run v2\n"), 0o644); err != nil {
+		t.Fatalf("update wsSkill: %v", err)
+	}
+	// Trigger post-merge hook via installed hook shim with restricted PATH!
+	shimCmd := exec.CommandContext(t.Context(), filepath.Join(agentHome, "hooks", "post-merge"), "0")
+	shimCmd.Dir = filepath.Join(agentHome, "workspaces", "demo")
+	shimCmd.Env = []string{"PATH=/usr/bin:/bin", "HOME=" + homeDir, "AGENT_HOME=" + agentHome}
+	if out, err := shimCmd.CombinedOutput(); err != nil {
+		t.Fatalf("post-merge shim failed: %v\n%s", err, out)
+	}
+	copiedSkill, err := os.ReadFile(filepath.Join(appRepo, ".agents", "skills", "demo-run", "SKILL.md"))
+	if err != nil || string(copiedSkill) != "run v2\n" {
+		t.Fatalf("post-merge did not refresh managed skill copy: %q err=%v", copiedSkill, err)
+	}
+
+	// Update upstream and run agentctl update -> updates synced AGENTS.md and restores 0444.
+	if err := os.WriteFile(filepath.Join(upstream, "AGENTS.md"), []byte("v2 global\n"), 0o644); err != nil {
+		t.Fatalf("update upstream AGENTS.md: %v", err)
+	}
+	runGit(t, upstream, "add", "AGENTS.md")
+	runGit(t, upstream, "commit", "-m", "v2")
+	code, stdout, stderr = runCLI(t, bin, env, "update", "--cache-dir", cacheDir)
+	if code != 0 {
+		t.Fatalf("update exit = %d, want 0\n%s\n%s", code, stdout, stderr)
+	}
+
+	// Relative CLI path (".") resolves against current working directory on workspace link/unlink.
+	relRepo := filepath.Join(homeDir, "Projects", "relapp")
+	if err := os.MkdirAll(relRepo, 0o755); err != nil {
+		t.Fatalf("mkdir relRepo: %v", err)
+	}
+	linkCmd := exec.CommandContext(t.Context(), bin, "workspace", "link", "demo", ".")
+	linkCmd.Dir = relRepo
+	linkCmd.Env = env
+	if out, err := linkCmd.CombinedOutput(); err != nil {
+		t.Fatalf("workspace link relative '.' failed: %v\n%s", err, out)
+	}
+	if _, err := os.Lstat(filepath.Join(relRepo, "AGENTS.md")); err != nil {
+		t.Fatalf("expected AGENTS.md link in relRepo: %v", err)
+	}
+	unlinkCmd := exec.CommandContext(t.Context(), bin, "workspace", "unlink", "demo", ".")
+	unlinkCmd.Dir = relRepo
+	unlinkCmd.Env = env
+	if out, err := unlinkCmd.CombinedOutput(); err != nil {
+		t.Fatalf("workspace unlink relative '.' failed: %v\n%s", err, out)
+	}
+
+	// Slice 2/3 unimplemented commands return exit 2 cleanly.
+	for _, pending := range []string{"check", "resolve"} {
+		code, _, _ = runCLI(t, bin, env, pending)
+		if code != 2 {
+			t.Errorf("%s exit = %d, want 2", pending, code)
+		}
+	}
+}

@@ -1,0 +1,445 @@
+// Package gitx wraps Git CLI operations needed for repository inspection,
+// tracked-file checks, bare source caches, and batched blob reads.
+package gitx
+
+import (
+	"bufio"
+	"bytes"
+	"context"
+	"errors"
+	"fmt"
+	"io"
+	"io/fs"
+	"os"
+	"os/exec"
+	"path/filepath"
+	"strconv"
+	"strings"
+
+	"github.com/kwanpham2195/agent-stuff/internal/fsx"
+)
+
+// CommandError describes a failed Git CLI invocation.
+type CommandError struct {
+	Args     []string
+	ExitCode int
+	Stderr   string
+	Err      error
+}
+
+func (e *CommandError) Error() string {
+	msg := fmt.Sprintf("git %s failed (exit %d)", strings.Join(e.Args, " "), e.ExitCode)
+	if e.Stderr != "" {
+		msg += ": " + e.Stderr
+	}
+	return msg
+}
+
+func (e *CommandError) Unwrap() error {
+	return e.Err
+}
+
+// Info holds canonical paths for a Git working tree repository.
+type Info struct {
+	TopLevel    string
+	CommonDir   string
+	ExcludePath string
+}
+
+// TreeEntry describes one blob or symlink entry in a Git tree.
+type TreeEntry struct {
+	Mode string
+	Type string
+	SHA  string
+	Path string
+}
+
+func gitCommand(ctx context.Context, dir string, args ...string) *exec.Cmd {
+	fullArgs := make([]string, 0, len(args)+2)
+	if dir != "" {
+		fullArgs = append(fullArgs, "-C", dir)
+	}
+	fullArgs = append(fullArgs, args...)
+	cmd := exec.CommandContext(ctx, "git", fullArgs...)
+	cmd.Env = append(os.Environ(), "GIT_TERMINAL_PROMPT=0")
+	return cmd
+}
+
+// RunBytes executes git and returns raw stdout bytes.
+func RunBytes(ctx context.Context, dir string, args ...string) ([]byte, error) {
+	cmd := gitCommand(ctx, dir, args...)
+	var stdout, stderr bytes.Buffer
+	cmd.Stdout = &stdout
+	cmd.Stderr = &stderr
+	if err := cmd.Run(); err != nil {
+		code := -1
+		var exitErr *exec.ExitError
+		if errors.As(err, &exitErr) {
+			code = exitErr.ExitCode()
+		}
+		return nil, &CommandError{
+			Args:     args,
+			ExitCode: code,
+			Stderr:   strings.TrimSpace(stderr.String()),
+			Err:      err,
+		}
+	}
+	return stdout.Bytes(), nil
+}
+
+// Run executes git and returns trimmed stdout text.
+func Run(ctx context.Context, dir string, args ...string) (string, error) {
+	out, err := RunBytes(ctx, dir, args...)
+	if err != nil {
+		return "", err
+	}
+	return strings.TrimSpace(string(out)), nil
+}
+
+// RepoInfo resolves canonical TopLevel, CommonDir, and info/exclude paths for
+// dir. It returns ok=false when dir is missing or outside a Git working tree.
+func RepoInfo(ctx context.Context, dir string) (Info, bool, error) {
+	info, err := os.Stat(dir)
+	if errors.Is(err, fs.ErrNotExist) || (err == nil && !info.IsDir()) {
+		return Info{}, false, nil
+	}
+	if err != nil {
+		return Info{}, false, fmt.Errorf("stat %s: %w", dir, err)
+	}
+
+	rawTop, err := Run(ctx, dir, "rev-parse", "--show-toplevel")
+	if err != nil {
+		var cmdErr *CommandError
+		if errors.As(err, &cmdErr) && cmdErr.ExitCode > 0 {
+			return Info{}, false, nil
+		}
+		return Info{}, false, err
+	}
+	rawCommon, err := Run(ctx, dir, "rev-parse", "--git-common-dir")
+	if err != nil {
+		return Info{}, false, err
+	}
+	rawExclude, err := Run(ctx, dir, "rev-parse", "--git-path", "info/exclude")
+	if err != nil {
+		return Info{}, false, err
+	}
+
+	canonTop, err := fsx.CanonicalizePath(rawTop)
+	if err != nil {
+		return Info{}, false, err
+	}
+	commonJoined := rawCommon
+	if !filepath.IsAbs(commonJoined) {
+		commonJoined = filepath.Join(dir, commonJoined)
+	}
+	canonCommon, err := fsx.CanonicalizePath(commonJoined)
+	if err != nil {
+		return Info{}, false, err
+	}
+	excludeJoined := rawExclude
+	if !filepath.IsAbs(excludeJoined) {
+		excludeJoined = filepath.Join(dir, excludeJoined)
+	}
+	canonExclude, err := fsx.CanonicalizePath(excludeJoined)
+	if err != nil {
+		return Info{}, false, err
+	}
+
+	return Info{
+		TopLevel:    canonTop,
+		CommonDir:   canonCommon,
+		ExcludePath: canonExclude,
+	}, true, nil
+}
+
+// TrackedSet checks which paths in absPaths are tracked (staged or committed)
+// in Git under toplevel, returning a map keyed by canonical path.
+func TrackedSet(ctx context.Context, toplevel string, absPaths []string) (map[string]bool, error) {
+	tracked := make(map[string]bool)
+	if len(absPaths) == 0 {
+		return tracked, nil
+	}
+
+	canonTop, err := fsx.CanonicalizePath(toplevel)
+	if err != nil {
+		return nil, err
+	}
+
+	var relArgs []string
+	for _, abs := range absPaths {
+		canonPath, err := fsx.CanonicalizeLocation(abs)
+		if err != nil {
+			return nil, err
+		}
+		rel, err := filepath.Rel(canonTop, canonPath)
+		if err != nil {
+			continue
+		}
+		if rel == ".." || strings.HasPrefix(rel, ".."+string(filepath.Separator)) {
+			continue
+		}
+		relArgs = append(relArgs, filepath.ToSlash(rel))
+	}
+	if len(relArgs) == 0 {
+		return tracked, nil
+	}
+
+	args := append([]string{"ls-files", "-z", "--"}, relArgs...)
+	out, err := RunBytes(ctx, canonTop, args...)
+	if err != nil {
+		return nil, err
+	}
+
+	for entry := range bytes.SplitSeq(out, []byte{0}) {
+		if len(entry) == 0 {
+			continue
+		}
+		canonEntry, err := fsx.CanonicalizeLocation(filepath.Join(canonTop, filepath.FromSlash(string(entry))))
+		if err != nil {
+			return nil, err
+		}
+		tracked[canonEntry] = true
+	}
+	return tracked, nil
+}
+
+// LocalHooksPath reads core.hooksPath configured locally on repoDir.
+func LocalHooksPath(ctx context.Context, repoDir string) (string, bool, error) {
+	val, err := Run(ctx, repoDir, "config", "--local", "--get", "core.hooksPath")
+	if err != nil {
+		var cmdErr *CommandError
+		if errors.As(err, &cmdErr) && cmdErr.ExitCode == 1 {
+			return "", false, nil
+		}
+		return "", false, err
+	}
+	return val, true, nil
+}
+
+// SetHooksPath writes local core.hooksPath on repoDir.
+func SetHooksPath(ctx context.Context, repoDir, hooksDir string) error {
+	_, err := Run(ctx, repoDir, "config", "--local", "core.hooksPath", hooksDir)
+	return err
+}
+
+// Init initializes a Git repository in dir.
+func Init(ctx context.Context, dir string) error {
+	if err := os.MkdirAll(dir, 0o755); err != nil {
+		return fmt.Errorf("create repo dir %s: %w", dir, err)
+	}
+	_, err := Run(ctx, "", "init", dir)
+	return err
+}
+
+// Clone clones remoteURL into destDir.
+func Clone(ctx context.Context, remoteURL, destDir string) error {
+	if err := os.MkdirAll(filepath.Dir(destDir), 0o755); err != nil {
+		return fmt.Errorf("create parent dir %s: %w", filepath.Dir(destDir), err)
+	}
+	_, err := Run(ctx, "", "clone", remoteURL, destDir)
+	return err
+}
+
+// AddRemote configures remote name with remoteURL on repoDir.
+func AddRemote(ctx context.Context, repoDir, name, remoteURL string) error {
+	_, err := Run(ctx, repoDir, "remote", "add", name, remoteURL)
+	return err
+}
+
+// EnsureBareCache clones or updates a bare Git cache at cacheDir for remoteURL
+// and resolves ref (branch, tag, or commit SHA) to a full commit SHA.
+func EnsureBareCache(ctx context.Context, remoteURL, cacheDir, ref string) (string, error) {
+	if remoteURL == "" || cacheDir == "" || ref == "" {
+		return "", errors.New("remoteURL, cacheDir, and ref are required")
+	}
+
+	headFile := filepath.Join(cacheDir, "HEAD")
+	if _, err := os.Stat(headFile); errors.Is(err, fs.ErrNotExist) {
+		if err := os.MkdirAll(filepath.Dir(cacheDir), 0o755); err != nil {
+			return "", fmt.Errorf("create cache parent %s: %w", filepath.Dir(cacheDir), err)
+		}
+		if _, err := Run(ctx, "", "clone", "--bare", remoteURL, cacheDir); err != nil {
+			return "", fmt.Errorf("clone bare cache from %s: %w", remoteURL, err)
+		}
+	} else if err != nil {
+		return "", fmt.Errorf("stat cache %s: %w", headFile, err)
+	} else {
+		curRemote, err := Run(ctx, cacheDir, "remote", "get-url", "origin")
+		if err != nil {
+			if _, addErr := Run(ctx, cacheDir, "remote", "add", "origin", remoteURL); addErr != nil {
+				return "", fmt.Errorf("set cache origin: %w", addErr)
+			}
+		} else if curRemote != remoteURL {
+			if _, setErr := Run(ctx, cacheDir, "remote", "set-url", "origin", remoteURL); setErr != nil {
+				return "", fmt.Errorf("update cache origin: %w", setErr)
+			}
+		}
+		if _, err := Run(ctx, cacheDir, "fetch", "--prune", "origin", "+refs/heads/*:refs/heads/*", "+refs/tags/*:refs/tags/*"); err != nil {
+			return "", fmt.Errorf("fetch updates in cache: %w", err)
+		}
+	}
+
+	for _, candidate := range []string{
+		"refs/heads/" + ref + "^{commit}",
+		"refs/tags/" + ref + "^{commit}",
+		ref + "^{commit}",
+	} {
+		if sha, err := Run(ctx, cacheDir, "rev-parse", "--verify", "--quiet", candidate); err == nil && sha != "" {
+			return sha, nil
+		}
+	}
+
+	if _, err := Run(ctx, cacheDir, "fetch", "origin", ref); err != nil {
+		return "", fmt.Errorf("resolve ref %q in %s: %w", ref, remoteURL, err)
+	}
+	sha, err := Run(ctx, cacheDir, "rev-parse", "--verify", "FETCH_HEAD^{commit}")
+	if err != nil {
+		return "", fmt.Errorf("verify fetched ref %q: %w", ref, err)
+	}
+	return sha, nil
+}
+
+// ListTree recursively lists entries under paths at commitSHA inside repoDir.
+func ListTree(ctx context.Context, repoDir, commitSHA string, paths ...string) ([]TreeEntry, error) {
+	args := []string{"ls-tree", "-r", "-z", commitSHA}
+	if len(paths) > 0 {
+		args = append(args, "--")
+		args = append(args, paths...)
+	}
+	out, err := RunBytes(ctx, repoDir, args...)
+	if err != nil {
+		return nil, err
+	}
+
+	var entries []TreeEntry
+	for rec := range bytes.SplitSeq(out, []byte{0}) {
+		if len(rec) == 0 {
+			continue
+		}
+		meta, pathPart, ok := bytes.Cut(rec, []byte{'\t'})
+		if !ok {
+			return nil, fmt.Errorf("malformed ls-tree record %q", string(rec))
+		}
+		fields := strings.Fields(string(meta))
+		if len(fields) != 3 {
+			return nil, fmt.Errorf("malformed ls-tree metadata %q", string(meta))
+		}
+		entries = append(entries, TreeEntry{
+			Mode: fields[0],
+			Type: fields[1],
+			SHA:  fields[2],
+			Path: string(pathPart),
+		})
+	}
+	return entries, nil
+}
+
+// ReadBlobs reads the requested object SHAs from repoDir via one batched
+// `git cat-file --batch` stream.
+func ReadBlobs(ctx context.Context, repoDir string, shas []string) (map[string][]byte, error) {
+	unique := make([]string, 0, len(shas))
+	seen := make(map[string]struct{}, len(shas))
+	for _, sha := range shas {
+		if _, ok := seen[sha]; ok {
+			continue
+		}
+		seen[sha] = struct{}{}
+		unique = append(unique, sha)
+	}
+
+	out := make(map[string][]byte, len(unique))
+	if len(unique) == 0 {
+		return out, nil
+	}
+
+	cmdCtx, cancel := context.WithCancel(ctx)
+	defer cancel()
+
+	cmd := gitCommand(cmdCtx, repoDir, "cat-file", "--batch")
+	stdin, err := cmd.StdinPipe()
+	if err != nil {
+		return nil, fmt.Errorf("open cat-file stdin: %w", err)
+	}
+	stdout, err := cmd.StdoutPipe()
+	if err != nil {
+		return nil, fmt.Errorf("open cat-file stdout: %w", err)
+	}
+	var stderr bytes.Buffer
+	cmd.Stderr = &stderr
+
+	if err := cmd.Start(); err != nil {
+		return nil, fmt.Errorf("start git cat-file --batch: %w", err)
+	}
+
+	writeErrCh := make(chan error, 1)
+	go func() {
+		var wErr error
+		for _, sha := range unique {
+			if _, err := io.WriteString(stdin, sha+"\n"); err != nil {
+				wErr = err
+				break
+			}
+		}
+		closeErr := stdin.Close()
+		if wErr == nil {
+			wErr = closeErr
+		}
+		writeErrCh <- wErr
+	}()
+
+	reader := bufio.NewReader(stdout)
+	var readErr error
+	for _, expected := range unique {
+		headerLine, err := reader.ReadString('\n')
+		if err != nil {
+			readErr = fmt.Errorf("read cat-file header for %s: %w", expected, err)
+			break
+		}
+		header := strings.TrimSuffix(strings.TrimSuffix(headerLine, "\n"), "\r")
+		parts := strings.Fields(header)
+		if len(parts) < 2 {
+			readErr = fmt.Errorf("malformed cat-file header %q", header)
+			break
+		}
+		if parts[1] == "missing" {
+			readErr = fmt.Errorf("missing git object %s", expected)
+			break
+		}
+		if len(parts) != 3 {
+			readErr = fmt.Errorf("malformed cat-file header %q", header)
+			break
+		}
+		size, err := strconv.Atoi(parts[2])
+		if err != nil || size < 0 {
+			readErr = fmt.Errorf("invalid blob size in header %q", header)
+			break
+		}
+		buf := make([]byte, size)
+		if _, err := io.ReadFull(reader, buf); err != nil {
+			readErr = fmt.Errorf("read blob payload for %s: %w", parts[0], err)
+			break
+		}
+		nl, err := reader.ReadByte()
+		if err != nil || nl != '\n' {
+			readErr = fmt.Errorf("read trailing newline after %s: %v", parts[0], err)
+			break
+		}
+		out[parts[0]] = buf
+	}
+
+	if readErr != nil {
+		cancel()
+	}
+	waitErr := cmd.Wait()
+	writeErr := <-writeErrCh
+	if readErr != nil {
+		return nil, readErr
+	}
+	if writeErr != nil {
+		return nil, fmt.Errorf("write cat-file input: %w", writeErr)
+	}
+	if waitErr != nil {
+		return nil, fmt.Errorf("git cat-file --batch failed: %w (%s)", waitErr, strings.TrimSpace(stderr.String()))
+	}
+	return out, nil
+}
