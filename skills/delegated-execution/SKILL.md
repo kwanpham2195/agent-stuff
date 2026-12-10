@@ -43,17 +43,15 @@ resolves contradictions. Helpers return questions to their parent. Only the pare
 
 ## Choose the role
 
-| Role key              | Purpose                                                       | Writes         | `delegate_task` `role` |
-| --------------------- | ------------------------------------------------------------- | -------------- | ---------------------- |
-| `exploration`         | Codebase or documentation search and evidence                 | Read-only      | `research`             |
-| `task-research`       | Top-level research task (falls back to `exploration`)         | Read-only      | `research`             |
-| `implementation`      | Bounded code or doc changes in scope                          | Assigned edits | `implementation`       |
-| `task-implementation` | Top-level coding task (falls back to `implementation`)        | Assigned edits | `implementation`       |
-| `review`              | Independent code, design, or artifact review                  | Read-only      | `review`               |
-| `review-recall`       | High-recall Pass 1 defect scan (falls back to `review`)       | Read-only      | `review`               |
-| `docs-review`         | Fresh-context docs and writing check (falls back to `review`) | Read-only      | `review`               |
-| `goldfish`            | EGM Goldfish review (falls back to `review`)                  | Read-only      | `review`               |
-| `advisor`             | Direction advice on consequential calls                       | Read-only      | `design`               |
+| Role key         | Purpose                                                       | Writes         | `delegate_task` `role` |
+| ---------------- | ------------------------------------------------------------- | -------------- | ---------------------- |
+| `exploration`    | Codebase or documentation search and evidence                 | Read-only      | `research`             |
+| `implementation` | Bounded code or doc changes in scope                          | Assigned edits | `implementation`       |
+| `review`         | Independent code, design, or artifact review                  | Read-only      | `review`               |
+| `review-recall`  | High-recall Pass 1 defect scan (falls back to `review`)       | Read-only      | `review`               |
+| `docs-review`    | Fresh-context docs and writing check (falls back to `review`) | Read-only      | `review`               |
+| `goldfish`       | EGM Goldfish review (falls back to `review`)                  | Read-only      | `review`               |
+| `advisor`        | Direction advice on consequential calls                       | Read-only      | `design`               |
 
 Specialist skill roles omitted above use the fallback their skill names when `model-policy.yaml` omits them; see [model policy](references/model-policy.md).
 

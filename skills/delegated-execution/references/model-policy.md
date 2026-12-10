@@ -3,7 +3,7 @@
 Use the user's explicit model choices first. Read the global
 [model table](../../../model-policy.yaml) for defaults.
 
-- Select by role from `t3.roles` or `direct.<harness>.roles`. For top-level tasks, use `task-research` or `task-implementation` when listed, otherwise `exploration` or `implementation`.
+- Select by role from `t3.roles` or `direct.<harness>.roles`.
 - In `t3.roles`, each role holds an ordered list of `"provider/model[:level]"` entries. Entry 1 is primary, and remaining entries are authorized fallbacks in order.
 - An omitted `:level` uses the provider catalog's default; in T3 `delegate_task`, pass `options: {}` when no option is set so inherited parent options clear. A set `:level` maps to the provider's effort option (`codex` uses `reasoningEffort`, `claudeAgent` uses `effort`, and `antigravity` uses `thought_level`). Cap policy and catalog-default effort at `t3.max_thinking` when set, unless the user explicitly requested a higher level.
 - A registered workspace can keep a sibling `model-policy.yaml` beside its index. Each listed role replaces its full global entry, including its fallback order. Use global defaults for omitted roles.

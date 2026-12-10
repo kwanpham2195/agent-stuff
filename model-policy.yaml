@@ -30,12 +30,6 @@ t3:
 direct:
   codex:
     roles:
-      task-research:
-        model: gpt-6.1-terra
-        options: { reasoningEffort: medium }
-      task-implementation:
-        model: gpt-6.2-sol
-        options: { reasoningEffort: medium }
       exploration:
         model: gpt-6.1-terra
         options: { reasoningEffort: medium }
@@ -53,12 +47,6 @@ direct:
         options: { reasoningEffort: high }
   claude:
     roles:
-      task-research:
-        model: sonnet
-        options: { effort: low }
-      task-implementation:
-        model: sonnet
-        options: { effort: high }
       exploration:
         model: sonnet
         options: { effort: low }
@@ -79,12 +67,6 @@ direct:
         options: { effort: high }
   opencode:
     roles:
-      task-research:
-        model: openai/gpt-6-luna
-        options: { variant: high }
-      task-implementation:
-        model: openai/gpt-6.2-sol
-        options: { variant: medium }
       exploration:
         model: openai/gpt-6-luna
         options: { variant: medium }

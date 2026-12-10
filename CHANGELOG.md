@@ -5,8 +5,8 @@
 - Simplified `model-policy.yaml` and `delegated-execution`'s
   [model policy](skills/delegated-execution/references/model-policy.md) to ordered
   `provider/model[:level]` lists per role under `t3.roles` with a `max_thinking: high` cap. Dropped
-  `t3.difficulties` and `t3.fallbacks`, and added a role table to
-  [delegated-execution](skills/delegated-execution/SKILL.md#choose-the-role).
+  `t3.difficulties`, `t3.fallbacks`, `task-research`, and `task-implementation`, and added a role
+  table to [delegated-execution](skills/delegated-execution/SKILL.md#choose-the-role).
 
 - Added `scripts/link-workspace` (with `--check` and `--sync`) and `post-merge`, `post-checkout` and
   `post-rewrite` context hooks to link a workspace's shared `AGENTS.md`, `<id>-` skills and optional
