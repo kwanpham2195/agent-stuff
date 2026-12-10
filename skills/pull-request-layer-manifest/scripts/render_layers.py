@@ -2,13 +2,18 @@
 """Render a validated pull request layer manifest as a visual-explainer page for a chat host.
 
 Usage:
-  python3 render_layers.py [--repo DIR] [--max-lines 80] manifest.json > layers.src.html
+  python3 render_layers.py [--repo DIR] [--link-host HOST] [--max-lines 80] manifest.json \
+    > layers.src.html
   node <visual-explainer>/kit/render.mjs layers.src.html -o layers.html --no-check
 
 Run it in a checkout that has the manifest's `baseSha` and `headSha` commits, after
 `validate_manifest.py` accepts the manifest. It reads the diff with the validator's own Git options,
 so the line counts and the coverage mark match the validator. It writes a kit page source with
 `data-surface="chat"`; the kit's renderer inlines the styles and scripts.
+
+File and line links use GitHub's URL format. They appear only when the host in the manifest's
+`prUrl` is `--link-host` (default `github.com`), such as a GitHub Enterprise host, so the page never
+links to a server nobody named.
 """
 
 from __future__ import annotations
@@ -31,9 +36,10 @@ from validate_manifest import (  # noqa: E402
 )
 
 IMPACT_CHIP = {"major": "risk", "minor": "warn"}
-# a canonical GitHub owner and repository; anything else gets no links
+# a canonical GitHub owner and repository on the link host; anything else gets no links
+HOST = r"[A-Za-z0-9-]+(?:\.[A-Za-z0-9-]+)*(?::[0-9]{1,5})?"
 GITHUB_PR = re.compile(
-    r"https://github\.com/([A-Za-z0-9-]+/[A-Za-z0-9._-]+)/pull/[0-9]+/?"
+    rf"https://({HOST})/([A-Za-z0-9-]+/[A-Za-z0-9._-]+)/pull/[0-9]+/?"
 )
 
 
@@ -70,9 +76,11 @@ def shown(text) -> str:
     )
 
 
-def github_base(pr_url: str) -> str | None:
+def github_base(pr_url: str, link_host: str = "github.com") -> str | None:
     m = GITHUB_PR.fullmatch(pr_url or "")
-    return f"https://github.com/{m.group(1)}" if m else None
+    if not m or m.group(1).lower() != link_host.lower():
+        return None
+    return f"https://{m.group(1).lower()}/{m.group(2)}"
 
 
 def inline(text: str) -> str:
@@ -341,11 +349,11 @@ def architecture(arch: dict) -> str:
 </section>"""
 
 
-def render(m: dict, repo: str, cap: int) -> str:
+def render(m: dict, repo: str, cap: int, link_host: str = "github.com") -> str:
     files = parse_diff(repo, m["baseSha"], m["headSha"])
     coverage, _, sizes = check_coverage(m, files)
     size = {s["layerId"]: s for s in sizes}
-    gh = github_base(m.get("prUrl", ""))
+    gh = github_base(m.get("prUrl", ""), link_host)
     adds = sum(len(f["new"]) for f in files.values())
     dels = sum(len(f["old"]) for f in files.values())
     covered = not coverage["uncovered"] and not coverage["overlaps"]
@@ -488,12 +496,21 @@ def main() -> None:
     parser.add_argument("manifest")
     parser.add_argument("--repo", default=".")
     parser.add_argument(
+        "--link-host",
+        default="github.com",
+        help="host whose PR URLs get GitHub-style file links (default: github.com)",
+    )
+    parser.add_argument(
         "--max-lines", type=int, default=80, help="changed lines shown per section"
     )
     args = parser.parse_args()
+    if not re.fullmatch(HOST, args.link_host):
+        parser.error(
+            f"--link-host must be a host name, such as github.com: {args.link_host!r}"
+        )
     manifest = json.loads(Path(args.manifest).read_text(encoding="utf-8"))
     try:
-        page = render(manifest, args.repo, args.max_lines)
+        page = render(manifest, args.repo, args.max_lines, args.link_host)
         sys.stdout.buffer.write(page.encode("utf-8", "backslashreplace"))
     except Invalid as error:
         print(json.dumps(error.payload, indent=2, default=str), file=sys.stderr)

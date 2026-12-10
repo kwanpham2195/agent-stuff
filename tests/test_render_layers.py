@@ -151,6 +151,57 @@ def test_sections_show_their_claimed_lines(pr, tmp_path):
     assert "every changed line in exactly one section" in page
 
 
+@pytest.mark.parametrize(
+    ("pr_host", "link_host", "linked"),
+    [
+        ("git.example.com", "git.example.com", "git.example.com"),
+        ("Git.Example.com", "GIT.example.com", "git.example.com"),
+        ("git.example.com:8443", "git.example.com:8443", "git.example.com:8443"),
+    ],
+)
+def test_a_named_link_host_gets_links(pr, tmp_path, pr_host, link_host, linked):
+    path, base, head = pr
+    data = manifest(base, head, prUrl=f"https://{pr_host}/o/r/pull/1")
+    page = render(path, data, tmp_path, "--link-host", link_host)
+    assert section(page, "restore")[2] == [
+        f"https://{linked}/o/r/blob/{base}/app.py#L5-L6",
+        f"https://{linked}/o/r/blob/{head}/app.py#L5-L6",
+    ]
+
+
+def test_a_host_other_than_the_link_host_gets_no_links(pr, tmp_path):
+    path, base, head = pr
+    other = manifest(base, head, prUrl="https://git.example.com/o/r/pull/1")
+    assert section(render(path, other, tmp_path), "restore")[2] == []
+    github = manifest(base, head)
+    page = render(path, github, tmp_path, "--link-host", "git.example.com")
+    assert section(page, "restore")[2] == []
+
+
+@pytest.mark.parametrize(
+    "link_host",
+    ["example.com/x", "user@example.com", "example.com.", "", "https://example.com"],
+)
+def test_a_link_host_must_be_a_host_name(pr, tmp_path, link_host):
+    path, base, head = pr
+    file = tmp_path / "manifest.json"
+    file.write_text(json.dumps(manifest(base, head)))
+    done = subprocess.run(
+        [
+            sys.executable,
+            "-I",
+            str(RENDER),
+            "--repo",
+            str(path),
+            "--link-host",
+            link_host,
+            str(file),
+        ],
+        capture_output=True,
+    )
+    assert done.returncode != 0 and b"--link-host" in done.stderr
+
+
 def test_paths_git_quotes_still_show_their_lines(pr, tmp_path):
     path, base, head = pr
     rows, _, links, _ = section(render(path, manifest(base, head), tmp_path), "notes")
