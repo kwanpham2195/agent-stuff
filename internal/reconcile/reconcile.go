@@ -123,12 +123,14 @@ const (
 	opReplaceDirWithSymlink
 	opUpdateExclude
 	opPruneExcludeSubtree
+	opMergeAgentHooks
 )
 
 type operation struct {
 	kind        opKind
 	path        string
 	target      string
+	execPath    string
 	data        []byte
 	mode        fs.FileMode
 	workspaceID config.WorkspaceID
@@ -334,7 +336,7 @@ func (b *planBuilder) planGlobalHarnesses() error {
 		}
 	}
 
-	return nil
+	return b.planAgentHookJSONConfigs(enabled)
 }
 
 func (b *planBuilder) planGlobalAntigravitySkills() error {
@@ -552,6 +554,8 @@ func applyOperation(ctx context.Context, op operation) error {
 		return fsx.ReplaceSymlinkAtomic(op.path, op.target)
 	case opWriteFile:
 		return fsx.WriteFileAtomic(op.path, op.data, op.mode)
+	case opMergeAgentHooks:
+		return applyMergeAgentHooks(op)
 	case opRemoveFile:
 		if err := os.Remove(op.path); err != nil && !errors.Is(err, fs.ErrNotExist) {
 			return fmt.Errorf("remove %s: %w", op.path, err)

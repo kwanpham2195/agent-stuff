@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Added `agentctl` Slice 3 workspace resolution, harness JSON hooks, and agent hooks (`agentctl resolve`, Claude `settings.json` / Codex `hooks.json` hook merging with `.agentctl.bak` backups and `doctor` checks, `<500 B` `SessionStart` capsules, and `PreToolUse` shell Git hook bypass blocking).
+
 - Added `agentctl check` (Slice 2: `--staged`, `--push`, `--all`, `--skills [dir]`, and explicit
   paths with `--json`), batched `gitx.Snapshot` reading (`git cat-file --batch` / `--batch-check`),
   all seven checkers (`privacy`, `secrets`, `content`, `hygiene`, `frontmatter`, optional `format`,

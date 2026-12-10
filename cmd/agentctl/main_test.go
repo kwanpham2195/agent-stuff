@@ -233,10 +233,10 @@ func TestCLIEndToEndLifecycleExitCodesAndJSON(t *testing.T) {
 		t.Fatalf("workspace unlink relative '.' failed: %v\n%s", err, out)
 	}
 
-	// Slice 3 unimplemented command returns exit 2 cleanly.
+	// Running resolve outside any registered workspace exits 1 cleanly.
 	code, _, _ = runCLI(t, bin, env, "resolve")
-	if code != 2 {
-		t.Errorf("resolve exit = %d, want 2", code)
+	if code != 1 {
+		t.Errorf("resolve exit = %d, want 1", code)
 	}
 }
 

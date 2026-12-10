@@ -77,8 +77,7 @@ func run(ctx context.Context, args []string, ioCfg cliIO) int {
 	case "hook":
 		return runHook(ctx, g, subArgs, ioCfg)
 	case "resolve":
-		_, _ = fmt.Fprintf(ioCfg.stderr, "error: agentctl %s is planned for a later slice\n", sub)
-		return 2
+		return runResolve(ctx, g, subArgs, ioCfg)
 	default:
 		_, _ = fmt.Fprintf(ioCfg.stderr, "unknown subcommand %q\n", sub)
 		printRootUsage(ioCfg.stderr)
@@ -449,8 +448,21 @@ func runHook(ctx context.Context, g globalOpts, args []string, ioCfg cliIO) int 
 			},
 		})
 	case "agent":
-		_, _ = fmt.Fprintln(ioCfg.stderr, "error: agentctl hook agent is planned for a later slice")
-		return 2
+		if len(args) != 3 {
+			_, _ = fmt.Fprintln(ioCfg.stderr, "usage: agentctl hook agent <claude|codex> <session-start|pre-tool>")
+			return 2
+		}
+		cfg, cfgErr := loadConfig(g)
+		return hook.DispatchAgent(ctx, hook.AgentOptions{
+			Harness:          args[1],
+			Event:            args[2],
+			Config:           cfg,
+			ConfigErr:        cfgErr,
+			Stdin:            ioCfg.stdin,
+			Stdout:           ioCfg.stdout,
+			Stderr:           ioCfg.stderr,
+			ResolveWorkspace: adaptWorkspaceResolver(),
+		})
 	default:
 		_, _ = fmt.Fprintf(ioCfg.stderr, "unknown hook kind %q\n", args[0])
 		return 2
@@ -507,7 +519,8 @@ Commands:
   doctor [--json]                               Run read-only health checks
   workspace <init|join|link|unlink|rm|status>   Manage workspaces and code roots
   check [--staged|--push|--all|--skills]        Run safety, frontmatter, and skill checks
-  hook git <event> [args...]                    Dispatch workspace Git hook shims
+  resolve [dir] [--json]                        Resolve directory to owning workspace
+  hook <git|agent> ...                          Dispatch Git shims or harness agent hooks
   version                                       Print agentctl version
 `)
 }

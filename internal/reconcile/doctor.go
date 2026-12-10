@@ -446,40 +446,38 @@ func buildWorkspaceSkillsCheck(ctx context.Context, cfg config.Config) (DoctorCh
 }
 
 func buildHooksCheck(ctx context.Context, cfg config.Config) (DoctorCheck, error) {
-	if !cfg.Hooks.GitHooks {
-		return DoctorCheck{Name: "hooks", Status: StatusOK}, nil
-	}
-
-	var findings []DoctorFinding
-	wantHooksDir := config.HooksDir(cfg.AgentHome)
-	for _, id := range selectedWorkspaceIDs(cfg, "") {
-		ws := cfg.Workspaces[id]
-		info, inRepo, err := gitx.RepoInfo(ctx, ws.Path)
-		if err != nil {
-			return DoctorCheck{}, err
-		}
-		if !inRepo {
-			continue
-		}
-		localVal, ok, err := gitx.LocalHooksPath(ctx, ws.Path)
-		if err != nil {
-			return DoctorCheck{}, err
-		}
-		if !ok {
-			findings = append(findings, DoctorFinding{
-				Severity: StatusFail,
-				Path:     info.TopLevel,
-				Message:  fmt.Sprintf("workspace %s core.hooksPath unset (want %s)", id, wantHooksDir),
-			})
-			continue
-		}
-		canonLocal, err := resolveHooksPathValue(localVal, info.TopLevel, cfg.HomeDir, cfg.AgentHome)
-		if err != nil || canonLocal != wantHooksDir {
-			findings = append(findings, DoctorFinding{
-				Severity: StatusFail,
-				Path:     info.TopLevel,
-				Message:  fmt.Sprintf("workspace %s core.hooksPath is %q (want %s)", id, localVal, wantHooksDir),
-			})
+	findings := checkAgentHookConfigs(cfg)
+	if cfg.Hooks.GitHooks {
+		wantHooksDir := config.HooksDir(cfg.AgentHome)
+		for _, id := range selectedWorkspaceIDs(cfg, "") {
+			ws := cfg.Workspaces[id]
+			info, inRepo, err := gitx.RepoInfo(ctx, ws.Path)
+			if err != nil {
+				return DoctorCheck{}, err
+			}
+			if !inRepo {
+				continue
+			}
+			localVal, ok, err := gitx.LocalHooksPath(ctx, ws.Path)
+			if err != nil {
+				return DoctorCheck{}, err
+			}
+			if !ok {
+				findings = append(findings, DoctorFinding{
+					Severity: StatusFail,
+					Path:     info.TopLevel,
+					Message:  fmt.Sprintf("workspace %s core.hooksPath unset (want %s)", id, wantHooksDir),
+				})
+				continue
+			}
+			canonLocal, err := resolveHooksPathValue(localVal, info.TopLevel, cfg.HomeDir, cfg.AgentHome)
+			if err != nil || canonLocal != wantHooksDir {
+				findings = append(findings, DoctorFinding{
+					Severity: StatusFail,
+					Path:     info.TopLevel,
+					Message:  fmt.Sprintf("workspace %s core.hooksPath is %q (want %s)", id, localVal, wantHooksDir),
+				})
+			}
 		}
 	}
 
