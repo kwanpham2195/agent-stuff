@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+- Fixed `agentctl` Antigravity skill reconciliation to preserve existing non-symlink
+  installer-owned skill directories while continuing to report regular files and foreign
+  symlinks as conflicts.
+
 - Completed Slice 4 `agentctl` cutover: updated `AGENTS.md`, `README.md`, `CONTRIBUTING.md`,
   templates, skills, CI, and helper scripts (`scripts/check`, `scripts/check-markdown-links.py`,
   `scripts/eval`, and `tomllib`-based `scripts/find-sessions.py`) for `agentctl`, and removed

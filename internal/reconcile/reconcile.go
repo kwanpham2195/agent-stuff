@@ -386,6 +386,17 @@ func (b *planBuilder) planGlobalAntigravitySkills() error {
 	for _, name := range slices.Sorted(maps.Keys(globalSkills)) {
 		linkPath := filepath.Join(destSkillsDir, name)
 		target := globalSkills[name]
+		info, err := os.Lstat(linkPath)
+		if err == nil && info.Mode()&os.ModeSymlink == 0 && info.IsDir() {
+			b.add(
+				Action{Kind: ActionKeep, Path: linkPath, Target: target, Reason: "existing installer-owned skill directory"},
+				operation{kind: opNone},
+			)
+			continue
+		}
+		if err != nil && !errors.Is(err, fs.ErrNotExist) {
+			return fmt.Errorf("lstat antigravity skill %s: %w", linkPath, err)
+		}
 		if err := b.planSymlink(linkPath, target, "antigravity global skill"); err != nil {
 			return err
 		}

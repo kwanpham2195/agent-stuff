@@ -752,3 +752,95 @@ func TestWorktreeAndNestedSubtreeCleanupPreservesSiblingExcludes(t *testing.T) {
 		t.Errorf("monoRepo git status dirty after unlinking parentSub:\n%s", st)
 	}
 }
+
+func TestAntigravityPreservesInstallerDirectoryAndFlagsFilesOrForeignSymlinks(t *testing.T) {
+	t.Parallel()
+
+	cfg, _, _ := seedGlobalAndWorkspace(t, false)
+	agSkills := filepath.Join(cfg.Harnesses.Paths.Antigravity, "skills")
+
+	// Seed a real installer directory matching the public "commit" skill name.
+	installerDir := filepath.Join(agSkills, "commit")
+	if err := os.MkdirAll(installerDir, 0o755); err != nil {
+		t.Fatalf("mkdir installerDir: %v", err)
+	}
+	installerFile := filepath.Join(installerDir, "SKILL.md")
+	if err := os.WriteFile(installerFile, []byte("installer commit skill\n"), 0o644); err != nil {
+		t.Fatalf("write installerFile: %v", err)
+	}
+
+	opts := reconcile.Options{ExecPath: "/bin/sh"}
+	plan, err := reconcile.BuildPlan(t.Context(), cfg, opts)
+	if err != nil {
+		t.Fatalf("BuildPlan: %v", err)
+	}
+	if plan.Summary.HasConflicts() {
+		t.Fatalf("unexpected conflict for installer skill dir: %+v", plan.Actions)
+	}
+	if _, err := reconcile.Execute(t.Context(), plan, opts); err != nil {
+		t.Fatalf("Execute: %v", err)
+	}
+
+	recheck, err := reconcile.BuildPlan(t.Context(), cfg, opts)
+	if err != nil {
+		t.Fatalf("recheck BuildPlan: %v", err)
+	}
+	if recheck.Summary.HasDrift() || recheck.Summary.HasConflicts() {
+		t.Fatalf("expected clean idempotent recheck, got %+v", recheck.Actions)
+	}
+	kept := false
+	for _, a := range recheck.Actions {
+		if a.Path == installerDir && a.Kind == reconcile.ActionKeep {
+			kept = true
+		}
+	}
+	if !kept {
+		t.Errorf("expected ActionKeep for installer directory %s, got %+v", installerDir, recheck.Actions)
+	}
+	if got, err := os.ReadFile(installerFile); err != nil || string(got) != "installer commit skill\n" {
+		t.Errorf("installer directory modified: %q err=%v", got, err)
+	}
+
+	doc, err := reconcile.RunDoctor(t.Context(), cfg, opts)
+	if err != nil {
+		t.Fatalf("RunDoctor: %v", err)
+	}
+	if !doc.Healthy {
+		t.Errorf("RunDoctor expected healthy with installer directory preserved, got %+v", doc.Checks)
+	}
+
+	// Regular files or foreign symlinks at a skill destination still report ActionConflict.
+	for _, kind := range []string{"file", "foreign-symlink"} {
+		extraSkill := filepath.Join(cfg.AgentHome, "skills", "conflict-"+kind)
+		if err := os.MkdirAll(extraSkill, 0o755); err != nil {
+			t.Fatalf("mkdir extraSkill: %v", err)
+		}
+		if err := os.WriteFile(filepath.Join(extraSkill, "SKILL.md"), []byte("---\nname: conflict-"+kind+"\n---\n"), 0o644); err != nil {
+			t.Fatalf("write extraSkill: %v", err)
+		}
+		dest := filepath.Join(agSkills, "conflict-"+kind)
+		if kind == "file" {
+			if err := os.WriteFile(dest, []byte("stray file"), 0o644); err != nil {
+				t.Fatalf("write stray file: %v", err)
+			}
+		} else {
+			if err := os.Symlink(filepath.Join(cfg.HomeDir, "elsewhere"), dest); err != nil {
+				t.Fatalf("symlink foreign: %v", err)
+			}
+		}
+
+		p2, err := reconcile.BuildPlan(t.Context(), cfg, opts)
+		if err != nil {
+			t.Fatalf("BuildPlan(%s): %v", kind, err)
+		}
+		foundConflict := false
+		for _, a := range p2.Actions {
+			if a.Path == dest && a.Kind == reconcile.ActionConflict {
+				foundConflict = true
+			}
+		}
+		if !foundConflict {
+			t.Errorf("expected ActionConflict for %s at %s, got %+v", kind, dest, p2.Actions)
+		}
+	}
+}
