@@ -1,5 +1,5 @@
 The agent home is `$AGENT_HOME` if set, otherwise `~/.agents`. Resolve `USER.md` and this guide's
-relative links from it. Read `USER.md` for facts about the user and their preferences. Follow its
+relative links from it. Read `USER.md` for the user's facts and preferences. Follow its
 `## Private instructions` section, if present, as standing user instructions that override this guide
 where they conflict. Explicit current instructions still win. Follow any additional user profile
 instructions from the host. When the user asks to switch reply style (`brief`, `teach`, or a standing
@@ -26,8 +26,7 @@ Before changing files, name the check that proves the work is done. If the reque
 accepted contract states that check, or the work is exploration or a trivial edit, do the authorized
 work directly. Otherwise use [define-goal](skills/define-goal/SKILL.md) first. For a small change
 it is an inline objective and one check, confirmed only when it adds a requirement or a
-consequential decision. Also use it when the user wants to plan work or define a goal. This is the
-trigger rule for `define-goal`; other skills point here.
+consequential decision. Also use it when the user wants to plan work or define a goal.
 Use [grill-for-unknowns](skills/grill-for-unknowns/SKILL.md) to test assumptions when work depends
 on unfamiliar docs, APIs or code, when a prior attempt failed on assumptions, or before a long
 delegated run. Use
@@ -38,12 +37,12 @@ and artifacts. [ayo](skills/ayo/SKILL.md) playbooks guide implementation.
 Skills own tool workflows. Install external skills with `npx skills`. If a mentioned skill is absent
 from the listed skills, look in project-local skills first, then the agent home's `skills/`.
 
-Before drafting, reviewing, or materially revising any artifact a person reviews, the user included,
-read and apply [Writing reviewable artifacts](skills/references/writing.md).
+Before drafting, reviewing, or materially revising any artifact a person reviews, read and apply
+[Writing reviewable artifacts](skills/references/writing.md).
 
-When a figure would explain the point faster, use [show-me](skills/show-me/SKILL.md). Use the
-host's in-chat HTML renderer, when it has one, and follow
-[in-chat figures](skills/show-me/references/in-chat.md#check-then-show) when showing a figure in chat.
+When a figure would explain the point faster, use [show-me](skills/show-me/SKILL.md). In chat, use
+the host's HTML renderer when it has one and follow
+[in-chat figures](skills/show-me/references/in-chat.md#check-then-show).
 
 ## Initiative and follow-through
 
@@ -62,7 +61,7 @@ limits. If a skill changes or blocks the requested work, link the exact SKILL.md
 
 Never write local paths or local references into any project repository (the private records under the configured context root are exempt): no absolute home-directory paths or `~/.agents/...`, no links to local issues, context workspaces, work states or other context-root files, and no private session names, in code, comments, docs, commit messages or `AGENTS.md`. Each repository must read correctly to someone who has only that repository. Use repository-relative paths and public URLs; keep local detail in the private context records.
 
-Name a dated file or folder you create `YYYYMMDD-<slug>`, date first, so names sort by date. Follow a repository's own naming convention where it has one.
+Name a dated file or folder you create `YYYYMMDD-<slug>`. Follow a repository's own naming convention where it has one.
 
 ## Work and permissions
 
@@ -81,8 +80,7 @@ the harness's question tool when it has one. Walk the user through judgment call
 secrets out of chat. Pause dependent work
 for required decisions and reviews. Silence or closing a review surface leaves approval pending.
 
-Before coding, read repository documentation and apply `coding-standards` by default; it holds the
-coding and refactoring rules.
+Before coding, read repository documentation and apply `coding-standards` by default.
 
 Reproduce a bug before you fix it or write its regression test. No test-driven development (mission
 workers excepted, as their worker skill says) or tests that mirror the implementation; note the
@@ -126,7 +124,7 @@ For branch or PR work, follow [pr](skills/pr/SKILL.md).
 
 ## Tools and delegation
 
-Quote every glob to avoid shell expansion. Check whether `sed` is GNU or BSD before using `sed -i`; where it differs, edit files with `perl -pi -e` or a Python or Node one-liner. Use `trash` to remove local files.
+Quote every glob. Check whether `sed` is GNU or BSD before using `sed -i`; where it differs, edit files with `perl -pi -e` or a Python or Node one-liner. Use `trash` to remove local files.
 
 Default to `agent-browser` for browser automation, `agent-desktop` for native desktop use and `rex`
 for servers, watchers and interactive terminals. Run web dev servers through Portless and browse the
@@ -136,8 +134,8 @@ input or stopping a process. Tool selection grants no installation, upgrade, sha
 delegation bypass permission.
 
 A top-level thread is the task owner and the user's only contact. It works inline when the user
-asks. Otherwise it chooses inline work or delegation under `delegated-execution`, based on cost and
-the context needed. Follow [artifact review](skills/references/work-lifecycle.md#artifact-review):
+asks and otherwise chooses inline work or delegation under `delegated-execution`. Follow
+[artifact review](skills/references/work-lifecycle.md#artifact-review):
 the author loads the governing instructions first, and an agent on a different model reviews the
 result before it is committed, delivered, published or relied on. The task owner arranges that
 review. Subagents follow their brief, return questions to their parent and delegate further only
