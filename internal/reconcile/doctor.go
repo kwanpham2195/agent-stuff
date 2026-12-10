@@ -12,9 +12,11 @@ import (
 	"slices"
 	"strings"
 
+	"github.com/kwanpham2195/agent-stuff/internal/check"
 	"github.com/kwanpham2195/agent-stuff/internal/config"
 	"github.com/kwanpham2195/agent-stuff/internal/fsx"
 	"github.com/kwanpham2195/agent-stuff/internal/gitx"
+	"github.com/kwanpham2195/agent-stuff/internal/harness"
 	"github.com/kwanpham2195/agent-stuff/internal/source"
 )
 
@@ -62,8 +64,8 @@ var (
 )
 
 // RunDoctor performs read-only diagnostics across reconciliation drift,
-// config reachability and skill collisions, instruction sizes, Git hooksPath,
-// and optional oxfmt availability.
+// config reachability and skill collisions, instruction sizes, workspace skills,
+// Git hooksPath, and optional oxfmt availability.
 func RunDoctor(ctx context.Context, cfg config.Config, opts Options) (DoctorReport, error) {
 	plan, err := BuildPlan(ctx, cfg, opts)
 	if err != nil {
@@ -85,6 +87,12 @@ func RunDoctor(ctx context.Context, cfg config.Config, opts Options) (DoctorRepo
 		return DoctorReport{}, err
 	}
 	checks = append(checks, sizeCheck)
+
+	wsSkillsCheck, err := buildWorkspaceSkillsCheck(ctx, cfg)
+	if err != nil {
+		return DoctorReport{}, err
+	}
+	checks = append(checks, wsSkillsCheck)
 
 	hooksCheck, err := buildHooksCheck(ctx, cfg)
 	if err != nil {
@@ -368,6 +376,73 @@ func isClosingFence(line string, ch byte, minLen int) bool {
 		return false
 	}
 	return strings.TrimSpace(trimmed[n:]) == ""
+}
+
+func buildWorkspaceSkillsCheck(ctx context.Context, cfg config.Config) (DoctorCheck, error) {
+	globalMap, err := harness.ListGlobalSkills(cfg.AgentHome)
+	if err != nil {
+		return DoctorCheck{}, err
+	}
+	globalSet := make(map[string]struct{}, len(globalMap))
+	for name := range globalMap {
+		globalSet[name] = struct{}{}
+	}
+
+	var findings []DoctorFinding
+	for _, id := range selectedWorkspaceIDs(cfg, "") {
+		ws := cfg.Workspaces[id]
+		skillsDir := filepath.Join(ws.Path, "skills")
+		info, err := os.Stat(skillsDir)
+		if errors.Is(err, fs.ErrNotExist) {
+			continue
+		}
+		if err != nil {
+			findings = append(findings, DoctorFinding{
+				Severity: StatusFail,
+				Path:     skillsDir,
+				Message:  fmt.Sprintf("stat workspace skills dir: %v", err),
+			})
+			continue
+		}
+		if !info.IsDir() {
+			findings = append(findings, DoctorFinding{
+				Severity: StatusFail,
+				Path:     skillsDir,
+				Message:  "workspace skills path is not a directory",
+			})
+			continue
+		}
+
+		skillFindings, err := check.CheckSkills(ctx, check.NewDirSkillTree(skillsDir), check.SkillsOptions{
+			WorkspaceID:  id,
+			GlobalSkills: globalSet,
+		})
+		if err != nil {
+			return DoctorCheck{}, fmt.Errorf("check workspace %s skills: %w", id, err)
+		}
+		for _, sf := range skillFindings {
+			sev := StatusFail
+			if sf.Severity == check.SeverityWarning {
+				sev = StatusWarn
+			}
+			msg := sf.Message
+			if sf.Line > 0 {
+				msg = fmt.Sprintf("line %d: %s", sf.Line, sf.Message)
+			}
+			findingPath := filepath.Join(ws.Path, filepath.FromSlash(sf.Path))
+			findings = append(findings, DoctorFinding{
+				Severity: sev,
+				Path:     findingPath,
+				Message:  msg,
+			})
+		}
+	}
+
+	return DoctorCheck{
+		Name:     "workspace-skills",
+		Status:   worstStatus(findings),
+		Findings: findings,
+	}, nil
 }
 
 func buildHooksCheck(ctx context.Context, cfg config.Config) (DoctorCheck, error) {

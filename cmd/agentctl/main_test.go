@@ -144,11 +144,15 @@ func TestCLIEndToEndLifecycleExitCodesAndJSON(t *testing.T) {
 		t.Fatalf("workspace init exit = %d, want 0\n%s\n%s", code, stdout, stderr)
 	}
 
+	const (
+		demoRunV1 = "---\nname: demo-run\ndescription: Run demo.\n---\nrun v1\n"
+		demoRunV2 = "---\nname: demo-run\ndescription: Run demo.\n---\nrun v2\n"
+	)
 	wsSkill := filepath.Join(agentHome, "workspaces", "demo", "skills", "demo-run")
 	if err := os.MkdirAll(wsSkill, 0o755); err != nil {
 		t.Fatalf("mkdir wsSkill: %v", err)
 	}
-	if err := os.WriteFile(filepath.Join(wsSkill, "SKILL.md"), []byte("run v1\n"), 0o644); err != nil {
+	if err := os.WriteFile(filepath.Join(wsSkill, "SKILL.md"), []byte(demoRunV1), 0o644); err != nil {
 		t.Fatalf("write wsSkill: %v", err)
 	}
 	runGit(t, filepath.Join(agentHome, "workspaces", "demo"), "add", ".")
@@ -182,7 +186,7 @@ func TestCLIEndToEndLifecycleExitCodesAndJSON(t *testing.T) {
 	}
 
 	// Update workspace skill and commit -> post-merge hook inside workspace repo refreshes code-root copy!
-	if err := os.WriteFile(filepath.Join(wsSkill, "SKILL.md"), []byte("run v2\n"), 0o644); err != nil {
+	if err := os.WriteFile(filepath.Join(wsSkill, "SKILL.md"), []byte(demoRunV2), 0o644); err != nil {
 		t.Fatalf("update wsSkill: %v", err)
 	}
 	// Trigger post-merge hook via installed hook shim with restricted PATH!
@@ -193,7 +197,7 @@ func TestCLIEndToEndLifecycleExitCodesAndJSON(t *testing.T) {
 		t.Fatalf("post-merge shim failed: %v\n%s", err, out)
 	}
 	copiedSkill, err := os.ReadFile(filepath.Join(appRepo, ".agents", "skills", "demo-run", "SKILL.md"))
-	if err != nil || string(copiedSkill) != "run v2\n" {
+	if err != nil || string(copiedSkill) != demoRunV2 {
 		t.Fatalf("post-merge did not refresh managed skill copy: %q err=%v", copiedSkill, err)
 	}
 
@@ -229,11 +233,195 @@ func TestCLIEndToEndLifecycleExitCodesAndJSON(t *testing.T) {
 		t.Fatalf("workspace unlink relative '.' failed: %v\n%s", err, out)
 	}
 
-	// Slice 2/3 unimplemented commands return exit 2 cleanly.
-	for _, pending := range []string{"check", "resolve"} {
-		code, _, _ = runCLI(t, bin, env, pending)
-		if code != 2 {
-			t.Errorf("%s exit = %d, want 2", pending, code)
+	// Slice 3 unimplemented command returns exit 2 cleanly.
+	code, _, _ = runCLI(t, bin, env, "resolve")
+	if code != 2 {
+		t.Errorf("resolve exit = %d, want 2", code)
+	}
+}
+
+func runCLIInDir(t *testing.T, bin, dir string, env []string, args ...string) (int, string, string) {
+	t.Helper()
+	cmd := exec.CommandContext(t.Context(), bin, args...)
+	cmd.Dir = dir
+	cmd.Env = env
+	var stdout, stderr bytes.Buffer
+	cmd.Stdout = &stdout
+	cmd.Stderr = &stderr
+	err := cmd.Run()
+	code := 0
+	if err != nil {
+		var ee *exec.ExitError
+		if errors.As(err, &ee) {
+			code = ee.ExitCode()
+		} else {
+			t.Fatalf("exec agentctl %v: %v", args, err)
 		}
+	}
+	return code, stdout.String(), stderr.String()
+}
+
+func TestCLICheckModesSkillsAndGitHooksEndToEnd(t *testing.T) {
+	t.Parallel()
+
+	bin := buildCLI(t)
+	tmp := t.TempDir()
+	homeDir := filepath.Join(tmp, "userhome")
+	agentHome := filepath.Join(homeDir, ".agents")
+	remote := filepath.Join(tmp, "ws-remote.git")
+	runGit(t, tmp, "init", "--bare", "--initial-branch=main", remote)
+
+	env := append(os.Environ(),
+		"HOME="+homeDir,
+		"AGENT_HOME="+agentHome,
+	)
+
+	// Invalid check flags return exit 2.
+	for _, badArgs := range [][]string{
+		{"check"},
+		{"check", "--staged", "--push"},
+		{"check", "--all", "file.md"},
+		{"check", "--skills", filepath.Join(tmp, "missing-skills-dir")},
+	} {
+		code, _, _ := runCLI(t, bin, env, badArgs...)
+		if code != 2 {
+			t.Errorf("%v exit = %d, want 2", badArgs, code)
+		}
+	}
+
+	// Non-Git directory --skills lint works (clean=0, broken=1) with --json.
+	plainSkills := filepath.Join(tmp, "plain-skills")
+	if err := os.MkdirAll(filepath.Join(plainSkills, "clean-skill"), 0o755); err != nil {
+		t.Fatalf("mkdir plainSkills: %v", err)
+	}
+	if err := os.WriteFile(
+		filepath.Join(plainSkills, "clean-skill", "SKILL.md"),
+		[]byte("---\nname: clean-skill\ndescription: Clean plain skill.\n---\n"),
+		0o644,
+	); err != nil {
+		t.Fatalf("write clean SKILL.md: %v", err)
+	}
+	code, stdout, stderr := runCLI(t, bin, env, "check", "--skills", "--json", plainSkills)
+	if code != 0 {
+		t.Fatalf("check --skills clean exit = %d, want 0\n%s\n%s", code, stdout, stderr)
+	}
+	var parsed map[string]any
+	if err := json.Unmarshal([]byte(stdout), &parsed); err != nil {
+		t.Fatalf("invalid check JSON: %v\n%s", err, stdout)
+	}
+	if passed, _ := parsed["passed"].(bool); !passed {
+		t.Fatalf("expected passed=true in JSON report: %s", stdout)
+	}
+
+	if err := os.WriteFile(filepath.Join(plainSkills, "clean-skill", "SKILL.md"), []byte("---\nname: wrong\ndescription: Mismatch.\n---\n"), 0o644); err != nil {
+		t.Fatalf("break clean SKILL.md: %v", err)
+	}
+	code, stdout, _ = runCLI(t, bin, env, "check", "--skills", plainSkills)
+	if code != 1 || !strings.Contains(stdout, "skills/name-mismatch") {
+		t.Fatalf("check --skills invalid = (%d, %q), want (1, skills/name-mismatch)", code, stdout)
+	}
+
+	// Initialize a workspace with real hooks, configure user/remote, and commit clean baseline.
+	code, stdout, stderr = runCLI(t, bin, env, "workspace", "init", "demo", "--remote", remote)
+	if code != 0 {
+		t.Fatalf("workspace init failed: %d\n%s\n%s", code, stdout, stderr)
+	}
+	wsDir := filepath.Join(agentHome, "workspaces", "demo")
+	runGit(t, wsDir, "config", "user.name", "Test")
+	runGit(t, wsDir, "config", "user.email", "test@example.com")
+	runGit(t, wsDir, "branch", "-M", "main")
+	runGit(t, wsDir, "add", ".")
+	runGit(t, wsDir, "commit", "-m", "initial clean workspace")
+	runGit(t, wsDir, "push", "-u", "origin", "main")
+
+	// Install a repo-local pre-push hook to verify stdin forwarding + exit code preservation (K2).
+	localPrePush := filepath.Join(wsDir, ".git", "hooks", "pre-push")
+	pushMarker := filepath.Join(tmp, "repo-prepush-stdin")
+	if err := os.WriteFile(
+		localPrePush,
+		[]byte("#!/bin/sh\nin=$(cat)\nprintf '%s' \"$in\" > '"+pushMarker+"'\nexit 0\n"),
+		0o755,
+	); err != nil {
+		t.Fatalf("write local pre-push: %v", err)
+	}
+
+	// Staged check via real `git commit`: unprefixed workspace skill blocks commit BEFORE repo changes land.
+	badSkillDir := filepath.Join(wsDir, "skills", "noprefix")
+	if err := os.MkdirAll(badSkillDir, 0o755); err != nil {
+		t.Fatalf("mkdir badSkillDir: %v", err)
+	}
+	if err := os.WriteFile(filepath.Join(badSkillDir, "SKILL.md"), []byte("---\nname: noprefix\ndescription: Bad prefix.\n---\n"), 0o644); err != nil {
+		t.Fatalf("write bad SKILL.md: %v", err)
+	}
+	runGit(t, wsDir, "add", "skills/noprefix/SKILL.md")
+
+	badCommitCmd := exec.CommandContext(t.Context(), "git", "-C", wsDir, "commit", "-m", "try bad skill")
+	badCommitCmd.Env = env
+	if out, err := badCommitCmd.CombinedOutput(); err == nil {
+		t.Fatalf("expected git commit with unprefixed skill to fail pre-commit hook:\n%s", out)
+	} else if !strings.Contains(string(out), "skill-prefix") {
+		t.Fatalf("git commit failure missing skill-prefix output:\n%s", out)
+	}
+	_ = os.RemoveAll(badSkillDir)
+	runGit(t, wsDir, "reset")
+
+	// Clean commit with check --all / check <path> passing (exit 0).
+	if err := os.MkdirAll(filepath.Join(wsDir, "knowledge"), 0o755); err != nil {
+		t.Fatalf("mkdir knowledge: %v", err)
+	}
+	if err := os.WriteFile(filepath.Join(wsDir, "knowledge", "note.md"), []byte("# Clean note\n"), 0o644); err != nil {
+		t.Fatalf("write clean note: %v", err)
+	}
+	runGit(t, wsDir, "add", "knowledge/note.md")
+	commitCmd := exec.CommandContext(t.Context(), "git", "-C", wsDir, "commit", "-m", "clean note")
+	commitCmd.Env = env
+	if out, err := commitCmd.CombinedOutput(); err != nil {
+		t.Fatalf("clean git commit failed: %v\n%s", err, out)
+	}
+
+	code, stdout, stderr = runCLIInDir(t, bin, wsDir, env, "check", "--all")
+	if code != 0 {
+		t.Fatalf("check --all clean exit = %d, want 0\n%s\n%s", code, stdout, stderr)
+	}
+	code, stdout, stderr = runCLIInDir(t, bin, wsDir, env, "check", "knowledge/note.md")
+	if code != 0 {
+		t.Fatalf("check <path> clean exit = %d, want 0\n%s\n%s", code, stdout, stderr)
+	}
+
+	// Clean push succeeds and forwards stdin to repo-local pre-push (K2).
+	pushCmd := exec.CommandContext(t.Context(), "git", "-C", wsDir, "push", "origin", "main")
+	pushCmd.Env = env
+	if out, err := pushCmd.CombinedOutput(); err != nil {
+		t.Fatalf("clean git push failed: %v\n%s", err, out)
+	}
+	if forwarded, err := os.ReadFile(pushMarker); err != nil || !strings.Contains(string(forwarded), "refs/heads/main") {
+		t.Fatalf("repo-local pre-push did not receive forwarded stdin: %q err=%v", forwarded, err)
+	}
+
+	// Outgoing commit with private home path or secret in commit message blocks real `git push`.
+	ghTok := "ghp_" + "AbCdEfGhIjKlMnOpQrStUvWxYz1234567890"
+	if err := os.WriteFile(filepath.Join(wsDir, "knowledge", "note.md"), []byte("clean update\n"), 0o644); err != nil {
+		t.Fatalf("update note: %v", err)
+	}
+	runGit(t, wsDir, "add", "knowledge/note.md")
+	commitLeakMsg := exec.CommandContext(t.Context(), "git", "-C", wsDir, "commit", "-m", "leak "+ghTok+" ~/private")
+	commitLeakMsg.Env = env
+	if out, err := commitLeakMsg.CombinedOutput(); err != nil {
+		t.Fatalf("commit with leaked message failed: %v\n%s", err, out)
+	}
+
+	_ = os.Remove(pushMarker)
+	badPushCmd := exec.CommandContext(t.Context(), "git", "-C", wsDir, "push", "origin", "main")
+	badPushCmd.Env = env
+	if out, err := badPushCmd.CombinedOutput(); err == nil {
+		t.Fatalf("expected git push with secret/home-path in commit message to be blocked:\n%s", out)
+	} else {
+		outStr := string(out)
+		if !strings.Contains(outStr, "github-token") || !strings.Contains(outStr, "home-path") || strings.Contains(outStr, ghTok) {
+			t.Fatalf("unexpected pre-push failure output (must redact token and report both rules):\n%s", outStr)
+		}
+	}
+	if _, err := os.Stat(pushMarker); err == nil {
+		t.Fatal("repo-local pre-push ran even though agentctl check --push failed")
 	}
 }

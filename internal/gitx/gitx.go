@@ -337,38 +337,122 @@ func ListTree(ctx context.Context, repoDir, commitSHA string, paths ...string) (
 // ReadBlobs reads the requested object SHAs from repoDir via one batched
 // `git cat-file --batch` stream.
 func ReadBlobs(ctx context.Context, repoDir string, shas []string) (map[string][]byte, error) {
+	out := make(map[string][]byte, len(shas))
+	err := runCatFileBatch(ctx, repoDir, "--batch", shas, func(reader *bufio.Reader, expected string) error {
+		headerLine, err := reader.ReadString('\n')
+		if err != nil {
+			return fmt.Errorf("read cat-file header for %s: %w", expected, err)
+		}
+		header := strings.TrimSuffix(strings.TrimSuffix(headerLine, "\n"), "\r")
+		parts := strings.Fields(header)
+		if len(parts) < 2 {
+			return fmt.Errorf("malformed cat-file header %q", header)
+		}
+		if parts[1] == "missing" {
+			return fmt.Errorf("missing git object %s", expected)
+		}
+		if len(parts) != 3 {
+			return fmt.Errorf("malformed cat-file header %q", header)
+		}
+		size, err := strconv.Atoi(parts[2])
+		if err != nil || size < 0 {
+			return fmt.Errorf("invalid blob size in header %q", header)
+		}
+		buf := make([]byte, size)
+		if _, err := io.ReadFull(reader, buf); err != nil {
+			return fmt.Errorf("read blob payload for %s: %w", parts[0], err)
+		}
+		nl, err := reader.ReadByte()
+		if err != nil || nl != '\n' {
+			return fmt.Errorf("read trailing newline after %s: %v", parts[0], err)
+		}
+		out[parts[0]] = buf
+		return nil
+	})
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+// ReadBlobSizes reads object sizes in bytes for shas from repoDir via one batched
+// `git cat-file --batch-check` stream.
+func ReadBlobSizes(ctx context.Context, repoDir string, shas []string) (map[string]int64, error) {
+	out := make(map[string]int64, len(shas))
+	err := runCatFileBatch(
+		ctx,
+		repoDir,
+		"--batch-check=%(objectname) %(objecttype) %(objectsize)",
+		shas,
+		func(reader *bufio.Reader, expected string) error {
+			headerLine, err := reader.ReadString('\n')
+			if err != nil {
+				return fmt.Errorf("read cat-file size header for %s: %w", expected, err)
+			}
+			header := strings.TrimSuffix(strings.TrimSuffix(headerLine, "\n"), "\r")
+			parts := strings.Fields(header)
+			if len(parts) < 2 {
+				return fmt.Errorf("malformed cat-file size header %q", header)
+			}
+			if parts[1] == "missing" {
+				return fmt.Errorf("missing git object %s", expected)
+			}
+			if len(parts) != 3 {
+				return fmt.Errorf("malformed cat-file size header %q", header)
+			}
+			size, err := strconv.ParseInt(parts[2], 10, 64)
+			if err != nil || size < 0 {
+				return fmt.Errorf("invalid blob size in header %q", header)
+			}
+			out[parts[0]] = size
+			return nil
+		},
+	)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func runCatFileBatch(
+	ctx context.Context,
+	repoDir, flag string,
+	shas []string,
+	readOne func(reader *bufio.Reader, expected string) error,
+) error {
 	unique := make([]string, 0, len(shas))
 	seen := make(map[string]struct{}, len(shas))
 	for _, sha := range shas {
+		if sha == "" {
+			continue
+		}
 		if _, ok := seen[sha]; ok {
 			continue
 		}
 		seen[sha] = struct{}{}
 		unique = append(unique, sha)
 	}
-
-	out := make(map[string][]byte, len(unique))
 	if len(unique) == 0 {
-		return out, nil
+		return nil
 	}
 
 	cmdCtx, cancel := context.WithCancel(ctx)
 	defer cancel()
 
-	cmd := gitCommand(cmdCtx, repoDir, "cat-file", "--batch")
+	cmd := gitCommand(cmdCtx, repoDir, "cat-file", flag)
 	stdin, err := cmd.StdinPipe()
 	if err != nil {
-		return nil, fmt.Errorf("open cat-file stdin: %w", err)
+		return fmt.Errorf("open cat-file stdin: %w", err)
 	}
 	stdout, err := cmd.StdoutPipe()
 	if err != nil {
-		return nil, fmt.Errorf("open cat-file stdout: %w", err)
+		return fmt.Errorf("open cat-file stdout: %w", err)
 	}
 	var stderr bytes.Buffer
 	cmd.Stderr = &stderr
 
 	if err := cmd.Start(); err != nil {
-		return nil, fmt.Errorf("start git cat-file --batch: %w", err)
+		return fmt.Errorf("start git cat-file %s: %w", flag, err)
 	}
 
 	writeErrCh := make(chan error, 1)
@@ -390,41 +474,10 @@ func ReadBlobs(ctx context.Context, repoDir string, shas []string) (map[string][
 	reader := bufio.NewReader(stdout)
 	var readErr error
 	for _, expected := range unique {
-		headerLine, err := reader.ReadString('\n')
-		if err != nil {
-			readErr = fmt.Errorf("read cat-file header for %s: %w", expected, err)
+		if err := readOne(reader, expected); err != nil {
+			readErr = err
 			break
 		}
-		header := strings.TrimSuffix(strings.TrimSuffix(headerLine, "\n"), "\r")
-		parts := strings.Fields(header)
-		if len(parts) < 2 {
-			readErr = fmt.Errorf("malformed cat-file header %q", header)
-			break
-		}
-		if parts[1] == "missing" {
-			readErr = fmt.Errorf("missing git object %s", expected)
-			break
-		}
-		if len(parts) != 3 {
-			readErr = fmt.Errorf("malformed cat-file header %q", header)
-			break
-		}
-		size, err := strconv.Atoi(parts[2])
-		if err != nil || size < 0 {
-			readErr = fmt.Errorf("invalid blob size in header %q", header)
-			break
-		}
-		buf := make([]byte, size)
-		if _, err := io.ReadFull(reader, buf); err != nil {
-			readErr = fmt.Errorf("read blob payload for %s: %w", parts[0], err)
-			break
-		}
-		nl, err := reader.ReadByte()
-		if err != nil || nl != '\n' {
-			readErr = fmt.Errorf("read trailing newline after %s: %v", parts[0], err)
-			break
-		}
-		out[parts[0]] = buf
 	}
 
 	if readErr != nil {
@@ -433,13 +486,13 @@ func ReadBlobs(ctx context.Context, repoDir string, shas []string) (map[string][
 	waitErr := cmd.Wait()
 	writeErr := <-writeErrCh
 	if readErr != nil {
-		return nil, readErr
+		return readErr
 	}
 	if writeErr != nil {
-		return nil, fmt.Errorf("write cat-file input: %w", writeErr)
+		return fmt.Errorf("write cat-file input: %w", writeErr)
 	}
 	if waitErr != nil {
-		return nil, fmt.Errorf("git cat-file --batch failed: %w (%s)", waitErr, strings.TrimSpace(stderr.String()))
+		return fmt.Errorf("git cat-file %s failed: %w (%s)", flag, waitErr, strings.TrimSpace(stderr.String()))
 	}
-	return out, nil
+	return nil
 }

@@ -12,6 +12,7 @@ import (
 	"os/signal"
 	"strings"
 
+	"github.com/kwanpham2195/agent-stuff/internal/check"
 	"github.com/kwanpham2195/agent-stuff/internal/config"
 	"github.com/kwanpham2195/agent-stuff/internal/fsx"
 	"github.com/kwanpham2195/agent-stuff/internal/hook"
@@ -71,9 +72,11 @@ func run(ctx context.Context, args []string, ioCfg cliIO) int {
 		return runDoctor(ctx, g, subArgs, ioCfg)
 	case "workspace":
 		return runWorkspace(ctx, g, subArgs, ioCfg)
+	case "check":
+		return runCheck(ctx, g, subArgs, ioCfg)
 	case "hook":
 		return runHook(ctx, g, subArgs, ioCfg)
-	case "check", "resolve":
+	case "resolve":
 		_, _ = fmt.Fprintf(ioCfg.stderr, "error: agentctl %s is planned for a later slice\n", sub)
 		return 2
 	default:
@@ -438,6 +441,12 @@ func runHook(ctx context.Context, g globalOpts, args []string, ioCfg cliIO) int 
 				}
 				return nil
 			},
+			CheckStaged: func(hookCtx context.Context, topLevel string, _, hookStderr io.Writer) int {
+				return runGitCheckFromHook(hookCtx, agentHome, homeDir, topLevel, check.ModeStaged, nil, hookStderr)
+			},
+			CheckPush: func(hookCtx context.Context, topLevel string, hookStdin io.Reader, _, hookStderr io.Writer) int {
+				return runGitCheckFromHook(hookCtx, agentHome, homeDir, topLevel, check.ModePush, hookStdin, hookStderr)
+			},
 		})
 	case "agent":
 		_, _ = fmt.Fprintln(ioCfg.stderr, "error: agentctl hook agent is planned for a later slice")
@@ -497,6 +506,7 @@ Commands:
   diff [--json]                                 Show pending reconciler actions without writes
   doctor [--json]                               Run read-only health checks
   workspace <init|join|link|unlink|rm|status>   Manage workspaces and code roots
+  check [--staged|--push|--all|--skills]        Run safety, frontmatter, and skill checks
   hook git <event> [args...]                    Dispatch workspace Git hook shims
   version                                       Print agentctl version
 `)

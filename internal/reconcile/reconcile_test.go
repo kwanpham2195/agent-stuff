@@ -14,6 +14,8 @@ import (
 	"github.com/kwanpham2195/agent-stuff/internal/reconcile"
 )
 
+const seedDemoSkillV1 = "---\nname: demo-build\ndescription: Build workspace targets.\n---\nbuild v1\n"
+
 func runGit(t *testing.T, dir string, args ...string) string {
 	t.Helper()
 	cmd := exec.CommandContext(t.Context(), "git", append([]string{"-C", dir}, args...)...)
@@ -64,7 +66,7 @@ func seedGlobalAndWorkspace(t *testing.T, trackedRepo bool) (config.Config, stri
 	if err := os.WriteFile(filepath.Join(wsDir, "AGENTS.md"), []byte("# Demo Workspace\n"), 0o644); err != nil {
 		t.Fatalf("write ws AGENTS.md: %v", err)
 	}
-	if err := os.WriteFile(filepath.Join(wsDir, "skills", "demo-build", "SKILL.md"), []byte("build v1"), 0o644); err != nil {
+	if err := os.WriteFile(filepath.Join(wsDir, "skills", "demo-build", "SKILL.md"), []byte(seedDemoSkillV1), 0o644); err != nil {
 		t.Fatalf("write ws skill: %v", err)
 	}
 	localRules := filepath.Join(agentHome, "local", "demo", "AGENTS.local.md")
@@ -287,7 +289,7 @@ func TestTrackedRepoSideRulesUntrackTransitionAndEditProtection(t *testing.T) {
 		t.Error("expected stale edited claude rule to be removed under --force")
 	}
 	gotSkill, err := os.ReadFile(skillCopyFile)
-	if err != nil || string(gotSkill) != "build v1" {
+	if err != nil || string(gotSkill) != seedDemoSkillV1 {
 		t.Errorf("edited skill copy not restored under --force: %q err=%v", gotSkill, err)
 	}
 }

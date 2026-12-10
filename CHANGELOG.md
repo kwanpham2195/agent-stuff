@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+- Added `agentctl check` (Slice 2: `--staged`, `--push`, `--all`, `--skills [dir]`, and explicit
+  paths with `--json`), batched `gitx.Snapshot` reading (`git cat-file --batch` / `--batch-check`),
+  all seven checkers (`privacy`, `secrets`, `content`, `hygiene`, `frontmatter`, optional `format`,
+  and `SkillTree` skill validation), `pre-commit` / `pre-push` Git hook enforcement, and `doctor`
+  Check 4 workspace skill diagnostics.
 - Added the `agentctl` Go CLI foundation (Slice 1: `setup`, `update`, `apply`, `diff`, `doctor`,
   `workspace`, and `hook git`) with strict `config.toml` and `workspaces.toml` loading, bare Git
   cache sync, tracked-repo side rules, and read-only health diagnostics. Removed the unused

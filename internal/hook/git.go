@@ -26,6 +26,8 @@ type GitOptions struct {
 	Stdout        io.Writer
 	Stderr        io.Writer
 	SyncWorkspace func(ctx context.Context, cfg config.Config, wsID config.WorkspaceID) error
+	CheckStaged   func(ctx context.Context, topLevel string, stdout, stderr io.Writer) int
+	CheckPush     func(ctx context.Context, topLevel string, stdin io.Reader, stdout, stderr io.Writer) int
 }
 
 // DispatchGit handles a workspace Git hook event and chains any repo-local
@@ -62,16 +64,32 @@ func DispatchGit(ctx context.Context, opts GitOptions) int {
 	}
 
 	forwardStdin := opts.Stdin
-	if opts.Event == "pre-push" && opts.Stdin != nil {
-		rawUpdates, err := io.ReadAll(opts.Stdin)
-		if err != nil {
-			_, _ = fmt.Fprintf(stderr, "read pre-push stdin: %v\n", err)
-			return 1
+	var pushUpdates []byte
+	if opts.Event == "pre-push" {
+		if opts.Stdin != nil {
+			rawUpdates, err := io.ReadAll(opts.Stdin)
+			if err != nil {
+				_, _ = fmt.Fprintf(stderr, "read pre-push stdin: %v\n", err)
+				return 1
+			}
+			pushUpdates = rawUpdates
 		}
-		forwardStdin = bytes.NewReader(rawUpdates)
+		forwardStdin = bytes.NewReader(pushUpdates)
 	}
 
 	switch opts.Event {
+	case "pre-commit":
+		if inRepo && opts.CheckStaged != nil {
+			if code := opts.CheckStaged(ctx, info.TopLevel, stdout, stderr); code != 0 {
+				return code
+			}
+		}
+	case "pre-push":
+		if inRepo && opts.CheckPush != nil {
+			if code := opts.CheckPush(ctx, info.TopLevel, bytes.NewReader(pushUpdates), stdout, stderr); code != 0 {
+				return code
+			}
+		}
 	case "post-merge", "post-checkout", "post-rewrite":
 		if inRepo && opts.SyncWorkspace != nil {
 			syncWorkspaceFromHook(ctx, opts, info.TopLevel, stderr)

@@ -4,6 +4,7 @@ import (
 	"bytes"
 	"context"
 	"errors"
+	"io"
 	"os"
 	"os/exec"
 	"path/filepath"
@@ -158,5 +159,124 @@ func TestDispatchGitForwardsStdinExitCodeAndPostMergeSync(t *testing.T) {
 		if len(synced) != 1 || synced[0] != "demo" {
 			t.Errorf("DispatchGit(%s) synced = %v, want [demo]", ev, synced)
 		}
+	}
+}
+
+func TestDispatchGitPreCommitAndPrePushCallbacksBlockBeforeLocalHookAndForwardStdin(t *testing.T) {
+	t.Parallel()
+
+	tmp := t.TempDir()
+	homeDir := filepath.Join(tmp, "userhome")
+	agentHome := filepath.Join(homeDir, ".agents")
+	wsDir := filepath.Join(agentHome, "workspaces", "demo")
+	if err := os.MkdirAll(filepath.Join(wsDir, ".git", "hooks"), 0o755); err != nil {
+		t.Fatalf("mkdir hooks: %v", err)
+	}
+	runGit(t, filepath.Dir(wsDir), "init", wsDir)
+
+	canonAgent, _ := fsx.CanonicalizePath(agentHome)
+	canonWS, _ := fsx.CanonicalizePath(wsDir)
+	marker := filepath.Join(tmp, "local-ran")
+
+	for _, ev := range []string{"pre-commit", "pre-push"} {
+		hookPath := filepath.Join(wsDir, ".git", "hooks", ev)
+		script := "#!/bin/sh\nin=$(cat)\nprintf '%s:%s' '" + ev + "' \"$in\" > '" + marker + "'\nexit 9\n"
+		if err := os.WriteFile(hookPath, []byte(script), 0o755); err != nil {
+			t.Fatalf("write local %s hook: %v", ev, err)
+		}
+	}
+
+	// Failing CheckStaged stops before repo-local pre-commit runs.
+	var stdout, stderr bytes.Buffer
+	code := hook.DispatchGit(t.Context(), hook.GitOptions{
+		AgentHome: canonAgent,
+		HomeDir:   homeDir,
+		WorkDir:   canonWS,
+		Event:     "pre-commit",
+		Stdout:    &stdout,
+		Stderr:    &stderr,
+		CheckStaged: func(_ context.Context, top string, _, se io.Writer) int {
+			if top != canonWS {
+				t.Errorf("CheckStaged top = %q, want %q", top, canonWS)
+			}
+			_, _ = se.Write([]byte("staged check failed\n"))
+			return 1
+		},
+	})
+	if code != 1 {
+		t.Fatalf("DispatchGit failing pre-commit code = %d, want 1", code)
+	}
+	if _, err := os.Stat(marker); err == nil {
+		t.Fatal("repo-local pre-commit ran despite failing CheckStaged")
+	}
+
+	// Passing CheckStaged forwards to repo-local pre-commit and returns its exit code (9).
+	code = hook.DispatchGit(t.Context(), hook.GitOptions{
+		AgentHome: canonAgent,
+		HomeDir:   homeDir,
+		WorkDir:   canonWS,
+		Event:     "pre-commit",
+		Stdout:    &stdout,
+		Stderr:    &stderr,
+		CheckStaged: func(_ context.Context, _ string, _, _ io.Writer) int {
+			return 0
+		},
+	})
+	if code != 9 {
+		t.Fatalf("DispatchGit passing pre-commit code = %d, want 9", code)
+	}
+	_ = os.Remove(marker)
+
+	// Failing CheckPush reads stdin and stops before repo-local pre-push runs.
+	pushPayload := "refs/heads/main 111 refs/heads/main 000\n"
+	code = hook.DispatchGit(t.Context(), hook.GitOptions{
+		AgentHome: canonAgent,
+		HomeDir:   homeDir,
+		WorkDir:   canonWS,
+		Event:     "pre-push",
+		Stdin:     strings.NewReader(pushPayload),
+		Stdout:    &stdout,
+		Stderr:    &stderr,
+		CheckPush: func(_ context.Context, top string, stdin io.Reader, _, _ io.Writer) int {
+			if top != canonWS {
+				t.Errorf("CheckPush top = %q, want %q", top, canonWS)
+			}
+			got, _ := io.ReadAll(stdin)
+			if string(got) != pushPayload {
+				t.Errorf("CheckPush stdin = %q, want %q", got, pushPayload)
+			}
+			return 1
+		},
+	})
+	if code != 1 {
+		t.Fatalf("DispatchGit failing pre-push code = %d, want 1", code)
+	}
+	if _, err := os.Stat(marker); err == nil {
+		t.Fatal("repo-local pre-push ran despite failing CheckPush")
+	}
+
+	// Passing CheckPush still forwards identical stdin to repo-local pre-push.
+	code = hook.DispatchGit(t.Context(), hook.GitOptions{
+		AgentHome: canonAgent,
+		HomeDir:   homeDir,
+		WorkDir:   canonWS,
+		Event:     "pre-push",
+		Stdin:     strings.NewReader(pushPayload),
+		Stdout:    &stdout,
+		Stderr:    &stderr,
+		CheckPush: func(_ context.Context, _ string, stdin io.Reader, _, _ io.Writer) int {
+			got, _ := io.ReadAll(stdin)
+			if string(got) != pushPayload {
+				t.Errorf("CheckPush pass stdin = %q, want %q", got, pushPayload)
+			}
+			return 0
+		},
+	})
+	if code != 9 {
+		t.Fatalf("DispatchGit passing pre-push code = %d, want 9", code)
+	}
+	recorded, err := os.ReadFile(marker)
+	if err != nil || !strings.Contains(string(recorded), pushPayload[:len(pushPayload)-1]) {
+		t.Fatalf("repo-local pre-push did not receive forwarded stdin: recorded=%q err=%v", recorded, err)
 	}
 }
