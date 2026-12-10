@@ -50,7 +50,7 @@ codex_home=${CODEX_HOME:-"$HOME/.codex"}
 cursor_home=${CURSOR_HOME:-"$HOME/.cursor"}
 context_templates="$agent_home/context/templates"
 context_hooks="$agent_home/context/hooks"
-shipped_scripts='find-sessions.py check-context-privacy.py'
+shipped_scripts='find-sessions.py check-context-privacy.py link-workspace'
 collisions=""
 
 record_collision() {

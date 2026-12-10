@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+- Added `scripts/link-workspace` (with `--check` and `--sync`) and `post-merge`, `post-checkout` and
+  `post-rewrite` context hooks to link a workspace's shared `AGENTS.md`, `<id>-` skills and optional
+  `notes/<id>/AGENTS.local.md` into its code root. Documented workspace instruction layout,
+  precedence, approval rules and the sub-repository/worktree startup fallback in `context-routing`
+  and `work-lifecycle`.
 - Renamed the workspace index file from `workspaces/<id>/index.md` to `workspaces/<id>/AGENTS.md` in
   templates, skills, docs and scripts (`check-context-privacy.py` and `find-sessions.py`). Both
   scripts still read legacy `index.md` files during migration. Private root `context/index.md`, work

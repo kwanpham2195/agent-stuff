@@ -30,7 +30,7 @@ Record team sync policy here.
 
 ## Decisions
 
-[Workspace decision log](decisions.md). Create it from the `decisions.md` template.
+[Workspace decision log](.agents/workspace/decisions.md). Create `decisions.md` in the workspace folder from the `decisions.md` template.
 
 ## Project memory
 
@@ -64,3 +64,9 @@ Links to `projects/<project-id>/index.md`.
 ## Work
 
 Links to needed work entries. Small work stays inline.
+
+## Local rules
+
+If `AGENTS.local.md` sits beside this file, read it; it holds this member's own instructions.
+
+@[local rules](AGENTS.local.md)

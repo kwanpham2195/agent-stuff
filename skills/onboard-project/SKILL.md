@@ -105,6 +105,9 @@ and do not edit a repository without authorization.
 - **Sharing**, when other people will use the workspace: follow
   [share a workspace](../references/work-lifecycle.md#share-a-workspace), which sets `shared: true`
   and `## People`.
+- **Workspace instructions link**, when the workspace has `AGENTS.md` or `skills/`: link them and
+  optional local rules into the code root under
+  [link workspace instructions](../references/work-lifecycle.md#link-workspace-instructions).
 
 ## Report
 

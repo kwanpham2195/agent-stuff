@@ -6,6 +6,24 @@ privacy_checker() {
   printf '%s\n' "$checker"
 }
 
+workspace_linker() {
+  linker=$(dirname -- "$1")/../../scripts/link-workspace
+  if [ ! -f "$linker" ]; then
+    linker=${AGENT_HOME:-$HOME/.agents}/scripts/link-workspace
+  fi
+  printf '%s\n' "$linker"
+}
+
+sync_workspace_links() {
+  linker=$(workspace_linker "$1")
+  if [ -f "$linker" ]; then
+    top=$(git rev-parse --show-toplevel 2>/dev/null) || return 0
+    if [ -f "$top/AGENTS.md" ] || [ -d "$top/skills" ]; then
+      python3 "$linker" "$top" --sync || :
+    fi
+  fi
+}
+
 # Source this file from a context hook, then pass that hook's path and arguments.
 forward_repo_hook() {
   shared_hook=$1

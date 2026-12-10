@@ -68,3 +68,12 @@ def test_checker_reads_legacy_index_md_when_agents_md_is_absent(git_repo, run):
     )
     assert rejected.returncode == 1
     assert "index.md:1: schema:" in rejected.stdout
+
+
+def test_checker_allows_agents_workspace_relative_links(git_repo, run):
+    agents = git_repo / "AGENTS.md"
+    agents.write_text(
+        f"{SHARED_INDEX}\nSee [decisions](.agents/workspace/decisions.md).\n"
+    )
+    command = (sys.executable, ROOT / "scripts/check-context-privacy.py", agents.name)
+    assert run(*command, cwd=git_repo).returncode == 0

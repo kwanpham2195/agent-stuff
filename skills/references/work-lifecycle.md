@@ -26,6 +26,7 @@ authorization determine permitted actions.
 | Acting on feedback                           | [Route feedback](#route-feedback)                                             |
 | Keeping decisions and evidence               | [Checkpoint before context is lost](#checkpoint-before-context-is-lost)       |
 | Setting up local context Git history         | [Initialize local context history](#initialize-local-context-history)         |
+| Linking workspace rules into a code root     | [Link workspace instructions](#link-workspace-instructions)                   |
 | Committing local context changes             | [Commit local context changes](#commit-local-context-changes)                 |
 | Resuming or handing off existing work        | [Resume and hand off](#resume-and-hand-off)                                   |
 | Checking phase owners and post-land handoffs | [Lifecycle phases and handoffs](lifecycle-phases.md)                          |
@@ -385,9 +386,11 @@ If history is missing later, stop and ask before recreating it.
 2. Move the old private repository aside. Run `git init` at the registered path for one snapshot
    commit. Keep the old history private, including deleted content.
 3. Move registered directories, the host project and personal grants to the private root index.
-   Move [private notes](context-routing.md#place-context-and-artifacts) out of the snapshot. Strip
-   `owner_thread`, private session links and machine paths, including in onboarding baselines.
-   On request, preserve portable details in a [Handoff](#resume-and-hand-off).
+   Move [private notes](context-routing.md#place-context-and-artifacts) out of the snapshot. If the
+   code root has a local `AGENTS.md`, move team rules into the shared workspace `AGENTS.md` through
+   owner approval and move personal lines into `notes/<id>/AGENTS.local.md`. Strip `owner_thread`,
+   private session links and machine paths, including in onboarding baselines. On request, preserve
+   portable details in a [Handoff](#resume-and-hand-off).
 4. Fill in `## People` with owners and members, `## Sync` and repository identities. Set the
    [shared workspace fields](context-privacy-check.md#configure-hooks) in the index.
 5. Configure hooks using [Join step 3](#join-a-shared-workspace), stage the snapshot and run the
@@ -412,7 +415,27 @@ If history is missing later, stop and ask before recreating it.
    `$(git rev-parse --git-common-dir)/hooks/` with their permissions. Never overwrite a file
    there, and ask on a collision or for hooks that load helpers by relative path. Then run
    `git config --local core.hooksPath "<absolute context root>/hooks"`.
-4. Run the privacy check with `--all` in the clone. Use the [work record to resume](#resume-and-hand-off).
+4. Run the privacy check with `--all` in the clone.
+5. Follow [Link workspace instructions](#link-workspace-instructions) to link the shared `AGENTS.md`,
+   skills and optional local rules into your code root. Use the
+   [work record to resume](#resume-and-hand-off).
+
+### Link workspace instructions
+
+Run `scripts/link-workspace <workspace dir> <code root>` once per machine to link the workspace's
+shared `AGENTS.md`, `<id>-` skills and optional `notes/<id>/AGENTS.local.md` into the code root
+under [workspace instructions and skills](context-routing.md#workspace-instructions-and-skills).
+
+- Pass `--check` to report dangling links, links pointing elsewhere, stale managed skill copies, or
+  an `AGENTS.md` / `CLAUDE.md` tracked by a Git code root.
+- Pass `--sync` to refresh links and managed skill copies. When `<code root>` is omitted, the script
+  reads `Registered directories` from the member's private root index (`context/index.md`), never
+  from the shared repository.
+- Shared context hooks (`post-merge`, `post-checkout` and `post-rewrite`) run `--sync` after Git
+  updates so managed skill copies stay current.
+- If the code root is itself a Git repository, the script adds managed paths to `.git/info/exclude`
+  and leaves any tracked `AGENTS.md` or `CLAUDE.md` untouched. It never overwrites real files or
+  symlinks that point elsewhere.
 
 ### Shared workspace sync
 

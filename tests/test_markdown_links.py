@@ -10,6 +10,7 @@ def test_markdown_links_must_resolve_in_checkout_and_install(git_repo, run):
         "scripts/check-markdown-links.py",
         "scripts/check-context-privacy.py",
         "scripts/find-sessions.py",
+        "scripts/link-workspace",
         "scripts/install",
         "context/hooks/pre-commit",
         "context/templates/index.md",
