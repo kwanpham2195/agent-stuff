@@ -37,8 +37,8 @@ is absent, use `review`. When a default validator or helper choice matches the w
 the [review pairing rule](../../delegated-execution/references/model-policy.md#review-pairing)
 to choose a distinct one. With the default table this applies to the helper: `review` and
 `implementation` name the same model. When the user selected the validator or helper and the
-default worker matches, choose a distinct worker from the fallback order with the worker role's
-effort. Resolve an explicitly requested collision with the user. The runner rejects a validator or
+default worker matches, choose a distinct worker from the `implementation` role's fallback list,
+using that entry's configured level. Resolve an explicitly requested collision with the user. The runner rejects a validator or
 helper model that matches the worker model across provider instances. The validator and the helper
 may share a model.
 
@@ -49,8 +49,8 @@ Confirm the selections in the harness catalog and the five values with the user 
 When a selected model is unavailable or hits a usage limit, in a worker, validator or helper
 session, stop and ask the user. Do not fall back unasked: an earlier authorization or the fallback
 order alone is not enough. When the user authorizes a fallback at that time, follow the
-[fallback order](../../delegated-execution/references/model-policy.md#fallback-order), preserve
-the role's effort and skip a model that matches the worker where it must differ. Record the new
+[fallback order](../../delegated-execution/references/model-policy.md#fallback-order) for that role,
+using each entry's configured level and skipping any model that matches the worker where it must differ. Record the new
 value under "Validation settings", answer the waiting run with `stop`, and start a new run with it.
 
 `<mission-id>` is unique per mission folder: `<work-id>-<YYYYMMDD>` for

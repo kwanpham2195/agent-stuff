@@ -1,53 +1,27 @@
 # Delegation model policy
 
-Use the user’s explicit model choices first. Read the global
+Use the user's explicit model choices first. Read the global
 [model table](../../../model-policy.yaml) for defaults.
 
-- For helpers and specialist reviews or advice, use the role in `t3.roles` or
-  `direct.<harness>.roles`.
-- For general top-level T3 tasks, select from `t3.difficulties`. A workspace `task-research` or
-  `task-implementation` entry takes precedence.
-- A registered workspace can keep a sibling `model-policy.yaml` beside its index. Each listed role
-  replaces its full global entry. Use global defaults for omitted roles.
-- A skill that starts subagents can name its own role for each kind of subagent and a general role
-  to fall back to, such as `review-recall` falling back to `review`. Use the skill's role when the
-  table lists it, otherwise the fallback. Add a skill role to the table only to give that skill a
-  different model.
+- Select by role from `t3.roles` or `direct.<harness>.roles`. For top-level tasks, use `task-research` or `task-implementation` when listed, otherwise `exploration` or `implementation`.
+- In `t3.roles`, each role holds an ordered list of `"provider/model[:level]"` entries. Entry 1 is primary, and remaining entries are authorized fallbacks in order.
+- An omitted `:level` uses the provider catalog's default; in T3 `delegate_task`, pass `options: {}` when no option is set so inherited parent options clear. A set `:level` maps to the provider's effort option (`codex` uses `reasoningEffort`, `claudeAgent` uses `effort`, and `antigravity` uses `thought_level`). Cap policy and catalog-default effort at `t3.max_thinking` when set, unless the user explicitly requested a higher level.
+- A registered workspace can keep a sibling `model-policy.yaml` beside its index. Each listed role replaces its full global entry, including its fallback order. Use global defaults for omitted roles.
+- A skill that starts subagents can name its own role for each kind of subagent and a general role to fall back to, such as `review-recall` falling back to `review`. Use the skill's role when the table lists it, otherwise the fallback. Add a skill role to the table only to give that skill a different model.
 
-## General top-level tasks
-
-- `low` — routine work with clear steps.
-- `medium` — bounded work with some investigation.
-- `high` — complex work with significant uncertainty.
-- `hardest` — work that requires deep reasoning or has costly consequences.
-
-Confirm the selected model in `orchestrator_capabilities` or the active harness’s catalog. In T3,
-the table’s `provider` is the provider instance ID. Pass the selected provider, model, and options
-using the [dispatch tool](tools.md). Enable fast mode only when asked.
+Confirm the selected model in `orchestrator_capabilities` or the active harness's catalog. In T3, the entry's `provider` is the provider instance ID. Pass the selected provider, model, and options using the [dispatch tool](tools.md). Enable fast mode only when asked.
 
 Reuse findings and give independent reviewers fresh context.
 
 ## Fallback order
 
-If the selected provider or model is unavailable or out of quota, report it. In T3, switch only when
-the user has authorized a fallback for this task. In direct harnesses, ask before replacing a model
-or provider the user explicitly selected.
+If the selected provider or model is unavailable or out of quota, report it. In T3, switch only when the user has authorized a fallback for this task. In direct harnesses, ask before replacing a model or provider the user explicitly selected.
 
-When fallback is authorized, try the configured entries in order. Skip the failed entry and any
-entry the active harness cannot run. Preserve the configured effort using the fallback provider’s
-option name. Report which fallback ran and why.
-
-A workspace `model-policy.yaml` may set its own `fallbacks`; that order replaces this one inside the
-workspace.
+When fallback is authorized, walk that role's remaining entries in order. Skip the failed entry and any entry the active harness cannot run. Use each entry's configured `:level` (or `options: {}` when omitted so the provider default applies). Report which fallback ran and why.
 
 ## Review pairing
 
-A reviewer always uses a different model from the work it reviews. When the review role's model
-matches the author's, take the first model in the fallback order that differs, with the review
-role's effort. This substitution is not an outage fallback and needs no separate authorization.
-The fallback order exists only under `t3`. In a direct harness, such as plain Codex where one model
-both implements and reviews, pick a different supported reviewer model from the active harness's
-own catalog.
+A reviewer always uses a different model from the work it reviews. When the review role's primary model matches the author's, walk that role's remaining entries in order and take the first model that differs, using that entry's `:level` (or `options: {}` when omitted). This substitution is not an outage fallback and needs no separate authorization. In a direct harness, such as plain Codex where one model both implements and reviews, pick a different supported reviewer model from the active harness's own catalog.
 
 ## Concurrent subagents
 

@@ -44,6 +44,7 @@ def main(path: str) -> None:
                     options.get("reasoningEffort")
                     or options.get("reasoning_effort")
                     or options.get("effort")
+                    or options.get("thought_level")
                     or "default"
                 )
                 delegates[(target.get("model"), effort)] += 1
