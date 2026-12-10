@@ -5,6 +5,8 @@
 - `pull-request-layer-manifest` links files and lines for pull requests on a GitHub Enterprise host.
   The renderer's new `--link-host` option names the host whose PR URLs get links; it defaults to
   `github.com`, and any other host still gets none.
+- Agents no longer create a changelog in repositories that do not keep one. `update-changelog`
+  stops and reports instead, and the post-landing changelog check skips those repositories.
 - `workstream-ledger` follows Factory's original more closely. Unrelated work continues while a
   decision is pending, pilots can run before approval, and the agent writes `progress.json` itself
   or delegates it with the full format. The delivery reviewer comes from model policy, a runner

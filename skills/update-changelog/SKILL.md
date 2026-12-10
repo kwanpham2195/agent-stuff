@@ -3,7 +3,7 @@ name: update-changelog
 description: "Read this skill before updating changelogs"
 ---
 
-Update the repository changelog with changes between the last release and the current version (`main`) that are not yet incorporated. If `CHANGELOG.md` does not exist, use `CHANGELOG` instead.
+Update the repository changelog with changes between the last release and the current version (`main`) that are not yet incorporated. If `CHANGELOG.md` does not exist, use `CHANGELOG` instead. If neither exists, stop and report it; do not create one.
 
 ## Step-by-Step Process
 
@@ -25,7 +25,7 @@ git log <baseline-version>..HEAD
 
 ### 3. Update the changelog
 
-Read the existing changelog file (`CHANGELOG.md`, or `CHANGELOG` if missing) and check if there are changes not yet incorporated, then add them. Always add them to the "Unreleased" section only. If there is none yet, add it at the top in the same style as the existing changelog (for example, `## Unreleased` vs `## [Unreleased]`).
+Read the existing changelog file (`CHANGELOG.md`, or `CHANGELOG` if missing; if neither exists, stop and report it) and check if there are changes not yet incorporated, then add them. Always add them to the "Unreleased" section only. If there is none yet, add it at the top in the same style as the existing changelog (for example, `## Unreleased` vs `## [Unreleased]`).
 
 ## Ground Rules When Writing Changelogs
 
