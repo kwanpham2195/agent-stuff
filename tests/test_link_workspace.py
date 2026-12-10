@@ -1,3 +1,4 @@
+import os
 import subprocess
 import sys
 from pathlib import Path
@@ -258,3 +259,113 @@ def test_hooks_sync_on_pull_and_checkout(home, tmp_path, run):
     subprocess.run(["git", "checkout", v1_sha], cwd=ws_dir, check=True)
     assert not (code_root / ".agents/skills" / f"{ws_id}-two").exists()
     assert not (code_root / ".claude/skills" / f"{ws_id}-two").exists()
+
+
+def test_tilde_registered_directory_in_private_index_syncs(tmp_path, run):
+    context_root, ws_dir, code_root = make_workspace(tmp_path)
+    (context_root / "index.md").write_text(
+        "# Local context\n\n- [Example](workspaces/example-workspace/AGENTS.md)\n\n"
+        "## Machine-local workspace data\n\n### example-workspace\n"
+        "- Registered directories:\n  - `~/code-root`\n",
+        encoding="utf-8",
+    )
+    run(
+        sys.executable,
+        LINKER,
+        ws_dir,
+        "--sync",
+        env={"HOME": str(tmp_path), "PATH": os.environ["PATH"]},
+    )
+    assert (code_root / "AGENTS.md").resolve() == (ws_dir / "AGENTS.md").resolve()
+
+
+def test_workspace_skills_ignores_symlinks_bare_prefix_and_missing_skill_md(
+    tmp_path, run
+):
+    _, ws_dir, code_root = make_workspace(tmp_path)
+    external = tmp_path / "external-skill"
+    external.mkdir()
+    (external / "SKILL.md").write_text("# External\n", encoding="utf-8")
+    (ws_dir / "skills/example-workspace-linked").symlink_to(external)
+
+    bare = ws_dir / "skills/example-workspace-"
+    bare.mkdir()
+    (bare / "SKILL.md").write_text("# Bare prefix\n", encoding="utf-8")
+
+    draft = ws_dir / "skills/example-workspace-draft"
+    draft.mkdir()
+    (draft / "notes.md").write_text("# Not a skill\n", encoding="utf-8")
+
+    run(sys.executable, LINKER, ws_dir, code_root)
+    assert sorted(p.name for p in (code_root / ".agents/skills").iterdir()) == [
+        "example-workspace-helper"
+    ]
+    assert sorted(p.name for p in (code_root / ".claude/skills").iterdir()) == [
+        "example-workspace-helper"
+    ]
+    run(sys.executable, LINKER, ws_dir, code_root, "--check")
+
+
+def test_managed_copy_tracks_executable_bit_changes(tmp_path, run):
+    _, ws_dir, code_root = make_workspace(tmp_path)
+    src_script = ws_dir / "skills/example-workspace-helper/run.sh"
+    src_script.write_text("#!/bin/sh\necho ok\n", encoding="utf-8")
+    src_script.chmod(0o644)
+
+    run(sys.executable, LINKER, ws_dir, code_root)
+    dest_script = code_root / ".agents/skills/example-workspace-helper/run.sh"
+    assert dest_script.stat().st_mode & 0o111 == 0
+
+    src_script.chmod(0o755)
+    check = run(sys.executable, LINKER, ws_dir, code_root, "--check", check=False)
+    assert check.returncode == 1
+    assert "stale managed copy" in check.stderr
+
+    run(sys.executable, LINKER, ws_dir, code_root, "--sync")
+    assert dest_script.stat().st_mode & 0o111 != 0
+    run(sys.executable, LINKER, ws_dir, code_root, "--check")
+
+
+def test_check_ignores_unrelated_dangling_skill_symlinks(tmp_path, run):
+    _, ws_dir, code_root = make_workspace(tmp_path)
+    run(sys.executable, LINKER, ws_dir, code_root)
+
+    claude_other = code_root / ".claude/skills/repo-other"
+    agents_other = code_root / ".agents/skills/repo-other"
+    claude_other.symlink_to(tmp_path / "missing-repo-skill")
+    agents_other.symlink_to(tmp_path / "missing-repo-skill")
+
+    run(sys.executable, LINKER, ws_dir, code_root, "--check")
+    run(sys.executable, LINKER, ws_dir, code_root, "--sync")
+    assert claude_other.is_symlink()
+    assert agents_other.is_symlink()
+
+
+def test_root_context_repo_skips_workspace_link_sync_in_hooks(home, tmp_path, run):
+    run(ROOT / "scripts/install")
+    hooks = home / ".agents/context/hooks"
+    context_root = home / ".agents/context"
+    code_root = tmp_path / "root-code"
+    code_root.mkdir()
+
+    root_repo = tmp_path / "context"
+    root_repo.mkdir()
+    run("git", "init", "-b", "main", root_repo)
+    run("git", "config", "user.name", "Test", cwd=root_repo)
+    run("git", "config", "user.email", "test@example.test", cwd=root_repo)
+    (root_repo / "AGENTS.md").write_text("# Root context guide\n", encoding="utf-8")
+    (root_repo / "workspaces").mkdir()
+    (root_repo / "workspaces/README.md").write_text("# Workspaces\n", encoding="utf-8")
+    run("git", "add", "-A", cwd=root_repo)
+    run("git", "commit", "-m", "init root", cwd=root_repo)
+    run("git", "config", "--local", "core.hooksPath", hooks, cwd=root_repo)
+
+    (context_root / "index.md").write_text(
+        "# Local context\n\n## Machine-local workspace data\n\n### context\n"
+        f"- Registered directories:\n  - `{code_root}`\n",
+        encoding="utf-8",
+    )
+
+    run("git", "checkout", "-b", "other", cwd=root_repo)
+    assert not (code_root / "AGENTS.md").exists()
+    assert not (code_root / "AGENTS.md").is_symlink()

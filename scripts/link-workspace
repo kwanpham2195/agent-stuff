@@ -61,7 +61,7 @@ def registered_directories(lines) -> list[str]:
             r"([ \t]*)(?:- )?Registered (directory|directories):[ \t]*(.*)", line
         )
         if registration:
-            directories.extend(re.findall(r"`(/[^`]+)`", registration[3]))
+            directories.extend(re.findall(r"`((?:/|~/)[^`]+)`", registration[3]))
             list_indent = (
                 len(registration[1]) if registration[2] == "directories" else None
             )
@@ -70,7 +70,7 @@ def registered_directories(lines) -> list[str]:
                 continue
             item = re.fullmatch(r"([ \t]+)-[ \t]+(.*)", line)
             if item and len(item[1]) > list_indent:
-                directories.extend(re.findall(r"`(/[^`]+)`", item[2]))
+                directories.extend(re.findall(r"`((?:/|~/)[^`]+)`", item[2]))
             else:
                 list_indent = None
     return list(dict.fromkeys(directories))
@@ -150,7 +150,8 @@ def directory_digest(directory: Path) -> str:
                     os.readlink(full).encode("utf-8", errors="surrogateescape")
                 )
             else:
-                hasher.update(b"F")
+                mode_tag = b"X" if (full.stat().st_mode & 0o111) else b"F"
+                hasher.update(mode_tag)
                 hasher.update(full.read_bytes())
             hasher.update(b"\0")
     return hasher.hexdigest()
@@ -176,17 +177,26 @@ def workspace_skills(workspace_dir: Path, workspace_id: str) -> dict[str, Path]:
     prefix = f"{workspace_id}-"
     found: dict[str, Path] = {}
     for entry in sorted(skills_dir.iterdir()):
-        if entry.is_dir() and entry.name.startswith(prefix):
+        if (
+            not entry.is_symlink()
+            and entry.is_dir()
+            and entry.name.startswith(prefix)
+            and len(entry.name) > len(prefix)
+            and (entry / "SKILL.md").is_file()
+        ):
             found[entry.name] = entry.resolve()
     return found
+
+
+def resolve_symlink(link: Path) -> Path:
+    raw = Path(os.readlink(link))
+    return (link.parent / raw).resolve() if not raw.is_absolute() else raw.resolve()
 
 
 def same_symlink(link: Path, expected: Path) -> bool:
     if not link.is_symlink():
         return False
-    raw = Path(os.readlink(link))
-    resolved = (link.parent / raw).resolve() if not raw.is_absolute() else raw.resolve()
-    return resolved == expected.resolve()
+    return resolve_symlink(link) == expected.resolve()
 
 
 def path_inside(target: Path, parent: Path) -> bool:
@@ -380,15 +390,13 @@ def sync_code_root(
         for entry in sorted(claude_skills_dir.iterdir()):
             if not entry.is_symlink():
                 continue
-            raw = Path(os.readlink(entry))
-            resolved = (
-                (entry.parent / raw).resolve()
-                if not raw.is_absolute()
-                else raw.resolve()
-            )
+            resolved = resolve_symlink(entry)
             if not entry.exists():
                 if check:
-                    findings.append(f"dangling link: {entry}")
+                    if path_inside(resolved, ws_skills_root) or entry.name.startswith(
+                        f"{workspace_id}-"
+                    ):
+                        findings.append(f"dangling link: {entry}")
                 elif path_inside(resolved, ws_skills_root):
                     entry.unlink()
             elif path_inside(resolved, ws_skills_root) and entry.name not in skills:
@@ -408,7 +416,11 @@ def sync_code_root(
         for entry in sorted(agents_skills_dir.iterdir()):
             if entry.is_symlink():
                 if not entry.exists() and check:
-                    findings.append(f"dangling link: {entry}")
+                    resolved = resolve_symlink(entry)
+                    if path_inside(resolved, ws_skills_root) or entry.name.startswith(
+                        f"{workspace_id}-"
+                    ):
+                        findings.append(f"dangling link: {entry}")
                 continue
             if not entry.is_dir():
                 continue

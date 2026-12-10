@@ -18,7 +18,7 @@ sync_workspace_links() {
   linker=$(workspace_linker "$1")
   if [ -f "$linker" ]; then
     top=$(git rev-parse --show-toplevel 2>/dev/null) || return 0
-    if [ -f "$top/AGENTS.md" ] || [ -d "$top/skills" ]; then
+    if [ ! -d "$top/workspaces" ] && { [ -f "$top/AGENTS.md" ] || [ -d "$top/skills" ]; }; then
       python3 "$linker" "$top" --sync || :
     fi
   fi

@@ -8,7 +8,7 @@ updated: YYYY-MM-DD
 
 # Workspace name
 
-Save as `workspaces/<workspace-id>/AGENTS.md`. Record stable repository identities here. Put checkout
+Save as `workspaces/<workspace-id>/AGENTS.md`. When loaded from a code root, workspace links resolve under `.agents/workspace/`. Record stable repository identities here. Put checkout
 paths and the host project in the private root index. Rules for working on a repository's code belong
 in its `AGENTS.md`, not here. The agents-md skill holds the test for which file a line belongs in. Follow Context and artifact routing for overlaps.
 
