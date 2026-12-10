@@ -1,15 +1,16 @@
 # Local and shared context
 
-Keep the private context root outside public repositories. See
+Keep private context outside public repositories. See
 [local history setup](../skills/references/work-lifecycle.md#initialize-local-context-history).
 
 ```text
-<context root>/
-├── index.md       # workspace registrations, checkout paths, grants and claims
-├── hooks/         # privacy hooks for shared workspace repositories
-├── notes/         # private notes by workspace ID
-├── templates/     # workspace, project, work and research templates
-└── workspaces/    # each subdirectory has its own Git history
+<agent home>/
+├── config.toml            # harness paths, check options, hook settings
+├── workspaces.toml        # 0600 workspace paths, code roots, grants (managed by agentctl)
+├── hooks/                 # managed Git hook shims invoking agentctl hook git
+├── local/<id>/            # private per-workspace notes (optional AGENTS.local.md)
+├── context/templates/     # workspace, project, work and research templates
+└── workspaces/<id>/       # each workspace folder has its own Git history
 ```
 
 Run Git from the repository that owns the file.

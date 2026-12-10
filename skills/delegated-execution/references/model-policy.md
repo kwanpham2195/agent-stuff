@@ -1,7 +1,8 @@
 # Delegation model policy
 
 Use the user's explicit model choices first. Read the global
-[model table](../../../model-policy.yaml) for defaults.
+[model table](../../../model-policy.yaml) for defaults; an optional
+`$AGENT_HOME/model-policy.local.yaml` overlay overrides personal role choices locally without modifying the public table.
 
 - Select by role from `t3.roles` or `direct.<harness>.roles`.
 - In `t3.roles`, each role holds an ordered list of `"provider/model[:level]"` entries. Entry 1 is primary, and remaining entries are authorized fallbacks in order.

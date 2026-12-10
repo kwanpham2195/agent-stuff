@@ -1,6 +1,0 @@
-#!/bin/sh
-set -eu
-
-. "$(dirname -- "$0")/forward-hook"
-sync_workspace_links "$0"
-forward_repo_hook "$0" "$@"

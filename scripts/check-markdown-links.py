@@ -1,9 +1,10 @@
-"""Check Markdown links in the checkout and in a fresh installer output."""
+"""Check Markdown links in the checkout and in a scratch synced stage."""
 
 from __future__ import annotations
 
 import os
 import re
+import shutil
 import subprocess
 import sys
 from functools import lru_cache
@@ -24,6 +25,13 @@ EXTERNAL_SKILLS = {
     Path("skills/technical-writing/SKILL.md"),
     Path("skills/writing-guidelines/SKILL.md"),
 }
+SYNCED_ROOTS = (
+    "AGENTS.md",
+    "model-policy.yaml",
+    "context/templates",
+    "scripts/find-sessions.py",
+    "skills",
+)
 TEMPLATE_LINKS = {
     (Path("context/templates/workspace.md"), ".agents/workspace/decisions.md"),
     (Path("context/templates/workspace.md"), "AGENTS.local.md"),
@@ -151,6 +159,20 @@ def check_links(root, paths):
     return broken == 0
 
 
+def stage_scratch_install(root: Path, dest: Path) -> None:
+    dest.mkdir(parents=True, exist_ok=True)
+    for rel in SYNCED_ROOTS:
+        src = root / rel
+        if not src.exists():
+            continue
+        target = dest / rel
+        target.parent.mkdir(parents=True, exist_ok=True)
+        if src.is_dir():
+            shutil.copytree(src, target, symlinks=True, dirs_exist_ok=True)
+        else:
+            shutil.copy2(src, target)
+
+
 def main():
     sources = subprocess.check_output(
         [
@@ -170,19 +192,9 @@ def main():
     repo_ok = check_links(ROOT, [path for path in paths if path.is_file()])
 
     with TemporaryDirectory(prefix="agent-stuff-") as scratch_home:
-        env = os.environ.copy()
-        for name in (
-            "AGENT_HOME",
-            "CLAUDE_HOME",
-            "CLAUDE_CONFIG_DIR",
-            "CODEX_HOME",
-            "CURSOR_HOME",
-        ):
-            env.pop(name, None)
-        env["HOME"] = scratch_home
         print("Checking links in a scratch install", flush=True)
-        subprocess.run([ROOT / "scripts/install"], cwd=ROOT, env=env, check=True)
         installed = Path(scratch_home).resolve() / ".agents"
+        stage_scratch_install(ROOT, installed)
         installed_ok = check_links(installed, sorted(installed.rglob("*.md")))
 
     return 0 if repo_ok and installed_ok else 1

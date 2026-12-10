@@ -3,6 +3,12 @@ set -eu
 
 CDPATH='' cd -- "$(dirname -- "$0")/.."
 
+tmp_dir=''
+cleanup() {
+  [ -n "$tmp_dir" ] && rm -rf "$tmp_dir"
+}
+trap cleanup EXIT
+
 require() {
   if ! command -v "$1" >/dev/null 2>&1; then
     printf 'Missing %s. %s\n' "$1" "$2" >&2
@@ -41,16 +47,22 @@ else
   exit 1
 fi
 
-if ! python3 -c 'import yaml' >/dev/null 2>&1; then
-  printf 'Failed: skill metadata requires PyYAML. Run python3 -m pip install pyyaml.\n' >&2
-  exit 1
+tmp_dir=$(mktemp -d)
+if [ -n "${AGENTCTL:-}" ] && [ -f "$AGENTCTL" ] && [ -x "$AGENTCTL" ]; then
+  agentctl_bin=$AGENTCTL
+else
+  require go 'Install Go.'
+  CGO_ENABLED=0 go build -o "$tmp_dir/agentctl" ./cmd/agentctl
+  agentctl_bin="$tmp_dir/agentctl"
+  export AGENTCTL="$agentctl_bin"
 fi
-run 'Skill metadata and references' python3 scripts/validate-skills.py
+
+run 'Skill metadata and references' "$agentctl_bin" --agent-home "$tmp_dir/agent-home" check --skills skills
 run 'Markdown, YAML and JSON formatting' oxfmt --check '**/*.md' '**/*.yml' '**/*.yaml' '**/*.json'
 run 'Markdown links in the repo and scratch install' python3 scripts/check-markdown-links.py
-run 'Python lint' "$@" check . scripts/eval scripts/link-workspace
-run 'Python formatting' "$@" format --check . scripts/eval scripts/link-workspace
-run 'Shell lint' shellcheck -s sh -x -P SCRIPTDIR scripts/install context/hooks/*
+run 'Python lint' "$@" check . scripts/eval
+run 'Python formatting' "$@" format --check . scripts/eval
+run 'Shell lint' shellcheck -s sh -x -P SCRIPTDIR scripts/check
 run 'Secrets in the working tree' gitleaks dir --redact --no-banner .
 run 'Absolute home paths in tracked files' check_home_paths
 if ! python3 -m pytest --version >/dev/null 2>&1; then

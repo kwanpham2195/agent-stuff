@@ -31,6 +31,50 @@ SIGN_IN = {
     "codex": "CODEX_API_KEY",
 }
 GLOBAL_CODEX_GUIDES = ("AGENTS.override.md", "AGENTS.md")
+SYNCED_ROOTS = (
+    "AGENTS.md",
+    "model-policy.yaml",
+    "context/templates",
+    "scripts/find-sessions.py",
+    "skills",
+)
+
+
+def resolve_agentctl(scratch_bin: Path) -> str:
+    explicit = os.environ.get("AGENTCTL")
+    if explicit and os.path.isfile(explicit) and os.access(explicit, os.X_OK):
+        return explicit
+    if shutil.which("go"):
+        scratch_bin.mkdir(parents=True, exist_ok=True)
+        out_bin = scratch_bin / "agentctl"
+        subprocess.run(
+            ["go", "build", "-o", str(out_bin), "./cmd/agentctl"],
+            cwd=ROOT,
+            check=True,
+            stdout=subprocess.DEVNULL,
+        )
+        return str(out_bin)
+    installed = shutil.which("agentctl")
+    if installed:
+        return installed
+    raise FileNotFoundError("neither go nor agentctl was found on PATH")
+
+
+def stage_public_files(root: Path, agent_home: Path) -> None:
+    agent_home.mkdir(parents=True, exist_ok=True)
+    for rel in SYNCED_ROOTS:
+        src = root / rel
+        if not src.exists():
+            continue
+        dst = agent_home / rel
+        dst.parent.mkdir(parents=True, exist_ok=True)
+        if src.is_dir():
+            shutil.copytree(src, dst, symlinks=True, dirs_exist_ok=True)
+        else:
+            shutil.copyfile(src, dst)
+    guides = agent_home / "AGENTS.md"
+    if guides.exists():
+        guides.chmod(0o644)
 
 
 def harness_env(home: Path, use_local_config: bool) -> dict[str, str]:
@@ -203,19 +247,30 @@ def run_load_check(models: dict[str, str], use_local_config: bool) -> bool:
     with TemporaryDirectory(prefix="agent-eval-") as scratch:
         home = Path(scratch).resolve()
         env = harness_env(home, use_local_config=False)
-        subprocess.run(
-            [str(ROOT / "scripts/install"), *(f"--{harness}" for harness in models)],
-            cwd=home,
-            env=env,
-            check=True,
-            stdout=subprocess.DEVNULL,
-        )
         agent_home = Path(env["AGENT_HOME"])
+        stage_public_files(ROOT, agent_home)
         shutil.copyfile(ROOT / "evals/fixtures/USER.md", agent_home / "USER.md")
         token = secrets.token_hex(8)
         # Appended last, so a guide that a harness truncates fails the check.
         with (agent_home / "AGENTS.md").open("a") as guide:
             guide.write(f"\nLoad check token: {token}\n")
+        enabled_list = ", ".join(f'"{name}"' for name in models)
+        (agent_home / "config.toml").write_text(
+            "version = 1\n\n"
+            "[harnesses]\n"
+            f"enabled = [{enabled_list}]\n\n"
+            "[hooks]\n"
+            "git_hooks = false\n"
+            "agent_hooks = []\n"
+        )
+        agentctl_bin = resolve_agentctl(home / "bin")
+        subprocess.run(
+            [agentctl_bin, "--agent-home", str(agent_home), "apply"],
+            cwd=home,
+            env=env,
+            check=True,
+            stdout=subprocess.DEVNULL,
+        )
         workspace = home / "workspace"
         workspace.mkdir()
         if use_local_config:

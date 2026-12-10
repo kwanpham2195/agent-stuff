@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+- Completed Slice 4 `agentctl` cutover: updated `AGENTS.md`, `README.md`, `CONTRIBUTING.md`,
+  templates, skills, CI, and helper scripts (`scripts/check`, `scripts/check-markdown-links.py`,
+  `scripts/eval`, and `tomllib`-based `scripts/find-sessions.py`) for `agentctl`, and removed
+  retired scripts, `context/hooks/*`, and obsolete tests.
+
 - Added `agentctl` Slice 3 workspace resolution, harness JSON hooks, and agent hooks (`agentctl resolve`, Claude `settings.json` / Codex `hooks.json` hook merging with `.agentctl.bak` backups and `doctor` checks, `<500 B` `SessionStart` capsules, and `PreToolUse` shell Git hook bypass blocking).
 
 - Added `agentctl check` (Slice 2: `--staged`, `--push`, `--all`, `--skills [dir]`, and explicit

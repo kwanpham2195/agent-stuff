@@ -1,8 +1,0 @@
-#!/bin/sh
-set -eu
-
-. "$(dirname -- "$0")/forward-hook"
-checker=$(privacy_checker "$0")
-python3 "$checker" --staged --shared-only
-
-forward_repo_hook "$0" "$@"

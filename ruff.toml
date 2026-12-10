@@ -1,4 +1,4 @@
-target-version = "py39"
+target-version = "py311"
 include = ["*.py"]
 # Factory's poll.py is kept byte for byte, so it stays comparable with the upstream file.
 extend-exclude = ["skills/cve-remediation/files/poll.py"]

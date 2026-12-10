@@ -1,6 +1,6 @@
 # agent-stuff
 
-agent-stuff is a shared setup for coding agents. It gives Claude Code, Codex, Cursor and T3 Code
+agent-stuff is a shared setup for coding agents. It gives Claude Code, Codex, Antigravity, Cursor, Pi and T3 Code
 the same global rules, the same library of skills and a private folder for notes that last across
 sessions. You install it once into `~/.agents`, and each agent reads it from there.
 
@@ -16,50 +16,52 @@ change what does not fit you.
 
 - [`AGENTS.md`](AGENTS.md) holds the global rules every session follows.
 - [`skills/`](skills) holds the skills, listed in [Skills](#skills).
-- [`model-policy.yaml`](model-policy.yaml) lists the default model and options for each kind of
-  work, such as implementation or review.
-- [`context/templates/`](context/templates) holds empty templates for the private notes folder. See
+- [`model-policy.yaml`](model-policy.yaml) lists default models and options by role (with optional
+  personal overrides in `~/.agents/model-policy.local.yaml`).
+- [`context/templates/`](context/templates) holds starter templates for private workspace folders. See
   [Context folder](#context-folder).
-- [`templates/USER.md`](templates/USER.md) is a blank profile for your name, languages and writing
+- [`templates/USER.md`](templates/USER.md) is a starter profile for your name, languages and writing
   preferences.
-- [`scripts/check-context-privacy.py`](scripts/check-context-privacy.py) and
-  [`context/hooks/`](context/hooks) check shared notes for private data before you share them.
-- [`scripts/validate-skills.py`](scripts/validate-skills.py) checks skill metadata and the files each
-  `SKILL.md` refers to. Link anchors and external skills have separate checks.
+- [`cmd/agentctl/`](cmd/agentctl) builds the static Go CLI `agentctl` that syncs public files,
+  reconciles harnesses, manages workspaces, checks privacy/skills, resolves directories, and handles
+  Git and harness hooks. See [privacy and safety checks](skills/references/context-privacy-check.md).
+- [`scripts/find-sessions.py`](scripts/find-sessions.py) reads `$AGENT_HOME/workspaces.toml` to list
+  session metadata for `recall`.
 - The [changelog](CHANGELOG.md) lists changes you can notice.
 
 This repository holds no notes, session transcripts, credentials or login data.
 
 ## Quick start
 
-You need a macOS or Linux shell, Git, and Claude Code, Codex or Cursor. T3 Code works through
-Claude Code or Codex. The installer is a plain shell script with no other dependencies.
+You need a macOS or Linux shell, Git, Go (1.25 or newer), and at least one supported agent (Claude
+Code, Codex, Antigravity, Cursor or Pi). T3 Code works through Claude Code or Codex.
 
-1. Clone the repository.
+1. Build or install `agentctl` from source:
 
    ```bash
    git clone https://github.com/kwanpham2195/agent-stuff.git
    cd agent-stuff
+   go build -o "$HOME/.local/bin/agentctl" ./cmd/agentctl
    ```
 
-2. Run the installer with the flag for each agent you use: `--claude`, `--codex` or `--cursor`. T3
-   Code runs Claude Code or Codex for you, so for T3 Code pass `--claude`, `--codex` or both. The
-   installer does not connect other T3 Code providers. For example, if you use Claude Code and Codex:
+   Or install directly with `go install github.com/kwanpham2195/agent-stuff/cmd/agentctl@latest`. Make
+   sure the binary directory is on `PATH`.
+
+2. Bootstrap `~/.agents` and connect your harnesses:
 
    ```bash
-   ./scripts/install --claude --codex
+   agentctl setup
+   agentctl doctor
    ```
 
-   It copies the rules, skills, model policy, scripts, context templates and the
-   [privacy checker and Git hooks](skills/references/context-privacy-check.md) into `~/.agents`, and
-   it links each agent to them. It also creates `~/.agents/USER.md`, `~/.agents/context/index.md`
-   and `~/.agents/context/workspaces/` when they are missing. Run `./scripts/install --help` for all
-   flags.
+   `agentctl setup` creates `~/.agents/config.toml` when missing, clones the pinned source revision
+   into a user cache outside `~/.agents`, syncs owned public files (`0444` and `0555`), links the
+   configured harnesses, and merges `SessionStart` and shell `PreToolUse` hooks for Claude Code and
+   Codex (creating `.agentctl.bak` backups before updating existing JSON).
 
-   If a destination already exists, such as `~/.claude/skills` or `~/.codex/AGENTS.md`, the
-   installer lists the path and changes nothing. Rename each listed path and run the installer
-   again. Then copy your own rules into `~/.agents/AGENTS.md` and your own skills into
-   `~/.agents/skills`.
+   If a destination has an unmanaged file or foreign symlink conflict, `setup` leaves it untouched
+   and exits non-zero. Back up or remove the conflicting path (or pass `--force` where appropriate)
+   and run `agentctl apply`.
 
 3. Open a repository and start a new session there, so the agent loads the installed skills. In T3
    Code, start a new thread.
@@ -72,13 +74,15 @@ Claude Code or Codex. The installer is a plain shell script with no other depend
    > Register this folder as a workspace with local issues, then inspect README.md and report any
    > broken links. Do not edit files.
 
-   The agent finds that no workspace owns the folder yet. It asks whether to register a new
-   workspace, attach the folder to an existing one, or continue without registering. After you
-   approve, it creates `workspaces/<id>/AGENTS.md` and `decisions.md` and records the folder in
-   `index.md`.
+   The agent finds that no workspace owns the folder yet (`agentctl resolve` exits `1`). It asks
+   whether to register a new workspace (`agentctl workspace init`), attach the folder to an
+   existing one (`agentctl workspace link`), or continue without registering. After you approve, it
+   creates `workspaces/<id>/AGENTS.md` and `decisions.md`, updates `workspaces.toml`, and reconciles
+   links and hooks with `agentctl apply`.
 
-6. Fill in `~/.agents/USER.md` with your name, languages, time zone and writing preferences. Then
-   review `~/.agents/AGENTS.md` and adjust the tool defaults for your machine.
+6. Copy [`templates/USER.md`](templates/USER.md) to `~/.agents/USER.md` and fill in your name,
+   languages, time zone and writing preferences. Then review `~/.agents/config.toml` and adjust
+   harness paths, checks or hook settings for your machine.
 
 Some skills drive tools you install separately. See [Skill requirements](#skill-requirements) and
 [External skills](#external-skills) when a task needs them.
@@ -369,17 +373,20 @@ Check this list before you use these skills. It covers tools, accounts, limits a
 
 ## How each agent is connected
 
-The installer writes shared files to `~/.agents`. Each agent then needs to find the rules and skills
-there.
+`agentctl apply` projects shared files under `~/.agents` (or `$AGENT_HOME`) into each enabled
+harness listed under `[harnesses].enabled` in `~/.agents/config.toml`:
 
-| Agent       | Flag       | What the installer does                                                                                                                                                                                                                                                                                                                       |
-| ----------- | ---------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Claude Code | `--claude` | Links `~/.claude/CLAUDE.md` to `~/.agents/AGENTS.md` and `~/.claude/skills` to `~/.agents/skills`. Claude Code reads user skills only from `~/.claude/skills`, and its only user instruction file is `~/.claude/CLAUDE.md`, so it needs both links. Since v2.1.277 it reads a project's `AGENTS.md` when the project has no `CLAUDE.md`.      |
-| Codex       | `--codex`  | Links `~/.codex/AGENTS.md` to `~/.agents/AGENTS.md`. Codex reads user skills from `~/.agents/skills` itself.                                                                                                                                                                                                                                  |
-| Cursor      | `--cursor` | Writes `~/.cursor/rules/agents.mdc`, a rule that always applies and tells the agent to read `~/.agents/AGENTS.md`. Cursor reads user skills from `~/.agents/skills` itself. Cursor has no global `AGENTS.md` file. The rule points to the file instead of copying it, so your edits to `AGENTS.md` apply without running the installer again. |
+| Agent       | Key           | What `agentctl apply` manages                                                                                                                                                                                |
+| ----------- | ------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Claude Code | `claude`      | Writes managed `~/.claude/CLAUDE.md` (`@~/.agents/AGENTS.md` and `@~/.agents/USER.md`), links `~/.claude/skills` to `~/.agents/skills`, and merges `SessionStart` + shell `PreToolUse` into `settings.json`. |
+| Codex       | `codex`       | Links `~/.codex/AGENTS.md` to `~/.agents/AGENTS.md` and merges `SessionStart` + shell `PreToolUse` into `~/.codex/hooks.json`.                                                                               |
+| Antigravity | `antigravity` | Symlinks each skill folder with `SKILL.md` under `~/.agents/skills/` into `~/.gemini/config/skills/<name>` (and prunes stale managed links) when `~/.gemini/config` exists.                                  |
+| Cursor      | `cursor`      | Writes managed `~/.cursor/rules/agents.mdc` instructing Cursor to read `~/.agents/AGENTS.md`.                                                                                                                |
+| Pi          | `pi`          | Links `~/.pi/agent/AGENTS.md` to `~/.agents/AGENTS.md` when `~/.pi/agent/` exists.                                                                                                                           |
 
-Agents read [model-policy.yaml](model-policy.yaml) and confirm each model and option in the current
-agent's list of models. Review the defaults for your providers before you let agents delegate.
+Agents read [model-policy.yaml](model-policy.yaml), layered with optional
+`~/.agents/model-policy.local.yaml`, and confirm each model and option in the active harness catalog.
+Review defaults before letting agents delegate.
 
 ### Find skills in T3 Code
 
@@ -390,55 +397,57 @@ profile. The same docs say that Claude Code in T3 Code expects explicit-only ski
 
 ### Use other locations
 
-Set these variables to install or link somewhere else:
+Configure custom directories in `~/.agents/config.toml` (`[harnesses.paths]`), or pass
+`--agent-home <dir>` / set `AGENT_HOME` when using another root instead of `~/.agents`. Keep
+`AGENT_HOME` set in agent sessions so hooks and helpers find it. [`scripts/find-sessions.py`](scripts/find-sessions.py)
+also honors `CLAUDE_HOME`, `CLAUDE_CONFIG_DIR`, `CODEX_HOME`, and `--agent-home`.
 
-- Set `CLAUDE_HOME`, `CODEX_HOME` or `CURSOR_HOME`. When `CLAUDE_HOME` is unset or empty, the
-  installer uses `CLAUDE_CONFIG_DIR`. The session finder follows the same Claude and Codex settings.
-- Set `AGENT_HOME` to install somewhere other than `~/.agents`. Keep it set in agent sessions, so the
-  rules can find their files.
-
-The installer stops if `CLAUDE.md`, `AGENTS.md`, `agents.mdc` or `skills` already exists where it
-would create a link.
+`agentctl apply` reports `Conflict` instead of clobbering existing unmanaged files or foreign symlinks.
+Inspect pending changes with `agentctl diff` and machine health with `agentctl doctor`.
 
 ## Update or add an agent
 
-To connect another agent to an existing install, run `./scripts/install --link-only` with its flag.
-`--link-only` also creates `~/.agents/context/index.md` and `~/.agents/context/workspaces/` when they
-are missing. It does not update the installed skills.
+Enable another harness under `[harnesses].enabled` in `~/.agents/config.toml` and run
+`agentctl apply`.
 
-To get new skills and fixes, pull this repository and run `./scripts/install --update`.
+To pull newer skills and templates from the configured revision, run:
 
-- It refreshes skills, context templates, hooks and scripts.
-- It lists type conflicts before it updates, and it creates a missing context index and
-  `workspaces/` folder.
-- It keeps your profile, model policy, notes and `AGENTS.md`.
+```bash
+agentctl update
+```
 
-Because it keeps your `AGENTS.md`, compare it with the [repository version](AGENTS.md) after an
-update. Merge the push and consent rules, the agent home setting, private instructions and startup
-changes, and keep your own changes. When the [changelog](CHANGELOG.md) renames a skill, follow its
-migration note.
+- It updates the cached source repository outside `~/.agents` and atomically syncs tracked public
+  files recorded in `.agentctl-state.json` (`0444` files and `0555` scripts).
+- It leaves private files untouched (`USER.md`, `config.toml`, `workspaces.toml`, `model-policy.local.yaml`,
+  private skills, `workspaces/`, and `local/`).
+- After syncing, it runs `agentctl apply` to refresh harness projections, JSON hooks, Git hook
+  shims, and registered code roots.
 
-`--update` does not delete files the repository no longer ships. If you installed an earlier version,
-remove these yourself:
-
-- `mcp/`, `pptx/`, `video/` and `extension.ts` in the installed `visual-explainer` skill folder.
-- The installed `optimize-metric` skill folder. `autoresearch` replaces it.
+Check [the changelog](CHANGELOG.md) when updating pinned revisions for renamed skills or behavioral
+changes.
 
 ## Context folder
 
-The agent keeps notes that outlast a session in a context folder, `~/.agents/context/` by default.
-The folder holds plain Markdown files and stays out of this repository. You can choose another path in
-`~/.agents/USER.md`, and you can track the folder in its own private Git repository.
+Private workspaces and machine registrations live outside this repository, under `~/.agents` by
+default:
 
-A workspace groups related repositories, their work records and what the agent learned about them.
-Small tasks stay in the conversation. Repository docs, issue trackers and accepted decision records
-stay the source of truth for what they already hold.
+- `~/.agents/workspaces/<id>/`: one Git repository per workspace (`AGENTS.md`, `decisions.md`,
+  `issues/`, `work/`, optional `memory/`, `projects/`, `skills/`, `verification/`).
+- `~/.agents/workspaces.toml` (`0600`): workspace paths, `repo_ids`, `code_roots`, `extra_dirs`,
+  `local_rules`, and `grants`, managed via `agentctl workspace <init|join|link|unlink|rm|status>`.
+- `~/.agents/local/<id>/AGENTS.local.md`: private per-workspace notes excluded from shared
+  repositories.
+- `~/.agents/USER.md`: personal profile and preferences loaded alongside global `AGENTS.md`.
 
-These references define how it works:
+Repository docs, issue trackers and accepted decision records stay authoritative for what they
+already hold. Small tasks stay inline.
 
-- [Context routing](skills/references/context-routing.md) says how the agent picks a workspace.
-- [Work lifecycle](skills/references/work-lifecycle.md) covers checkpoints, review pauses, acceptance
-  and resuming.
+These references define how context works:
+
+- [Context routing](skills/references/context-routing.md) explains workspace resolution
+  (`agentctl resolve`), grants, and artifact placement.
+- [Work lifecycle](skills/references/work-lifecycle.md) covers initialization, sharing, code-root
+  linking, checkpoints, and resuming.
 - [Lifecycle phases](skills/references/lifecycle-phases.md) maps delivery phases, owners and handoffs
   after a merge.
 - [Workspace verification](skills/references/workspace-verification.md) covers checks across
@@ -446,37 +455,17 @@ These references define how it works:
 
 ### Set up the folder
 
-The installer copies the templates to `~/.agents/context/templates/` and creates
-`~/.agents/context/workspaces/` and `~/.agents/context/index.md` when they are missing. If you choose
-another context folder in `~/.agents/USER.md`, set it up yourself:
-
-```bash
-mkdir -p "<context-root>/workspaces"
-if [ -e "<context-root>/index.md" ] || [ -L "<context-root>/index.md" ]; then
-  printf 'Kept the existing index.md\n'
-else
-  cp "$HOME/.agents/context/templates/index.md" "<context-root>/index.md"
-fi
-```
-
-Then:
-
-1. Start an agent session in a repository. The agent follows
-   [workspace routing](skills/references/context-routing.md#context-and-artifact-routing). For a new
-   workspace, it follows [context setup](skills/references/work-lifecycle.md#initialize-local-context-history).
-   To set up a project after it is registered, use [onboard-project](skills/onboard-project/SKILL.md).
-2. Longer work then lives in `workspaces/<id>/work/<work-id>/`, from the `work.md` template. Larger
-   efforts and saved findings use `project.md` and `research.md`.
-
-The agent reads the workspace index and decision log when a session starts. It records lasting
-decisions in `decisions.md`, using the
-[accepted decision criteria](skills/references/context-routing.md#accepted-decisions). It asks before
-it registers or merges workspaces, and it keeps secrets out of context files.
+Run `agentctl workspace init <id>` to create a new local workspace repository with starter `AGENTS.md`
+and `decisions.md`, register it in `workspaces.toml`, and install Git hooks (`pre-commit`, `pre-push`,
+and sync hooks). Attach each code root with `agentctl workspace link <id> <path>` (which reconciles
+links and hooks via `agentctl apply`). Run `agentctl doctor` to verify links, expanded rule sizes,
+workspace skill prefixes, and hook configuration.
 
 ### Share a workspace
 
 [Share a reviewed snapshot](skills/references/work-lifecycle.md#share-a-workspace) through a private
-remote. Each member then [registers their checkout](skills/references/work-lifecycle.md#join-a-shared-workspace).
+remote. Team members then join with `agentctl workspace join <id> <remote>` and link checkouts with
+`agentctl workspace link <id> <path>`.
 
 ### Optional pieces
 
@@ -545,13 +534,24 @@ Install the apps a skill drives only when you use that workflow.
 
 ## Run repository checks
 
-Run [`scripts/check`](scripts/check) from a clone. It validates skill metadata, checks Markdown links
-in the checkout and in a fresh install, and checks formatting and lint. It also scans for secrets and
-absolute home paths, and it runs the script tests. GitHub Actions runs the same command.
+Run Go checks plus [`scripts/check`](scripts/check) from a clone:
 
-Install ShellCheck and Gitleaks with your package manager. Install Oxfmt with
-`npm install --global oxfmt`. Activate a Python virtual environment outside the clone, then run
-`python3 -m pip install pytest markdown-it-py pyyaml ruff`. The check can also run Ruff through `uvx`.
+```bash
+gofmt -l .
+go vet ./...
+go test -race ./...
+golangci-lint run ./...
+./scripts/check
+```
+
+`scripts/check` builds `agentctl` when `AGENTCTL` is not set, runs `agentctl check --skills skills`,
+checks Markdown/YAML/JSON formatting (`oxfmt`) and Markdown links in both the checkout and a scratch
+stage, lints and formats Python (`ruff`) and `scripts/check` (`shellcheck`), scans for secrets
+(`gitleaks`) and absolute home paths, and runs `pytest`. GitHub Actions runs the same checks.
+
+Install Go, ShellCheck, and Gitleaks with your package manager, Oxfmt with
+`npm install --global oxfmt`, and Ruff (`ruff`), `pytest`, and `markdown-it-py` in an external
+Python environment or via `uv`.
 
 ## Maintain this repository
 
@@ -560,16 +560,19 @@ See [Contributing](CONTRIBUTING.md) for the review process and the
 
 ### Re-check the new user path
 
-When a change touches `scripts/install`, the startup rules in `AGENTS.md` or the connection steps in
-this guide, run these checks before you merge:
+When a change touches `agentctl`, the startup rules in `AGENTS.md`, or harness projections, run
+these checks before you merge:
 
 ```bash
-python3 scripts/validate-skills.py
-HOME="$(mktemp -d)" ./scripts/install --claude --codex --cursor
+go test -race ./...
+./scripts/check
+tmp="$(mktemp -d)"
+go build -o "$tmp/agentctl" ./cmd/agentctl
+HOME="$tmp/home" "$tmp/agentctl" apply
 ```
 
-When an agent changes how it finds rules or skills, also walk through [Quick start](#quick-start) in
-a clean profile with one provider signed in. Record any step that needed outside help.
+When an agent changes how it finds rules or skills, also run `./scripts/eval` or walk through
+[Quick start](#quick-start) in a clean profile with one provider signed in.
 
 ## License
 

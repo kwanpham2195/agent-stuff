@@ -59,7 +59,7 @@ limits. If a skill changes or blocks the requested work, link the exact SKILL.md
 
 ## Code quality
 
-Never write local paths or local references into any project repository (the private records under the configured context root are exempt): no absolute home-directory paths or `~/.agents/...`, no links to local issues, context workspaces, work states or other context-root files, and no private session names, in code, comments, docs, commit messages or `AGENTS.md`. Each repository must read correctly to someone who has only that repository. Use repository-relative paths and public URLs; keep local detail in the private context records.
+Never write local paths or local references into any project repository (private workspace records under `$AGENT_HOME/workspaces/` or `$AGENT_HOME/local/` are exempt): no absolute home-directory paths or `~/.agents/...`, no links to local issues, context workspaces, work states or other context-root files, and no private session names, in code, comments, docs, commit messages or `AGENTS.md`. Each repository must read correctly to someone who has only that repository. Use repository-relative paths and public URLs; keep local detail in the private context records.
 
 Name a dated file or folder you create `YYYYMMDD-<slug>`. Follow a repository's own naming convention where it has one.
 
@@ -93,8 +93,7 @@ old path. Always ask before removing other functionality or code that appears in
 
 ## Git and PRs
 
-`git status`, `git diff`, and `git log` are safe by default. Push only when asked or with a standing
-grant in the private root index. That grant covers only that workspace's context repository.
+`git status`, `git diff`, and `git log` are safe by default. Push only when asked or with a standing `push_context` grant in `$AGENT_HOME/workspaces.toml`. That grant covers only that workspace's context repository.
 Unattended and scheduled runs never push.
 Branch changes require user consent. Do not create worktrees yourself; serialize writers, or
 isolate parallel writers under

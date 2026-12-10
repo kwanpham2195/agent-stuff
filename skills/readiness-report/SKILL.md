@@ -184,7 +184,7 @@ Markdown report as a page with [show-me](../show-me/SKILL.md) instead.
 
 Reports are personal context, never written to the repository. Save them under
 `readiness/<host>/<owner>/<name>/` in the workspace's private context folder: the workspace folder,
-or the root's `notes/<workspace-id>/` in a shared workspace (see
+or `$AGENT_HOME/local/<workspace-id>/` in a shared workspace (see
 [artifact placement](../references/context-routing.md#place-context-and-artifacts)). Each report
 has two files, `<YYYYMMDD>-report.json` and `<YYYYMMDD>-report.md`; a second report on the same day
 adds `-2`, `-3`. The previous report is the newest JSON by `created_at`, unless the caller names the report to compare with. readiness-fix uses only a report of the default branch without uncommitted changes.

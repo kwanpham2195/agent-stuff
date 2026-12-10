@@ -10,9 +10,9 @@ import argparse
 import itertools
 import json
 import os
-import re
 import sqlite3
 import sys
+import tomllib
 from datetime import datetime, timezone
 from pathlib import Path
 
@@ -23,107 +23,76 @@ CLAUDE_HOME = Path(
     or HOME / ".claude"
 )
 CODEX_HOME = Path(os.environ.get("CODEX_HOME") or HOME / ".codex")
-CONTEXT = Path(os.environ.get("AGENT_HOME") or HOME / ".agents") / "context"
+AGENT_HOME = Path(os.environ.get("AGENT_HOME") or HOME / ".agents")
 HEAD_LINES = 400
 TITLE_LIMIT = 100
 
 
-def machine_local_section(text, workspace):
-    in_machine_local = False
-    in_workspace = False
-    fence = None
-    for line in text.splitlines():
-        if fence:
-            if re.fullmatch(rf" {{0,3}}{fence[0]}{{{len(fence)},}}[ \t]*", line):
-                fence = None
-            continue
-        opening = re.fullmatch(r" {0,3}(?:(`{3,})[^`]*|(~{3,}).*)", line)
-        if opening:
-            fence = opening[1] or opening[2]
-            continue
-        heading = re.fullmatch(r"(#{1,6})[ \t]+(.+?)\s*", line)
-        if heading:
-            level, title = heading.groups()
-            if len(level) <= 2:
-                if in_workspace:
-                    return
-                in_machine_local = (
-                    level == "##" and title == "Machine-local workspace data"
-                )
-            elif in_machine_local and level == "###":
-                if in_workspace:
-                    return
-                in_workspace = title == workspace
-        elif in_workspace:
-            yield line
+def expand_workspace_path(raw: str, home: Path, agent_home: Path) -> str:
+    value = raw.strip()
+    if not value:
+        return ""
+    if value == "~":
+        return os.path.normpath(str(home))
+    if value.startswith("~/"):
+        return os.path.normpath(str(home / value[2:]))
+    if value in ("$AGENT_HOME", "${AGENT_HOME}"):
+        return os.path.normpath(str(agent_home))
+    if value.startswith("$AGENT_HOME/"):
+        return os.path.normpath(str(agent_home / value[len("$AGENT_HOME/") :]))
+    if value.startswith("${AGENT_HOME}/"):
+        return os.path.normpath(str(agent_home / value[len("${AGENT_HOME}/") :]))
+    return os.path.normpath(value)
 
 
-def registered_directories(lines):
-    """Read explicit directory registrations in source order."""
-    directories = []
-    list_indent = None
-    for line in lines:
-        registration = re.fullmatch(
-            r"([ \t]*)(?:- )?Registered (directory|directories):[ \t]*(.*)", line
-        )
-        if registration:
-            directories.extend(re.findall(r"`(/[^`]+)`", registration[3]))
-            list_indent = (
-                len(registration[1]) if registration[2] == "directories" else None
-            )
-        elif list_indent is not None:
-            if not line.strip():
-                continue
-            item = re.fullmatch(r"([ \t]+)-[ \t]+(.*)", line)
-            if item and len(item[1]) > list_indent:
-                directories.extend(re.findall(r"`(/[^`]+)`", item[2]))
-            else:
-                list_indent = None
-    return list(dict.fromkeys(directories))
-
-
-def shared_index(lines):
-    # Match the check-context-privacy.py frontmatter rules for shared.
-    if lines and lines[0] == "---":
-        value = None
-        for line in lines[1:]:
-            if line == "---":
-                return value is not None and value != "false"
-            shared = re.fullmatch(
-                r"[ \t]*shared[ \t]*:[ \t]*([^#]*)(?:#.*)?", line, re.I
-            )
-            if shared:
-                value = shared[1].strip() if value is None else ""
-    return False
-
-
-def workspace_directories(workspace, context):
-    root_index = context / "index.md"
-    if root_index.is_file():
-        text = root_index.read_text(encoding="utf-8")
-        directories = registered_directories(machine_local_section(text, workspace))
-        if directories:
-            return directories
-
-    workspace_dir = context / "workspaces" / workspace
-    index = workspace_dir / "AGENTS.md"
-    if not index.is_file():
-        index = workspace_dir / "index.md"
+def workspace_directories(
+    workspace: str, agent_home: Path, workspaces_file: Path | None = None
+) -> list[str]:
+    toml_path = (workspaces_file or (agent_home / "workspaces.toml")).expanduser()
     try:
-        lines = (
-            index.read_text(encoding="utf-8", errors="replace")
-            .lstrip("\ufeff")
-            .splitlines()
-        )
+        data = tomllib.loads(toml_path.read_text(encoding="utf-8"))
     except FileNotFoundError:
         return []
-    if shared_index(lines):
+    except tomllib.TOMLDecodeError as error:
+        raise ValueError(f"invalid workspaces.toml ({toml_path}): {error}") from error
+    workspaces = data.get("workspaces")
+    if not isinstance(workspaces, dict):
         return []
-    return registered_directories(lines)
+    ws = workspaces.get(workspace)
+    if not isinstance(ws, dict):
+        return []
+
+    home = Path.home()
+    candidates: list[str] = []
+    raw_path = ws.get("path")
+    if isinstance(raw_path, str) and raw_path.strip():
+        candidates.append(raw_path)
+    else:
+        candidates.append(str(agent_home / "workspaces" / workspace))
+    for key in ("code_roots", "extra_dirs"):
+        items = ws.get(key)
+        if isinstance(items, list):
+            candidates.extend(item for item in items if isinstance(item, str))
+
+    expanded = [expand_workspace_path(item, home, agent_home) for item in candidates]
+    return list(dict.fromkeys(p for p in expanded if p))
 
 
 def inside(cwd, directories):
-    return any(cwd == d or cwd.startswith(d.rstrip("/") + "/") for d in directories)
+    if not cwd:
+        return False
+    norm_cwd = os.path.normpath(cwd)
+    real_cwd = os.path.realpath(cwd)
+    for directory in directories:
+        if not directory:
+            continue
+        norm_d = os.path.normpath(directory)
+        real_d = os.path.realpath(directory)
+        if norm_cwd == norm_d or norm_cwd.startswith(norm_d.rstrip("/") + "/"):
+            return True
+        if real_cwd == real_d or real_cwd.startswith(real_d.rstrip("/") + "/"):
+            return True
+    return False
 
 
 def clip(text):
@@ -289,13 +258,19 @@ def find(directories, since=None, subagents=False):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument(
-        "--workspace", help="workspace id; reads its registered directories"
+        "--workspace", help="workspace id; reads directories from workspaces.toml"
     )
     parser.add_argument(
-        "--context-root",
+        "--agent-home",
         type=Path,
-        default=CONTEXT,
-        help="override the local context root",
+        default=AGENT_HOME,
+        help="override the agent home directory (defaults to $AGENT_HOME or ~/.agents)",
+    )
+    parser.add_argument(
+        "--workspaces-file",
+        type=Path,
+        default=None,
+        help="override the path to workspaces.toml",
     )
     parser.add_argument(
         "--dir", action="append", default=[], help="extra directory (repeatable)"
@@ -309,13 +284,16 @@ def main():
     args = parser.parse_args()
     directories = list(args.dir)
     if args.workspace:
-        directories += workspace_directories(
-            args.workspace, args.context_root.expanduser()
-        )
+        try:
+            directories += workspace_directories(
+                args.workspace, args.agent_home.expanduser(), args.workspaces_file
+            )
+        except ValueError as error:
+            parser.error(str(error))
     if not directories:
         if args.workspace:
             parser.error(
-                "no registered directories; use the private root index or --dir"
+                "no registered directories for workspace in workspaces.toml; use --dir"
             )
         parser.error("give --workspace or --dir")
     sessions = find(directories, args.since, args.subagents)[: args.limit]

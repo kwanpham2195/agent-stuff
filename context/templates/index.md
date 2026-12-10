@@ -1,35 +1,13 @@
 # Local context
 
-Workspaces are the sole context and work ownership boundary. Routing uses this directory and each
-workspace index; paths are hints and repository identities are supporting evidence. Unknown,
+Workspaces are the sole context and work ownership boundary. Machine-local directories, remotes, and
+user-approved grants live in `$AGENT_HOME/workspaces.toml` and are managed by `agentctl`. Unknown,
 overlapping, or uncertain mappings require a question rather than silent registration or merging.
 Small work stays inline.
 
 ## Registered workspaces
 
-Add one link per registered workspace:
-
-```md
-- [workspace-name](workspaces/workspace-id/AGENTS.md) - repository identity: `github.com/owner/repository`
-```
-
-## Machine-local workspace data
-
-Add one section per workspace in this private index.
-
-```md
-### <workspace-id>
-- Registered directories:
-  - `/absolute/path`
-- Host project:
-- Grants (keep only the lines your user approved):
-  - Push after commit
-  - Create issues at the approved destination under its posting policy
-  - Read and write memory within the approved scope
-  - Run workspace verification
-- Claims:
-  - `<work-id>`: <session or job>
-- Private notes: `notes/<workspace-id>/`
-```
-
-Record only user-approved grants. See Context and artifact routing in the context-routing reference.
+- Manage workspace registrations with `agentctl workspace init|join|link|unlink|rm|status`.
+- Keep private per-workspace rules in `$AGENT_HOME/local/<workspace-id>/AGENTS.local.md`.
+- See [context routing](../../skills/references/context-routing.md) and
+  [work lifecycle](../../skills/references/work-lifecycle.md#link-workspace-instructions).

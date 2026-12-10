@@ -8,13 +8,7 @@ ROOT = Path(__file__).resolve().parents[1]
 def test_markdown_links_must_resolve_in_checkout_and_install(git_repo, run):
     for name in (
         "scripts/check-markdown-links.py",
-        "scripts/check-context-privacy.py",
         "scripts/find-sessions.py",
-        "scripts/link-workspace",
-        "scripts/install",
-        "context/hooks/pre-commit",
-        "context/templates/index.md",
-        "templates/USER.md",
         "model-policy.yaml",
     ):
         target = git_repo / name
@@ -22,6 +16,9 @@ def test_markdown_links_must_resolve_in_checkout_and_install(git_repo, run):
         shutil.copy2(ROOT / name, target)
 
     # Use small documents so the link under test is the only dependency.
+    tmpl = git_repo / "context/templates/index.md"
+    tmpl.parent.mkdir(parents=True, exist_ok=True)
+    tmpl.write_text("# Local context\n")
     (git_repo / "README.md").write_text("# Repository guide\n")
     guide = git_repo / "skills/example/SKILL.md"
     guide.parent.mkdir(parents=True)

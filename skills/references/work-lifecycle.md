@@ -359,90 +359,80 @@ instructions with the [resumption evidence](#resumption-evidence).
 
 ### Initialize local context history
 
-On first-time setup, initialize one Git repo at the context root, stage only reviewed files, and
-never add a remote. Each workspace folder `workspaces/<id>/` then becomes its own private repo,
-ignored by the root repo. Keep it local until the owner approves [sharing](#share-a-workspace).
-After the user approves registration:
+Keep `$AGENT_HOME/workspaces/<id>/` in its own private Git repository, never tracked inside another
+repo until the owner approves [sharing](#share-a-workspace). After the user approves registration, run
+`agentctl workspace init <id> [--remote <url>]`, which:
 
-1. In `workspaces/<id>/`, create `AGENTS.md` from the [workspace template](../../context/templates/workspace.md)
-   and `decisions.md` from the [decision log template](../../context/templates/decisions.md).
-   Run `git init` in that folder.
-2. Copy the root's ignore rules into the workspace's `.gitignore`, with paths relative to the
-   workspace.
-3. Set up any repository hooks the user requires.
-4. Commit the workspace files in its own repo.
-5. Add `/workspaces/<id>/` to the root repo's `.gitignore`. Register the workspace and its
-   directories in the [private root index](../../context/templates/index.md#machine-local-workspace-data).
-   Commit both in the root repo.
-6. In T3, add the context checkout to the workspace's project as a tracked folder.
+1. Creates starter `$AGENT_HOME/workspaces/<id>/AGENTS.md` and `decisions.md` following the
+   [workspace](../../context/templates/workspace.md) and
+   [decision log](../../context/templates/decisions.md) template structure, and initializes Git
+   history.
+2. Registers the workspace path and grants in `$AGENT_HOME/workspaces.toml`.
+3. Installs workspace Git hooks via `agentctl apply`.
 
-If history is missing later, stop and ask before recreating it.
+Attach each code root with `agentctl workspace link <id> <path>`. If history is missing later, stop
+and ask before recreating it.
 
 ### Share a workspace
 
 1. Get the owner's approval to use a private remote. Confirm access and
    [decision authority](context-routing.md#accepted-decisions). Apply the
    [People protection rule](context-routing.md#context-and-artifact-routing).
-2. Move the old private repository aside. Run `git init` at the registered path for one snapshot
-   commit. Keep the old history private, including deleted content.
-3. Move registered directories, the host project and personal grants to the private root index.
-   Move [private notes](context-routing.md#place-context-and-artifacts) out of the snapshot. If the
-   code root has a local `AGENTS.md`, move team rules into the shared workspace `AGENTS.md` through
-   owner approval and move personal lines into `notes/<id>/AGENTS.local.md`. Strip `owner_thread`,
-   private session links and machine paths, including in onboarding baselines. On request, preserve
-   portable details in a [Handoff](#resume-and-hand-off).
-4. Fill in `## People` with owners and members, `## Sync` and repository identities. Set the
-   [shared workspace fields](context-privacy-check.md#configure-hooks) in the index.
-5. Configure hooks using [Join step 3](#join-a-shared-workspace), stage the snapshot and run the
-   [first publication checks](context-privacy-check.md#review-findings).
-6. Commit the reviewed snapshot, add the private remote and push with authorization. If a push
-   exposes a secret, rotate it first. The workspace owner then rewrites the exposed history.
-   Each member re-clones.
+2. Move the old private repository aside and run `git init` at the registered path for one snapshot
+   commit so old private Git history (including deleted content) stays private.
+3. Keep local registrations, grants, and `$AGENT_HOME/local/<id>/AGENTS.local.md` out of the
+   snapshot. If the code root has local rules, move team rules into the shared workspace
+   `AGENTS.md` with owner approval and personal rules into `$AGENT_HOME/local/<id>/AGENTS.local.md`.
+   Strip `owner_thread`, private session links, and machine paths (including in onboarding
+   baselines); on request, preserve portable details in a [Handoff](#resume-and-hand-off).
+4. Fill in `## People`, `## Sync`, and repository identities in `AGENTS.md`, and set `shared: true`
+   in its YAML frontmatter.
+5. Configure hooks with `agentctl apply`, stage the snapshot, and run `agentctl check --staged`
+   plus manual review under [first publication checks](context-privacy-check.md#review-findings).
+6. Commit, add the private remote, and push with authorization. Members join with
+   `agentctl workspace join <id> <remote>`. If a push exposes a secret, rotate it first; the
+   workspace owner then rewrites the exposed history, and each member re-clones.
 
 ### Join a shared workspace
 
-1. Confirm the private remote URL and access with an owner. Clone into `workspaces/<id>/` and
-   ignore the checkout in the private root repository.
-2. Fill in the [private root index](../../context/templates/index.md#machine-local-workspace-data)
-   and your handle in `USER.md`. Check People and the decision log.
-3. Install the hooks with `scripts/install`, or `scripts/install --update` for an existing
-   install. For a custom context root, copy the installed hooks into its `hooks/` directory.
-   If you use a custom agent home too, export its absolute path as `AGENT_HOME` when running Git.
-   In the workspace repository, run `git config --show-origin core.hooksPath`. If it points to
-   the context root's `hooks/`, you are done. If unset, proceed to the local setting below.
-   If it points anywhere else, including a global value, ask before overriding and
-   name the hooks that will stop running. Copy any hooks to keep into
-   `$(git rev-parse --git-common-dir)/hooks/` with their permissions. Never overwrite a file
-   there, and ask on a collision or for hooks that load helpers by relative path. Then run
-   `git config --local core.hooksPath "<absolute context root>/hooks"`.
-4. Run the privacy check with `--all` in the clone.
-5. Follow [Link workspace instructions](#link-workspace-instructions) to link the shared `AGENTS.md`,
-   skills and optional local rules into your code root. Use the
-   [work record to resume](#resume-and-hand-off).
+1. Confirm the private remote URL with an owner, register locally with
+   `agentctl workspace join <id> <remote>`, and attach code roots with
+   `agentctl workspace link <id> <path>`.
+2. Fill in grants (`push_context`, `issue_target`) in `$AGENT_HOME/workspaces.toml` if approved and
+   set your handle in `USER.md`. Check `## People` and `decisions.md`.
+3. Run `agentctl apply` to configure global harnesses, workspace Git hooks (`$AGENT_HOME/hooks/` via
+   repo-local `core.hooksPath`), and code-root links. Note `apply` refuses to overwrite a foreign
+   `core.hooksPath` unless `--force-hooks` is passed.
+4. Run `agentctl check --all` in the clone to confirm the checkout is clean.
+5. Inspect pending drift or tracking status with `agentctl diff` and `agentctl doctor`.
 
 ### Link workspace instructions
 
-Run `scripts/link-workspace <workspace dir> <code root>` once per machine to link the workspace's
-shared `AGENTS.md`, `<id>-` skills and optional `notes/<id>/AGENTS.local.md` into the code root
-under [workspace instructions and skills](context-routing.md#workspace-instructions-and-skills).
+Manage code-root links through `agentctl workspace link <id> <code root>` and `agentctl apply`
+(use `unlink` to detach a code root cleanly):
 
-- Pass `--check` to report dangling links, links pointing elsewhere, stale managed skill copies, or
-  an `AGENTS.md` / `CLAUDE.md` tracked by a Git code root.
-- Pass `--sync` to refresh links and managed skill copies. When `<code root>` is omitted, the script
-  reads `Registered directories` from the member's private root index (`context/index.md`), never
-  from the shared repository.
-- Shared context hooks (`post-merge`, `post-checkout` and `post-rewrite`) run `--sync` after Git
-  updates so managed skill copies stay current.
-- If the code root is itself a Git repository, the script adds managed paths to `.git/info/exclude`
-  and leaves any tracked `AGENTS.md` or `CLAUDE.md` untouched. It never overwrites real files or
-  symlinks that point elsewhere.
+- Use `agentctl diff` to preview changes without writes and `agentctl doctor` to verify links, hooks,
+  and instruction sizes.
+- When a Git code root tracks `AGENTS.md`, `agentctl apply` leaves it untouched, emits `SkipTracked`
+  (`exit 0`), and links `GEMINI.md` when `antigravity` is enabled.
+- When a Git code root tracks `CLAUDE.md`, `agentctl apply` leaves it untouched, emits `SkipTracked`
+  (`exit 0`), and writes digest-checked `.claude/rules/<id>.md` when `claude` is enabled.
+- `AGENTS.local.md` and `CLAUDE.local.md` link whenever `$AGENT_HOME/local/<id>/AGENTS.local.md`
+  exists and the destination is not tracked by Git.
+- `.agents/skills/<id>-*` and `.claude/rules/<id>.md` verify SHA-256 digests in `.agentctl-managed.json`
+  and preserve local edits unless `--force` is passed.
+- Managed paths are added to a fenced `# BEGIN agentctl (<id>)` block in `.git/info/exclude`,
+  leaving real files and foreign symlinks untouched.
+- Workspace `post-merge`, `post-checkout`, and `post-rewrite` hooks run `agentctl apply` on code roots
+  so managed copies stay current automatically.
 
 ### Shared workspace sync
 
 - Pull before editing. For read-only requests, fetch without merging and report freshness. Offline,
   use the local copy and defer ownership changes until you can push them.
-- Check Claims in the private root index before editing. Keep one active writer per item on the
-  machine. Record your claim and clear it when you finish writing.
+- Check active local claims in `$AGENT_HOME/local/<id>/AGENTS.local.md` (or a local claim note in
+  `$AGENT_HOME/local/<id>/`) before editing. Keep one active writer per item on the machine. Record
+  your claim and clear it when you finish writing.
 - Before pulling, commit or set aside your own changes. Leave unknown changes in place and ask.
   On a non-fast-forward push failure, pull and retry once. Stop and ask if upstream history was
   rewritten or is unrelated.
@@ -456,10 +446,10 @@ under [workspace instructions and skills](context-routing.md#workspace-instructi
 ### Commit local context changes
 
 Standing authorization covers an agent's own context additions under the work record contract.
-Before editing, find the repo that owns the file: a workspace folder with its own `.git` is a
-separate repo, so run Git from that folder; everything else belongs to the root repo. Confirm that
-repo's top level by physical path, check status and note existing changes. Limit edits to owned
-workspace files and authorized shared files.
+Before editing, find the standalone Git repository that owns the file (for workspace context,
+`$AGENT_HOME/workspaces/<id>/`) and run Git from that folder. Confirm that repo's top level by
+physical path, check status and note existing changes. Limit edits to owned workspace files and
+authorized shared files.
 
 Follow [commit](../commit/SKILL.md) for a nonempty staged change. Use
 `<type>(<workspace>): <summary>` and describe the change that matters on resume. Use `context` for

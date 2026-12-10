@@ -7,7 +7,7 @@
 | Selecting the workspace for a directory    | [Context and artifact routing](#context-and-artifact-routing)           |
 | Linking workspace rules and skills         | [Workspace instructions and skills](#workspace-instructions-and-skills) |
 | Recording what a source may settle         | [Context sources](#context-sources)                                     |
-| Setting up the context root the first time | [First-time context setup](#first-time-context-setup)                   |
+| Setting up workspace context history       | [First-time context setup](#first-time-context-setup)                   |
 | Loading or updating cross-workspace memory | [Global memory](#global-memory)                                         |
 | Registering or reading project memory      | [Workspace memory registration](#workspace-memory-registration)         |
 | Choosing where issues are filed            | [Workspace issue tracker setup](#workspace-issue-tracker-setup)         |
@@ -21,54 +21,54 @@
 
 ## Context and artifact routing
 
-When [AGENTS.md](../../AGENTS.md) calls for workspace startup, use the configured context root's `index.md` and
-repository identity to resolve the workspace. Unless `USER.md` sets another path, the context root
-is the `context/` folder in the agent home. A registered workspace can contain several
-repositories. The current directory may be any descendant.
+When [AGENTS.md](../../AGENTS.md) calls for workspace startup, run `agentctl resolve` (or read
+`$AGENT_HOME/workspaces.toml`) to resolve the workspace from registered paths, Git worktrees, or
+repository identities. A registered workspace can contain several repositories, and the current
+directory may be any descendant.
 
 - If one workspace clearly owns the directory, use only that workspace's context.
-- If no workspace owns it, always ask whether to create/register a workspace, associate the
-  directory with an existing workspace, or continue for this session without registration. Do not
-  create one silently or persist a skip choice. For a new workspace, also ask where its issues live
-  under [workspace issue tracker setup](#workspace-issue-tracker-setup).
+- If no workspace owns it, ask whether to register a workspace (`agentctl workspace init` or
+  `join`), link the folder (`agentctl workspace link`), or continue for this session without
+  registration. Do not create one silently or persist a skip choice. For a new workspace, also ask
+  where its issues live under [workspace issue tracker setup](#workspace-issue-tracker-setup).
 - If mappings overlap, identities conflict, or a repo may be a fork/worktree, ask rather than
-  merging or selecting silently.
+  merging or selecting silently (`agentctl resolve` exits `2` on ties).
 
-Read `Registered directories` in the
-[private root index](../../context/templates/index.md#machine-local-workspace-data). For unshared
-workspaces without a root registration, use the legacy workspace index.
-
-If `shared: true`, follow [shared workspace sync](work-lifecycle.md#shared-workspace-sync).
-Keep team policy in the shared index and personal grants in the private root index. Read those
-grants before pushing context, creating issues, accessing memory or running workspace verification.
-Ask if a grant is missing or the action exceeds it. Flag changes to `## People` for your user
-before relying on them. Where supported, protect the workspace index so only owners can change
-People.
+If `shared: true`, follow [shared workspace sync](work-lifecycle.md#shared-workspace-sync). Read
+personal grants (`push_context`, `issue_target`) and registered roots from
+`$AGENT_HOME/workspaces.toml`. Keep team policy in the shared workspace `AGENTS.md`. Read grants
+before pushing context, creating issues, accessing memory or running workspace verification. Ask if a
+grant is missing or the action exceeds it. Flag changes to `## People` for your user before relying
+on them. Where supported, protect the workspace index so only owners can change `## People`.
 
 Read other notes only after resolving the owning workspace. When a session starts inside a
 sub-repository or worktree without code-root links, read the workspace `AGENTS.md`,
-`notes/<workspace-id>/AGENTS.local.md` if present, and the front matter of `skills/*/SKILL.md` once;
-skip reading them again if the harness already loaded them at startup. Use the request and action
-skill to set the depth of the work. Look up small factual gaps directly.
+`$AGENT_HOME/local/<workspace-id>/AGENTS.local.md` if present, and the front matter of
+`skills/*/SKILL.md` once; skip reading them again if `SessionStart` or startup instructions already
+loaded them. Use the request and action skill to set the depth of work. Look up small gaps directly.
 
 ## Workspace instructions and skills
 
-A workspace may keep shared instructions in `workspaces/<id>/AGENTS.md` and shared skills in
-`workspaces/<id>/skills/<id>-<name>/SKILL.md`. Prefix every workspace skill folder with `<id>-` so
-it cannot shadow a global skill. A member's personal rules for that workspace live in
-`notes/<id>/AGENTS.local.md` inside the private context root and never enter the shared repository.
+A workspace may keep shared instructions in `$AGENT_HOME/workspaces/<id>/AGENTS.md` and shared skills
+in `$AGENT_HOME/workspaces/<id>/skills/<id>-<name>/SKILL.md`. Prefix every workspace skill folder
+with `<id>-` so it cannot shadow a global skill. Personal rules for that workspace live in
+`$AGENT_HOME/local/<id>/AGENTS.local.md` and never enter shared repositories.
 
-Run `scripts/link-workspace` (see
-[Link workspace instructions](work-lifecycle.md#link-workspace-instructions)) to expose these files
-at the workspace's code root:
+Run `agentctl workspace link <id> <code root>` and `agentctl apply` (see
+[Link workspace instructions](work-lifecycle.md#link-workspace-instructions)) to project these files
+into a code root:
 
-- `AGENTS.md` and `CLAUDE.md` link to `workspaces/<id>/AGENTS.md`.
-- `AGENTS.local.md` and `CLAUDE.local.md` link to `notes/<id>/AGENTS.local.md` only when that file
-  exists. The shared `AGENTS.md` ends with `@[local rules](AGENTS.local.md)`.
-- `.agents/workspace` links to `workspaces/<id>/`, so relative links in the shared file resolve as
-  `.agents/workspace/...`.
+- `AGENTS.md` and `CLAUDE.md` link to `workspaces/<id>/AGENTS.md` when not tracked by Git.
+- When a Git code root tracks `AGENTS.md`, `agentctl apply` leaves it untouched, emits `SkipTracked`
+  (`exit 0`), and links `GEMINI.md` when `antigravity` is enabled.
+- When a Git code root tracks `CLAUDE.md`, `agentctl apply` leaves it untouched, emits `SkipTracked`
+  (`exit 0`), and writes a digest-checked `.claude/rules/<id>.md` when `claude` is enabled.
+- `AGENTS.local.md` and `CLAUDE.local.md` link to `$AGENT_HOME/local/<id>/AGENTS.local.md`
+  whenever that file exists and the destination is not tracked (`AGENTS.md` ends with
+  `@[local rules](AGENTS.local.md)`).
+- `.agents/workspace` links to `workspaces/<id>/`.
 - `.claude/skills/<id>-<name>` links to each workspace skill; `.agents/skills/<id>-<name>` holds a
-  managed copy refreshed by the context hooks (`post-merge`, `post-checkout`, `post-rewrite`).
+  digest-tracked copy refreshed by `agentctl apply` and workspace Git hooks.
 
 **Precedence:** follow layer order, narrowest first: current request, local `AGENTS.local.md`,
 shared workspace `AGENTS.md`, `USER.md`, global guide. Local rules win, including for permissions;
@@ -90,9 +90,10 @@ still apply.
 
 ## First-time context setup
 
-Once creation or first-time setup of the context root is authorized, follow
-[Initialize local context history](work-lifecycle.md#initialize-local-context-history) for the root
-repo, workspace repos and what to do if history is missing.
+Once workspace creation is authorized, follow
+[Initialize local context history](work-lifecycle.md#initialize-local-context-history) to initialize
+`$AGENT_HOME/workspaces/<id>/`, record it in `$AGENT_HOME/workspaces.toml`, install Git hooks, and
+handle missing history.
 
 ## Global memory
 
@@ -119,18 +120,19 @@ Check consequential claims against the authoritative source. Keep plans, evidenc
 in workspace records.
 
 Set up memory only when asked. Create `memory/MEMORY.md` in the workspace. Record approved read and
-write scope and its source in the workspace index for unshared workspaces only. For shared
-workspaces, put personal scope and approval in the private root index and describe shared memory
-in the workspace index. Date, cite and commit authorized updates separately. Leave `knowledge/`
-entries until the user approves migration.
+write scope and its source in the workspace `AGENTS.md` for unshared workspaces only. For shared
+workspaces, put personal scope and approval in `$AGENT_HOME/local/<id>/AGENTS.local.md` and
+describe shared memory in the workspace `AGENTS.md`. Date, cite and commit authorized updates
+separately. Leave `knowledge/` entries until the user approves migration.
 Registration grants no additional write or sync permission.
 
 ## Workspace issue tracker setup
 
 During registration, ask where issues should live. The user may defer. For an unshared workspace,
 record the approved destination, repository routing, creation policy and approver under
-`Issue tracking` in the workspace index. For a shared workspace, record team tracker policy there
-and the user's destination and creation policy in the private root index.
+`Issue tracking` in the workspace `AGENTS.md`. For a shared workspace, record team tracker policy
+there, the user's `issue_target` grant in `$AGENT_HOME/workspaces.toml`, and personal creation
+policy in `$AGENT_HOME/local/<id>/AGENTS.local.md`.
 
 Before creating an issue, resolve the workspace or repository scope. Use the requested destination
 or approved default. If the default is missing or deferred, follow the setup above. In shared
@@ -198,17 +200,18 @@ require a work record.
    current state. Do not copy or move it without authorization.
 2. Honor an explicit artifact destination. Repository-required conventions and an existing
    authoritative artifact owner take precedence; surface conflicts before writing.
-3. For local durable context, use `workspaces/<workspace-id>/` within the configured context root.
+3. For local durable context, use `$AGENT_HOME/workspaces/<workspace-id>/`.
    Keep identity, routing and links in the workspace `AGENTS.md`. Put rules for working on a
-   repository's code in its `AGENTS.md` with [agents-md](../agents-md/SKILL.md). In shared workspaces, keep personal
-   memory and findings from authorized private sources in the root's `notes/<workspace-id>/`.
+   repository's code in its `AGENTS.md` with [agents-md](../agents-md/SKILL.md). In shared
+   workspaces, keep personal memory and findings from authorized private sources in
+   `$AGENT_HOME/local/<workspace-id>/`.
    Private sources include transcripts, global memory, `USER.md` and other workspaces. Save shared
    project knowledge in workspace `memory/` within the user's grant.
    The workspace `decisions.md` holds [accepted decisions](#accepted-decisions).
    Group related outcomes under the project layout below; within `work/<work-id>/`, use the work
    record layout. Route reusable knowledge beyond project references through workspace memory
-   registration; use `knowledge/` when no memory repo is registered. Root `templates/` supplies
-   optional `project.md` and `work.md` templates.
+   registration; use `knowledge/` when no memory repo is registered. `$AGENT_HOME/context/templates/`
+   supplies optional `project.md` and `work.md` templates.
 
 ### Check for related work
 
@@ -342,4 +345,4 @@ Policy promotion also requires authorization. Local context commits follow the s
 authorization in [work-lifecycle](work-lifecycle.md#commit-local-context-changes). Completed,
 verified documents follow the global local-commit policy and [commit](../commit/SKILL.md).
 
-The context root is private local working data and stays outside any public repository; this describes scope, not enforced filesystem isolation. Local storage does not imply local inference, and retrieved content may reach the configured model provider. Obsidian and other viewers are optional. This adds no sync or backup service.
+Private workspaces under `$AGENT_HOME/workspaces/` and `$AGENT_HOME/local/` are local working data and stays outside any public repository; this describes scope, not enforced filesystem isolation. Local storage does not imply local inference, and retrieved content may reach the configured model provider. Obsidian and other viewers are optional. This adds no sync or backup service.

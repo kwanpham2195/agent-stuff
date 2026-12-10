@@ -2,16 +2,13 @@
 
 - Use a skill creator to add or change skills. Follow the [skill rules](skills/references/agent-instructions.md#skills) when choosing one.
 - Have a model different from the author review the change. Use [docs-review](skills/docs-review/SKILL.md) for instructions and docs, with [Write rules for agents](skills/references/agent-instructions.md) as the standard. Use [code-review](skills/code-review/SKILL.md) for scripts.
-- Run `scripts/check` before pushing. Keep changes generic so contributors can use them with their own setup.
+- Run `gofmt -l .`, `go vet ./...`, `go test -count=1 -race ./...`, `golangci-lint run ./...`, and `scripts/check` before pushing. Keep changes generic so contributors can use them with their own setup.
 
 ## Test ladder
 
-- Static checks in `scripts/check` cover skill metadata, links, formatting, lint and secrets. They
-  run in CI.
-- Script tests in `tests/` cover the repository scripts, including install and update. They run in
-  CI.
-- The load check in `scripts/eval` runs locally, for changes that affect how a harness loads the
-  guide.
+- Go checks (`gofmt`, `go vet ./...`, `go test -race ./...`, `golangci-lint run ./...`) verify `agentctl` across every package. They run in CI.
+- Static checks in `scripts/check` cover skills (`agentctl check --skills`), links, formatting, lint, secrets, and Python script tests (`tests/`). They run in CI.
+- The load check in `scripts/eval` builds or locates `agentctl`, runs `agentctl apply` in a scratch home, and tests whether Claude Code and Codex load the installed guide.
 - No automated check covers agent behaviour yet. Behaviour scenarios will come in a later change.
 
 ## Run the load check

@@ -16,7 +16,21 @@ if name == "claude":
     guide /= "CLAUDE.md"
 else:
     guide = Path(os.environ["CODEX_HOME"], "AGENTS.md")
-token = re.search(r"Load check token: (\\w+)", guide.read_text()).group(1)
+
+def read_with_includes(path: Path) -> str:
+    text = path.read_text()
+    parts = [text]
+    home = Path(os.environ["HOME"])
+    for raw_line in text.splitlines():
+        line = raw_line.strip()
+        if line.startswith("@"):
+            target = line[1:].strip()
+            inc = home / target[2:] if target.startswith("~/") else Path(target)
+            if inc.is_file():
+                parts.append(inc.read_text())
+    return "\\n".join(parts)
+
+token = re.search(r"Load check token: (\\w+)", read_with_includes(guide)).group(1)
 answer = "NONE" if behaviour == "no-guide" else token
 
 if name == "claude":

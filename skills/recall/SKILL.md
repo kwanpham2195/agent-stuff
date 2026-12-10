@@ -23,7 +23,8 @@ belongs to the workspace, and read the fewest turns that settle a question.
 ## Steps
 
 1. **Identify.** Confirm the current thread and harness. Find the workspace and its registered
-   directories [through the private root index](../references/context-routing.md#context-and-artifact-routing).
+   directories via `agentctl resolve` and `$AGENT_HOME/workspaces.toml`
+   ([context routing](../references/context-routing.md#context-and-artifact-routing)).
 2. **Read the current task.** Use the named record and
    [resumption evidence](../references/work-lifecycle.md#resumption-evidence).
    - For shared work, [check freshness](../references/work-lifecycle.md#shared-workspace-sync).
@@ -44,7 +45,7 @@ belongs to the workspace, and read the fewest turns that settle a question.
    current record's evidence links within this workspace. If those settle the question, skip session
    discovery. Otherwise run the installed [session finder](../../scripts/find-sessions.py) with
    `python3`, `--workspace <ws>` and `--since <date>`, choosing the date from the gap's evidence
-   window. Pass `--context-root <path>` if you keep local context outside the default location.
+   window. Pass `--agent-home <path>` if you keep `$AGENT_HOME` outside the default location.
    It lists Claude Code, Codex, Pi and OpenCode metadata, hides Codex subagents unless
    `--subagents` is set, and prints no transcript bodies. Add `--dir <path>` only for a checkout
    verified to belong to this workspace. The finder does not cover T3 Code threads; search them with

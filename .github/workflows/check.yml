@@ -27,7 +27,7 @@ jobs:
           check-latest: true
       - name: Install check tools
         run: |
-          python3 -m pip install ruff pytest markdown-it-py pyyaml
+          python3 -m pip install ruff pytest markdown-it-py
           npm install --global oxfmt@0.75.0
           sudo apt-get update
           sudo apt-get install -y shellcheck
@@ -49,3 +49,5 @@ jobs:
         with:
           version: v2.15.0
       - run: scripts/check
+        env:
+          AGENTCTL: ${{ runner.temp }}/agentctl
