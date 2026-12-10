@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+- Renamed the workspace index file from `workspaces/<id>/index.md` to `workspaces/<id>/AGENTS.md` in
+  templates, skills, docs and scripts (`check-context-privacy.py` and `find-sessions.py`). Both
+  scripts still read legacy `index.md` files during migration. Private root `context/index.md`, work
+  record `index.md` and project `index.md` files keep their names.
 - `pull-request-layer-manifest` links files and lines for pull requests on a GitHub Enterprise host.
   The renderer's new `--link-host` option names the host whose PR URLs get links; it defaults to
   `github.com`, and any other host still gets none.

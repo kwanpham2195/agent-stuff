@@ -10,7 +10,7 @@ Small work stays inline.
 Add one link per registered workspace:
 
 ```md
-- [workspace-name](workspaces/workspace-id/index.md) - repository identity: `github.com/owner/repository`
+- [workspace-name](workspaces/workspace-id/AGENTS.md) - repository identity: `github.com/owner/repository`
 ```
 
 ## Machine-local workspace data

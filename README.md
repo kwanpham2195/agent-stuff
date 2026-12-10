@@ -74,7 +74,7 @@ Claude Code or Codex. The installer is a plain shell script with no other depend
 
    The agent finds that no workspace owns the folder yet. It asks whether to register a new
    workspace, attach the folder to an existing one, or continue without registering. After you
-   approve, it creates `workspaces/<id>/index.md` and `decisions.md` and records the folder in
+   approve, it creates `workspaces/<id>/AGENTS.md` and `decisions.md` and records the folder in
    `index.md`.
 
 6. Fill in `~/.agents/USER.md` with your name, languages, time zone and writing preferences. Then

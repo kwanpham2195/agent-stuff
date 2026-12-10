@@ -105,7 +105,10 @@ def workspace_directories(workspace, context):
         if directories:
             return directories
 
-    index = context / "workspaces" / workspace / "index.md"
+    workspace_dir = context / "workspaces" / workspace
+    index = workspace_dir / "AGENTS.md"
+    if not index.is_file():
+        index = workspace_dir / "index.md"
     try:
         lines = (
             index.read_text(encoding="utf-8", errors="replace")

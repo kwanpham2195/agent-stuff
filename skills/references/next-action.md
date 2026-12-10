@@ -18,7 +18,7 @@ their own write rules.
 2. Widen to the owning workspace only when the user asks about the workspace, or when this thread
    has no active work and the user asks what to do next across the workspace. Stay within one
    workspace under [context routing](context-routing.md#context-and-artifact-routing).
-3. When widening, inspect the workspace `index.md`, `decisions.md`, and open `work/*/index.md`
+3. When widening, inspect the workspace `AGENTS.md`, `decisions.md`, and open `work/*/index.md`
    records read-only. For shared work, use [resumption evidence](work-lifecycle.md#resumption-evidence)
    and [check freshness](work-lifecycle.md#shared-workspace-sync). Do not invoke
    [recall](../recall/SKILL.md) or

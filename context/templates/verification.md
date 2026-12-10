@@ -10,7 +10,7 @@ updated: YYYY-MM-DD
 # <title>
 
 Save as `workspaces/<workspace-id>/verification/<flow-slug>.md` and link it from the workspace
-`index.md`. Keep repository-specific build, launch, doctor, drive, and cleanup commands in each
+`AGENTS.md`. Keep repository-specific build, launch, doctor, drive, and cleanup commands in each
 owning repository. Follow the `workspace-verification` reference when running this flow.
 
 ## Participating repositories
