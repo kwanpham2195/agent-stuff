@@ -185,7 +185,7 @@ Save the exact reviewed and approved files at their destinations.
   approved one, with the approved command and `async: false`.
 
 Confirm each recorded check command resolves from its repository. Record the setup command, each
-check command, the rehearsed revisions, the timings and the date in the workspace `index.md` under
+check command, the rehearsed revisions, the timings and the date in the workspace `AGENTS.md` under
 `Onboarding baseline`. Apply the approved `AGENTS.md` edit with [agents-md](../agents-md/SKILL.md).
 
 ## Report

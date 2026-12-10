@@ -17,7 +17,7 @@ Keep each piece in one home:
 - **The combined procedure lives in workspace records.** Save each cross-repository procedure at
   `workspaces/<workspace-id>/verification/<flow-slug>.md` using the
   [verification template](../../context/templates/verification.md), and link it from
-  `workspaces/<workspace-id>/index.md`. If an existing integration repository already owns
+  `workspaces/<workspace-id>/AGENTS.md`. If an existing integration repository already owns
   cross-repository end-to-end verification, link that repository from the workspace index instead of
   duplicating the procedure.
 - **The revision receipt lives with the work item.** Save each run's pinned revisions and results

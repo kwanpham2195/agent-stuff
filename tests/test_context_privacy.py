@@ -23,7 +23,7 @@ def test_installed_hooks_reject_staged_paths_and_outgoing_messages(
     run(ROOT / "scripts/install")
     hooks = home / ".agents/context/hooks"
     run("git", "config", "--local", "core.hooksPath", hooks, cwd=git_repo)
-    index = git_repo / "index.md"
+    index = git_repo / "AGENTS.md"
     index.write_text(SHARED_INDEX)
     run("git", "add", index.name, cwd=git_repo)
     run("git", "commit", "-m", "Initialize workspace", cwd=git_repo)
@@ -53,3 +53,18 @@ def test_installed_hooks_reject_staged_paths_and_outgoing_messages(
     assert rejected.returncode == 1
     assert "home-path" in rejected.stdout + rejected.stderr
     assert run("git", "rev-parse", "main", cwd=remote).stdout == pushed
+
+
+def test_checker_reads_legacy_index_md_when_agents_md_is_absent(git_repo, run):
+    (git_repo / "index.md").write_text("---\nshared: true\n---\n# Legacy\n")
+    run("git", "add", "index.md", cwd=git_repo)
+    rejected = run(
+        sys.executable,
+        ROOT / "scripts/check-context-privacy.py",
+        "--staged",
+        "--shared-only",
+        cwd=git_repo,
+        check=False,
+    )
+    assert rejected.returncode == 1
+    assert "index.md:1: schema:" in rejected.stdout

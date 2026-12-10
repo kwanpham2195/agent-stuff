@@ -142,14 +142,14 @@ def invalid_shared(fields):
     return "shared" in fields and fields["shared"][1] not in ("true", "false")
 
 
-def version_findings(fields):
+def version_findings(fields, index_path="AGENTS.md"):
     for key, predicate in (
         ("schema", lambda version: version == SCHEMA_VERSION),
         ("min_check_version", lambda version: version <= CHECK_VERSION),
     ):
         number, value = fields.get(key, (1, ""))
         if not re.fullmatch(r"[0-9]{1,9}", value) or not predicate(int(value)):
-            yield "index.md", number, key, f"requires supported {key}"
+            yield index_path, number, key, f"requires supported {key}"
 
 
 def check_text(path, number, line):
@@ -182,11 +182,19 @@ def check_lines(path, data):
             yield from check_text(path, number, line)
 
 
-def scan(fields, read_file, names, allow):
+def workspace_index_snapshot(revision):
+    for name in ("AGENTS.md", "index.md"):
+        data = snapshot_file(revision, name)
+        if data:
+            return name, data
+    return "AGENTS.md", b""
+
+
+def scan(fields, read_file, names, allow, index_path="AGENTS.md"):
     if invalid_shared(fields):
-        yield "index.md", fields["shared"][0], "shared", "use true or false"
+        yield index_path, fields["shared"][0], "shared", "use true or false"
     elif is_shared(fields):
-        yield from version_findings(fields)
+        yield from version_findings(fields, index_path)
     allowlist = [
         line.strip()
         for line in allow.decode("utf-8").splitlines()
@@ -249,11 +257,13 @@ def pushed_findings():
             )
             yield from check_lines(f"commit/{commit}/message", message)
             entries = changed_in_commit(commit)
+            index_path, index_data = workspace_index_snapshot(commit)
             yield from scan(
-                frontmatter(snapshot_file(commit, "index.md")),
+                frontmatter(index_data),
                 lambda path: blob(entries[path]),
                 entries,
                 snapshot_file(commit, ".privacy-allow"),
+                index_path=index_path,
             )
 
 
@@ -272,11 +282,12 @@ def run(args):
         return
 
     if args.staged:
-        fields = frontmatter(snapshot_file("", "index.md"))
+        index_path, index_data = workspace_index_snapshot("")
+        fields = frontmatter(index_data)
         if args.shared_only and not (is_shared(fields) or invalid_shared(fields)):
             head = git("rev-parse", "--verify", "--quiet", "HEAD", optional=True)
             if head is None or not is_shared(
-                frontmatter(snapshot_file("HEAD", "index.md"))
+                frontmatter(workspace_index_snapshot("HEAD")[1])
             ):
                 return
         entries = dict(
@@ -299,6 +310,7 @@ def run(args):
             lambda path: blob(entries[path]),
             entries,
             snapshot_file("", ".privacy-allow"),
+            index_path=index_path,
         )
         return
 
@@ -320,11 +332,13 @@ def run(args):
             return b""
         return read_file(path)
 
+    index_path = "AGENTS.md" if os.path.lexists("AGENTS.md") else "index.md"
     yield from scan(
-        frontmatter(read_metadata("index.md")),
+        frontmatter(read_metadata(index_path)),
         read_file,
         names,
         read_metadata(".privacy-allow"),
+        index_path=index_path,
     )
 
 

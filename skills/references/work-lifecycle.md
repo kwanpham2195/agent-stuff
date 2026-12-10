@@ -363,7 +363,7 @@ never add a remote. Each workspace folder `workspaces/<id>/` then becomes its ow
 ignored by the root repo. Keep it local until the owner approves [sharing](#share-a-workspace).
 After the user approves registration:
 
-1. In `workspaces/<id>/`, create `index.md` from the [workspace template](../../context/templates/workspace.md)
+1. In `workspaces/<id>/`, create `AGENTS.md` from the [workspace template](../../context/templates/workspace.md)
    and `decisions.md` from the [decision log template](../../context/templates/decisions.md).
    Run `git init` in that folder.
 2. Copy the root's ignore rules into the workspace's `.gitignore`, with paths relative to the

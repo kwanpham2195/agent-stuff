@@ -168,7 +168,7 @@ require a work record.
 2. Honor an explicit artifact destination. Repository-required conventions and an existing
    authoritative artifact owner take precedence; surface conflicts before writing.
 3. For local durable context, use `workspaces/<workspace-id>/` within the configured context root.
-   Keep identity, routing and links in the workspace `index.md`. Put rules for working on a
+   Keep identity, routing and links in the workspace `AGENTS.md`. Put rules for working on a
    repository's code in its `AGENTS.md` with [agents-md](../agents-md/SKILL.md). In shared workspaces, keep personal
    memory and findings from authorized private sources in the root's `notes/<workspace-id>/`.
    Private sources include transcripts, global memory, `USER.md` and other workspaces. Save shared

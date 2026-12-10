@@ -45,7 +45,7 @@ Reach one agreed first user outcome and one runnable check before writing produc
    endpoint check. If the first outcome crosses repositories, name the combined check under
    [workspace verification](../references/workspace-verification.md).
 3. **Record the starting point.** Save the workspace mapping, tracker choice, and planned first
-   outcome check in the workspace `index.md` under `Onboarding baseline`. Record lasting stack or
+   outcome check in the workspace `AGENTS.md` under `Onboarding baseline`. Record lasting stack or
    architecture choices in the workspace `decisions.md` under
    [accepted decisions](../references/context-routing.md#accepted-decisions).
 4. **Pause or hand off.** [Offer optional setup](#offer-optional-setup) first. Onboarding alone
@@ -74,7 +74,7 @@ Establish an observed baseline of what already builds, runs, and passes before c
    (`git rev-parse HEAD`), exit status, and observed result. When the check fails or cannot run,
    record the exact blocker instead of guessing or weakening the check.
 3. **Record the baseline.** Save the user entry point, exact check command, environment, `HEAD`
-   commit SHA, exit status, observed result with date, and blockers in the workspace `index.md`
+   commit SHA, exit status, observed result with date, and blockers in the workspace `AGENTS.md`
    under `Onboarding baseline`, or in an initial work record `work/<yyyymmdd>-onboard/index.md` when
    the findings need more room. When the workspace spans multiple repositories, note the
    cross-repository boundary and whether a combined flow exists under

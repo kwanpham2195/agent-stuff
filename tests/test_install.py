@@ -43,7 +43,7 @@ def test_update_refreshes_shipped_files_and_preserves_local_edits(home, run):
         "USER.md": "Local profile\n",
         "model-policy.yaml": "model: local\n",
         "context/index.md": "# Local index\n",
-        "context/workspaces/sample/index.md": "# Workspace records\n",
+        "context/workspaces/sample/AGENTS.md": "# Workspace records\n",
         "skills/recall/extra.md": "# Local file\n",
     }
     for name, content in retained.items():
