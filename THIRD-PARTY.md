@@ -18,7 +18,7 @@ See the [MIT license](skills/grill-for-unknowns/LICENSE) and
 The `librarian` and `update-changelog` skills are adapted from
 [mitsuhiko/agent-stuff](https://github.com/mitsuhiko/agent-stuff) under the Apache
 License 2.0; a copy is in each skill's `LICENSE` file. `librarian` was edited for this
-repository; `update-changelog` is unchanged.
+repository; `update-changelog` was edited to stop and report when no changelog exists.
 
 The `prototype` skill and `skills/references/adr-format.md` are adapted from
 [mattpocock/skills](https://github.com/mattpocock/skills) under the MIT License, kept
