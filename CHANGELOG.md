@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+- Added Git >= 2.54 `hook.agentctl-*` config-hook support to `agentctl` (coexisting with repo hook
+  managers, migrating off legacy `$AGENT_HOME/hooks` `core.hooksPath`, installing `post-checkout`
+  auto-projection for new code-root worktrees, extending shell `PreToolUse` guards to `hook.*`,
+  and checking enabled state in `agentctl doctor`) while keeping `core.hooksPath` shims on older Git.
+
 - Added Antigravity agent hooks (`SessionStart` + shell `PreToolUse` via named key `agentctl` in
   `~/.gemini/config/hooks.json`) to `agentctl`, and Antigravity session discovery
   (`conversation_summaries.db` snapshots + `transcript.jsonl` metadata) to `scripts/find-sessions.py`.

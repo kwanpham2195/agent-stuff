@@ -6,9 +6,12 @@ import (
 	"errors"
 	"fmt"
 	"io"
+	"maps"
 	"os"
 	"os/exec"
 	"path/filepath"
+	"slices"
+	"strings"
 
 	"github.com/kwanpham2195/agent-stuff/internal/config"
 	"github.com/kwanpham2195/agent-stuff/internal/fsx"
@@ -22,10 +25,12 @@ type GitOptions struct {
 	WorkDir       string
 	Event         string
 	Args          []string
+	NoForward     bool
 	Stdin         io.Reader
 	Stdout        io.Writer
 	Stderr        io.Writer
 	SyncWorkspace func(ctx context.Context, cfg config.Config, wsID config.WorkspaceID) error
+	SyncCodeRoot  func(ctx context.Context, cfg config.Config, wsID config.WorkspaceID, codeRoot string) error
 	CheckStaged   func(ctx context.Context, topLevel string, stdout, stderr io.Writer) int
 	CheckPush     func(ctx context.Context, topLevel string, stdin io.Reader, stdout, stderr io.Writer) int
 }
@@ -91,12 +96,12 @@ func DispatchGit(ctx context.Context, opts GitOptions) int {
 			}
 		}
 	case "post-merge", "post-checkout", "post-rewrite":
-		if inRepo && opts.SyncWorkspace != nil {
-			syncWorkspaceFromHook(ctx, opts, info.TopLevel, stderr)
+		if inRepo && (opts.SyncWorkspace != nil || opts.SyncCodeRoot != nil) {
+			syncFromPostHook(ctx, opts, info, stderr)
 		}
 	}
 
-	if !inRepo {
+	if !inRepo || opts.NoForward {
 		return 0
 	}
 
@@ -115,42 +120,116 @@ func hookErrorCode(event string) int {
 	return 0
 }
 
-func syncWorkspaceFromHook(ctx context.Context, opts GitOptions, topLevel string, stderr io.Writer) {
+type codeRootSyncTarget struct {
+	wsID config.WorkspaceID
+	dir  string
+}
+
+func isNewCheckoutArgs(args []string) bool {
+	if len(args) < 3 || args[2] != "1" {
+		return false
+	}
+	return len(args[0]) >= 40 && strings.Trim(args[0], "0") == ""
+}
+
+func syncFromPostHook(ctx context.Context, opts GitOptions, info gitx.Info, stderr io.Writer) {
 	cfg, err := config.Load(opts.AgentHome, opts.HomeDir)
 	if err != nil {
 		_, _ = fmt.Fprintf(stderr, "agentctl %s warning: load config: %v\n", opts.Event, err)
 		return
 	}
 
-	var matched config.WorkspaceID
-	for id, ws := range cfg.Workspaces {
+	var matchedWS config.WorkspaceID
+	for _, id := range slices.Sorted(maps.Keys(cfg.Workspaces)) {
+		ws := cfg.Workspaces[id]
 		canonWS, err := fsx.CanonicalizePath(ws.Path)
 		if err != nil {
 			continue
 		}
-		if canonWS == topLevel {
-			matched = id
+		if canonWS == info.TopLevel {
+			matchedWS = id
 			break
 		}
 	}
-	if matched == "" {
+
+	cleanCtx := gitx.WithCleanRepoEnv(ctx)
+
+	if matchedWS != "" {
+		if opts.SyncWorkspace == nil {
+			return
+		}
+		runWithConfigLock(ctx, cfg.AgentHome, opts.Event, stderr, func() {
+			if err := opts.SyncWorkspace(cleanCtx, cfg, matchedWS); err != nil {
+				_, _ = fmt.Fprintf(stderr, "agentctl %s warning: sync workspace %s: %v\n", opts.Event, matchedWS, err)
+			}
+		})
 		return
 	}
 
-	unlock, err := fsx.AcquireLock(ctx, config.LockPath(cfg.AgentHome))
+	if opts.Event != "post-checkout" || opts.SyncCodeRoot == nil || !isNewCheckoutArgs(opts.Args) {
+		return
+	}
+
+	var targets []codeRootSyncTarget
+	seen := make(map[codeRootSyncTarget]bool)
+	for _, id := range slices.Sorted(maps.Keys(cfg.Workspaces)) {
+		ws := cfg.Workspaces[id]
+		for _, root := range ws.CodeRoots {
+			rootInfo, ok, err := gitx.RepoInfo(cleanCtx, root)
+			if err != nil || !ok || rootInfo.CommonDir != info.CommonDir {
+				continue
+			}
+			rel, err := filepath.Rel(rootInfo.TopLevel, root)
+			if err != nil || rel == ".." || strings.HasPrefix(rel, ".."+string(filepath.Separator)) {
+				continue
+			}
+			targetDir := info.TopLevel
+			if rel != "." {
+				targetDir = filepath.Join(info.TopLevel, rel)
+			}
+			if canon, err := fsx.CanonicalizePath(targetDir); err == nil {
+				targetDir = canon
+			} else {
+				targetDir = filepath.Clean(targetDir)
+			}
+			dirInfo, err := os.Stat(targetDir)
+			if err != nil || !dirInfo.IsDir() {
+				continue
+			}
+			target := codeRootSyncTarget{wsID: id, dir: targetDir}
+			if seen[target] {
+				continue
+			}
+			seen[target] = true
+			targets = append(targets, target)
+		}
+	}
+
+	if len(targets) == 0 {
+		return
+	}
+
+	runWithConfigLock(ctx, cfg.AgentHome, opts.Event, stderr, func() {
+		for _, t := range targets {
+			if err := opts.SyncCodeRoot(cleanCtx, cfg, t.wsID, t.dir); err != nil {
+				_, _ = fmt.Fprintf(stderr, "agentctl %s warning: sync code root %s (%s): %v\n", opts.Event, t.dir, t.wsID, err)
+			}
+		}
+	})
+}
+
+func runWithConfigLock(ctx context.Context, agentHome, event string, stderr io.Writer, fn func()) {
+	unlock, err := fsx.AcquireLock(ctx, config.LockPath(agentHome))
 	if err != nil {
-		_, _ = fmt.Fprintf(stderr, "agentctl %s warning: lock workspace sync: %v\n", opts.Event, err)
+		_, _ = fmt.Fprintf(stderr, "agentctl %s warning: lock workspace sync: %v\n", event, err)
 		return
 	}
 	defer func() {
 		if unlockErr := unlock(); unlockErr != nil {
-			_, _ = fmt.Fprintf(stderr, "agentctl %s warning: unlock: %v\n", opts.Event, unlockErr)
+			_, _ = fmt.Fprintf(stderr, "agentctl %s warning: unlock: %v\n", event, unlockErr)
 		}
 	}()
-
-	if err := opts.SyncWorkspace(ctx, cfg, matched); err != nil {
-		_, _ = fmt.Fprintf(stderr, "agentctl %s warning: sync workspace %s: %v\n", opts.Event, matched, err)
-	}
+	fn()
 }
 
 func forwardRepoLocalHook(

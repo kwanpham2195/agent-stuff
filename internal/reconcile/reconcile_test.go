@@ -11,6 +11,8 @@ import (
 
 	"github.com/kwanpham2195/agent-stuff/internal/config"
 	"github.com/kwanpham2195/agent-stuff/internal/fsx"
+	"github.com/kwanpham2195/agent-stuff/internal/gitx"
+	"github.com/kwanpham2195/agent-stuff/internal/hook"
 	"github.com/kwanpham2195/agent-stuff/internal/reconcile"
 )
 
@@ -301,7 +303,7 @@ func TestUntrackedToTrackedTransitionAndForeignHooksProtection(t *testing.T) {
 	// Foreign hooksPath on workspace repo must block without --force-hooks.
 	runGit(t, wsDir, "config", "--local", "core.hooksPath", ".githooks")
 
-	opts := reconcile.Options{ExecPath: "/bin/sh"}
+	opts := reconcile.Options{ExecPath: "/bin/sh", GitHookMode: reconcile.GitHookModeLegacy}
 	plan1, err := reconcile.BuildPlan(t.Context(), cfg, opts)
 	if err != nil {
 		t.Fatalf("BuildPlan foreign hooks: %v", err)
@@ -323,7 +325,7 @@ func TestUntrackedToTrackedTransitionAndForeignHooksProtection(t *testing.T) {
 	runGit(t, codeRoot, "add", "-f", "AGENTS.md")
 	runGit(t, codeRoot, "commit", "-m", "track AGENTS.md")
 
-	optsForceHooks := reconcile.Options{ForceHooks: true, ExecPath: "/bin/sh"}
+	optsForceHooks := reconcile.Options{ForceHooks: true, ExecPath: "/bin/sh", GitHookMode: reconcile.GitHookModeLegacy}
 	plan2, err := reconcile.BuildPlan(t.Context(), cfg, optsForceHooks)
 	if err != nil {
 		t.Fatalf("BuildPlan after tracking: %v", err)
@@ -516,7 +518,7 @@ func TestHooksPathTildeAndAgentHomeExpansion(t *testing.T) {
 	t.Parallel()
 
 	cfg, wsDir, _ := seedGlobalAndWorkspace(t, false)
-	opts := reconcile.Options{ExecPath: "/bin/sh"}
+	opts := reconcile.Options{ExecPath: "/bin/sh", GitHookMode: reconcile.GitHookModeLegacy}
 	plan, err := reconcile.BuildPlan(t.Context(), cfg, opts)
 	if err != nil {
 		t.Fatalf("BuildPlan: %v", err)
@@ -841,6 +843,204 @@ func TestAntigravityPreservesInstallerDirectoryAndFlagsFilesOrForeignSymlinks(t 
 		}
 		if !foundConflict {
 			t.Errorf("expected ActionConflict for %s at %s, got %+v", kind, dest, p2.Actions)
+		}
+	}
+}
+
+func TestGitConfigHooksCoexistenceMigrationWorktreeAndDoctor(t *testing.T) {
+	t.Parallel()
+
+	cfg, wsDir, codeRoot := seedGlobalAndWorkspace(t, false)
+	webRoot := filepath.Join(codeRoot, "packages", "web")
+	if err := os.MkdirAll(webRoot, 0o755); err != nil {
+		t.Fatalf("mkdir webRoot: %v", err)
+	}
+	ws := cfg.Workspaces["demo"]
+	ws.CodeRoots = append(ws.CodeRoots, webRoot)
+	cfg.Workspaces["demo"] = ws
+
+	// Pre-configure a foreign core.hooksPath (.husky) on the workspace repo.
+	huskyDir := filepath.Join(wsDir, ".husky")
+	if err := os.MkdirAll(huskyDir, 0o755); err != nil {
+		t.Fatalf("mkdir huskyDir: %v", err)
+	}
+	runGit(t, wsDir, "config", "--local", "core.hooksPath", ".husky")
+
+	opts := reconcile.Options{ExecPath: "/bin/sh", GitHookMode: reconcile.GitHookModeConfig}
+	plan1, err := reconcile.BuildPlan(t.Context(), cfg, opts)
+	if err != nil {
+		t.Fatalf("BuildPlan config hooks: %v", err)
+	}
+	if plan1.Summary.HasConflicts() {
+		t.Fatalf("expected zero conflicts with foreign .husky core.hooksPath, got %+v", plan1.Actions)
+	}
+	if _, err := reconcile.Execute(t.Context(), plan1, opts); err != nil {
+		t.Fatalf("Execute config hooks: %v", err)
+	}
+
+	// Foreign core.hooksPath survives; all 5 workspace config hooks and code-root post-checkout are installed.
+	if gotHP, ok, err := gitx.LocalHooksPath(t.Context(), wsDir); err != nil || !ok || gotHP != ".husky" {
+		t.Errorf("foreign core.hooksPath = (%q, %v, %v), want (.husky, true, nil)", gotHP, ok, err)
+	}
+	for _, ev := range hook.WorkspaceConfigHookEvents {
+		gotHook, err := gitx.LocalConfigHook(t.Context(), wsDir, hook.GitConfigHookName(ev))
+		if err != nil || !gotHook.Exists || len(gotHook.Events) != 1 || gotHook.Events[0] != ev {
+			t.Errorf("workspace hook %s missing or invalid: %+v err=%v", ev, gotHook, err)
+		}
+	}
+	gotCRHook, err := gitx.LocalConfigHook(t.Context(), codeRoot, hook.GitConfigHookName("post-checkout"))
+	if err != nil || !gotCRHook.Exists || len(gotCRHook.Events) != 1 || gotCRHook.Events[0] != "post-checkout" {
+		t.Fatalf("codeRoot post-checkout hook missing: %+v err=%v", gotCRHook, err)
+	}
+
+	// Switch workspace repo to legacy $AGENT_HOME/hooks core.hooksPath -> next apply installs/verifies config hooks BEFORE unsetting it.
+	runGit(t, wsDir, "config", "--local", "core.hooksPath", config.HooksDir(cfg.AgentHome))
+	runGit(t, wsDir, "config", "--local", "--remove-section", "hook.agentctl-pre-commit")
+	planMigrate, err := reconcile.BuildPlan(t.Context(), cfg, opts)
+	if err != nil {
+		t.Fatalf("BuildPlan migrate legacy hooksPath: %v", err)
+	}
+	setHookIdx := -1
+	unsetHooksPathIdx := -1
+	for i, a := range planMigrate.Actions {
+		if a.Path == wsDir+"#hook.agentctl-pre-commit" && a.Kind == reconcile.ActionCreate {
+			setHookIdx = i
+		}
+		if a.Path == wsDir && a.Kind == reconcile.ActionRemove {
+			unsetHooksPathIdx = i
+		}
+	}
+	if setHookIdx < 0 || unsetHooksPathIdx <= setHookIdx {
+		t.Fatalf("expected hook creation before legacy core.hooksPath removal: setIdx=%d unsetIdx=%d actions=%+v", setHookIdx, unsetHooksPathIdx, planMigrate.Actions)
+	}
+	if _, err := reconcile.Execute(t.Context(), planMigrate, opts); err != nil {
+		t.Fatalf("Execute migrate: %v", err)
+	}
+	if gotHP, ok, err := gitx.LocalHooksPath(t.Context(), wsDir); err != nil || ok {
+		t.Errorf("legacy core.hooksPath still set after migration: (%q, %v, %v)", gotHP, ok, err)
+	}
+
+	// Registering another workspace's repo as a code_root of an earlier workspace must not double-plan hook.agentctl-post-checkout.
+	cfgCross := cfg
+	cfgCross.Workspaces = map[config.WorkspaceID]config.WorkspaceConfig{
+		"demo": {
+			ID:         ws.ID,
+			Path:       ws.Path,
+			CodeRoots:  []string{codeRoot, webRoot, filepath.Join(filepath.Dir(wsDir), "zeta")},
+			LocalRules: ws.LocalRules,
+		},
+		"zeta": {
+			ID:   "zeta",
+			Path: filepath.Join(filepath.Dir(wsDir), "zeta"),
+		},
+	}
+	zetaRepo := cfgCross.Workspaces["zeta"].Path
+	initGitRepo(t, zetaRepo)
+	if err := os.WriteFile(filepath.Join(zetaRepo, "AGENTS.md"), []byte("# Zeta WS\n"), 0o644); err != nil {
+		t.Fatalf("write zeta AGENTS.md: %v", err)
+	}
+	planCross, err := reconcile.BuildPlan(t.Context(), cfgCross, opts)
+	if err != nil {
+		t.Fatalf("BuildPlan cross-workspace: %v", err)
+	}
+	zetaPostCheckoutCount := 0
+	for _, a := range planCross.Actions {
+		if a.Path == zetaRepo+"#hook.agentctl-post-checkout" {
+			zetaPostCheckoutCount++
+		}
+	}
+	if zetaPostCheckoutCount != 1 {
+		t.Errorf("zeta post-checkout hook planned %d times, want 1", zetaPostCheckoutCount)
+	}
+
+	// Partial cleanup of webRoot preserves shared hook.agentctl-post-checkout; cleaning all roots removes it.
+	cleanPartial, err := reconcile.BuildCleanupPlan(t.Context(), ws, []string{webRoot}, reconcile.Options{Force: true})
+	if err != nil {
+		t.Fatalf("BuildCleanupPlan partial: %v", err)
+	}
+	if _, err := reconcile.Execute(t.Context(), cleanPartial, reconcile.Options{Force: true}); err != nil {
+		t.Fatalf("Execute partial cleanup: %v", err)
+	}
+	if afterPartial, err := gitx.LocalConfigHook(t.Context(), codeRoot, hook.GitConfigHookName("post-checkout")); err != nil || !afterPartial.Exists {
+		t.Errorf("partial monorepo cleanup removed shared post-checkout hook: %+v err=%v", afterPartial, err)
+	}
+
+	cleanAll, err := reconcile.BuildCleanupPlan(t.Context(), ws, []string{codeRoot, webRoot}, reconcile.Options{Force: true})
+	if err != nil {
+		t.Fatalf("BuildCleanupPlan all: %v", err)
+	}
+	if _, err := reconcile.Execute(t.Context(), cleanAll, reconcile.Options{Force: true}); err != nil {
+		t.Fatalf("Execute full cleanup: %v", err)
+	}
+	if afterAll, err := gitx.LocalConfigHook(t.Context(), codeRoot, hook.GitConfigHookName("post-checkout")); err != nil || afterAll.Exists {
+		t.Errorf("full cleanup left post-checkout hook behind: %+v err=%v", afterAll, err)
+	}
+
+	// Re-apply cleanly and verify Git >= 2.54 doctor + live foreign core.hooksPath coexistence execution.
+	planReapply, err := reconcile.BuildPlan(t.Context(), cfg, opts)
+	if err != nil {
+		t.Fatalf("BuildPlan reapply: %v", err)
+	}
+	if _, err := reconcile.Execute(t.Context(), planReapply, opts); err != nil {
+		t.Fatalf("Execute reapply: %v", err)
+	}
+
+	maj, minVal, err := gitx.GitVersion(t.Context())
+	if err != nil {
+		t.Fatalf("GitVersion: %v", err)
+	}
+	if gitx.SupportsConfigHooks(maj, minVal) {
+		docOK, err := reconcile.RunDoctor(t.Context(), cfg, opts)
+		if err != nil {
+			t.Fatalf("RunDoctor clean config hooks: %v", err)
+		}
+		if !docOK.Healthy {
+			t.Fatalf("RunDoctor clean config hooks unhealthy: %+v", docOK.Checks)
+		}
+
+		// Disabling hook.agentctl-pre-commit makes doctor fail.
+		runGit(t, wsDir, "config", "--local", "hook.agentctl-pre-commit.enabled", "false")
+		docDisabled, err := reconcile.RunDoctor(t.Context(), cfg, opts)
+		if err != nil {
+			t.Fatalf("RunDoctor disabled config hook: %v", err)
+		}
+		if docDisabled.Healthy {
+			t.Fatal("RunDoctor reported healthy despite disabled hook.agentctl-pre-commit")
+		}
+		runGit(t, wsDir, "config", "--local", "--unset", "hook.agentctl-pre-commit.enabled")
+
+		// Real Git commit with foreign .husky/pre-commit + hook.agentctl-pre-commit runs both once!
+		logFile := filepath.Join(t.TempDir(), "hook-runs.log")
+		fakeBin := filepath.Join(t.TempDir(), "fake-agentctl")
+		fakeScript := "#!/bin/sh\necho \"agentctl:$*\" >> '" + logFile + "'\n"
+		if err := os.WriteFile(fakeBin, []byte(fakeScript), 0o755); err != nil {
+			t.Fatalf("write fakeBin: %v", err)
+		}
+		huskyPreCommit := filepath.Join(huskyDir, "pre-commit")
+		huskyScript := "#!/bin/sh\necho husky >> '" + logFile + "'\n"
+		if err := os.WriteFile(huskyPreCommit, []byte(huskyScript), 0o755); err != nil {
+			t.Fatalf("write husky pre-commit: %v", err)
+		}
+		runGit(t, wsDir, "config", "--local", "core.hooksPath", ".husky")
+		if err := gitx.SetConfigHook(t.Context(), wsDir, hook.GitConfigHookName("pre-commit"), "pre-commit", hook.RenderConfigHookCommand("pre-commit", fakeBin)); err != nil {
+			t.Fatalf("SetConfigHook fakeBin pre-commit: %v", err)
+		}
+		if err := os.WriteFile(filepath.Join(wsDir, "notes.txt"), []byte("hello\n"), 0o644); err != nil {
+			t.Fatalf("write notes.txt: %v", err)
+		}
+		runGit(t, wsDir, "add", "notes.txt")
+		commitCmd := exec.CommandContext(t.Context(), "git", "-C", wsDir, "commit", "-m", "coexist commit")
+		commitCmd.Env = append(os.Environ(), "PATH=/usr/bin:/bin")
+		if out, err := commitCmd.CombinedOutput(); err != nil {
+			t.Fatalf("git commit with husky + config hook failed: %v\n%s", err, out)
+		}
+		logged, err := os.ReadFile(logFile)
+		if err != nil {
+			t.Fatalf("read hook log: %v", err)
+		}
+		logText := string(logged)
+		if strings.Count(logText, "husky") != 1 || strings.Count(logText, "agentctl:hook git --no-forward pre-commit") != 1 {
+			t.Errorf("unexpected hook invocations (want 1 husky + 1 agentctl):\n%s", logText)
 		}
 	}
 }

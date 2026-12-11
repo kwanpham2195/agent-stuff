@@ -400,9 +400,10 @@ and ask before recreating it.
    `agentctl workspace link <id> <path>`.
 2. Fill in grants (`push_context`, `issue_target`) in `$AGENT_HOME/workspaces.toml` if approved and
    set your handle in `USER.md`. Check `## People` and `decisions.md`.
-3. Run `agentctl apply` to configure global harnesses, workspace Git hooks (`$AGENT_HOME/hooks/` via
-   repo-local `core.hooksPath`), and code-root links. Note `apply` refuses to overwrite a foreign
-   `core.hooksPath` unless `--force-hooks` is passed.
+3. Run `agentctl apply` to configure global harnesses, workspace Git hooks (`hook.agentctl-*`
+   config entries on Git >= 2.54 so existing repo hook managers coexist, or `$AGENT_HOME/hooks/` via
+   repo-local `core.hooksPath` on older Git), and code-root links. On Git < 2.54, `apply` refuses
+   to overwrite a foreign `core.hooksPath` unless `--force-hooks` is passed.
 4. Run `agentctl check --all` in the clone to confirm the checkout is clean.
 5. Inspect pending drift or tracking status with `agentctl diff` and `agentctl doctor`.
 
@@ -424,7 +425,8 @@ Manage code-root links through `agentctl workspace link <id> <code root>` and `a
 - Managed paths are added to a fenced `# BEGIN agentctl (<id>)` block in `.git/info/exclude`,
   leaving real files and foreign symlinks untouched.
 - Workspace `post-merge`, `post-checkout`, and `post-rewrite` hooks run `agentctl apply` on code roots
-  so managed copies stay current automatically.
+  so managed copies stay current automatically, and on Git >= 2.54 a code-root `post-checkout`
+  hook projects newly created linked worktrees (`git worktree add`).
 
 ### Shared workspace sync
 

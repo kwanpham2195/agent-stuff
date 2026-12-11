@@ -13,11 +13,13 @@ import (
 	"github.com/kwanpham2195/agent-stuff/internal/fsx"
 	"github.com/kwanpham2195/agent-stuff/internal/gitx"
 	"github.com/kwanpham2195/agent-stuff/internal/harness"
+	"github.com/kwanpham2195/agent-stuff/internal/hook"
 )
 
 type cleanupExcludeTarget struct {
 	root        string
 	topLevel    string
+	commonDir   string
 	excludePath string
 	hadConflict bool
 }
@@ -40,9 +42,26 @@ func BuildCleanupPlan(ctx context.Context, ws config.WorkspaceConfig, codeRoots 
 		targetSet[r] = struct{}{}
 	}
 
-	// Track remaining sibling roots sharing any git info/exclude file so unlinking
-	// one root in a monorepo only prunes its own subtree.
+	// Track remaining sibling roots sharing any git info/exclude file or common dir so
+	// unlinking one root in a monorepo/multi-workspace repo preserves shared hooks and excludes.
 	remainingPrefixes := make(map[string][]string)
+	keepHookCommonDirs := make(map[string]bool)
+	recordKeepCommonDir := func(dir string) error {
+		if dir == "" {
+			return nil
+		}
+		info, inRepo, err := gitx.RepoInfo(ctx, dir)
+		if err != nil {
+			return err
+		}
+		if inRepo {
+			keepHookCommonDirs[info.CommonDir] = true
+		}
+		return nil
+	}
+	if err := recordKeepCommonDir(ws.Path); err != nil {
+		return Plan{}, err
+	}
 	for _, r := range ws.CodeRoots {
 		if _, cleaning := targetSet[r]; cleaning {
 			continue
@@ -54,11 +73,25 @@ func BuildCleanupPlan(ctx context.Context, ws config.WorkspaceConfig, codeRoots 
 		if !remInRepo {
 			continue
 		}
+		keepHookCommonDirs[remInfo.CommonDir] = true
 		rel, err := filepath.Rel(remInfo.TopLevel, r)
 		if err != nil {
 			continue
 		}
 		remainingPrefixes[remInfo.ExcludePath] = append(remainingPrefixes[remInfo.ExcludePath], filepath.ToSlash(rel))
+	}
+	for otherID, otherWS := range opts.AllWorkspaces {
+		if otherID == ws.ID {
+			continue
+		}
+		if err := recordKeepCommonDir(otherWS.Path); err != nil {
+			return Plan{}, err
+		}
+		for _, r := range otherWS.CodeRoots {
+			if err := recordKeepCommonDir(r); err != nil {
+				return Plan{}, err
+			}
+		}
 	}
 
 	var excludeTargets []cleanupExcludeTarget
@@ -234,6 +267,7 @@ func BuildCleanupPlan(ctx context.Context, ws config.WorkspaceConfig, codeRoots 
 		if inRepo {
 			if hadConflict {
 				keptByExclude[gitInfo.ExcludePath] = true
+				keepHookCommonDirs[gitInfo.CommonDir] = true
 				if rel, err := filepath.Rel(gitInfo.TopLevel, root); err == nil {
 					remainingPrefixes[gitInfo.ExcludePath] = append(remainingPrefixes[gitInfo.ExcludePath], filepath.ToSlash(rel))
 				}
@@ -241,6 +275,7 @@ func BuildCleanupPlan(ctx context.Context, ws config.WorkspaceConfig, codeRoots 
 			excludeTargets = append(excludeTargets, cleanupExcludeTarget{
 				root:        root,
 				topLevel:    gitInfo.TopLevel,
+				commonDir:   gitInfo.CommonDir,
 				excludePath: gitInfo.ExcludePath,
 				hadConflict: hadConflict,
 			})
@@ -250,12 +285,40 @@ func BuildCleanupPlan(ctx context.Context, ws config.WorkspaceConfig, codeRoots 
 	if err := planCleanupExcludes(b, ws.ID, excludeTargets, keptByExclude, remainingPrefixes); err != nil {
 		return Plan{}, err
 	}
+	if err := planCleanupConfigHooks(ctx, b, excludeTargets, keepHookCommonDirs); err != nil {
+		return Plan{}, err
+	}
 
 	return Plan{
 		Actions: b.actions,
 		Summary: Summarize(b.actions),
 		ops:     b.ops,
 	}, nil
+}
+
+func planCleanupConfigHooks(ctx context.Context, b *planBuilder, targets []cleanupExcludeTarget, keepHookCommonDirs map[string]bool) error {
+	handled := make(map[string]bool)
+	for _, t := range targets {
+		if t.hadConflict || t.commonDir == "" || keepHookCommonDirs[t.commonDir] || handled[t.commonDir] {
+			continue
+		}
+		handled[t.commonDir] = true
+		for _, event := range hook.CodeRootConfigHookEvents {
+			hookName := hook.GitConfigHookName(event)
+			cur, err := gitx.LocalConfigHook(ctx, t.topLevel, hookName)
+			if err != nil {
+				return err
+			}
+			if !cur.Exists {
+				continue
+			}
+			b.add(
+				Action{Kind: ActionRemove, Path: t.topLevel + "#hook." + hookName, Reason: "remove git config hook " + hookName},
+				operation{kind: opRemoveConfigHook, path: t.topLevel, hookName: hookName},
+			)
+		}
+	}
+	return nil
 }
 
 func planCleanupExcludes(

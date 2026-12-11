@@ -9,6 +9,8 @@ import (
 	"path/filepath"
 	"strings"
 	"testing"
+
+	"github.com/kwanpham2195/agent-stuff/internal/gitx"
 )
 
 func buildCLI(t *testing.T) string {
@@ -43,12 +45,36 @@ func runCLI(t *testing.T, bin string, env []string, args ...string) (int, string
 
 func runGit(t *testing.T, dir string, args ...string) string {
 	t.Helper()
+	return runGitEnv(t, dir, nil, args...)
+}
+
+func runGitEnv(t *testing.T, dir string, env []string, args ...string) string {
+	t.Helper()
 	cmd := exec.CommandContext(t.Context(), "git", append([]string{"-C", dir}, args...)...)
+	if env != nil {
+		cmd.Env = env
+	}
 	out, err := cmd.CombinedOutput()
 	if err != nil {
 		t.Fatalf("git %v: %v\n%s", args, err, out)
 	}
 	return strings.TrimSpace(string(out))
+}
+
+func testCLIEnv(bin, homeDir, agentHome string) []string {
+	raw := os.Environ()
+	env := make([]string, 0, len(raw)+3)
+	for _, entry := range raw {
+		if strings.HasPrefix(entry, "PATH=") || strings.HasPrefix(entry, "HOME=") || strings.HasPrefix(entry, "AGENT_HOME=") {
+			continue
+		}
+		env = append(env, entry)
+	}
+	return append(env,
+		"PATH="+filepath.Dir(bin)+string(os.PathListSeparator)+os.Getenv("PATH"),
+		"HOME="+homeDir,
+		"AGENT_HOME="+agentHome,
+	)
 }
 
 func seedFakeAgentStuff(t *testing.T, dir string) {
@@ -95,10 +121,7 @@ func TestCLIEndToEndLifecycleExitCodesAndJSON(t *testing.T) {
 		t.Fatalf("mkdir .gemini/config: %v", err)
 	}
 
-	env := append(os.Environ(),
-		"HOME="+homeDir,
-		"AGENT_HOME="+agentHome,
-	)
+	env := testCLIEnv(bin, homeDir, agentHome)
 
 	// Invalid config.toml returns exit 2.
 	if err := os.MkdirAll(agentHome, 0o755); err != nil {
@@ -155,8 +178,10 @@ func TestCLIEndToEndLifecycleExitCodesAndJSON(t *testing.T) {
 	if err := os.WriteFile(filepath.Join(wsSkill, "SKILL.md"), []byte(demoRunV1), 0o644); err != nil {
 		t.Fatalf("write wsSkill: %v", err)
 	}
+	runGit(t, filepath.Join(agentHome, "workspaces", "demo"), "config", "user.name", "Test")
+	runGit(t, filepath.Join(agentHome, "workspaces", "demo"), "config", "user.email", "test@example.com")
 	runGit(t, filepath.Join(agentHome, "workspaces", "demo"), "add", ".")
-	runGit(t, filepath.Join(agentHome, "workspaces", "demo"), "commit", "-m", "ws skill")
+	runGitEnv(t, filepath.Join(agentHome, "workspaces", "demo"), env, "commit", "-m", "ws skill")
 
 	appRepo := filepath.Join(homeDir, "Projects", "app")
 	if err := os.MkdirAll(appRepo, 0o755); err != nil {
@@ -185,20 +210,48 @@ func TestCLIEndToEndLifecycleExitCodesAndJSON(t *testing.T) {
 		t.Fatalf("diff --json with SkipTracked exit = %d, want 0\n%s\n%s", code, stdout, stderr)
 	}
 
-	// Update workspace skill and commit -> post-merge hook inside workspace repo refreshes code-root copy!
+	// Update workspace skill and trigger post-merge -> refreshes code-root copy under restricted PATH!
 	if err := os.WriteFile(filepath.Join(wsSkill, "SKILL.md"), []byte(demoRunV2), 0o644); err != nil {
 		t.Fatalf("update wsSkill: %v", err)
 	}
-	// Trigger post-merge hook via installed hook shim with restricted PATH!
-	shimCmd := exec.CommandContext(t.Context(), filepath.Join(agentHome, "hooks", "post-merge"), "0")
-	shimCmd.Dir = filepath.Join(agentHome, "workspaces", "demo")
-	shimCmd.Env = []string{"PATH=/usr/bin:/bin", "HOME=" + homeDir, "AGENT_HOME=" + agentHome}
-	if out, err := shimCmd.CombinedOutput(); err != nil {
-		t.Fatalf("post-merge shim failed: %v\n%s", err, out)
+	maj, minVal, err := gitx.GitVersion(t.Context())
+	if err != nil {
+		t.Fatalf("GitVersion: %v", err)
+	}
+	supportsConfigHooks := gitx.SupportsConfigHooks(maj, minVal)
+	restrictedEnv := []string{"PATH=/usr/bin:/bin", "HOME=" + homeDir, "AGENT_HOME=" + agentHome}
+	if supportsConfigHooks {
+		hookCmd := exec.CommandContext(t.Context(), "git", "-C", filepath.Join(agentHome, "workspaces", "demo"), "hook", "run", "post-merge", "--", "0")
+		hookCmd.Env = restrictedEnv
+		if out, err := hookCmd.CombinedOutput(); err != nil {
+			t.Fatalf("git hook run post-merge failed: %v\n%s", err, out)
+		}
+	} else {
+		shimCmd := exec.CommandContext(t.Context(), filepath.Join(agentHome, "hooks", "post-merge"), "0")
+		shimCmd.Dir = filepath.Join(agentHome, "workspaces", "demo")
+		shimCmd.Env = restrictedEnv
+		if out, err := shimCmd.CombinedOutput(); err != nil {
+			t.Fatalf("post-merge shim failed: %v\n%s", err, out)
+		}
 	}
 	copiedSkill, err := os.ReadFile(filepath.Join(appRepo, ".agents", "skills", "demo-run", "SKILL.md"))
 	if err != nil || string(copiedSkill) != demoRunV2 {
 		t.Fatalf("post-merge did not refresh managed skill copy: %q err=%v", copiedSkill, err)
+	}
+	if supportsConfigHooks {
+		wtDir := filepath.Join(homeDir, "Projects", "app-wt")
+		wtCmd := exec.CommandContext(t.Context(), "git", "-C", appRepo, "worktree", "add", wtDir, "-b", "wt-auto")
+		wtCmd.Env = restrictedEnv
+		if out, err := wtCmd.CombinedOutput(); err != nil {
+			t.Fatalf("git worktree add failed: %v\n%s", err, out)
+		}
+		if _, err := os.Lstat(filepath.Join(wtDir, "AGENTS.md")); err != nil {
+			t.Fatalf("worktree post-checkout missing AGENTS.md projection: %v", err)
+		}
+		wtSkill, err := os.ReadFile(filepath.Join(wtDir, ".agents", "skills", "demo-run", "SKILL.md"))
+		if err != nil || string(wtSkill) != demoRunV2 {
+			t.Fatalf("worktree post-checkout missing refreshed skill copy: %q err=%v", wtSkill, err)
+		}
 	}
 
 	// Update upstream and run agentctl update -> updates synced AGENTS.md and restores 0444.
@@ -271,10 +324,7 @@ func TestCLICheckModesSkillsAndGitHooksEndToEnd(t *testing.T) {
 	remote := filepath.Join(tmp, "ws-remote.git")
 	runGit(t, tmp, "init", "--bare", "--initial-branch=main", remote)
 
-	env := append(os.Environ(),
-		"HOME="+homeDir,
-		"AGENT_HOME="+agentHome,
-	)
+	env := testCLIEnv(bin, homeDir, agentHome)
 
 	// Invalid check flags return exit 2.
 	for _, badArgs := range [][]string{
@@ -331,15 +381,21 @@ func TestCLICheckModesSkillsAndGitHooksEndToEnd(t *testing.T) {
 	runGit(t, wsDir, "config", "user.email", "test@example.com")
 	runGit(t, wsDir, "branch", "-M", "main")
 	runGit(t, wsDir, "add", ".")
-	runGit(t, wsDir, "commit", "-m", "initial clean workspace")
-	runGit(t, wsDir, "push", "-u", "origin", "main")
+	runGitEnv(t, wsDir, env, "commit", "-m", "initial clean workspace")
+	runGitEnv(t, wsDir, env, "push", "-u", "origin", "main")
 
-	// Install a repo-local pre-push hook to verify stdin forwarding + exit code preservation (K2).
+	maj, minVal, err := gitx.GitVersion(t.Context())
+	if err != nil {
+		t.Fatalf("GitVersion: %v", err)
+	}
+	supportsConfigHooks := gitx.SupportsConfigHooks(maj, minVal)
+
+	// Install a repo-local pre-push hook to verify single execution, stdin forwarding, and exit code preservation (K2).
 	localPrePush := filepath.Join(wsDir, ".git", "hooks", "pre-push")
 	pushMarker := filepath.Join(tmp, "repo-prepush-stdin")
 	if err := os.WriteFile(
 		localPrePush,
-		[]byte("#!/bin/sh\nin=$(cat)\nprintf '%s' \"$in\" > '"+pushMarker+"'\nexit 0\n"),
+		[]byte("#!/bin/sh\nin=$(cat)\nprintf '%s\\n' \"$in\" >> '"+pushMarker+"'\nexit 0\n"),
 		0o755,
 	); err != nil {
 		t.Fatalf("write local pre-push: %v", err)
@@ -394,8 +450,10 @@ func TestCLICheckModesSkillsAndGitHooksEndToEnd(t *testing.T) {
 	if out, err := pushCmd.CombinedOutput(); err != nil {
 		t.Fatalf("clean git push failed: %v\n%s", err, out)
 	}
-	if forwarded, err := os.ReadFile(pushMarker); err != nil || !strings.Contains(string(forwarded), "refs/heads/main") {
-		t.Fatalf("repo-local pre-push did not receive forwarded stdin: %q err=%v", forwarded, err)
+	forwarded, err := os.ReadFile(pushMarker)
+	forwardedLines := strings.Split(strings.TrimSpace(string(forwarded)), "\n")
+	if err != nil || len(forwardedLines) != 1 || !strings.Contains(forwardedLines[0], "refs/heads/main") {
+		t.Fatalf("repo-local pre-push expected 1 invocation with forwarded stdin: %q err=%v", forwarded, err)
 	}
 
 	// Outgoing commit with private home path or secret in commit message blocks real `git push`.
@@ -410,6 +468,7 @@ func TestCLICheckModesSkillsAndGitHooksEndToEnd(t *testing.T) {
 		t.Fatalf("commit with leaked message failed: %v\n%s", err, out)
 	}
 
+	beforeBlockedSHA := runGit(t, remote, "rev-parse", "refs/heads/main")
 	_ = os.Remove(pushMarker)
 	badPushCmd := exec.CommandContext(t.Context(), "git", "-C", wsDir, "push", "origin", "main")
 	badPushCmd.Env = env
@@ -421,7 +480,12 @@ func TestCLICheckModesSkillsAndGitHooksEndToEnd(t *testing.T) {
 			t.Fatalf("unexpected pre-push failure output (must redact token and report both rules):\n%s", outStr)
 		}
 	}
-	if _, err := os.Stat(pushMarker); err == nil {
-		t.Fatal("repo-local pre-push ran even though agentctl check --push failed")
+	if afterBlockedSHA := runGit(t, remote, "rev-parse", "refs/heads/main"); afterBlockedSHA != beforeBlockedSHA {
+		t.Fatalf("remote ref advanced despite failed pre-push: before=%s after=%s", beforeBlockedSHA, afterBlockedSHA)
+	}
+	if !supportsConfigHooks {
+		if _, err := os.Stat(pushMarker); err == nil {
+			t.Fatal("repo-local pre-push ran even though agentctl check --push failed")
+		}
 	}
 }

@@ -401,13 +401,27 @@ func runDoctor(ctx context.Context, g globalOpts, args []string, ioCfg cliIO) in
 
 func runHook(ctx context.Context, g globalOpts, args []string, ioCfg cliIO) int {
 	if len(args) < 1 {
-		_, _ = fmt.Fprintln(ioCfg.stderr, "usage: agentctl hook git <event> [args...]")
+		_, _ = fmt.Fprintln(ioCfg.stderr, "usage: agentctl hook <git|agent> ...")
 		return 2
 	}
 	switch args[0] {
 	case "git":
-		if len(args) < 2 {
-			_, _ = fmt.Fprintln(ioCfg.stderr, "usage: agentctl hook git <event> [args...]")
+		noForward := false
+		gitArgs := args[1:]
+		for len(gitArgs) > 0 {
+			if gitArgs[0] == "--no-forward" {
+				noForward = true
+				gitArgs = gitArgs[1:]
+				continue
+			}
+			if gitArgs[0] == "--" {
+				gitArgs = gitArgs[1:]
+				break
+			}
+			break
+		}
+		if len(gitArgs) < 1 {
+			_, _ = fmt.Fprintln(ioCfg.stderr, "usage: agentctl hook git [--no-forward] <event> [args...]")
 			return 2
 		}
 		agentHome, homeDir, err := config.ResolvePaths(g.agentHome)
@@ -416,29 +430,35 @@ func runHook(ctx context.Context, g globalOpts, args []string, ioCfg cliIO) int 
 			return 2
 		}
 		wd, _ := os.Getwd()
+		runSync := func(syncCtx context.Context, cfg config.Config, opts reconcile.Options, targetDesc string) error {
+			plan, err := reconcile.BuildPlan(syncCtx, cfg, opts)
+			if err != nil {
+				return err
+			}
+			rep, err := reconcile.Execute(syncCtx, plan, opts)
+			if err != nil {
+				return err
+			}
+			if rep.Summary.HasConflicts() {
+				return fmt.Errorf("%d reconciliation conflicts in %s", rep.Summary.Conflict, targetDesc)
+			}
+			return nil
+		}
 		return hook.DispatchGit(ctx, hook.GitOptions{
 			AgentHome: agentHome,
 			HomeDir:   homeDir,
 			WorkDir:   wd,
-			Event:     args[1],
-			Args:      args[2:],
+			Event:     gitArgs[0],
+			Args:      gitArgs[1:],
+			NoForward: noForward,
 			Stdin:     ioCfg.stdin,
 			Stdout:    ioCfg.stdout,
 			Stderr:    ioCfg.stderr,
 			SyncWorkspace: func(syncCtx context.Context, cfg config.Config, wsID config.WorkspaceID) error {
-				opts := reconcile.Options{OnlyWorkspace: wsID}
-				plan, err := reconcile.BuildPlan(syncCtx, cfg, opts)
-				if err != nil {
-					return err
-				}
-				rep, err := reconcile.Execute(syncCtx, plan, opts)
-				if err != nil {
-					return err
-				}
-				if rep.Summary.HasConflicts() {
-					return fmt.Errorf("%d reconciliation conflicts in workspace %s", rep.Summary.Conflict, wsID)
-				}
-				return nil
+				return runSync(syncCtx, cfg, reconcile.Options{OnlyWorkspace: wsID}, "workspace "+string(wsID))
+			},
+			SyncCodeRoot: func(syncCtx context.Context, cfg config.Config, wsID config.WorkspaceID, codeRoot string) error {
+				return runSync(syncCtx, cfg, reconcile.Options{OnlyWorkspace: wsID, OnlyCodeRoot: codeRoot}, codeRoot)
 			},
 			CheckStaged: func(hookCtx context.Context, topLevel string, _, hookStderr io.Writer) int {
 				return runGitCheckFromHook(hookCtx, agentHome, homeDir, topLevel, check.ModeStaged, nil, hookStderr)

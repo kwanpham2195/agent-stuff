@@ -381,7 +381,7 @@ func Unlink(ctx context.Context, opts UnlinkOptions) (reconcile.Report, error) {
 		return reconcile.Report{}, fmt.Errorf("code root %s is not registered under workspace %s", canonRoot, id)
 	}
 
-	reconcileOpts := reconcile.Options{Force: opts.Force}
+	reconcileOpts := reconcile.Options{Force: opts.Force, AllWorkspaces: cfg.Workspaces}
 	plan, err := reconcile.BuildCleanupPlan(ctx, ws, []string{canonRoot}, reconcileOpts)
 	if err != nil {
 		return reconcile.Report{}, err
@@ -434,7 +434,7 @@ func Remove(ctx context.Context, opts RemoveOptions) (reconcile.Report, error) {
 		return reconcile.Report{}, fmt.Errorf("%w: %s", config.ErrWorkspaceNotFound, id)
 	}
 
-	reconcileOpts := reconcile.Options{Force: opts.Force}
+	reconcileOpts := reconcile.Options{Force: opts.Force, AllWorkspaces: cfg.Workspaces}
 	plan, err := reconcile.BuildCleanupPlan(ctx, ws, ws.CodeRoots, reconcileOpts)
 	if err != nil {
 		return reconcile.Report{}, err

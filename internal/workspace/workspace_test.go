@@ -11,6 +11,7 @@ import (
 
 	"github.com/kwanpham2195/agent-stuff/internal/config"
 	"github.com/kwanpham2195/agent-stuff/internal/fsx"
+	"github.com/kwanpham2195/agent-stuff/internal/gitx"
 	"github.com/kwanpham2195/agent-stuff/internal/workspace"
 )
 
@@ -65,10 +66,25 @@ func TestWorkspaceLifecycleInitLinkUnlinkRemoveAndCommentsPreserved(t *testing.T
 		t.Errorf("workspace AGENTS.md must not contain updated:, got:\n%s", wsAgentsBytes)
 	}
 
-	// Verify core.hooksPath configured on workspace repo.
-	hooksVal := runGit(t, initRes.Workspace.Path, "config", "--local", "--get", "core.hooksPath")
-	if hooksVal != config.HooksDir(agentHome) {
-		t.Errorf("core.hooksPath = %q, want %q", hooksVal, config.HooksDir(agentHome))
+	maj, minVal, err := gitx.GitVersion(t.Context())
+	if err != nil {
+		t.Fatalf("GitVersion: %v", err)
+	}
+	supportsConfigHooks := gitx.SupportsConfigHooks(maj, minVal)
+	if supportsConfigHooks {
+		if gotHP, ok, err := gitx.LocalHooksPath(t.Context(), initRes.Workspace.Path); err != nil || ok {
+			t.Errorf("core.hooksPath = (%q, %v, %v), want unset on Git >= 2.54", gotHP, ok, err)
+		}
+		preHook, err := gitx.LocalConfigHook(t.Context(), initRes.Workspace.Path, "agentctl-pre-commit")
+		if err != nil || !preHook.Exists || len(preHook.Events) != 1 || preHook.Events[0] != "pre-commit" {
+			t.Errorf("workspace agentctl-pre-commit hook = %+v err=%v", preHook, err)
+		}
+	} else {
+		// Verify core.hooksPath configured on workspace repo on Git < 2.54.
+		hooksVal := runGit(t, initRes.Workspace.Path, "config", "--local", "--get", "core.hooksPath")
+		if hooksVal != config.HooksDir(agentHome) {
+			t.Errorf("core.hooksPath = %q, want %q", hooksVal, config.HooksDir(agentHome))
+		}
 	}
 
 	// Verify workspaces.toml mode 0600 and config.toml comments intact.
@@ -129,6 +145,12 @@ func TestWorkspaceLifecycleInitLinkUnlinkRemoveAndCommentsPreserved(t *testing.T
 	if statuses[0].SkillCount != 1 || len(statuses[0].CodeRoots) != 1 || !statuses[0].CodeRoots[0].Exists {
 		t.Errorf("Status unexpected: %+v", statuses[0])
 	}
+	if supportsConfigHooks {
+		pcHook, err := gitx.LocalConfigHook(t.Context(), codeRoot, "agentctl-post-checkout")
+		if err != nil || !pcHook.Exists || len(pcHook.Events) != 1 || pcHook.Events[0] != "post-checkout" {
+			t.Errorf("codeRoot post-checkout hook after Link = %+v err=%v", pcHook, err)
+		}
+	}
 
 	// Edit managed .claude/rules/alpha.md -> Unlink without Force preserves edit and keeps code_root registered!
 	sideRule := filepath.Join(codeRoot, ".claude", "rules", "alpha.md")
@@ -165,6 +187,12 @@ func TestWorkspaceLifecycleInitLinkUnlinkRemoveAndCommentsPreserved(t *testing.T
 	}
 	if _, err := os.Lstat(sideRule); !errors.Is(err, fs.ErrNotExist) {
 		t.Error("Unlink --force left sideRule behind")
+	}
+	if supportsConfigHooks {
+		pcHook, err := gitx.LocalConfigHook(t.Context(), codeRoot, "agentctl-post-checkout")
+		if err != nil || pcHook.Exists {
+			t.Errorf("codeRoot post-checkout hook after Unlink --force = %+v err=%v, want removed", pcHook, err)
+		}
 	}
 	// Re-link then test Remove keeps workspace repository intact!
 	if _, err := workspace.Link(t.Context(), workspace.LinkOptions{

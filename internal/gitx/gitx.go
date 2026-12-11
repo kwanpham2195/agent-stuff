@@ -13,6 +13,7 @@ import (
 	"os"
 	"os/exec"
 	"path/filepath"
+	"regexp"
 	"strconv"
 	"strings"
 
@@ -54,6 +55,46 @@ type TreeEntry struct {
 	Path string
 }
 
+type cleanRepoEnvKey struct{}
+
+// WithCleanRepoEnv returns a context under which gitx commands strip Git's
+// repository-local environment variables (such as GIT_DIR, GIT_WORK_TREE, and
+// GIT_INDEX_FILE) so cross-repo inspections inside hooks remain isolated.
+func WithCleanRepoEnv(ctx context.Context) context.Context {
+	return context.WithValue(ctx, cleanRepoEnvKey{}, true)
+}
+
+var gitLocalEnvVars = map[string]bool{
+	"GIT_ALTERNATE_OBJECT_DIRECTORIES": true,
+	"GIT_COMMON_DIR":                   true,
+	"GIT_CONFIG":                       true,
+	"GIT_CONFIG_COUNT":                 true,
+	"GIT_CONFIG_PARAMETERS":            true,
+	"GIT_DIR":                          true,
+	"GIT_GRAFT_FILE":                   true,
+	"GIT_IMPLICIT_WORK_TREE":           true,
+	"GIT_INDEX_FILE":                   true,
+	"GIT_NO_REPLACE_OBJECTS":           true,
+	"GIT_OBJECT_DIRECTORY":             true,
+	"GIT_PREFIX":                       true,
+	"GIT_REPLACE_REF_BASE":             true,
+	"GIT_SHALLOW_FILE":                 true,
+	"GIT_SUPER_PREFIX":                 true,
+	"GIT_WORK_TREE":                    true,
+}
+
+func stripGitLocalEnv(env []string) []string {
+	out := make([]string, 0, len(env))
+	for _, entry := range env {
+		key, _, _ := strings.Cut(entry, "=")
+		if gitLocalEnvVars[key] || strings.HasPrefix(key, "GIT_CONFIG_KEY_") || strings.HasPrefix(key, "GIT_CONFIG_VALUE_") {
+			continue
+		}
+		out = append(out, entry)
+	}
+	return out
+}
+
 func gitCommand(ctx context.Context, dir string, args ...string) *exec.Cmd {
 	fullArgs := make([]string, 0, len(args)+2)
 	if dir != "" {
@@ -61,7 +102,11 @@ func gitCommand(ctx context.Context, dir string, args ...string) *exec.Cmd {
 	}
 	fullArgs = append(fullArgs, args...)
 	cmd := exec.CommandContext(ctx, "git", fullArgs...)
-	cmd.Env = append(os.Environ(), "GIT_TERMINAL_PROMPT=0")
+	env := os.Environ()
+	if clean, _ := ctx.Value(cleanRepoEnvKey{}).(bool); clean {
+		env = stripGitLocalEnv(env)
+	}
+	cmd.Env = append(env, "GIT_TERMINAL_PROMPT=0")
 	return cmd
 }
 
@@ -220,6 +265,148 @@ func LocalHooksPath(ctx context.Context, repoDir string) (string, bool, error) {
 func SetHooksPath(ctx context.Context, repoDir, hooksDir string) error {
 	_, err := Run(ctx, repoDir, "config", "--local", "core.hooksPath", hooksDir)
 	return err
+}
+
+// UnsetLocalHooksPath removes local core.hooksPath from repoDir if set.
+func UnsetLocalHooksPath(ctx context.Context, repoDir string) error {
+	_, err := Run(ctx, repoDir, "config", "--local", "--unset-all", "core.hooksPath")
+	var cmdErr *CommandError
+	if errors.As(err, &cmdErr) && cmdErr.ExitCode == 5 {
+		return nil
+	}
+	return err
+}
+
+var gitVersionPattern = regexp.MustCompile(`\b(\d+)\.(\d+)`)
+
+// ParseGitVersion extracts the major and minor version numbers from `git --version` output.
+func ParseGitVersion(raw string) (major, minor int, ok bool) {
+	matches := gitVersionPattern.FindStringSubmatch(raw)
+	if len(matches) != 3 {
+		return 0, 0, false
+	}
+	maj, err1 := strconv.Atoi(matches[1])
+	minVal, err2 := strconv.Atoi(matches[2])
+	if err1 != nil || err2 != nil {
+		return 0, 0, false
+	}
+	return maj, minVal, true
+}
+
+// GitVersion returns the installed Git CLI major and minor version numbers.
+func GitVersion(ctx context.Context) (major, minor int, err error) {
+	out, err := Run(ctx, "", "--version")
+	if err != nil {
+		return 0, 0, err
+	}
+	major, minor, ok := ParseGitVersion(out)
+	if !ok {
+		return 0, 0, fmt.Errorf("parse git version %q", out)
+	}
+	return major, minor, nil
+}
+
+// SupportsConfigHooks reports whether Git (major.minor) supports hook.<name>.{event,command} (Git >= 2.54).
+func SupportsConfigHooks(major, minor int) bool {
+	return major > 2 || (major == 2 && minor >= 54)
+}
+
+// ConfigHook captures local hook.<name>.event and hook.<name>.command entries.
+type ConfigHook struct {
+	Events   []string
+	Commands []string
+	Exists   bool
+}
+
+// ConfigHookState describes whether a named config hook is enabled, disabled, or missing in `git hook list`.
+type ConfigHookState string
+
+const (
+	ConfigHookMissing  ConfigHookState = "missing"
+	ConfigHookEnabled  ConfigHookState = "enabled"
+	ConfigHookDisabled ConfigHookState = "disabled"
+)
+
+func localConfigAll(ctx context.Context, repoDir, key string) ([]string, error) {
+	out, err := RunBytes(ctx, repoDir, "config", "--local", "-z", "--get-all", key)
+	if err != nil {
+		var cmdErr *CommandError
+		if errors.As(err, &cmdErr) && cmdErr.ExitCode == 1 {
+			return nil, nil
+		}
+		return nil, err
+	}
+	if len(out) == 0 {
+		return nil, nil
+	}
+	trimmed := bytes.TrimSuffix(out, []byte{0})
+	parts := bytes.Split(trimmed, []byte{0})
+	vals := make([]string, len(parts))
+	for i, part := range parts {
+		vals[i] = string(part)
+	}
+	return vals, nil
+}
+
+// LocalConfigHook reads local hook.<name>.event and hook.<name>.command values from repoDir.
+func LocalConfigHook(ctx context.Context, repoDir, name string) (ConfigHook, error) {
+	events, err := localConfigAll(ctx, repoDir, "hook."+name+".event")
+	if err != nil {
+		return ConfigHook{}, err
+	}
+	commands, err := localConfigAll(ctx, repoDir, "hook."+name+".command")
+	if err != nil {
+		return ConfigHook{}, err
+	}
+	return ConfigHook{
+		Events:   events,
+		Commands: commands,
+		Exists:   len(events) > 0 || len(commands) > 0,
+	}, nil
+}
+
+// SetConfigHook writes hook.<name>.event and hook.<name>.command in repoDir's local Git config.
+func SetConfigHook(ctx context.Context, repoDir, name, event, command string) error {
+	if _, err := Run(ctx, repoDir, "config", "--local", "--replace-all", "hook."+name+".event", event); err != nil {
+		return err
+	}
+	_, err := Run(ctx, repoDir, "config", "--local", "--replace-all", "hook."+name+".command", command)
+	return err
+}
+
+// RemoveConfigHook deletes the local hook.<name> section from repoDir if present.
+func RemoveConfigHook(ctx context.Context, repoDir, name string) error {
+	_, err := Run(ctx, repoDir, "config", "--local", "--remove-section", "hook."+name)
+	var cmdErr *CommandError
+	if errors.As(err, &cmdErr) && cmdErr.ExitCode == 128 && strings.Contains(strings.ToLower(cmdErr.Stderr), "no such section") {
+		return nil
+	}
+	return err
+}
+
+// ConfigHookStatus inspects `git hook list -z <event>` in repoDir to report whether name is enabled, disabled, or missing.
+func ConfigHookStatus(ctx context.Context, repoDir, event, name string) (ConfigHookState, error) {
+	out, err := RunBytes(ctx, repoDir, "hook", "list", "-z", event)
+	if err != nil {
+		var cmdErr *CommandError
+		if errors.As(err, &cmdErr) && cmdErr.ExitCode == 1 {
+			return ConfigHookMissing, nil
+		}
+		return ConfigHookMissing, err
+	}
+	for entry := range bytes.SplitSeq(out, []byte{0}) {
+		if len(entry) == 0 {
+			continue
+		}
+		s := string(entry)
+		if s == "disabled\t"+name {
+			return ConfigHookDisabled, nil
+		}
+		if s == name {
+			return ConfigHookEnabled, nil
+		}
+	}
+	return ConfigHookMissing, nil
 }
 
 // Init initializes a Git repository in dir.

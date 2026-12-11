@@ -85,6 +85,15 @@ func Summarize(actions []Action) Summary {
 	return s
 }
 
+// GitHookMode overrides Git >= 2.54 config-hook auto-detection when non-zero.
+type GitHookMode int
+
+const (
+	GitHookModeAuto GitHookMode = iota
+	GitHookModeConfig
+	GitHookModeLegacy
+)
+
 // Options controls plan construction and execution.
 type Options struct {
 	Force         bool
@@ -92,6 +101,8 @@ type Options struct {
 	OnlyWorkspace config.WorkspaceID
 	OnlyCodeRoot  string
 	ExecPath      string
+	GitHookMode   GitHookMode
+	AllWorkspaces map[config.WorkspaceID]config.WorkspaceConfig
 }
 
 // Plan holds ordered Actions and their backing filesystem operations.
@@ -116,6 +127,9 @@ const (
 	opRemoveFile
 	opRemoveDir
 	opSetHooksPath
+	opUnsetHooksPath
+	opSetConfigHook
+	opRemoveConfigHook
 	opWriteClaudeRule
 	opRemoveClaudeRule
 	opPruneClaudeRuleManifest
@@ -137,17 +151,21 @@ type operation struct {
 	wsPath      string
 	skillName   string
 	digest      string
+	hookName    string
+	hookEvent   string
 	excludeRels []string
 	emptyPrune  []string
 }
 
 type planBuilder struct {
-	cfg               config.Config
-	opts              Options
-	actions           []Action
-	ops               []operation
-	wsExcludes        map[string][]string
-	wsExcludesPresent map[string]bool
+	cfg                    config.Config
+	opts                   Options
+	actions                []Action
+	ops                    []operation
+	wsExcludes             map[string][]string
+	wsExcludesPresent      map[string]bool
+	seenWorkspaceHookRepos map[string]bool
+	seenCodeRootHookRepos  map[string]bool
 }
 
 func (b *planBuilder) add(a Action, op operation) {
@@ -174,8 +192,10 @@ func resolveExecPath(opts Options) string {
 // deterministic Plan covering global harnesses, hooks, and code roots.
 func BuildPlan(ctx context.Context, cfg config.Config, opts Options) (Plan, error) {
 	b := &planBuilder{
-		cfg:  cfg,
-		opts: opts,
+		cfg:                    cfg,
+		opts:                   opts,
+		seenWorkspaceHookRepos: make(map[string]bool),
+		seenCodeRootHookRepos:  make(map[string]bool),
 	}
 
 	if opts.OnlyWorkspace == "" {
@@ -184,16 +204,45 @@ func BuildPlan(ctx context.Context, cfg config.Config, opts Options) (Plan, erro
 		}
 	}
 
-	if cfg.Hooks.GitHooks && opts.OnlyCodeRoot == "" {
-		if err := b.planGitHookShims(); err != nil {
+	useConfigHooks := false
+	var execPath string
+	if cfg.Hooks.GitHooks {
+		var err error
+		useConfigHooks, _, err = resolveUseConfigHooks(ctx, opts.GitHookMode)
+		if err != nil {
 			return Plan{}, err
+		}
+		execPath = resolveExecPath(b.opts)
+		if opts.OnlyCodeRoot == "" && !useConfigHooks {
+			if err := b.planGitHookShims(execPath); err != nil {
+				return Plan{}, err
+			}
 		}
 	}
 
 	wsIDs := selectedWorkspaceIDs(cfg, opts.OnlyWorkspace)
+	if cfg.Hooks.GitHooks && useConfigHooks {
+		if opts.OnlyCodeRoot == "" {
+			for _, id := range wsIDs {
+				if err := b.planWorkspaceConfigHooks(ctx, cfg.Workspaces[id], execPath); err != nil {
+					return Plan{}, err
+				}
+			}
+		}
+		for _, id := range slices.Sorted(maps.Keys(cfg.Workspaces)) {
+			wsInfo, wsInRepo, err := gitx.RepoInfo(ctx, cfg.Workspaces[id].Path)
+			if err != nil {
+				return Plan{}, err
+			}
+			if wsInRepo {
+				b.seenWorkspaceHookRepos[wsInfo.CommonDir] = true
+			}
+		}
+	}
+
 	for _, id := range wsIDs {
 		ws := cfg.Workspaces[id]
-		if cfg.Hooks.GitHooks && opts.OnlyCodeRoot == "" {
+		if cfg.Hooks.GitHooks && !useConfigHooks && opts.OnlyCodeRoot == "" {
 			if err := b.planWorkspaceHooksPath(ctx, ws); err != nil {
 				return Plan{}, err
 			}
@@ -210,6 +259,11 @@ func BuildPlan(ctx context.Context, cfg config.Config, opts Options) (Plan, erro
 			if err := b.planCodeRoot(ctx, ws, root); err != nil {
 				return Plan{}, err
 			}
+			if cfg.Hooks.GitHooks && useConfigHooks {
+				if err := b.planCodeRootConfigHooks(ctx, root, execPath); err != nil {
+					return Plan{}, err
+				}
+			}
 		}
 		if err := b.flushWorkspaceExcludes(ws.ID); err != nil {
 			return Plan{}, err
@@ -221,6 +275,22 @@ func BuildPlan(ctx context.Context, cfg config.Config, opts Options) (Plan, erro
 		Summary: Summarize(b.actions),
 		ops:     b.ops,
 	}, nil
+}
+
+func resolveUseConfigHooks(ctx context.Context, mode GitHookMode) (useConfig, gitSupports bool, err error) {
+	maj, minVal, err := gitx.GitVersion(ctx)
+	if err != nil {
+		return false, false, err
+	}
+	gitSupports = gitx.SupportsConfigHooks(maj, minVal)
+	switch mode {
+	case GitHookModeConfig:
+		return true, gitSupports, nil
+	case GitHookModeLegacy:
+		return false, gitSupports, nil
+	default:
+		return gitSupports, gitSupports, nil
+	}
 }
 
 func selectedWorkspaceCodeRoots(ctx context.Context, ws config.WorkspaceConfig, onlyCodeRoot string) ([]string, error) {
@@ -404,9 +474,8 @@ func (b *planBuilder) planGlobalAntigravitySkills() error {
 	return nil
 }
 
-func (b *planBuilder) planGitHookShims() error {
+func (b *planBuilder) planGitHookShims(execPath string) error {
 	hooksDir := config.HooksDir(b.cfg.AgentHome)
-	execPath := resolveExecPath(b.opts)
 	for _, event := range hook.GitHookEvents {
 		dest := filepath.Join(hooksDir, event)
 		content := hook.RenderGitShim(event, execPath)
@@ -454,6 +523,86 @@ func (b *planBuilder) planWorkspaceHooksPath(ctx context.Context, ws config.Work
 	b.add(
 		Action{Kind: ActionConflict, Path: info.TopLevel, Target: localPath, Reason: "foreign core.hooksPath configured (use --force-hooks to replace)"},
 		operation{kind: opNone},
+	)
+	return nil
+}
+
+func (b *planBuilder) planWorkspaceConfigHooks(ctx context.Context, ws config.WorkspaceConfig, execPath string) error {
+	info, inRepo, err := gitx.RepoInfo(ctx, ws.Path)
+	if err != nil {
+		return err
+	}
+	if !inRepo || b.seenWorkspaceHookRepos[info.CommonDir] {
+		return nil
+	}
+	b.seenWorkspaceHookRepos[info.CommonDir] = true
+
+	for _, event := range hook.WorkspaceConfigHookEvents {
+		wantCmd := hook.RenderConfigHookCommand(event, execPath)
+		if err := b.planConfigHook(ctx, info.TopLevel, hook.GitConfigHookName(event), event, wantCmd); err != nil {
+			return err
+		}
+	}
+
+	hooksDir := config.HooksDir(b.cfg.AgentHome)
+	localPath, ok, err := gitx.LocalHooksPath(ctx, info.TopLevel)
+	if err != nil {
+		return err
+	}
+	if ok {
+		canonLocal, resolveErr := resolveHooksPathValue(localPath, info.TopLevel, b.cfg.HomeDir, b.cfg.AgentHome)
+		if resolveErr == nil && canonLocal == hooksDir {
+			b.add(
+				Action{Kind: ActionRemove, Path: info.TopLevel, Target: canonLocal, Reason: "unset legacy agentctl core.hooksPath (migrated to git config hooks)"},
+				operation{kind: opUnsetHooksPath, path: info.TopLevel},
+			)
+		}
+	}
+	return nil
+}
+
+func (b *planBuilder) planCodeRootConfigHooks(ctx context.Context, codeRoot, execPath string) error {
+	info, inRepo, err := gitx.RepoInfo(ctx, codeRoot)
+	if err != nil {
+		return err
+	}
+	if !inRepo || b.seenWorkspaceHookRepos[info.CommonDir] || b.seenCodeRootHookRepos[info.CommonDir] {
+		return nil
+	}
+	b.seenCodeRootHookRepos[info.CommonDir] = true
+
+	for _, event := range hook.CodeRootConfigHookEvents {
+		wantCmd := hook.RenderConfigHookCommand(event, execPath)
+		if err := b.planConfigHook(ctx, info.TopLevel, hook.GitConfigHookName(event), event, wantCmd); err != nil {
+			return err
+		}
+	}
+	return nil
+}
+
+func (b *planBuilder) planConfigHook(ctx context.Context, repoDir, hookName, event, wantCmd string) error {
+	cur, err := gitx.LocalConfigHook(ctx, repoDir, hookName)
+	if err != nil {
+		return err
+	}
+	displayPath := repoDir + "#hook." + hookName
+	if !cur.Exists {
+		b.add(
+			Action{Kind: ActionCreate, Path: displayPath, Target: event, Reason: "set git config hook " + hookName},
+			operation{kind: opSetConfigHook, path: repoDir, hookName: hookName, hookEvent: event, target: wantCmd},
+		)
+		return nil
+	}
+	if len(cur.Events) == 1 && cur.Events[0] == event && len(cur.Commands) == 1 && cur.Commands[0] == wantCmd {
+		b.add(
+			Action{Kind: ActionKeep, Path: displayPath, Target: event, Reason: "git config hook " + hookName},
+			operation{kind: opNone},
+		)
+		return nil
+	}
+	b.add(
+		Action{Kind: ActionUpdate, Path: displayPath, Target: event, Reason: "update git config hook " + hookName},
+		operation{kind: opSetConfigHook, path: repoDir, hookName: hookName, hookEvent: event, target: wantCmd},
 	)
 	return nil
 }
@@ -581,6 +730,12 @@ func applyOperation(ctx context.Context, op operation) error {
 		return nil
 	case opSetHooksPath:
 		return gitx.SetHooksPath(ctx, op.path, op.target)
+	case opUnsetHooksPath:
+		return gitx.UnsetLocalHooksPath(ctx, op.path)
+	case opSetConfigHook:
+		return gitx.SetConfigHook(ctx, op.path, op.hookName, op.hookEvent, op.target)
+	case opRemoveConfigHook:
+		return gitx.RemoveConfigHook(ctx, op.path, op.hookName)
 	case opWriteClaudeRule:
 		return writeManagedClaudeRule(op)
 	case opRemoveClaudeRule:

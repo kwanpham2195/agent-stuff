@@ -395,23 +395,23 @@ func inspectGitInvocation(ctx context.Context, args []string, effDir string, env
 			effDir = resolvePath(a[2:])
 		case a == "-c":
 			if i+1 < len(args) {
-				if isCoreHooksPathConfig(args[i+1]) {
+				if isProtectedGitHookConfig(args[i+1]) {
 					preHooksPaths = append(preHooksPaths, "-c "+args[i+1])
 				}
 				i++
 			}
 		case strings.HasPrefix(a, "-c") && len(a) > 2:
-			if isCoreHooksPathConfig(a[2:]) {
+			if isProtectedGitHookConfig(a[2:]) {
 				preHooksPaths = append(preHooksPaths, a)
 			}
 		case strings.HasPrefix(a, "--config-env="):
 			val := strings.TrimPrefix(a, "--config-env=")
-			if isCoreHooksPathConfig(val) {
+			if isProtectedGitHookConfig(val) {
 				preHooksPaths = append(preHooksPaths, a)
 			}
 		case a == "--config-env":
 			if i+1 < len(args) {
-				if isCoreHooksPathConfig(args[i+1]) {
+				if isProtectedGitHookConfig(args[i+1]) {
 					preHooksPaths = append(preHooksPaths, "--config-env "+args[i+1])
 				}
 				i++
@@ -447,7 +447,7 @@ func inspectGitInvocation(ctx context.Context, args []string, effDir string, env
 		return reason
 	}
 
-	// Collect workspace-scoped core.hooksPath override signals.
+	// Collect workspace-scoped Git hook config (core.hooksPath and hook.*) override signals.
 	var hooksPathReasons []string
 	hooksPathReasons = append(hooksPathReasons, preHooksPaths...)
 	hooksPathReasons = append(hooksPathReasons, detectGitConfigEnvOverrides(env)...)
@@ -465,7 +465,7 @@ func inspectGitInvocation(ctx context.Context, args []string, effDir string, env
 	}
 
 	if isWorkspaceTargeted(ctx, effDir, gitDirOverride, workTreeOverride, configFileOverride, state.inWorkspace) {
-		return "cannot override or mutate core.hooksPath in a managed workspace (" + hooksPathReasons[0] + ")"
+		return "cannot override or mutate Git hook config in a managed workspace (" + hooksPathReasons[0] + ")"
 	}
 	return ""
 }
@@ -587,25 +587,86 @@ func longFlagsTakingArg(subcmd string) map[string]bool {
 	}
 }
 
-func isCoreHooksPathConfig(spec string) bool {
-	key := spec
-	if eq := strings.IndexByte(spec, '='); eq >= 0 {
-		key = spec[:eq]
+func isProtectedGitHookConfig(spec string) bool {
+	key, _, _ := strings.Cut(spec, "=")
+	lower := strings.ToLower(strings.TrimSpace(key))
+	return lower == "core.hookspath" || strings.HasPrefix(lower, "hook.")
+}
+
+func isProtectedGitHookSection(spec string) bool {
+	lower := strings.ToLower(strings.TrimSpace(spec))
+	return lower == "core" || lower == "core.hookspath" || lower == "hook" || strings.HasPrefix(lower, "hook.")
+}
+
+func isASCIISpace(ch byte) bool {
+	return ch == ' ' || ch == '\t' || ch == '\n' || ch == '\r' || ch == '\v' || ch == '\f'
+}
+
+func gitConfigParamsHasProtectedHookKey(params string) bool {
+	i := 0
+	n := len(params)
+	for i < n {
+		for i < n && isASCIISpace(params[i]) {
+			i++
+		}
+		if i >= n {
+			break
+		}
+		var buf strings.Builder
+		for i < n {
+			ch := params[i]
+			if isASCIISpace(ch) {
+				break
+			}
+			if ch == '\'' {
+				i++
+				for i < n && params[i] != '\'' {
+					buf.WriteByte(params[i])
+					i++
+				}
+				if i < n {
+					i++
+				}
+				continue
+			}
+			if ch == '"' {
+				i++
+				for i < n && params[i] != '"' {
+					if params[i] == '\\' && i+1 < n {
+						i++
+					}
+					buf.WriteByte(params[i])
+					i++
+				}
+				if i < n {
+					i++
+				}
+				continue
+			}
+			if ch == '\\' && i+1 < n {
+				i++
+			}
+			buf.WriteByte(params[i])
+			i++
+		}
+		if isProtectedGitHookConfig(buf.String()) {
+			return true
+		}
 	}
-	return strings.EqualFold(strings.TrimSpace(key), "core.hookspath")
+	return false
 }
 
 func detectGitConfigEnvOverrides(env map[string]string) []string {
 	var reasons []string
 	if params := env["GIT_CONFIG_PARAMETERS"]; params != "" {
-		if strings.Contains(strings.ToLower(params), "core.hookspath") {
+		if gitConfigParamsHasProtectedHookKey(params) {
 			reasons = append(reasons, "GIT_CONFIG_PARAMETERS")
 		}
 	}
 
 	countDisabled := strings.TrimSpace(env["GIT_CONFIG_COUNT"]) == "0"
 	for k, v := range env {
-		if strings.HasPrefix(k, "GIT_CONFIG_KEY_") && isCoreHooksPathConfig(v) {
+		if strings.HasPrefix(k, "GIT_CONFIG_KEY_") && isProtectedGitHookConfig(v) {
 			suffix := strings.TrimPrefix(k, "GIT_CONFIG_KEY_")
 			if idx, err := strconv.Atoi(suffix); err == nil && idx >= 0 && !countDisabled {
 				reasons = append(reasons, k)
@@ -624,6 +685,8 @@ func detectGitConfigMutation(args []string) (string, string) {
 	var fileOverride string
 	readOnlyFlag := false
 	writeFlag := false
+	removeSection := false
+	renameSection := false
 
 	for i := 0; i < len(args); i++ {
 		a := args[i]
@@ -637,6 +700,12 @@ func detectGitConfigMutation(args []string) (string, string) {
 				readOnlyFlag = true
 			case a == "--unset" || a == "--unset-all" || a == "--add" || a == "--replace-all":
 				writeFlag = true
+			case a == "--remove-section":
+				writeFlag = true
+				removeSection = true
+			case a == "--rename-section":
+				writeFlag = true
+				renameSection = true
 			case a == "-f" || a == "--file":
 				if i+1 < len(args) {
 					fileOverride = args[i+1]
@@ -646,7 +715,7 @@ func detectGitConfigMutation(args []string) (string, string) {
 				fileOverride = strings.TrimPrefix(a, "--file=")
 			case strings.HasPrefix(a, "-f") && len(a) > 2:
 				fileOverride = a[2:]
-			case a == "--blob" || a == "--type":
+			case a == "--blob" || a == "--type" || a == "--value" || a == "--comment" || a == "--default" || a == "--url":
 				if i+1 < len(args) {
 					i++
 				}
@@ -665,17 +734,40 @@ func detectGitConfigMutation(args []string) (string, string) {
 	case "set", "unset":
 		writeFlag = true
 		positionals = positionals[1:]
-	case "rename-section", "remove-section", "edit":
+	case "remove-section":
+		writeFlag = true
+		removeSection = true
+		positionals = positionals[1:]
+	case "rename-section":
+		writeFlag = true
+		renameSection = true
+		positionals = positionals[1:]
+	case "edit":
 		positionals = positionals[1:]
 	}
 	if len(positionals) == 0 {
 		return "", ""
 	}
-	if !isCoreHooksPathConfig(positionals[0]) {
+	if removeSection {
+		if isProtectedGitHookSection(positionals[0]) {
+			return "git config " + positionals[0], fileOverride
+		}
+		return "", ""
+	}
+	if renameSection {
+		if isProtectedGitHookSection(positionals[0]) {
+			return "git config " + positionals[0], fileOverride
+		}
+		if len(positionals) >= 2 && isProtectedGitHookSection(positionals[1]) {
+			return "git config " + positionals[1], fileOverride
+		}
+		return "", ""
+	}
+	if !isProtectedGitHookConfig(positionals[0]) {
 		return "", ""
 	}
 	if writeFlag || len(positionals) >= 2 {
-		return "git config core.hooksPath", fileOverride
+		return "git config " + positionals[0], fileOverride
 	}
 	return "", ""
 }

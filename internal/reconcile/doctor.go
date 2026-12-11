@@ -17,6 +17,7 @@ import (
 	"github.com/kwanpham2195/agent-stuff/internal/fsx"
 	"github.com/kwanpham2195/agent-stuff/internal/gitx"
 	"github.com/kwanpham2195/agent-stuff/internal/harness"
+	"github.com/kwanpham2195/agent-stuff/internal/hook"
 	"github.com/kwanpham2195/agent-stuff/internal/source"
 )
 
@@ -94,7 +95,7 @@ func RunDoctor(ctx context.Context, cfg config.Config, opts Options) (DoctorRepo
 	}
 	checks = append(checks, wsSkillsCheck)
 
-	hooksCheck, err := buildHooksCheck(ctx, cfg)
+	hooksCheck, err := buildHooksCheck(ctx, cfg, opts)
 	if err != nil {
 		return DoctorReport{}, err
 	}
@@ -445,38 +446,50 @@ func buildWorkspaceSkillsCheck(ctx context.Context, cfg config.Config) (DoctorCh
 	}, nil
 }
 
-func buildHooksCheck(ctx context.Context, cfg config.Config) (DoctorCheck, error) {
+func buildHooksCheck(ctx context.Context, cfg config.Config, opts Options) (DoctorCheck, error) {
 	findings := checkAgentHookConfigs(cfg)
 	if cfg.Hooks.GitHooks {
-		wantHooksDir := config.HooksDir(cfg.AgentHome)
-		for _, id := range selectedWorkspaceIDs(cfg, "") {
-			ws := cfg.Workspaces[id]
-			info, inRepo, err := gitx.RepoInfo(ctx, ws.Path)
+		useConfigHooks, gitSupports, err := resolveUseConfigHooks(ctx, opts.GitHookMode)
+		if err != nil {
+			return DoctorCheck{}, err
+		}
+		if useConfigHooks {
+			cfgFindings, err := buildConfigHooksDoctorFindings(ctx, cfg, gitSupports)
 			if err != nil {
 				return DoctorCheck{}, err
 			}
-			if !inRepo {
-				continue
-			}
-			localVal, ok, err := gitx.LocalHooksPath(ctx, ws.Path)
-			if err != nil {
-				return DoctorCheck{}, err
-			}
-			if !ok {
-				findings = append(findings, DoctorFinding{
-					Severity: StatusFail,
-					Path:     info.TopLevel,
-					Message:  fmt.Sprintf("workspace %s core.hooksPath unset (want %s)", id, wantHooksDir),
-				})
-				continue
-			}
-			canonLocal, err := resolveHooksPathValue(localVal, info.TopLevel, cfg.HomeDir, cfg.AgentHome)
-			if err != nil || canonLocal != wantHooksDir {
-				findings = append(findings, DoctorFinding{
-					Severity: StatusFail,
-					Path:     info.TopLevel,
-					Message:  fmt.Sprintf("workspace %s core.hooksPath is %q (want %s)", id, localVal, wantHooksDir),
-				})
+			findings = append(findings, cfgFindings...)
+		} else {
+			wantHooksDir := config.HooksDir(cfg.AgentHome)
+			for _, id := range selectedWorkspaceIDs(cfg, "") {
+				ws := cfg.Workspaces[id]
+				info, inRepo, err := gitx.RepoInfo(ctx, ws.Path)
+				if err != nil {
+					return DoctorCheck{}, err
+				}
+				if !inRepo {
+					continue
+				}
+				localVal, ok, err := gitx.LocalHooksPath(ctx, ws.Path)
+				if err != nil {
+					return DoctorCheck{}, err
+				}
+				if !ok {
+					findings = append(findings, DoctorFinding{
+						Severity: StatusFail,
+						Path:     info.TopLevel,
+						Message:  fmt.Sprintf("workspace %s core.hooksPath unset (want %s)", id, wantHooksDir),
+					})
+					continue
+				}
+				canonLocal, err := resolveHooksPathValue(localVal, info.TopLevel, cfg.HomeDir, cfg.AgentHome)
+				if err != nil || canonLocal != wantHooksDir {
+					findings = append(findings, DoctorFinding{
+						Severity: StatusFail,
+						Path:     info.TopLevel,
+						Message:  fmt.Sprintf("workspace %s core.hooksPath is %q (want %s)", id, localVal, wantHooksDir),
+					})
+				}
 			}
 		}
 	}
@@ -486,6 +499,105 @@ func buildHooksCheck(ctx context.Context, cfg config.Config) (DoctorCheck, error
 		Status:   worstStatus(findings),
 		Findings: findings,
 	}, nil
+}
+
+func buildConfigHooksDoctorFindings(ctx context.Context, cfg config.Config, gitSupports bool) ([]DoctorFinding, error) {
+	var findings []DoctorFinding
+	wantHooksDir := config.HooksDir(cfg.AgentHome)
+	seenWSRepos := make(map[string]bool)
+	seenRootRepos := make(map[string]bool)
+
+	checkHook := func(repoDir, hookName, event string) error {
+		cur, err := gitx.LocalConfigHook(ctx, repoDir, hookName)
+		if err != nil {
+			return err
+		}
+		wantFragment := "hook git --no-forward " + event
+		if !cur.Exists || len(cur.Events) != 1 || cur.Events[0] != event || len(cur.Commands) != 1 || !strings.Contains(cur.Commands[0], wantFragment) {
+			findings = append(findings, DoctorFinding{
+				Severity: StatusFail,
+				Path:     repoDir,
+				Message:  fmt.Sprintf("%s missing or outdated for event %s", hookName, event),
+			})
+			return nil
+		}
+		if !gitSupports {
+			return nil
+		}
+		state, err := gitx.ConfigHookStatus(ctx, repoDir, event, hookName)
+		if err != nil {
+			return err
+		}
+		switch state {
+		case gitx.ConfigHookDisabled:
+			findings = append(findings, DoctorFinding{
+				Severity: StatusFail,
+				Path:     repoDir,
+				Message:  fmt.Sprintf("%s is disabled in Git hook list (%s)", hookName, event),
+			})
+		case gitx.ConfigHookMissing:
+			findings = append(findings, DoctorFinding{
+				Severity: StatusFail,
+				Path:     repoDir,
+				Message:  fmt.Sprintf("%s is not active in Git hook list (%s)", hookName, event),
+			})
+		}
+		return nil
+	}
+
+	wsIDs := selectedWorkspaceIDs(cfg, "")
+	for _, id := range wsIDs {
+		ws := cfg.Workspaces[id]
+		info, inRepo, err := gitx.RepoInfo(ctx, ws.Path)
+		if err != nil {
+			return nil, err
+		}
+		if !inRepo || seenWSRepos[info.CommonDir] {
+			continue
+		}
+		seenWSRepos[info.CommonDir] = true
+
+		if localVal, ok, err := gitx.LocalHooksPath(ctx, info.TopLevel); err != nil {
+			return nil, err
+		} else if ok {
+			canonLocal, resolveErr := resolveHooksPathValue(localVal, info.TopLevel, cfg.HomeDir, cfg.AgentHome)
+			if resolveErr == nil && canonLocal == wantHooksDir {
+				findings = append(findings, DoctorFinding{
+					Severity: StatusFail,
+					Path:     info.TopLevel,
+					Message:  fmt.Sprintf("workspace %s still sets legacy agentctl core.hooksPath (run agentctl apply to migrate)", id),
+				})
+			}
+		}
+
+		for _, event := range hook.WorkspaceConfigHookEvents {
+			if err := checkHook(info.TopLevel, hook.GitConfigHookName(event), event); err != nil {
+				return nil, err
+			}
+		}
+	}
+
+	for _, id := range wsIDs {
+		ws := cfg.Workspaces[id]
+		for _, root := range ws.CodeRoots {
+			info, inRepo, err := gitx.RepoInfo(ctx, root)
+			if err != nil {
+				return nil, err
+			}
+			if !inRepo || seenWSRepos[info.CommonDir] || seenRootRepos[info.CommonDir] {
+				continue
+			}
+			seenRootRepos[info.CommonDir] = true
+
+			for _, event := range hook.CodeRootConfigHookEvents {
+				if err := checkHook(info.TopLevel, hook.GitConfigHookName(event), event); err != nil {
+					return nil, err
+				}
+			}
+		}
+	}
+
+	return findings, nil
 }
 
 func buildFormatterCheck(cfg config.Config) DoctorCheck {

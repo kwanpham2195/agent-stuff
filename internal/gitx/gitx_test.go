@@ -246,3 +246,113 @@ func TestReadBlobsMissingObjectDoesNotDeadlock(t *testing.T) {
 		t.Fatalf("ReadBlobs hung until context deadline: %v", ctx.Err())
 	}
 }
+
+func TestParseGitVersionAndConfigHooks(t *testing.T) {
+	t.Parallel()
+
+	for _, tc := range []struct {
+		raw         string
+		wantMajor   int
+		wantMinor   int
+		wantOK      bool
+		wantSupport bool
+	}{
+		{raw: "git version 2.54.0 (Apple Git-157)", wantMajor: 2, wantMinor: 54, wantOK: true, wantSupport: true},
+		{raw: "git version 2.54.0-rc0", wantMajor: 2, wantMinor: 54, wantOK: true, wantSupport: true},
+		{raw: "git version 3.0.0", wantMajor: 3, wantMinor: 0, wantOK: true, wantSupport: true},
+		{raw: "git version 2.53.1", wantMajor: 2, wantMinor: 53, wantOK: true, wantSupport: false},
+		{raw: "invalid", wantOK: false, wantSupport: false},
+	} {
+		maj, minVal, ok := gitx.ParseGitVersion(tc.raw)
+		if ok != tc.wantOK || maj != tc.wantMajor || minVal != tc.wantMinor {
+			t.Errorf("ParseGitVersion(%q) = (%d, %d, %v), want (%d, %d, %v)", tc.raw, maj, minVal, ok, tc.wantMajor, tc.wantMinor, tc.wantOK)
+		}
+		if gotSupport := ok && gitx.SupportsConfigHooks(maj, minVal); gotSupport != tc.wantSupport {
+			t.Errorf("SupportsConfigHooks(%q) = %v, want %v", tc.raw, gotSupport, tc.wantSupport)
+		}
+	}
+
+	repo := filepath.Join(t.TempDir(), "repo")
+	initTestRepo(t, repo)
+
+	if err := gitx.UnsetLocalHooksPath(t.Context(), repo); err != nil {
+		t.Fatalf("UnsetLocalHooksPath when unset: %v", err)
+	}
+	if err := gitx.SetHooksPath(t.Context(), repo, ".husky"); err != nil {
+		t.Fatalf("SetHooksPath: %v", err)
+	}
+	if err := gitx.UnsetLocalHooksPath(t.Context(), repo); err != nil {
+		t.Fatalf("UnsetLocalHooksPath when set: %v", err)
+	}
+	if _, ok, err := gitx.LocalHooksPath(t.Context(), repo); err != nil || ok {
+		t.Fatalf("LocalHooksPath after unset = (_, %v, %v), want unset", ok, err)
+	}
+
+	const hookName = "agentctl-pre-commit"
+	gotEmpty, err := gitx.LocalConfigHook(t.Context(), repo, hookName)
+	if err != nil {
+		t.Fatalf("LocalConfigHook initial: %v", err)
+	}
+	if gotEmpty.Exists {
+		t.Fatalf("initial ConfigHook.Exists = true, want false: %+v", gotEmpty)
+	}
+
+	wantCmd := "agentctl_git_hook() { echo ok; }; agentctl_git_hook"
+	if err := gitx.SetConfigHook(t.Context(), repo, hookName, "pre-commit", wantCmd); err != nil {
+		t.Fatalf("SetConfigHook: %v", err)
+	}
+	gotSet, err := gitx.LocalConfigHook(t.Context(), repo, hookName)
+	if err != nil {
+		t.Fatalf("LocalConfigHook after set: %v", err)
+	}
+	if !gotSet.Exists || len(gotSet.Events) != 1 || gotSet.Events[0] != "pre-commit" || len(gotSet.Commands) != 1 || gotSet.Commands[0] != wantCmd {
+		t.Fatalf("LocalConfigHook after set = %+v, want event pre-commit + command %q", gotSet, wantCmd)
+	}
+
+	maj, minVal, err := gitx.GitVersion(t.Context())
+	if err != nil {
+		t.Fatalf("GitVersion: %v", err)
+	}
+	if gitx.SupportsConfigHooks(maj, minVal) {
+		state, err := gitx.ConfigHookStatus(t.Context(), repo, "pre-commit", hookName)
+		if err != nil || state != gitx.ConfigHookEnabled {
+			t.Fatalf("ConfigHookStatus enabled = (%q, %v), want (%q, nil)", state, err, gitx.ConfigHookEnabled)
+		}
+
+		runGitTest(t, repo, "config", "--local", "hook."+hookName+".enabled", "false")
+		state, err = gitx.ConfigHookStatus(t.Context(), repo, "pre-commit", hookName)
+		if err != nil || state != gitx.ConfigHookDisabled {
+			t.Fatalf("ConfigHookStatus disabled = (%q, %v), want (%q, nil)", state, err, gitx.ConfigHookDisabled)
+		}
+
+		missingState, err := gitx.ConfigHookStatus(t.Context(), repo, "pre-push", hookName)
+		if err != nil || missingState != gitx.ConfigHookMissing {
+			t.Fatalf("ConfigHookStatus missing = (%q, %v), want (%q, nil)", missingState, err, gitx.ConfigHookMissing)
+		}
+	}
+
+	// Single empty-string event value (Git's reset syntax) must preserve Exists=true.
+	runGitTest(t, repo, "config", "--local", "--unset-all", "hook."+hookName+".command")
+	runGitTest(t, repo, "config", "--local", "hook."+hookName+".event", "")
+	gotReset, err := gitx.LocalConfigHook(t.Context(), repo, hookName)
+	if err != nil {
+		t.Fatalf("LocalConfigHook empty event: %v", err)
+	}
+	if !gotReset.Exists || len(gotReset.Events) != 1 || gotReset.Events[0] != "" {
+		t.Fatalf("LocalConfigHook empty event = %+v, want Exists=true with Events=[\"\"]", gotReset)
+	}
+
+	if err := gitx.RemoveConfigHook(t.Context(), repo, hookName); err != nil {
+		t.Fatalf("RemoveConfigHook: %v", err)
+	}
+	if err := gitx.RemoveConfigHook(t.Context(), repo, hookName); err != nil {
+		t.Fatalf("RemoveConfigHook idempotent: %v", err)
+	}
+	gotAfterRemove, err := gitx.LocalConfigHook(t.Context(), repo, hookName)
+	if err != nil {
+		t.Fatalf("LocalConfigHook after remove: %v", err)
+	}
+	if gotAfterRemove.Exists {
+		t.Fatalf("ConfigHook.Exists after remove = true, want false: %+v", gotAfterRemove)
+	}
+}

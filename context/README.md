@@ -7,7 +7,7 @@ Keep private context outside public repositories. See
 <agent home>/
 ├── config.toml            # harness paths, check options, hook settings
 ├── workspaces.toml        # 0600 workspace paths, code roots, grants (managed by agentctl)
-├── hooks/                 # managed Git hook shims invoking agentctl hook git
+├── hooks/                 # managed Git hook shims (Git < 2.54 fallback)
 ├── local/<id>/            # private per-workspace notes (optional AGENTS.local.md)
 ├── context/templates/     # workspace, project, work and research templates
 └── workspaces/<id>/       # each workspace folder has its own Git history

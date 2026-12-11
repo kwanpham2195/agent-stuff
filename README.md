@@ -420,8 +420,9 @@ agentctl update
   files recorded in `.agentctl-state.json` (`0444` files and `0555` scripts).
 - It leaves private files untouched (`USER.md`, `config.toml`, `workspaces.toml`, `model-policy.local.yaml`,
   private skills, `workspaces/`, and `local/`).
-- After syncing, it runs `agentctl apply` to refresh harness projections, JSON hooks, Git hook
-  shims, and registered code roots.
+- After syncing, it runs `agentctl apply` to refresh harness projections, JSON hooks, Git hooks
+  (`hook.agentctl-*` config hooks on Git >= 2.54, or `$AGENT_HOME/hooks` shims on older Git), and
+  registered code roots.
 
 Check [the changelog](CHANGELOG.md) when updating pinned revisions for renamed skills or behavioral
 changes.
@@ -457,9 +458,10 @@ These references define how context works:
 
 Run `agentctl workspace init <id>` to create a new local workspace repository with starter `AGENTS.md`
 and `decisions.md`, register it in `workspaces.toml`, and install Git hooks (`pre-commit`, `pre-push`,
-and sync hooks). Attach each code root with `agentctl workspace link <id> <path>` (which reconciles
-links and hooks via `agentctl apply`). Run `agentctl doctor` to verify links, expanded rule sizes,
-workspace skill prefixes, and hook configuration.
+and sync hooks via Git >= 2.54 `hook.agentctl-*` config entries or legacy `core.hooksPath` shims).
+Attach each code root with `agentctl workspace link <id> <path>` (which reconciles links, excludes,
+and `post-checkout` auto-projection on Git >= 2.54 via `agentctl apply`). Run `agentctl doctor` to
+verify links, expanded rule sizes, workspace skill prefixes, and hook configuration.
 
 ### Share a workspace
 

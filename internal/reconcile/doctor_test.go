@@ -8,6 +8,7 @@ import (
 	"testing"
 
 	"github.com/kwanpham2195/agent-stuff/internal/config"
+	"github.com/kwanpham2195/agent-stuff/internal/gitx"
 	"github.com/kwanpham2195/agent-stuff/internal/reconcile"
 )
 
@@ -81,11 +82,20 @@ func TestDoctorThresholdsZeroWritesAndStatuses(t *testing.T) {
 		t.Fatal("RunDoctor >24000B expanded rules Healthy = true, want false")
 	}
 
-	// Reset local rules below soft cap, break core.hooksPath and enable format with missing oxfmt on PATH -> both fail.
+	// Reset local rules below soft cap, break hooks and enable format with missing oxfmt on PATH -> both fail.
 	if err := os.WriteFile(ws.LocalRules, []byte("# ok\n"), 0o644); err != nil {
 		t.Fatalf("reset local rules: %v", err)
 	}
-	runGit(t, wsDir, "config", "--local", "--unset", "core.hooksPath")
+	maj, minVal, err := gitx.GitVersion(t.Context())
+	if err != nil {
+		t.Fatalf("GitVersion: %v", err)
+	}
+	supportsConfigHooks := gitx.SupportsConfigHooks(maj, minVal)
+	if supportsConfigHooks {
+		runGit(t, wsDir, "config", "--local", "hook.agentctl-pre-commit.enabled", "false")
+	} else {
+		runGit(t, wsDir, "config", "--local", "--unset", "core.hooksPath")
+	}
 	cfg.Check.Format = true
 	gitBin, err := exec.LookPath("git")
 	if err != nil {
@@ -102,7 +112,7 @@ func TestDoctorThresholdsZeroWritesAndStatuses(t *testing.T) {
 		t.Fatalf("RunDoctor hooks+fmt: %v", err)
 	}
 	if docHooksAndFmt.Healthy {
-		t.Fatal("RunDoctor unset hooksPath + missing oxfmt Healthy = true, want false")
+		t.Fatal("RunDoctor broken hooks + missing oxfmt Healthy = true, want false")
 	}
 	var hooksStatus, fmtStatus reconcile.DoctorStatus
 	for _, c := range docHooksAndFmt.Checks {
@@ -115,6 +125,17 @@ func TestDoctorThresholdsZeroWritesAndStatuses(t *testing.T) {
 	}
 	if hooksStatus != reconcile.StatusFail || fmtStatus != reconcile.StatusFail {
 		t.Errorf("hooks=%s formatter=%s, want both fail", hooksStatus, fmtStatus)
+	}
+
+	// Verify explicit legacy-mode doctor detects missing core.hooksPath regardless of host Git version.
+	cfg.Check.Format = false
+	legacyOpts := reconcile.Options{ExecPath: "/bin/sh", GitHookMode: reconcile.GitHookModeLegacy}
+	docLegacyUnset, err := reconcile.RunDoctor(t.Context(), cfg, legacyOpts)
+	if err != nil {
+		t.Fatalf("RunDoctor legacy unset: %v", err)
+	}
+	if docLegacyUnset.Healthy {
+		t.Fatal("RunDoctor legacy mode without core.hooksPath Healthy = true, want false")
 	}
 }
 

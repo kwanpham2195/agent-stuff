@@ -17,10 +17,11 @@ For shared workspaces, set `shared: true` in the workspace `AGENTS.md` frontmatt
 staged files (including privacy checks when `HEAD` or staged `AGENTS.md` sets `shared: true` or an
 invalid `shared` value). Pre-push checks outgoing commits regardless of `shared`.
 
-`agentctl apply` installs Git hook shims under `$AGENT_HOME/hooks/` and configures repo-local
-`core.hooksPath` on registered `$AGENT_HOME/workspaces/<id>/` repositories. Each shim invokes
-`agentctl hook git <event>`, forwards stdin and exit codes to any repository-local hook under
-`$(git rev-parse --git-common-dir)/hooks/<event>`, and skips forwarding to itself.
+On Git >= 2.54, `agentctl apply` installs repo-local `hook.agentctl-*` config hooks that invoke
+`agentctl hook git --no-forward <event>` and coexist natively with repository hooks and hook
+managers. On older Git, it falls back to `$AGENT_HOME/hooks/` shims via repo-local
+`core.hooksPath`, which forward stdin and exit codes to repository-local hooks under
+`$(git rev-parse --git-common-dir)/hooks/<event>` and skip forwarding to themselves.
 
 ## Review findings
 
