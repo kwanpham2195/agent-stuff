@@ -31,6 +31,28 @@ change what does not fit you.
 
 This repository holds no notes, session transcripts, credentials or login data.
 
+## Software factory flows
+
+These six flows organize repository setup, planning, delegated builds, review, unattended automations, and feedback.
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/assets/software-factory-flows-dark.svg" />
+  <source media="(prefers-color-scheme: light)" srcset="docs/assets/software-factory-flows-light.svg" />
+  <img
+    alt="Software factory flows across agent-stuff skills from repository preparation to learn and recall"
+    src="docs/assets/software-factory-flows-light.svg"
+  />
+</picture>
+
+| Flow                    | What it handles                                | Key skills and tools                                                                                                                                                                                                                                                                                                       |
+| ----------------------- | ---------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **1. Prepare the Repo** | Readiness scoring, gap fixes, worktrees, hooks | [`onboard-project`](skills/onboard-project/SKILL.md), [`readiness-report`](skills/readiness-report/SKILL.md), [`readiness-fix`](skills/readiness-fix/SKILL.md), [`setup-environment`](skills/setup-environment/SKILL.md), [`agents-md`](skills/agents-md/SKILL.md), [`agentctl`](cmd/agentctl)                             |
+| **2. Plan & Design**    | Contracts, design docs, decisions, ledgers     | [`define-goal`](skills/define-goal/SKILL.md), [`grill-for-unknowns`](skills/grill-for-unknowns/SKILL.md), [`prototype`](skills/prototype/SKILL.md), [`write-design-doc`](skills/write-design-doc/SKILL.md), [`decisions`](skills/decisions/SKILL.md), [`workstream-ledger`](skills/workstream-ledger/SKILL.md)             |
+| **3. Build & Missions** | Workers, validators, live QA, tuning           | [`delegated-execution`](skills/delegated-execution/SKILL.md), [`take`](skills/take/SKILL.md), [`missions`](skills/missions/SKILL.md), [`create-verification-skill`](skills/create-verification-skill/SKILL.md), [`autoresearch`](skills/autoresearch/SKILL.md), [`simplify`](skills/simplify/SKILL.md)                     |
+| **4. Review & Ship**    | Defects, security, PR risk, layered diffs      | [`code-review`](skills/code-review/SKILL.md), [`defect-review`](skills/defect-review/SKILL.md), [`security-review`](skills/security-review/SKILL.md), [`pr-risk-assessment`](skills/pr-risk-assessment/SKILL.md), [`pull-request-layer-manifest`](skills/pull-request-layer-manifest/SKILL.md), [`pr`](skills/pr/SKILL.md) |
+| **5. Automations**      | Slack triage, PR review bot, CVE fixes         | [`install-triage`](skills/install-triage/SKILL.md), [`install-code-review`](skills/install-code-review/SKILL.md), [`cve-remediation`](skills/cve-remediation/SKILL.md), [`automation-memory`](skills/automation-memory/SKILL.md)                                                                                           |
+| **6. Learn & Recall**   | Review guidelines, corrections, recall, retros | [`learn-review-guidelines`](skills/learn-review-guidelines/SKILL.md), [`correct`](skills/correct/SKILL.md), [`recall`](skills/recall/SKILL.md), [`ketchup`](skills/ketchup/SKILL.md), [`retro`](skills/retro/SKILL.md)                                                                                                     |
+
 ## Quick start
 
 You need a macOS or Linux shell, Git, Go (1.25 or newer), and at least one supported agent (Claude

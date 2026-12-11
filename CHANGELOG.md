@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+- Added light and dark Software Factory Flows SVG diagrams under `docs/assets/` and a new
+  [Software factory flows](README.md#software-factory-flows) section with a linked skill table in
+  `README.md`.
+
 - Added Antigravity delegation and model-policy support: documented Antigravity Orchestrator
   no-option rules, T3 vs docs default thinking behavior, and planner-model review pairing in
   [model policy](skills/delegated-execution/references/model-policy.md), added a direct Antigravity

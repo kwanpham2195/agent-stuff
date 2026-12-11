@@ -1,0 +1,184 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 680" width="1280" height="680" role="img" aria-labelledby="software-factory-flows-light-title software-factory-flows-light-desc">
+  <title id="software-factory-flows-light-title">agent-stuff Software Factory Flows</title>
+  <desc id="software-factory-flows-light-desc">Five sequential delivery stages from repository preparation, planning, and delegated builds through review and unattended automations, paired with a bottom learning and recall feedback loop.</desc>
+  <defs>
+    <marker id="sff-light-arrow" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto">
+      <polygon points="0 0, 8 3, 0 6" fill="#4f5d75"/>
+    </marker>
+    <marker id="sff-light-arrow-accent" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto">
+      <polygon points="0 0, 8 3, 0 6" fill="#e55b26"/>
+    </marker>
+    <marker id="sff-light-arrow-link" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto">
+      <polygon points="0 0, 8 3, 0 6" fill="#2e5aa8"/>
+    </marker>
+  </defs>
+
+  <!-- Canvas -->
+  <rect x="0" y="0" width="1280" height="680" rx="12" fill="#f6f6f4" stroke="#d5dbe5" stroke-width="1"/>
+
+  <!-- Header -->
+  <text x="24" y="36" font-family="ui-monospace, SFMono-Regular, 'SF Mono', Menlo, Consolas, monospace" font-size="10.5" font-weight="600" letter-spacing="0.14em" fill="#4f5d75">AGENT-STUFF · SOFTWARE FACTORY FLOWS</text>
+  <text x="24" y="68" font-family="Georgia, 'Iowan Old Style', 'Times New Roman', serif" font-size="26" font-weight="400" fill="#1f2430">Software Factory Flows</text>
+  <text x="24" y="92" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="13" font-weight="400" fill="#4f5d75">Shared rules, skills, and hooks across Claude Code, Codex, Antigravity, Cursor, Pi, and T3 Code</text>
+  <line x1="24" y1="108" x2="1256" y2="108" stroke="#dde2ea" stroke-width="1"/>
+
+  <!-- Connectors (painted behind stage boxes) -->
+  <line x1="240" y1="288" x2="266" y2="288" stroke="#4f5d75" stroke-width="1.5" marker-end="url(#sff-light-arrow)"/>
+  <line x1="484" y1="288" x2="510" y2="288" stroke="#e55b26" stroke-width="1.8" marker-end="url(#sff-light-arrow-accent)"/>
+  <line x1="744" y1="288" x2="770" y2="288" stroke="#e55b26" stroke-width="1.8" marker-end="url(#sff-light-arrow-accent)"/>
+  <line x1="1012" y1="288" x2="1038" y2="288" stroke="#4f5d75" stroke-width="1.5" marker-end="url(#sff-light-arrow)"/>
+
+  <!-- Feedback loop connectors -->
+  <path d="M 1148,452 V 560 Q 1148,568 1140,568 H 1014" fill="none" stroke="#2e5aa8" stroke-width="1.5" stroke-dasharray="5,4" marker-end="url(#sff-light-arrow-link)"/>
+  <rect x="1048" y="540" width="64" height="16" rx="2" fill="#f6f6f4"/>
+  <text x="1080" y="551" font-family="ui-monospace, SFMono-Regular, 'SF Mono', Menlo, Consolas, monospace" font-size="8.5" font-weight="600" letter-spacing="0.08em" text-anchor="middle" fill="#2e5aa8">SIGNALS</text>
+
+  <line x1="932" y1="452" x2="932" y2="514" stroke="#2e5aa8" stroke-width="1.5" stroke-dasharray="5,4" marker-end="url(#sff-light-arrow-link)"/>
+  <rect x="944" y="476" width="80" height="16" rx="2" fill="#f6f6f4"/>
+  <text x="984" y="487" font-family="ui-monospace, SFMono-Regular, 'SF Mono', Menlo, Consolas, monospace" font-size="8.5" font-weight="600" letter-spacing="0.08em" text-anchor="middle" fill="#2e5aa8">PR LESSONS</text>
+
+  <line x1="852" y1="516" x2="852" y2="454" stroke="#2e5aa8" stroke-width="1.5" marker-end="url(#sff-light-arrow-link)"/>
+  <rect x="764" y="476" width="76" height="16" rx="2" fill="#f6f6f4"/>
+  <text x="802" y="487" font-family="ui-monospace, SFMono-Regular, 'SF Mono', Menlo, Consolas, monospace" font-size="8.5" font-weight="600" letter-spacing="0.08em" text-anchor="middle" fill="#2e5aa8">GUIDELINES</text>
+
+  <path d="M 268,568 H 140 Q 132,568 132,560 V 454" fill="none" stroke="#2e5aa8" stroke-width="1.5" marker-end="url(#sff-light-arrow-link)"/>
+  <rect x="152" y="540" width="96" height="16" rx="2" fill="#f6f6f4"/>
+  <text x="200" y="551" font-family="ui-monospace, SFMono-Regular, 'SF Mono', Menlo, Consolas, monospace" font-size="8.5" font-weight="600" letter-spacing="0.08em" text-anchor="middle" fill="#2e5aa8">REPO UPDATES</text>
+
+  <!-- 5 Core pipeline cards -->
+  <!-- Stage 01: Prepare the Repo -->
+  <rect x="24" y="128" width="216" height="324" rx="8" fill="#f6f6f4"/>
+  <rect x="24" y="128" width="216" height="324" rx="8" fill="#ffffff" stroke="#cfd5df" stroke-width="1"/>
+  <rect x="36" y="140" width="26" height="20" rx="4" fill="#eceff4"/>
+  <text x="49" y="154" font-family="ui-monospace, SFMono-Regular, 'SF Mono', Menlo, Consolas, monospace" font-size="10.5" font-weight="600" text-anchor="middle" fill="#2d3142">01</text>
+  <text x="36" y="184" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="14.5" font-weight="600" fill="#1f2430">Prepare the Repo</text>
+  <text x="36" y="204" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="11.5" fill="#4f5d75">Readiness scoring, gap fixes,</text>
+  <text x="36" y="220" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="11.5" fill="#4f5d75">worktrees, and hooks</text>
+  <rect x="36" y="240" width="192" height="26" rx="4" fill="#f0f2f6" stroke="#d8dee8" stroke-width="0.8"/>
+  <text x="46" y="257" font-family="ui-monospace, SFMono-Regular, 'SF Mono', Menlo, Consolas, monospace" font-size="10.5" font-weight="500" fill="#2d3142">onboard-project</text>
+  <rect x="36" y="272" width="192" height="26" rx="4" fill="#f0f2f6" stroke="#d8dee8" stroke-width="0.8"/>
+  <text x="46" y="289" font-family="ui-monospace, SFMono-Regular, 'SF Mono', Menlo, Consolas, monospace" font-size="10.5" font-weight="500" fill="#2d3142">readiness-report</text>
+  <rect x="36" y="304" width="192" height="26" rx="4" fill="#f0f2f6" stroke="#d8dee8" stroke-width="0.8"/>
+  <text x="46" y="321" font-family="ui-monospace, SFMono-Regular, 'SF Mono', Menlo, Consolas, monospace" font-size="10.5" font-weight="500" fill="#2d3142">readiness-fix</text>
+  <rect x="36" y="336" width="192" height="26" rx="4" fill="#f0f2f6" stroke="#d8dee8" stroke-width="0.8"/>
+  <text x="46" y="353" font-family="ui-monospace, SFMono-Regular, 'SF Mono', Menlo, Consolas, monospace" font-size="10.5" font-weight="500" fill="#2d3142">setup-environment</text>
+  <rect x="36" y="368" width="192" height="26" rx="4" fill="#f0f2f6" stroke="#d8dee8" stroke-width="0.8"/>
+  <text x="46" y="385" font-family="ui-monospace, SFMono-Regular, 'SF Mono', Menlo, Consolas, monospace" font-size="10.5" font-weight="500" fill="#2d3142">agents-md</text>
+  <rect x="36" y="400" width="192" height="26" rx="4" fill="#f0f2f6" stroke="#d8dee8" stroke-width="0.8"/>
+  <text x="46" y="417" font-family="ui-monospace, SFMono-Regular, 'SF Mono', Menlo, Consolas, monospace" font-size="10.5" font-weight="500" fill="#2d3142">agentctl</text>
+  <!-- Stage 02: Plan &amp; Design -->
+  <rect x="268" y="128" width="216" height="324" rx="8" fill="#f6f6f4"/>
+  <rect x="268" y="128" width="216" height="324" rx="8" fill="#ffffff" stroke="#cfd5df" stroke-width="1"/>
+  <rect x="280" y="140" width="26" height="20" rx="4" fill="#eceff4"/>
+  <text x="293" y="154" font-family="ui-monospace, SFMono-Regular, 'SF Mono', Menlo, Consolas, monospace" font-size="10.5" font-weight="600" text-anchor="middle" fill="#2d3142">02</text>
+  <text x="280" y="184" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="14.5" font-weight="600" fill="#1f2430">Plan &amp; Design</text>
+  <text x="280" y="204" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="11.5" fill="#4f5d75">Contracts, design docs,</text>
+  <text x="280" y="220" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="11.5" fill="#4f5d75">decisions, and ledgers</text>
+  <rect x="280" y="240" width="192" height="26" rx="4" fill="#f0f2f6" stroke="#d8dee8" stroke-width="0.8"/>
+  <text x="290" y="257" font-family="ui-monospace, SFMono-Regular, 'SF Mono', Menlo, Consolas, monospace" font-size="10.5" font-weight="500" fill="#2d3142">define-goal</text>
+  <rect x="280" y="272" width="192" height="26" rx="4" fill="#f0f2f6" stroke="#d8dee8" stroke-width="0.8"/>
+  <text x="290" y="289" font-family="ui-monospace, SFMono-Regular, 'SF Mono', Menlo, Consolas, monospace" font-size="10.5" font-weight="500" fill="#2d3142">grill-for-unknowns</text>
+  <rect x="280" y="304" width="192" height="26" rx="4" fill="#f0f2f6" stroke="#d8dee8" stroke-width="0.8"/>
+  <text x="290" y="321" font-family="ui-monospace, SFMono-Regular, 'SF Mono', Menlo, Consolas, monospace" font-size="10.5" font-weight="500" fill="#2d3142">prototype</text>
+  <rect x="280" y="336" width="192" height="26" rx="4" fill="#f0f2f6" stroke="#d8dee8" stroke-width="0.8"/>
+  <text x="290" y="353" font-family="ui-monospace, SFMono-Regular, 'SF Mono', Menlo, Consolas, monospace" font-size="10.5" font-weight="500" fill="#2d3142">write-design-doc</text>
+  <rect x="280" y="368" width="192" height="26" rx="4" fill="#f0f2f6" stroke="#d8dee8" stroke-width="0.8"/>
+  <text x="290" y="385" font-family="ui-monospace, SFMono-Regular, 'SF Mono', Menlo, Consolas, monospace" font-size="10.5" font-weight="500" fill="#2d3142">decisions</text>
+  <rect x="280" y="400" width="192" height="26" rx="4" fill="#f0f2f6" stroke="#d8dee8" stroke-width="0.8"/>
+  <text x="290" y="417" font-family="ui-monospace, SFMono-Regular, 'SF Mono', Menlo, Consolas, monospace" font-size="10.5" font-weight="500" fill="#2d3142">workstream-ledger</text>
+  <!-- Stage 03: Build &amp; Missions -->
+  <rect x="512" y="128" width="232" height="324" rx="8" fill="#f6f6f4"/>
+  <rect x="512" y="128" width="232" height="324" rx="8" fill="#fdf3ee" stroke="#e55b26" stroke-width="1.5"/>
+  <rect x="524" y="140" width="26" height="20" rx="4" fill="#fae0d4"/>
+  <text x="537" y="154" font-family="ui-monospace, SFMono-Regular, 'SF Mono', Menlo, Consolas, monospace" font-size="10.5" font-weight="600" text-anchor="middle" fill="#8f2e0f">03</text>
+  <rect x="686" y="142" width="46" height="16" rx="2" fill="#fbe6dc" stroke="#e55b26" stroke-width="0.8"/>
+  <text x="709" y="153" font-family="ui-monospace, SFMono-Regular, 'SF Mono', Menlo, Consolas, monospace" font-size="8.5" font-weight="600" letter-spacing="0.08em" text-anchor="middle" fill="#8f2e0f">CORE</text>
+  <text x="524" y="184" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="14.5" font-weight="600" fill="#1f2430">Build &amp; Missions</text>
+  <text x="524" y="204" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="11.5" fill="#4f5d75">Workers, validators,</text>
+  <text x="524" y="220" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="11.5" fill="#4f5d75">live QA, and tuning</text>
+  <rect x="524" y="240" width="208" height="26" rx="4" fill="#fbe6dc" stroke="#efb297" stroke-width="0.8"/>
+  <text x="534" y="257" font-family="ui-monospace, SFMono-Regular, 'SF Mono', Menlo, Consolas, monospace" font-size="10.5" font-weight="500" fill="#8f2e0f">delegated-execution</text>
+  <rect x="524" y="272" width="208" height="26" rx="4" fill="#fbe6dc" stroke="#efb297" stroke-width="0.8"/>
+  <text x="534" y="289" font-family="ui-monospace, SFMono-Regular, 'SF Mono', Menlo, Consolas, monospace" font-size="10.5" font-weight="500" fill="#8f2e0f">take</text>
+  <rect x="524" y="304" width="208" height="26" rx="4" fill="#fbe6dc" stroke="#efb297" stroke-width="0.8"/>
+  <text x="534" y="321" font-family="ui-monospace, SFMono-Regular, 'SF Mono', Menlo, Consolas, monospace" font-size="10.5" font-weight="500" fill="#8f2e0f">missions</text>
+  <rect x="524" y="336" width="208" height="26" rx="4" fill="#fbe6dc" stroke="#efb297" stroke-width="0.8"/>
+  <text x="534" y="353" font-family="ui-monospace, SFMono-Regular, 'SF Mono', Menlo, Consolas, monospace" font-size="10.5" font-weight="500" fill="#8f2e0f">create-verification-skill</text>
+  <rect x="524" y="368" width="208" height="26" rx="4" fill="#fbe6dc" stroke="#efb297" stroke-width="0.8"/>
+  <text x="534" y="385" font-family="ui-monospace, SFMono-Regular, 'SF Mono', Menlo, Consolas, monospace" font-size="10.5" font-weight="500" fill="#8f2e0f">autoresearch</text>
+  <rect x="524" y="400" width="208" height="26" rx="4" fill="#fbe6dc" stroke="#efb297" stroke-width="0.8"/>
+  <text x="534" y="417" font-family="ui-monospace, SFMono-Regular, 'SF Mono', Menlo, Consolas, monospace" font-size="10.5" font-weight="500" fill="#8f2e0f">simplify</text>
+  <!-- Stage 04: Review &amp; Ship -->
+  <rect x="772" y="128" width="240" height="324" rx="8" fill="#f6f6f4"/>
+  <rect x="772" y="128" width="240" height="324" rx="8" fill="#ffffff" stroke="#cfd5df" stroke-width="1"/>
+  <rect x="784" y="140" width="26" height="20" rx="4" fill="#eceff4"/>
+  <text x="797" y="154" font-family="ui-monospace, SFMono-Regular, 'SF Mono', Menlo, Consolas, monospace" font-size="10.5" font-weight="600" text-anchor="middle" fill="#2d3142">04</text>
+  <text x="784" y="184" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="14.5" font-weight="600" fill="#1f2430">Review &amp; Ship</text>
+  <text x="784" y="204" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="11.5" fill="#4f5d75">Defects, security, PR risk,</text>
+  <text x="784" y="220" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="11.5" fill="#4f5d75">and layered diffs</text>
+  <rect x="784" y="240" width="216" height="26" rx="4" fill="#f0f2f6" stroke="#d8dee8" stroke-width="0.8"/>
+  <text x="794" y="257" font-family="ui-monospace, SFMono-Regular, 'SF Mono', Menlo, Consolas, monospace" font-size="10.5" font-weight="500" fill="#2d3142">code-review</text>
+  <rect x="784" y="272" width="216" height="26" rx="4" fill="#f0f2f6" stroke="#d8dee8" stroke-width="0.8"/>
+  <text x="794" y="289" font-family="ui-monospace, SFMono-Regular, 'SF Mono', Menlo, Consolas, monospace" font-size="10.5" font-weight="500" fill="#2d3142">defect-review</text>
+  <rect x="784" y="304" width="216" height="26" rx="4" fill="#f0f2f6" stroke="#d8dee8" stroke-width="0.8"/>
+  <text x="794" y="321" font-family="ui-monospace, SFMono-Regular, 'SF Mono', Menlo, Consolas, monospace" font-size="10.5" font-weight="500" fill="#2d3142">security-review</text>
+  <rect x="784" y="336" width="216" height="26" rx="4" fill="#f0f2f6" stroke="#d8dee8" stroke-width="0.8"/>
+  <text x="794" y="353" font-family="ui-monospace, SFMono-Regular, 'SF Mono', Menlo, Consolas, monospace" font-size="10.5" font-weight="500" fill="#2d3142">pr-risk-assessment</text>
+  <rect x="784" y="368" width="216" height="26" rx="4" fill="#f0f2f6" stroke="#d8dee8" stroke-width="0.8"/>
+  <text x="794" y="385" font-family="ui-monospace, SFMono-Regular, 'SF Mono', Menlo, Consolas, monospace" font-size="10.5" font-weight="500" fill="#2d3142">pull-request-layer-manifest</text>
+  <rect x="784" y="400" width="216" height="26" rx="4" fill="#f0f2f6" stroke="#d8dee8" stroke-width="0.8"/>
+  <text x="794" y="417" font-family="ui-monospace, SFMono-Regular, 'SF Mono', Menlo, Consolas, monospace" font-size="10.5" font-weight="500" fill="#2d3142">pr</text>
+  <!-- Stage 05: Automations -->
+  <rect x="1040" y="128" width="216" height="324" rx="8" fill="#f6f6f4"/>
+  <rect x="1040" y="128" width="216" height="324" rx="8" fill="#ffffff" stroke="#cfd5df" stroke-width="1"/>
+  <rect x="1052" y="140" width="26" height="20" rx="4" fill="#eceff4"/>
+  <text x="1065" y="154" font-family="ui-monospace, SFMono-Regular, 'SF Mono', Menlo, Consolas, monospace" font-size="10.5" font-weight="600" text-anchor="middle" fill="#2d3142">05</text>
+  <text x="1052" y="184" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="14.5" font-weight="600" fill="#1f2430">Automations</text>
+  <text x="1052" y="204" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="11.5" fill="#4f5d75">Slack triage, PR review bot,</text>
+  <text x="1052" y="220" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="11.5" fill="#4f5d75">and CVE fixes</text>
+  <rect x="1052" y="240" width="192" height="26" rx="4" fill="#f0f2f6" stroke="#d8dee8" stroke-width="0.8"/>
+  <text x="1062" y="257" font-family="ui-monospace, SFMono-Regular, 'SF Mono', Menlo, Consolas, monospace" font-size="10.5" font-weight="500" fill="#2d3142">install-triage</text>
+  <rect x="1052" y="272" width="192" height="26" rx="4" fill="#f0f2f6" stroke="#d8dee8" stroke-width="0.8"/>
+  <text x="1062" y="289" font-family="ui-monospace, SFMono-Regular, 'SF Mono', Menlo, Consolas, monospace" font-size="10.5" font-weight="500" fill="#2d3142">install-code-review</text>
+  <rect x="1052" y="304" width="192" height="26" rx="4" fill="#f0f2f6" stroke="#d8dee8" stroke-width="0.8"/>
+  <text x="1062" y="321" font-family="ui-monospace, SFMono-Regular, 'SF Mono', Menlo, Consolas, monospace" font-size="10.5" font-weight="500" fill="#2d3142">cve-remediation</text>
+  <rect x="1052" y="336" width="192" height="26" rx="4" fill="#f0f2f6" stroke="#d8dee8" stroke-width="0.8"/>
+  <text x="1062" y="353" font-family="ui-monospace, SFMono-Regular, 'SF Mono', Menlo, Consolas, monospace" font-size="10.5" font-weight="500" fill="#2d3142">automation-memory</text>
+  <rect x="1052" y="376" width="192" height="60" rx="6" fill="#f8f9fb" stroke="#c5cdd9" stroke-width="1" stroke-dasharray="4,3"/>
+  <text x="1062" y="398" font-family="ui-monospace, SFMono-Regular, 'SF Mono', Menlo, Consolas, monospace" font-size="8.5" font-weight="600" letter-spacing="0.08em" fill="#647087">UNATTENDED LOOPS</text>
+  <text x="1062" y="416" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="11" fill="#4f5d75">Scheduled and webhook-driven</text>
+
+  <!-- Stage 06: Learn & Recall feedback loop -->
+  <rect x="268" y="516" width="744" height="100" rx="8" fill="#f6f6f4"/>
+  <rect x="268" y="516" width="744" height="100" rx="8" fill="#eef3fb" stroke="#9fb8e0" stroke-width="1.2"/>
+  <rect x="280" y="528" width="26" height="20" rx="4" fill="#dce7f8"/>
+  <text x="293" y="542" font-family="ui-monospace, SFMono-Regular, 'SF Mono', Menlo, Consolas, monospace" font-size="10.5" font-weight="600" text-anchor="middle" fill="#1e407d">06</text>
+  <text x="316" y="543" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="14.5" font-weight="600" fill="#1f2430">Learn &amp; Recall</text>
+  <text x="436" y="543" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="11.5" fill="#4f5d75">Capture review lessons, corrections, and session history for the next cycle</text>
+  <rect x="280" y="572" width="216" height="28" rx="4" fill="#e2ecfa" stroke="#b2c7e8" stroke-width="0.8"/>
+  <text x="388" y="590" font-family="ui-monospace, SFMono-Regular, 'SF Mono', Menlo, Consolas, monospace" font-size="10.5" font-weight="500" text-anchor="middle" fill="#1e407d">learn-review-guidelines</text>
+  <rect x="508" y="572" width="120" height="28" rx="4" fill="#e2ecfa" stroke="#b2c7e8" stroke-width="0.8"/>
+  <text x="568" y="590" font-family="ui-monospace, SFMono-Regular, 'SF Mono', Menlo, Consolas, monospace" font-size="10.5" font-weight="500" text-anchor="middle" fill="#1e407d">correct</text>
+  <rect x="640" y="572" width="112" height="28" rx="4" fill="#e2ecfa" stroke="#b2c7e8" stroke-width="0.8"/>
+  <text x="696" y="590" font-family="ui-monospace, SFMono-Regular, 'SF Mono', Menlo, Consolas, monospace" font-size="10.5" font-weight="500" text-anchor="middle" fill="#1e407d">recall</text>
+  <rect x="764" y="572" width="120" height="28" rx="4" fill="#e2ecfa" stroke="#b2c7e8" stroke-width="0.8"/>
+  <text x="824" y="590" font-family="ui-monospace, SFMono-Regular, 'SF Mono', Menlo, Consolas, monospace" font-size="10.5" font-weight="500" text-anchor="middle" fill="#1e407d">ketchup</text>
+  <rect x="896" y="572" width="104" height="28" rx="4" fill="#e2ecfa" stroke="#b2c7e8" stroke-width="0.8"/>
+  <text x="948" y="590" font-family="ui-monospace, SFMono-Regular, 'SF Mono', Menlo, Consolas, monospace" font-size="10.5" font-weight="500" text-anchor="middle" fill="#1e407d">retro</text>
+
+  <!-- Legend strip -->
+  <line x1="24" y1="636" x2="1256" y2="636" stroke="#dde2ea" stroke-width="1"/>
+  <text x="24" y="658" font-family="ui-monospace, SFMono-Regular, 'SF Mono', Menlo, Consolas, monospace" font-size="8.5" font-weight="600" letter-spacing="0.12em" fill="#647087">LEGEND</text>
+
+  <line x1="92" y1="654" x2="120" y2="654" stroke="#4f5d75" stroke-width="1.5" marker-end="url(#sff-light-arrow)"/>
+  <text x="128" y="658" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="11" fill="#4f5d75">Pipeline handoff</text>
+
+  <line x1="252" y1="654" x2="280" y2="654" stroke="#e55b26" stroke-width="1.8" marker-end="url(#sff-light-arrow-accent)"/>
+  <text x="288" y="658" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="11" fill="#4f5d75">Core build path</text>
+
+  <line x1="416" y1="654" x2="444" y2="654" stroke="#2e5aa8" stroke-width="1.5" marker-end="url(#sff-light-arrow-link)"/>
+  <text x="452" y="658" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="11" fill="#4f5d75">Rules and guidelines return</text>
+
+  <line x1="640" y1="654" x2="668" y2="654" stroke="#2e5aa8" stroke-width="1.5" stroke-dasharray="5,4" marker-end="url(#sff-light-arrow-link)"/>
+  <text x="676" y="658" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="11" fill="#4f5d75">Lessons and automation signals</text>
+</svg>
