@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+- Added Antigravity agent hooks (`SessionStart` + shell `PreToolUse` via named key `agentctl` in
+  `~/.gemini/config/hooks.json`) to `agentctl`, and Antigravity session discovery
+  (`conversation_summaries.db` snapshots + `transcript.jsonl` metadata) to `scripts/find-sessions.py`.
+
 - Fixed `agentctl` Antigravity skill reconciliation to preserve existing non-symlink
   installer-owned skill directories while continuing to report regular files and foreign
   symlinks as conflicts.

@@ -58,6 +58,7 @@ func TestCLISlice3ResolveApplyDoctorAndAgentHooksE2E(t *testing.T) {
 		filepath.Join(homeDir, ".ssh"),
 		filepath.Join(homeDir, ".claude"),
 		filepath.Join(homeDir, ".codex"),
+		filepath.Join(homeDir, ".gemini", "config"),
 	} {
 		if err := os.MkdirAll(d, 0o755); err != nil {
 			t.Fatalf("mkdir %s: %v", d, err)
@@ -104,8 +105,11 @@ func TestCLISlice3ResolveApplyDoctorAndAgentHooksE2E(t *testing.T) {
 	if err := os.WriteFile(filepath.Join(homeDir, ".codex", "hooks.json"), []byte(`{"hooks":{"PostToolUse":[]}}`+"\n"), 0o644); err != nil {
 		t.Fatalf("seed codex hooks: %v", err)
 	}
+	if err := os.WriteFile(filepath.Join(homeDir, ".gemini", "config", "hooks.json"), []byte(`{"user-lint":{"Stop":[]}}`+"\n"), 0o644); err != nil {
+		t.Fatalf("seed antigravity hooks: %v", err)
+	}
 
-	configTOML := "version = 1\n[hooks]\ngit_hooks = true\nagent_hooks = [\"claude\", \"codex\"]\n"
+	configTOML := "version = 1\n[hooks]\ngit_hooks = true\nagent_hooks = [\"claude\", \"codex\", \"antigravity\"]\n"
 	if err := os.WriteFile(filepath.Join(agentHome, "config.toml"), []byte(configTOML), 0o644); err != nil {
 		t.Fatalf("write config.toml: %v", err)
 	}
@@ -145,6 +149,7 @@ extra_dirs = [` + `"` + sharedTieDir + `"` + `]
 	for _, hp := range []string{
 		filepath.Join(homeDir, ".claude", "settings.json"),
 		filepath.Join(homeDir, ".codex", "hooks.json"),
+		filepath.Join(homeDir, ".gemini", "config", "hooks.json"),
 	} {
 		data, readErr := os.ReadFile(hp)
 		if readErr != nil {
@@ -208,6 +213,15 @@ extra_dirs = [` + `"` + sharedTieDir + `"` + `]
 	code, _, _ = runCLIWithStdin(t, bin, codeRootA, `{"cwd":"`+codeRootA+`","tool_name":"Bash","tool_input":{"command":"git status"}}`, env, "hook", "agent", "codex", "pre-tool")
 	if code != 0 {
 		t.Errorf("hook codex pre-tool git status exit=%d, want 0", code)
+	}
+
+	code, out, stderr = runCLIWithStdin(t, bin, codeRootA, `{"workspacePaths":["`+codeRootA+`"]}`, env, "hook", "agent", "antigravity", "session-start")
+	if code != 0 || !strings.Contains(out, `"injectSteps"`) || !strings.Contains(out, "loaded_at_cwd: true") {
+		t.Errorf("hook antigravity session-start exit=%d out=%q stderr=%q", code, out, stderr)
+	}
+	code, out, stderr = runCLIWithStdin(t, bin, wsA, `{"cwd":"`+wsA+`","toolCall":{"name":"run_command","args":{"CommandLine":"git commit --no-verify -m x"}}}`, env, "hook", "agent", "antigravity", "pre-tool")
+	if code != 0 || !strings.Contains(out, `"decision":"deny"`) {
+		t.Errorf("hook antigravity pre-tool exit=%d out=%q stderr=%q", code, out, stderr)
 	}
 
 	// Verify monorepo subdir worktree resolves cleanly without ambiguous sibling collision.

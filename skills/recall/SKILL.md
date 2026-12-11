@@ -46,8 +46,9 @@ belongs to the workspace, and read the fewest turns that settle a question.
    discovery. Otherwise run the installed [session finder](../../scripts/find-sessions.py) with
    `python3`, `--workspace <ws>` and `--since <date>`, choosing the date from the gap's evidence
    window. Pass `--agent-home <path>` if you keep `$AGENT_HOME` outside the default location.
-   It lists Claude Code, Codex, Pi and OpenCode metadata, hides Codex subagents unless
-   `--subagents` is set, and prints no transcript bodies. Add `--dir <path>` only for a checkout
+   It lists Claude Code, Codex, Antigravity, Pi and OpenCode metadata, hides Codex and Antigravity
+   subagents unless `--subagents` is set, and prints no transcript bodies. Add `--dir <path>` only
+   for a checkout
    verified to belong to this workspace. The finder does not cover T3 Code threads; search them with
    `t3_thread_search`, named threads first, and recent project threads only if the gap remains.
 4. **Select.** Choose sessions that the task record names, that ran during the relevant evidence

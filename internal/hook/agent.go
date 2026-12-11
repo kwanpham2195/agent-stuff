@@ -31,7 +31,7 @@ const (
 
 var (
 	// ValidAgentHarnesses enumerates harnesses supported by `agentctl hook agent`.
-	ValidAgentHarnesses = []string{"claude", "codex"}
+	ValidAgentHarnesses = []string{"claude", "codex", "antigravity"}
 	// ValidAgentEvents enumerates hook events supported by `agentctl hook agent`.
 	ValidAgentEvents = []string{"session-start", "pre-tool"}
 )
@@ -63,10 +63,23 @@ type AgentOptions struct {
 }
 
 type agentHookPayload struct {
-	CWD       string          `json:"cwd"`
-	Source    string          `json:"source"`
-	ToolName  string          `json:"tool_name"`
-	ToolInput json.RawMessage `json:"tool_input"`
+	CWD            string          `json:"cwd"`
+	WorkspacePaths []string        `json:"workspacePaths"`
+	Source         string          `json:"source"`
+	ToolName       string          `json:"tool_name"`
+	ToolInput      json.RawMessage `json:"tool_input"`
+	ToolCall       *agyToolCall    `json:"toolCall"`
+}
+
+type agyToolCall struct {
+	Name string          `json:"name"`
+	Args json.RawMessage `json:"args"`
+}
+
+type agyShellToolArgs struct {
+	CommandLine string `json:"CommandLine"`
+	CWD         string `json:"Cwd"`
+	Workdir     string `json:"workdir"`
 }
 
 type shellToolInput struct {
@@ -86,9 +99,9 @@ func IsValidAgentEvent(event string) bool {
 	return slices.Contains(ValidAgentEvents, event)
 }
 
-// DispatchAgent handles Claude Code and Codex SessionStart and PreToolUse JSON hooks.
+// DispatchAgent handles Claude Code, Codex, and Antigravity SessionStart and PreToolUse JSON hooks.
 // JSON, IO, or configuration errors fail open (exit 0) so users are never locked out;
-// shell hook-bypass detections in PreToolUse exit 2.
+// shell hook-bypass detections in PreToolUse exit 2 for Claude/Codex or emit decision=deny (exit 0) for Antigravity.
 func DispatchAgent(ctx context.Context, opts AgentOptions) int {
 	if !IsValidAgentHarness(opts.Harness) {
 		if opts.Stderr != nil {
@@ -127,6 +140,14 @@ func DispatchAgent(ctx context.Context, opts AgentOptions) int {
 	}
 
 	cwd := strings.TrimSpace(payload.CWD)
+	if cwd == "" && opts.Harness == "antigravity" {
+		for _, p := range payload.WorkspacePaths {
+			if trimmed := strings.TrimSpace(p); trimmed != "" {
+				cwd = trimmed
+				break
+			}
+		}
+	}
 	if cwd == "" {
 		if wd, err := os.Getwd(); err == nil {
 			cwd = wd
@@ -225,11 +246,24 @@ func buildSessionStartEnvelope(opts AgentOptions, source, cwd string, res Resolv
 
 	encode := func(ls []string) ([]byte, error) {
 		msg := strings.Join(ls, "\n")
-		out := map[string]any{
-			"hookSpecificOutput": map[string]any{
-				"hookEventName":     "SessionStart",
-				"additionalContext": msg,
-			},
+		var out map[string]any
+		if opts.Harness == "antigravity" {
+			out = map[string]any{
+				"injectSteps": []any{
+					map[string]any{
+						"systemMessage": map[string]any{
+							"systemMessage": msg,
+						},
+					},
+				},
+			}
+		} else {
+			out = map[string]any{
+				"hookSpecificOutput": map[string]any{
+					"hookEventName":     "SessionStart",
+					"additionalContext": msg,
+				},
+			}
 		}
 		var buf bytes.Buffer
 		enc := json.NewEncoder(&buf)
@@ -359,12 +393,30 @@ func isLoadedAtCWD(harnessName, cwd, wsDir, wsID string) bool {
 			dir = parent
 		}
 		return false
+	case "antigravity":
+		for dir := canonCWD; ; {
+			if pointsToWSAgents(filepath.Join(dir, "AGENTS.md")) || pointsToWSAgents(filepath.Join(dir, "GEMINI.md")) {
+				return true
+			}
+			if hasGitEntry(dir) {
+				break
+			}
+			parent := filepath.Dir(dir)
+			if parent == dir {
+				break
+			}
+			dir = parent
+		}
+		return false
 	default:
 		return false
 	}
 }
 
 func handlePreToolUse(ctx context.Context, opts AgentOptions, payload agentHookPayload, cwd string) int {
+	if opts.Harness == "antigravity" {
+		return handleAntigravityPreToolUse(ctx, opts, payload, cwd)
+	}
 	if !isShellToolName(opts.Harness, payload.ToolName) {
 		return 0
 	}
@@ -380,39 +432,7 @@ func handlePreToolUse(ctx context.Context, opts AgentOptions, payload agentHookP
 		return 0
 	}
 
-	cmdCWD := expandAndJoinDir("", cwd, opts.Config.HomeDir, opts.Config.AgentHome, nil)
-	if w := strings.TrimSpace(input.Workdir); w != "" {
-		cmdCWD = expandAndJoinDir(cmdCWD, w, opts.Config.HomeDir, opts.Config.AgentHome, nil)
-	} else if c := strings.TrimSpace(input.CWD); c != "" {
-		cmdCWD = expandAndJoinDir(cmdCWD, c, opts.Config.HomeDir, opts.Config.AgentHome, nil)
-	}
-
-	inWorkspaceRepo := func(checkCtx context.Context, dir string) bool {
-		if opts.ResolveWorkspace == nil || strings.TrimSpace(dir) == "" {
-			return false
-		}
-		res, err := opts.ResolveWorkspace(checkCtx, opts.Config, dir)
-		if err != nil {
-			// Ambiguous match across registered workspaces still targets a managed repo.
-			return errors.Is(err, ErrAmbiguousWorkspace)
-		}
-		if res.MatchKind == "workspace_dir" {
-			return true
-		}
-		if res.MatchKind == "worktree" {
-			canonRoot, errRoot := fsx.CanonicalizePath(res.MatchedRoot)
-			canonWSDir, errWS := fsx.CanonicalizePath(res.WorkspaceDir)
-			return errRoot == nil && errWS == nil && canonRoot == canonWSDir
-		}
-		return false
-	}
-
-	shellOpts := ShellOptions{
-		CWD:         cmdCWD,
-		HomeDir:     opts.Config.HomeDir,
-		AgentHome:   opts.Config.AgentHome,
-		InWorkspace: inWorkspaceRepo,
-	}
+	shellOpts := buildShellOptions(opts, cwd, input.Workdir, input.CWD)
 
 	var reason string
 	switch {
@@ -446,6 +466,88 @@ func handlePreToolUse(ctx context.Context, opts AgentOptions, payload agentHookP
 	return 0
 }
 
+func handleAntigravityPreToolUse(ctx context.Context, opts AgentOptions, payload agentHookPayload, cwd string) int {
+	if payload.ToolCall == nil || !isShellToolName("antigravity", payload.ToolCall.Name) {
+		return 0
+	}
+	if len(bytes.TrimSpace(payload.ToolCall.Args)) == 0 {
+		return 0
+	}
+
+	var args agyShellToolArgs
+	if err := json.Unmarshal(payload.ToolCall.Args, &args); err != nil {
+		if opts.Stderr != nil {
+			_, _ = fmt.Fprintf(opts.Stderr, "agentctl hook fail-open (toolCall.args): %v\n", err)
+		}
+		return 0
+	}
+	if strings.TrimSpace(args.CommandLine) == "" {
+		return 0
+	}
+
+	shellOpts := buildShellOptions(opts, cwd, args.Workdir, args.CWD)
+
+	reason := InspectShellCommand(ctx, args.CommandLine, shellOpts)
+	if reason == "" {
+		return 0
+	}
+
+	if opts.Stdout != nil {
+		out := struct {
+			Decision string `json:"decision"`
+			Reason   string `json:"reason"`
+		}{
+			Decision: "deny",
+			Reason:   "agentctl: blocked git hook bypass: " + reason,
+		}
+		enc := json.NewEncoder(opts.Stdout)
+		enc.SetEscapeHTML(false)
+		if err := enc.Encode(out); err != nil && opts.Stderr != nil {
+			_, _ = fmt.Fprintf(opts.Stderr, "agentctl hook fail-open (encode deny): %v\n", err)
+		}
+	}
+	// User/workspace Antigravity PreToolUse hooks fail open on non-zero exit code;
+	// blocking requires exit 0 with decision="deny" on stdout.
+	return 0
+}
+
+func buildShellOptions(opts AgentOptions, baseCWD, workdir, cwdOverride string) ShellOptions {
+	cmdCWD := expandAndJoinDir("", baseCWD, opts.Config.HomeDir, opts.Config.AgentHome, nil)
+	if w := strings.TrimSpace(workdir); w != "" {
+		cmdCWD = expandAndJoinDir(cmdCWD, w, opts.Config.HomeDir, opts.Config.AgentHome, nil)
+	} else if c := strings.TrimSpace(cwdOverride); c != "" {
+		cmdCWD = expandAndJoinDir(cmdCWD, c, opts.Config.HomeDir, opts.Config.AgentHome, nil)
+	}
+	return ShellOptions{
+		CWD:         cmdCWD,
+		HomeDir:     opts.Config.HomeDir,
+		AgentHome:   opts.Config.AgentHome,
+		InWorkspace: workspaceRepoChecker(opts.ResolveWorkspace, opts.Config),
+	}
+}
+
+func workspaceRepoChecker(resolve ResolveWorkspaceFunc, cfg config.Config) func(context.Context, string) bool {
+	return func(checkCtx context.Context, dir string) bool {
+		if resolve == nil || strings.TrimSpace(dir) == "" {
+			return false
+		}
+		res, err := resolve(checkCtx, cfg, dir)
+		if err != nil {
+			// Ambiguous match across registered workspaces still targets a managed repo.
+			return errors.Is(err, ErrAmbiguousWorkspace)
+		}
+		if res.MatchKind == "workspace_dir" {
+			return true
+		}
+		if res.MatchKind == "worktree" {
+			canonRoot, errRoot := fsx.CanonicalizePath(res.MatchedRoot)
+			canonWSDir, errWS := fsx.CanonicalizePath(res.WorkspaceDir)
+			return errRoot == nil && errWS == nil && canonRoot == canonWSDir
+		}
+		return false
+	}
+}
+
 func isShellToolName(harnessName, toolName string) bool {
 	if toolName == "" {
 		// Defensive fallback if an older/minimal wrapper omits tool_name.
@@ -456,6 +558,8 @@ func isShellToolName(harnessName, toolName string) bool {
 		return toolName == "Bash"
 	case "codex":
 		return toolName == "Bash" || toolName == "shell" || toolName == "exec_command" || toolName == "local_shell"
+	case "antigravity":
+		return toolName == "run_command"
 	default:
 		return false
 	}

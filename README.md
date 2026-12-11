@@ -56,8 +56,8 @@ Code, Codex, Antigravity, Cursor or Pi). T3 Code works through Claude Code or Co
 
    `agentctl setup` creates `~/.agents/config.toml` when missing, clones the pinned source revision
    into a user cache outside `~/.agents`, syncs owned public files (`0444` and `0555`), links the
-   configured harnesses, and merges `SessionStart` and shell `PreToolUse` hooks for Claude Code and
-   Codex (creating `.agentctl.bak` backups before updating existing JSON).
+   configured harnesses, and merges `SessionStart` and shell `PreToolUse` hooks for Claude Code,
+   Codex, and Antigravity (creating `.agentctl.bak` backups before updating existing JSON).
 
    If a destination has an unmanaged file or foreign symlink conflict, `setup` leaves it untouched
    and exits non-zero. Back up or remove the conflicting path (or pass `--force` where appropriate)
@@ -376,13 +376,13 @@ Check this list before you use these skills. It covers tools, accounts, limits a
 `agentctl apply` projects shared files under `~/.agents` (or `$AGENT_HOME`) into each enabled
 harness listed under `[harnesses].enabled` in `~/.agents/config.toml`:
 
-| Agent       | Key           | What `agentctl apply` manages                                                                                                                                                                                |
-| ----------- | ------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| Claude Code | `claude`      | Writes managed `~/.claude/CLAUDE.md` (`@~/.agents/AGENTS.md` and `@~/.agents/USER.md`), links `~/.claude/skills` to `~/.agents/skills`, and merges `SessionStart` + shell `PreToolUse` into `settings.json`. |
-| Codex       | `codex`       | Links `~/.codex/AGENTS.md` to `~/.agents/AGENTS.md` and merges `SessionStart` + shell `PreToolUse` into `~/.codex/hooks.json`.                                                                               |
-| Antigravity | `antigravity` | Symlinks each skill folder with `SKILL.md` under `~/.agents/skills/` into `~/.gemini/config/skills/<name>` (and prunes stale managed links) when `~/.gemini/config` exists.                                  |
-| Cursor      | `cursor`      | Writes managed `~/.cursor/rules/agents.mdc` instructing Cursor to read `~/.agents/AGENTS.md`.                                                                                                                |
-| Pi          | `pi`          | Links `~/.pi/agent/AGENTS.md` to `~/.agents/AGENTS.md` when `~/.pi/agent/` exists.                                                                                                                           |
+| Agent       | Key           | What `agentctl apply` manages                                                                                                                                                                                                                                                              |
+| ----------- | ------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Claude Code | `claude`      | Writes managed `~/.claude/CLAUDE.md` (`@~/.agents/AGENTS.md` and `@~/.agents/USER.md`), links `~/.claude/skills` to `~/.agents/skills`, and merges `SessionStart` + shell `PreToolUse` into `settings.json`.                                                                               |
+| Codex       | `codex`       | Links `~/.codex/AGENTS.md` to `~/.agents/AGENTS.md` and merges `SessionStart` + shell `PreToolUse` into `~/.codex/hooks.json`.                                                                                                                                                             |
+| Antigravity | `antigravity` | Symlinks each skill folder with `SKILL.md` under `~/.agents/skills/` into `~/.gemini/config/skills/<name>` (and prunes stale managed links) and merges `SessionStart` + shell `PreToolUse` into `~/.gemini/config/hooks.json` (under named key `agentctl`) when `~/.gemini/config` exists. |
+| Cursor      | `cursor`      | Writes managed `~/.cursor/rules/agents.mdc` instructing Cursor to read `~/.agents/AGENTS.md`.                                                                                                                                                                                              |
+| Pi          | `pi`          | Links `~/.pi/agent/AGENTS.md` to `~/.agents/AGENTS.md` when `~/.pi/agent/` exists.                                                                                                                                                                                                         |
 
 Agents read [model-policy.yaml](model-policy.yaml), layered with optional
 `~/.agents/model-policy.local.yaml`, and confirm each model and option in the active harness catalog.
@@ -400,7 +400,7 @@ profile. The same docs say that Claude Code in T3 Code expects explicit-only ski
 Configure custom directories in `~/.agents/config.toml` (`[harnesses.paths]`), or pass
 `--agent-home <dir>` / set `AGENT_HOME` when using another root instead of `~/.agents`. Keep
 `AGENT_HOME` set in agent sessions so hooks and helpers find it. [`scripts/find-sessions.py`](scripts/find-sessions.py)
-also honors `CLAUDE_HOME`, `CLAUDE_CONFIG_DIR`, `CODEX_HOME`, and `--agent-home`.
+also honors `CLAUDE_HOME`, `CLAUDE_CONFIG_DIR`, `CODEX_HOME`, `GEMINI_HOME`, `ANTIGRAVITY_HOME`, and `--agent-home`.
 
 `agentctl apply` reports `Conflict` instead of clobbering existing unmanaged files or foreign symlinks.
 Inspect pending changes with `agentctl diff` and machine health with `agentctl doctor`.

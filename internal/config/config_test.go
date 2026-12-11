@@ -71,8 +71,8 @@ func TestLoadMissingFilesReturnsDefaults(t *testing.T) {
 	if len(cfg.Harnesses.Enabled) != 5 {
 		t.Errorf("Harnesses.Enabled len = %d, want 5 (%v)", len(cfg.Harnesses.Enabled), cfg.Harnesses.Enabled)
 	}
-	if len(cfg.Hooks.AgentHooks) != 2 {
-		t.Errorf("Hooks.AgentHooks len = %d, want 2 (%v)", len(cfg.Hooks.AgentHooks), cfg.Hooks.AgentHooks)
+	if len(cfg.Hooks.AgentHooks) != 3 {
+		t.Errorf("Hooks.AgentHooks len = %d, want 3 (%v)", len(cfg.Hooks.AgentHooks), cfg.Hooks.AgentHooks)
 	}
 	if len(cfg.Workspaces) != 0 {
 		t.Errorf("Workspaces len = %d, want 0", len(cfg.Workspaces))

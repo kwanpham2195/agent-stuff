@@ -7,10 +7,12 @@ import pytest
 ROOT = Path(__file__).resolve().parents[1]
 HARNESS_HOMES = {
     "AGENT_HOME",
+    "ANTIGRAVITY_HOME",
     "CLAUDE_HOME",
     "CLAUDE_CONFIG_DIR",
     "CODEX_HOME",
     "CURSOR_HOME",
+    "GEMINI_HOME",
 }
 
 

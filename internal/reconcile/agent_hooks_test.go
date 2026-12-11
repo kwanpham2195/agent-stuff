@@ -193,3 +193,166 @@ func TestAgentHooksJSONMergeBackupAndDoctorCheck5(t *testing.T) {
 		t.Fatalf("expected Conflict when overwriting corrupt JSON, got %+v", planCorrupt.Summary)
 	}
 }
+
+func TestAntigravityHooksJSONMergeBackupDoctorAndAbsentDir(t *testing.T) {
+	cfg, _, _ := seedGlobalAndWorkspace(t, false)
+	cfg.Hooks.GitHooks = false
+	cfg.Hooks.AgentHooks = []string{"antigravity"}
+
+	agHooksPath := filepath.Join(cfg.Harnesses.Paths.Antigravity, "hooks.json")
+	if err := os.MkdirAll(filepath.Dir(agHooksPath), 0o755); err != nil {
+		t.Fatalf("mkdir antigravity config dir: %v", err)
+	}
+
+	initialAgy := `{
+  "custom-lint": {
+    "PostToolUse": [
+      {
+        "matcher": "write_to_file",
+        "hooks": [{"type": "command", "command": "./lint.sh", "timeout": 10}]
+      }
+    ]
+  }
+}
+`
+	if err := os.WriteFile(agHooksPath, []byte(initialAgy), 0o600); err != nil {
+		t.Fatalf("seed antigravity hooks.json: %v", err)
+	}
+
+	opts := reconcile.Options{ExecPath: "/opt/bin/agentctl"}
+	plan1, err := reconcile.BuildPlan(t.Context(), cfg, opts)
+	if err != nil {
+		t.Fatalf("BuildPlan #1: %v", err)
+	}
+	if _, err := reconcile.Execute(t.Context(), plan1, opts); err != nil {
+		t.Fatalf("Execute #1: %v", err)
+	}
+
+	bakBytes, err := os.ReadFile(agHooksPath + ".agentctl.bak")
+	if err != nil {
+		t.Fatalf("read antigravity backup: %v", err)
+	}
+	if string(bakBytes) != initialAgy {
+		t.Errorf("antigravity backup mismatch:\ngot:  %q\nwant: %q", string(bakBytes), initialAgy)
+	}
+
+	gotBytes, err := os.ReadFile(agHooksPath)
+	if err != nil {
+		t.Fatalf("read merged antigravity hooks.json: %v", err)
+	}
+	var root map[string]any
+	if err := json.Unmarshal(gotBytes, &root); err != nil {
+		t.Fatalf("parse merged hooks.json: %v", err)
+	}
+	if _, ok := root["custom-lint"]; !ok {
+		t.Errorf("lost custom-lint top-level key in %s", gotBytes)
+	}
+	agentctlEntry, ok := root[harness.AntigravityHookKey].(map[string]any)
+	if !ok {
+		t.Fatalf("missing top-level %q entry in %s", harness.AntigravityHookKey, gotBytes)
+	}
+	if ss, ok := agentctlEntry["SessionStart"].([]any); !ok || len(ss) != 1 {
+		t.Fatalf("SessionStart = %#v, want flat 1-element array", agentctlEntry["SessionStart"])
+	}
+	if pre, ok := agentctlEntry["PreToolUse"].([]any); !ok || len(pre) != 1 {
+		t.Fatalf("PreToolUse = %#v, want grouped 1-element array", agentctlEntry["PreToolUse"])
+	}
+
+	rep, err := reconcile.RunDoctor(t.Context(), cfg, opts)
+	if err != nil {
+		t.Fatalf("RunDoctor post-apply: %v", err)
+	}
+	if !rep.Healthy {
+		t.Fatalf("post-apply doctor unhealthy: %+v", rep.Checks)
+	}
+
+	// Second apply stays Keep / idempotent.
+	plan2, err := reconcile.BuildPlan(t.Context(), cfg, opts)
+	if err != nil {
+		t.Fatalf("BuildPlan #2: %v", err)
+	}
+	for _, a := range plan2.Actions {
+		if a.Path == agHooksPath && a.Kind != reconcile.ActionKeep {
+			t.Errorf("second plan non-keep on %s: %+v", a.Path, a)
+		}
+	}
+
+	// CheckAgentHooksJSON must reject empty matcher "" and disabled=false, and MergeAgentHooksJSON must heal both.
+	badMatcherJSON := `{
+  "agentctl": {
+    "SessionStart": [{"type": "command", "command": "b=$(command -v agentctl || true); exec \"$b\" hook agent antigravity session-start", "timeout": 5}],
+    "PreToolUse": [{"matcher": "", "hooks": [{"type": "command", "command": "b=$(command -v agentctl || true); exec \"$b\" hook agent antigravity pre-tool", "timeout": 5}]}]
+  }
+}`
+	if probs := harness.CheckAgentHooksJSON([]byte(badMatcherJSON), "antigravity"); len(probs) == 0 {
+		t.Error("expected CheckAgentHooksJSON to reject empty PreToolUse matcher")
+	}
+	healed, changed, err := harness.MergeAgentHooksJSON([]byte(badMatcherJSON), "antigravity", "/opt/bin/agentctl")
+	if err != nil || !changed {
+		t.Fatalf("MergeAgentHooksJSON heal bad matcher err=%v changed=%v", err, changed)
+	}
+	if probs := harness.CheckAgentHooksJSON(healed, "antigravity"); len(probs) != 0 {
+		t.Errorf("healed JSON still has problems: %v", probs)
+	}
+
+	disabledJSON := `{
+  "custom-lint": {"Stop": []},
+  "agentctl": {
+    "enabled": false,
+    "SessionStart": [{"type": "command", "command": "b=$(command -v agentctl || true); exec \"$b\" hook agent antigravity session-start", "timeout": 5}],
+    "PreToolUse": [{"matcher": "run_command", "hooks": [{"type": "command", "command": "b=$(command -v agentctl || true); exec \"$b\" hook agent antigravity pre-tool", "timeout": 5}]}]
+  }
+}`
+	if probs := harness.CheckAgentHooksJSON([]byte(disabledJSON), "antigravity"); len(probs) == 0 {
+		t.Error("expected CheckAgentHooksJSON to report enabled=false")
+	}
+	healedDisabled, changed, err := harness.MergeAgentHooksJSON([]byte(disabledJSON), "antigravity", "/opt/bin/agentctl")
+	if err != nil || !changed {
+		t.Fatalf("MergeAgentHooksJSON heal disabled err=%v changed=%v", err, changed)
+	}
+	if !strings.Contains(string(healedDisabled), "custom-lint") {
+		t.Errorf("healing dropped custom-lint:\n%s", healedDisabled)
+	}
+	if probs := harness.CheckAgentHooksJSON(healedDisabled, "antigravity"); len(probs) != 0 {
+		t.Errorf("healed disabled JSON still has problems: %v", probs)
+	}
+
+	// Corrupt hooks.json triggers Conflict and fails doctor.
+	if err := os.WriteFile(agHooksPath, []byte("{corrupt"), 0o644); err != nil {
+		t.Fatalf("write corrupt hooks.json: %v", err)
+	}
+	repCorrupt, err := reconcile.RunDoctor(t.Context(), cfg, opts)
+	if err != nil {
+		t.Fatalf("RunDoctor corrupt: %v", err)
+	}
+	if hooksDoctorCheck(t, repCorrupt).Status != reconcile.StatusFail {
+		t.Fatalf("corrupt antigravity hooks status = %s, want fail", hooksDoctorCheck(t, repCorrupt).Status)
+	}
+	planCorrupt, err := reconcile.BuildPlan(t.Context(), cfg, opts)
+	if err != nil {
+		t.Fatalf("BuildPlan corrupt: %v", err)
+	}
+	if planCorrupt.Summary.Conflict == 0 {
+		t.Fatalf("expected Conflict on corrupt hooks.json, got %+v", planCorrupt.Summary)
+	}
+
+	// Absent ~/.gemini/config directory skips planning and passes doctor cleanly.
+	cfgAbsent := cfg
+	cfgAbsent.Harnesses.Paths.Antigravity = filepath.Join(t.TempDir(), "missing-gemini-config")
+	planAbsent, err := reconcile.BuildPlan(t.Context(), cfgAbsent, opts)
+	if err != nil {
+		t.Fatalf("BuildPlan absent dir: %v", err)
+	}
+	for _, a := range planAbsent.Actions {
+		if strings.HasSuffix(a.Path, "hooks.json") {
+			t.Errorf("unexpected hooks.json action for absent dir: %+v", a)
+		}
+	}
+	repAbsent, err := reconcile.RunDoctor(t.Context(), cfgAbsent, opts)
+	if err != nil {
+		t.Fatalf("RunDoctor absent dir: %v", err)
+	}
+	if hooksCheck := hooksDoctorCheck(t, repAbsent); hooksCheck.Status != reconcile.StatusOK {
+		t.Errorf("absent antigravity dir hooks status = %s, want ok (%+v)", hooksCheck.Status, hooksCheck.Findings)
+	}
+}

@@ -449,7 +449,7 @@ func runHook(ctx context.Context, g globalOpts, args []string, ioCfg cliIO) int 
 		})
 	case "agent":
 		if len(args) != 3 {
-			_, _ = fmt.Fprintln(ioCfg.stderr, "usage: agentctl hook agent <claude|codex> <session-start|pre-tool>")
+			_, _ = fmt.Fprintln(ioCfg.stderr, "usage: agentctl hook agent <claude|codex|antigravity> <session-start|pre-tool>")
 			return 2
 		}
 		cfg, cfgErr := loadConfig(g)

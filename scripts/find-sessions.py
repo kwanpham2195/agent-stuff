@@ -2,19 +2,23 @@
 """List saved agent sessions for a workspace's directories across harnesses.
 
 Reads session metadata only (id, directory, title, last activity, model) from
-Claude Code, Codex, Pi and OpenCode. T3 Code threads are not covered; search
-them through the T3 MCP tools. Transcript text is never printed.
+Claude Code, Codex, Antigravity, Pi and OpenCode. T3 Code threads are not
+covered; search them through the T3 MCP tools. Transcript text is never printed.
 """
 
 import argparse
 import itertools
 import json
 import os
+import shutil
 import sqlite3
 import sys
+import tempfile
 import tomllib
+from contextlib import closing
 from datetime import datetime, timezone
 from pathlib import Path
+from urllib.parse import unquote, urlparse
 
 HOME = Path.home()
 CLAUDE_HOME = Path(
@@ -237,11 +241,167 @@ def opencode_sessions(directories):
     connection.close()
 
 
+def antigravity_store_roots():
+    override = os.environ.get("ANTIGRAVITY_HOME")
+    if override:
+        return [Path(override).expanduser()]
+    gemini_home = Path(os.environ.get("GEMINI_HOME") or HOME / ".gemini").expanduser()
+    return [gemini_home / "antigravity-cli", gemini_home / "antigravity"]
+
+
+def _iso_from_agy_time(raw):
+    text = (raw or "").strip()
+    if not text:
+        return ""
+    if text.endswith("Z"):
+        text = text[:-1] + "+00:00"
+    try:
+        dt = datetime.fromisoformat(text)
+    except ValueError:
+        return ""
+    if dt.year <= 1:
+        return ""
+    if dt.tzinfo is None:
+        dt = dt.replace(tzinfo=timezone.utc)
+    return dt.astimezone(timezone.utc).strftime("%Y-%m-%d %H:%M")
+
+
+def _strip_user_request_wrapper(text):
+    stripped = text.strip()
+    if stripped.startswith("<USER_REQUEST>"):
+        body, _, _ = stripped[len("<USER_REQUEST>") :].partition("</USER_REQUEST>")
+        return body.strip()
+    return stripped
+
+
+def _agy_transcript_meta(path):
+    model = prompt = ""
+    for entry in head(path):
+        if not model and entry.get("type") == "PLANNER_RESPONSE":
+            candidate = entry.get("model")
+            if isinstance(candidate, str) and candidate.strip():
+                model = candidate.strip()
+        if not prompt and (
+            entry.get("type") == "USER_INPUT"
+            or entry.get("source") in ("USER", "USER_EXPLICIT")
+        ):
+            content = entry.get("content")
+            if isinstance(content, str) and content.strip():
+                prompt = _strip_user_request_wrapper(content)
+        if model and prompt:
+            break
+    return model, prompt
+
+
+def _matched_agy_workspace(raw_uris, directories):
+    try:
+        uris = json.loads(raw_uris or "[]")
+    except json.JSONDecodeError:
+        return ""
+    if not isinstance(uris, list):
+        return ""
+    for uri in uris:
+        if not isinstance(uri, str):
+            continue
+        parsed = urlparse(uri)
+        if parsed.scheme != "file" or not parsed.path:
+            continue
+        candidate = unquote(parsed.path)
+        if inside(candidate, directories):
+            return candidate
+    return ""
+
+
+def _read_agy_summary_rows(database):
+    with tempfile.TemporaryDirectory(prefix="find-sessions-agy-") as tmpdir:
+        tmp_path = Path(tmpdir)
+        snap_db = tmp_path / database.name
+        shutil.copy2(database, snap_db)
+        for suffix in ("-wal", "-shm"):
+            sidecar = Path(f"{database}{suffix}")
+            try:
+                shutil.copy2(sidecar, tmp_path / f"{database.name}{suffix}")
+            except FileNotFoundError:
+                pass
+        with closing(
+            sqlite3.connect(f"{snap_db.absolute().as_uri()}?mode=ro", uri=True)
+        ) as connection:
+            cols = {
+                row[1]
+                for row in connection.execute(
+                    "PRAGMA table_info(conversation_summaries)"
+                ).fetchall()
+            }
+            if not cols:
+                return []
+            parent_expr = (
+                "parent_conversation_id" if "parent_conversation_id" in cols else "''"
+            )
+            return connection.execute(
+                f"SELECT conversation_id, title, last_modified_time, workspace_uris, {parent_expr}"
+                " FROM conversation_summaries"
+            ).fetchall()
+
+
+def antigravity_sessions(directories, subagents=False):
+    by_id = {}
+    for store in antigravity_store_roots():
+        database = store / "conversation_summaries.db"
+        if not database.exists():
+            continue
+        try:
+            rows = _read_agy_summary_rows(database)
+        except (OSError, sqlite3.Error) as error:
+            print(f"warning: {database}: {error}", file=sys.stderr)
+            continue
+        for sid, title, last_mod, raw_uris, parent_id in rows:
+            if not subagents and parent_id:
+                continue
+            if not sid or Path(sid).name != sid or sid in (".", ".."):
+                continue
+            cwd = _matched_agy_workspace(raw_uris, directories)
+            if not cwd:
+                continue
+            transcript = (
+                store
+                / "brain"
+                / sid
+                / ".system_generated"
+                / "logs"
+                / "transcript.jsonl"
+            )
+            has_transcript = transcript.exists()
+            last = _iso_from_agy_time(last_mod)
+            model = prompt = ""
+            if has_transcript:
+                try:
+                    if not last:
+                        last = iso_from_mtime(transcript)
+                    model, prompt = _agy_transcript_meta(transcript)
+                except OSError:
+                    has_transcript = False
+            record = dict(
+                harness="antigravity",
+                id=sid,
+                cwd=cwd,
+                last=last,
+                title=clip(title or prompt),
+                model=model,
+                ref=str(transcript if has_transcript else database),
+                branch="",
+            )
+            prev = by_id.get(sid)
+            if prev is None or record["last"] > prev["last"]:
+                by_id[sid] = record
+    return list(by_id.values())
+
+
 def find(directories, since=None, subagents=False):
     found = []
     sources = (
         claude_sessions,
         lambda d: codex_sessions(d, subagents),
+        lambda d: antigravity_sessions(d, subagents),
         pi_sessions,
         opencode_sessions,
     )
@@ -277,7 +437,9 @@ def main():
     )
     parser.add_argument("--since", help="only sessions active on or after YYYY-MM-DD")
     parser.add_argument(
-        "--subagents", action="store_true", help="include Codex subagent threads"
+        "--subagents",
+        action="store_true",
+        help="include Codex and Antigravity subagent threads",
     )
     parser.add_argument("--limit", type=int, default=40)
     parser.add_argument("--json", action="store_true")
@@ -302,7 +464,7 @@ def main():
         return
     for s in sessions:
         print(
-            f"{s['last']}  {s['harness']:<8} {s['id'][:13]:<13} {s['model'][:18]:<18} {s['title']}"
+            f"{s['last']}  {s['harness']:<11} {s['id'][:13]:<13} {s['model'][:18]:<18} {s['title']}"
         )
         print(f"    {s['cwd']}" + (f"  [{s['branch']}]" if s["branch"] else ""))
 

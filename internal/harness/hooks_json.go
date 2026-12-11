@@ -22,6 +22,10 @@ const (
 	ClaudePreToolMatcher = "Bash"
 	// CodexPreToolMatcher restricts Codex PreToolUse to shell-execution tools.
 	CodexPreToolMatcher = "Bash|shell|exec_command|local_shell"
+	// AntigravityHookKey is the top-level named hook key owned by agentctl in hooks.json.
+	AntigravityHookKey = "agentctl"
+	// AntigravityPreToolMatcher restricts Antigravity PreToolUse to run_command calls.
+	AntigravityPreToolMatcher = "run_command"
 )
 
 type agentHookSpec struct {
@@ -43,6 +47,11 @@ func AgentHookTargetPath(cfg config.Config, harnessName string) (string, bool) {
 			return "", false
 		}
 		return filepath.Join(cfg.Harnesses.Paths.Codex, "hooks.json"), true
+	case "antigravity":
+		if cfg.Harnesses.Paths.Antigravity == "" {
+			return "", false
+		}
+		return filepath.Join(cfg.Harnesses.Paths.Antigravity, "hooks.json"), true
 	default:
 		return "", false
 	}
@@ -55,6 +64,8 @@ func PreToolMatcher(harnessName string) string {
 		return ClaudePreToolMatcher
 	case "codex":
 		return CodexPreToolMatcher
+	case "antigravity":
+		return AntigravityPreToolMatcher
 	default:
 		return ""
 	}
@@ -100,6 +111,9 @@ func expectedAgentHookSpecs(harnessName string) ([]agentHookSpec, error) {
 // MergeAgentHooksJSON updates SessionStart and PreToolUse hook entries for harnessName
 // while preserving unrelated top-level keys, events, and custom hook entries.
 func MergeAgentHooksJSON(existing []byte, harnessName, execPath string) ([]byte, bool, error) {
+	if harnessName == "antigravity" {
+		return mergeAntigravityHooksJSON(existing, execPath)
+	}
 	specs, err := expectedAgentHookSpecs(harnessName)
 	if err != nil {
 		return nil, false, err
@@ -146,20 +160,19 @@ func MergeAgentHooksJSON(existing []byte, harnessName, execPath string) ([]byte,
 	}
 
 	root["hooks"] = hooksObj
-
-	var buf bytes.Buffer
-	enc := json.NewEncoder(&buf)
-	enc.SetEscapeHTML(false)
-	enc.SetIndent("", "  ")
-	if err := enc.Encode(root); err != nil {
-		return nil, false, fmt.Errorf("encode JSON: %w", err)
+	out, err := encodeJSONObject(root)
+	if err != nil {
+		return nil, false, err
 	}
-	return buf.Bytes(), true, nil
+	return out, true, nil
 }
 
 // CheckAgentHooksJSON verifies that existing contains valid JSON and intact
 // SessionStart and PreToolUse agentctl hook entries for harnessName.
 func CheckAgentHooksJSON(existing []byte, harnessName string) []string {
+	if harnessName == "antigravity" {
+		return checkAntigravityHooksJSON(existing)
+	}
 	specs, err := expectedAgentHookSpecs(harnessName)
 	if err != nil {
 		return []string{err.Error()}
@@ -192,7 +205,6 @@ func CheckAgentHooksJSON(existing []byte, harnessName string) []string {
 
 		matchedCount := 0
 		managedCount := 0
-		wantFragment := fmt.Sprintf("hook agent %s %s", harnessName, spec.cliEvent)
 		for _, item := range entries {
 			block, ok := item.(map[string]any)
 			if !ok {
@@ -203,22 +215,9 @@ func CheckAgentHooksJSON(existing []byte, harnessName string) []string {
 			if !ok {
 				continue
 			}
-			for _, h := range innerHooks {
-				hm, ok := h.(map[string]any)
-				if !ok {
-					continue
-				}
-				cmd, _ := hm["command"].(string)
-				if !isManagedAgentHookCommand(cmd, harnessName) {
-					continue
-				}
-				managedCount++
-				typ, _ := hm["type"].(string)
-				timeout, hasTimeout := jsonNumberValue(hm["timeout"])
-				if typ == "command" && matcher == spec.matcher && strings.Contains(cmd, wantFragment) && hasTimeout && timeout > 0 {
-					matchedCount++
-				}
-			}
+			m, mg := countManagedHandlers(innerHooks, harnessName, spec.cliEvent, matcher, spec.matcher)
+			matchedCount += m
+			managedCount += mg
 		}
 
 		if matchedCount == 0 {
@@ -384,4 +383,192 @@ func jsonNumberValue(v any) (int, bool) {
 	default:
 		return 0, false
 	}
+}
+
+func mergeAntigravityHooksJSON(existing []byte, execPath string) ([]byte, bool, error) {
+	root, err := decodeJSONObject(existing)
+	if err != nil {
+		return nil, false, err
+	}
+	if len(bytes.TrimSpace(existing)) > 0 && antigravityHooksConverged(root, execPath) {
+		return existing, false, nil
+	}
+	root[AntigravityHookKey] = wantAntigravityHookEntry(execPath)
+	out, err := encodeJSONObject(root)
+	if err != nil {
+		return nil, false, err
+	}
+	return out, true, nil
+}
+
+func wantAntigravityHookEntry(execPath string) map[string]any {
+	return map[string]any{
+		"SessionStart": []any{
+			map[string]any{
+				"type":    "command",
+				"command": BuildAgentHookCommand(execPath, "antigravity", "session-start"),
+				"timeout": AgentHookTimeoutSeconds,
+			},
+		},
+		"PreToolUse": []any{
+			map[string]any{
+				"matcher": AntigravityPreToolMatcher,
+				"hooks": []any{
+					map[string]any{
+						"type":    "command",
+						"command": BuildAgentHookCommand(execPath, "antigravity", "pre-tool"),
+						"timeout": AgentHookTimeoutSeconds,
+					},
+				},
+			},
+		},
+	}
+}
+
+func antigravityHooksConverged(root map[string]any, execPath string) bool {
+	rawEntry, ok := root[AntigravityHookKey]
+	if !ok {
+		return false
+	}
+	entry, ok := rawEntry.(map[string]any)
+	if !ok || len(entry) != 2 {
+		return false
+	}
+	ssList, ok := entry["SessionStart"].([]any)
+	if !ok || len(ssList) != 1 {
+		return false
+	}
+	ssHandler, ok := ssList[0].(map[string]any)
+	wantSS := BuildAgentHookCommand(execPath, "antigravity", "session-start")
+	if !ok || !isExactCommandHandler(ssHandler, wantSS) {
+		return false
+	}
+	preList, ok := entry["PreToolUse"].([]any)
+	if !ok || len(preList) != 1 {
+		return false
+	}
+	preBlock, ok := preList[0].(map[string]any)
+	if !ok || len(preBlock) != 2 {
+		return false
+	}
+	matcher, _ := preBlock["matcher"].(string)
+	if matcher != AntigravityPreToolMatcher {
+		return false
+	}
+	preHooks, ok := preBlock["hooks"].([]any)
+	if !ok || len(preHooks) != 1 {
+		return false
+	}
+	preHandler, ok := preHooks[0].(map[string]any)
+	wantPre := BuildAgentHookCommand(execPath, "antigravity", "pre-tool")
+	return ok && isExactCommandHandler(preHandler, wantPre)
+}
+
+func isExactCommandHandler(hm map[string]any, wantCmd string) bool {
+	if len(hm) != 3 {
+		return false
+	}
+	typ, _ := hm["type"].(string)
+	cmd, _ := hm["command"].(string)
+	timeout, hasTimeout := jsonNumberValue(hm["timeout"])
+	return typ == "command" && cmd == wantCmd && hasTimeout && timeout == AgentHookTimeoutSeconds
+}
+
+func checkAntigravityHooksJSON(existing []byte) []string {
+	if len(bytes.TrimSpace(existing)) == 0 {
+		return []string{"hook configuration file is empty"}
+	}
+	root, err := decodeJSONObject(existing)
+	if err != nil {
+		return []string{err.Error()}
+	}
+	rawEntry, exists := root[AntigravityHookKey]
+	if !exists {
+		return []string{fmt.Sprintf("missing top-level %q hook entry for antigravity", AntigravityHookKey)}
+	}
+	entry, ok := rawEntry.(map[string]any)
+	if !ok {
+		return []string{fmt.Sprintf("top-level %q entry must be a JSON object", AntigravityHookKey)}
+	}
+
+	var problems []string
+	if enabled, ok := entry["enabled"].(bool); ok && !enabled {
+		problems = append(problems, "antigravity agentctl hook is disabled (enabled=false)")
+	}
+
+	if rawSS, exists := entry["SessionStart"]; !exists {
+		problems = append(problems, fmt.Sprintf("missing %s.SessionStart entry for antigravity", AntigravityHookKey))
+	} else if ssEntries, ok := rawSS.([]any); !ok {
+		problems = append(problems, fmt.Sprintf("%s.SessionStart must be a JSON array", AntigravityHookKey))
+	} else {
+		matchedCount, managedCount := countManagedHandlers(ssEntries, "antigravity", "session-start", "", "")
+		if matchedCount == 0 {
+			problems = append(problems, fmt.Sprintf("missing or outdated agentctl %s.SessionStart entry", AntigravityHookKey))
+		} else if managedCount > 1 {
+			problems = append(problems, fmt.Sprintf("duplicate agentctl entries in %s.SessionStart (%d found)", AntigravityHookKey, managedCount))
+		}
+	}
+
+	if rawPre, exists := entry["PreToolUse"]; !exists {
+		problems = append(problems, fmt.Sprintf("missing %s.PreToolUse entry for antigravity", AntigravityHookKey))
+	} else if preEntries, ok := rawPre.([]any); !ok {
+		problems = append(problems, fmt.Sprintf("%s.PreToolUse must be a JSON array", AntigravityHookKey))
+	} else {
+		matchedCount := 0
+		managedCount := 0
+		for _, item := range preEntries {
+			block, ok := item.(map[string]any)
+			if !ok {
+				continue
+			}
+			matcher, _ := block["matcher"].(string)
+			innerHooks, ok := block["hooks"].([]any)
+			if !ok {
+				continue
+			}
+			m, mg := countManagedHandlers(innerHooks, "antigravity", "pre-tool", matcher, AntigravityPreToolMatcher)
+			matchedCount += m
+			managedCount += mg
+		}
+		if matchedCount == 0 {
+			problems = append(problems, fmt.Sprintf("missing or outdated agentctl %s.PreToolUse entry (want matcher %q)", AntigravityHookKey, AntigravityPreToolMatcher))
+		} else if managedCount > 1 {
+			problems = append(problems, fmt.Sprintf("duplicate agentctl entries in %s.PreToolUse (%d found)", AntigravityHookKey, managedCount))
+		}
+	}
+
+	return problems
+}
+
+func countManagedHandlers(entries []any, harnessName, cliEvent, actualMatcher, wantMatcher string) (matchedCount, managedCount int) {
+	wantFragment := fmt.Sprintf("hook agent %s %s", harnessName, cliEvent)
+	matcherOK := wantMatcher == "" || actualMatcher == wantMatcher
+	for _, item := range entries {
+		hm, ok := item.(map[string]any)
+		if !ok {
+			continue
+		}
+		cmd, _ := hm["command"].(string)
+		if !isManagedAgentHookCommand(cmd, harnessName) {
+			continue
+		}
+		managedCount++
+		typ, _ := hm["type"].(string)
+		timeout, hasTimeout := jsonNumberValue(hm["timeout"])
+		if typ == "command" && matcherOK && strings.Contains(cmd, wantFragment) && hasTimeout && timeout > 0 {
+			matchedCount++
+		}
+	}
+	return matchedCount, managedCount
+}
+
+func encodeJSONObject(root map[string]any) ([]byte, error) {
+	var buf bytes.Buffer
+	enc := json.NewEncoder(&buf)
+	enc.SetEscapeHTML(false)
+	enc.SetIndent("", "  ")
+	if err := enc.Encode(root); err != nil {
+		return nil, fmt.Errorf("encode JSON: %w", err)
+	}
+	return buf.Bytes(), nil
 }

@@ -208,3 +208,204 @@ def test_workspaces_toml_default_path_symlinks_override_and_malformed(home, run)
     assert malformed.returncode != 0
     assert "invalid workspaces.toml" in malformed.stderr
     assert "Traceback" not in malformed.stderr
+
+
+def write_antigravity_session(
+    store,
+    workspaces,
+    session_id,
+    *,
+    title="",
+    last_modified_time="2026-12-10 12:00:00+00:00",
+    parent_id="",
+    model="gemini-4-carbon-low",
+    user_prompt="<USER_REQUEST>\nCheck cache rules\n</USER_REQUEST>",
+    wal=False,
+    write_transcript=True,
+):
+    store.mkdir(parents=True, exist_ok=True)
+    db_path = store / "conversation_summaries.db"
+    with closing(sqlite3.connect(db_path)) as database:
+        if wal:
+            database.execute("PRAGMA journal_mode=WAL")
+        database.execute(
+            """
+            CREATE TABLE IF NOT EXISTS conversation_summaries (
+                conversation_id TEXT PRIMARY KEY,
+                title TEXT NOT NULL DEFAULT "",
+                last_modified_time TEXT NOT NULL,
+                workspace_uris TEXT NOT NULL,
+                parent_conversation_id TEXT NOT NULL DEFAULT ""
+            )
+            """
+        )
+        uris = [w.as_uri() for w in workspaces]
+        database.execute(
+            "INSERT INTO conversation_summaries VALUES (?, ?, ?, ?, ?)",
+            (session_id, title, last_modified_time, json.dumps(uris), parent_id),
+        )
+        database.commit()
+    if write_transcript:
+        transcript = (
+            store / "brain" / session_id / ".system_generated/logs/transcript.jsonl"
+        )
+        transcript.parent.mkdir(parents=True, exist_ok=True)
+        transcript.write_text(
+            json.dumps(
+                {
+                    "step_index": 0,
+                    "source": "USER_EXPLICIT",
+                    "type": "USER_INPUT",
+                    "content": user_prompt,
+                }
+            )
+            + "\n"
+            + json.dumps(
+                {
+                    "step_index": 1,
+                    "source": "MODEL",
+                    "type": "PLANNER_RESPONSE",
+                    "model": model,
+                    "content": "Done",
+                }
+            )
+            + "\n"
+        )
+        return transcript
+    return db_path
+
+
+def test_finds_antigravity_sessions_wal_subagents_and_overrides(home, run, monkeypatch):
+    workspace = home / "my project"
+    workspace.mkdir(parents=True, exist_ok=True)
+    other = home / "other-project"
+    other.mkdir(parents=True, exist_ok=True)
+
+    gemini_home = home / "custom-gemini"
+    monkeypatch.setenv("GEMINI_HOME", str(gemini_home))
+
+    # CLI store with WAL, multi-root workspace_uris (%20 encoded), zero-time fallback, and subagent row.
+    cli_store = gemini_home / "antigravity-cli"
+    t1 = write_antigravity_session(
+        cli_store,
+        [other, workspace],
+        "agy-main-1",
+        title="Cache investigation",
+        last_modified_time="2026-12-10 08:30:00.123456+00:00",
+        model="gemini-4-neon-high",
+        wal=True,
+    )
+    t_fallback = write_antigravity_session(
+        cli_store,
+        [workspace],
+        "agy-fallback-2",
+        title="",
+        last_modified_time="0001-01-01 00:00:00+00:00",
+        user_prompt=(
+            "<USER_REQUEST>\nInspect fallback title\n</USER_REQUEST>\n"
+            "<ADDITIONAL_METADATA>\nlocal time: 2026-12-10\n</ADDITIONAL_METADATA>"
+        ),
+        wal=True,
+    )
+    write_antigravity_session(
+        cli_store,
+        [workspace],
+        "agy-child-3",
+        title="Child subagent",
+        parent_id="agy-main-1",
+        wal=True,
+    )
+
+    # Secondary store (<GEMINI_HOME>/antigravity) is also discovered; unrelated non-GEMINI_HOME stores are excluded.
+    app_store = gemini_home / "antigravity"
+    write_antigravity_session(
+        app_store,
+        [workspace],
+        "agy-app-4",
+        title="App session",
+    )
+    other_host_store = home / "other-host/antigravity"
+    write_antigravity_session(
+        other_host_store,
+        [workspace],
+        "other-host-ignored",
+        title="Other host session",
+    )
+
+    # Keep an uncheckpointed WAL write open to exercise live -wal/-shm sidecar snapshot copying.
+    with closing(sqlite3.connect(cli_store / "conversation_summaries.db")) as wal_conn:
+        wal_conn.execute("PRAGMA journal_mode=WAL")
+        wal_conn.execute("PRAGMA wal_autocheckpoint=0")
+        wal_conn.execute(
+            "INSERT INTO conversation_summaries VALUES (?, ?, ?, ?, ?)",
+            (
+                "agy-wal-live",
+                "Live WAL session",
+                "2026-12-10 12:00:00+00:00",
+                json.dumps([workspace.as_uri()]),
+                "",
+            ),
+        )
+        wal_conn.commit()
+        assert (cli_store / "conversation_summaries.db-wal").stat().st_size > 0
+
+        res = run(
+            sys.executable, "scripts/find-sessions.py", "--dir", workspace, "--json"
+        )
+        assert res.stderr == ""
+        by_id = {row["id"]: row for row in json.loads(res.stdout)}
+        assert set(by_id) == {
+            "agy-main-1",
+            "agy-fallback-2",
+            "agy-wal-live",
+            "agy-app-4",
+        }
+        assert by_id["agy-main-1"]["harness"] == "antigravity"
+        assert by_id["agy-main-1"]["cwd"] == str(workspace)
+        assert by_id["agy-main-1"]["model"] == "gemini-4-neon-high"
+        assert by_id["agy-main-1"]["last"] == "2026-12-10 08:30"
+        assert by_id["agy-main-1"]["ref"] == str(t1)
+
+        assert by_id["agy-fallback-2"]["title"] == "Inspect fallback title"
+        assert by_id["agy-fallback-2"]["last"] != ""
+        assert by_id["agy-fallback-2"]["ref"] == str(t_fallback)
+        assert by_id["agy-wal-live"]["title"] == "Live WAL session"
+
+        # --subagents includes parent_conversation_id rows while still excluding non-standalone stores.
+        res_sub = run(
+            sys.executable,
+            "scripts/find-sessions.py",
+            "--dir",
+            workspace,
+            "--subagents",
+            "--json",
+        )
+        assert {row["id"] for row in json.loads(res_sub.stdout)} == {
+            "agy-main-1",
+            "agy-fallback-2",
+            "agy-wal-live",
+            "agy-child-3",
+            "agy-app-4",
+        }
+
+    # ANTIGRAVITY_HOME overrides GEMINI_HOME store discovery.
+    custom_store = home / "solo-agy-store"
+    write_antigravity_session(custom_store, [workspace], "agy-solo-5", title="Solo")
+    monkeypatch.setenv("ANTIGRAVITY_HOME", str(custom_store))
+    res_override = run(
+        sys.executable, "scripts/find-sessions.py", "--dir", workspace, "--json"
+    )
+    assert {row["id"] for row in json.loads(res_override.stdout)} == {"agy-solo-5"}
+
+    # One broken store warns on stderr without dropping healthy stores.
+    monkeypatch.delenv("ANTIGRAVITY_HOME")
+    (app_store / "conversation_summaries.db").write_bytes(b"not a sqlite database")
+    res_broken = run(
+        sys.executable, "scripts/find-sessions.py", "--dir", workspace, "--json"
+    )
+    assert "warning:" in res_broken.stderr
+    assert {row["id"] for row in json.loads(res_broken.stdout)} == {
+        "agy-main-1",
+        "agy-fallback-2",
+        "agy-wal-live",
+    }

@@ -50,7 +50,7 @@ var workspaceIDPattern = regexp.MustCompile(`^[a-z0-9][a-z0-9_-]*$`)
 var ValidHarnesses = []string{"claude", "codex", "antigravity", "cursor", "pi"}
 
 // ValidAgentHookHarnesses enumerates harnesses that support agent hooks.
-var ValidAgentHookHarnesses = []string{"claude", "codex"}
+var ValidAgentHookHarnesses = []string{"claude", "codex", "antigravity"}
 
 // ValidPushContextGrants enumerates allowed values for grants.push_context.
 var ValidPushContextGrants = []string{"allow", "ask", "deny"}
@@ -464,7 +464,7 @@ max_added_files = 2000
 
 [hooks]
 git_hooks = true
-agent_hooks = ["claude", "codex"]
+agent_hooks = ["claude", "codex", "antigravity"]
 `
 
 // WriteDefaultConfigIfMissing creates config.toml under agentHome with the

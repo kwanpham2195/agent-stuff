@@ -690,3 +690,217 @@ func mustJSONQuote(t *testing.T, s string) string {
 	}
 	return string(b)
 }
+
+func TestAntigravityAgentHooksSessionStartAndPreTool(t *testing.T) {
+	tmp := t.TempDir()
+	homeDir, err := fsx.CanonicalizePath(tmp)
+	if err != nil {
+		t.Fatalf("canonicalize tmp: %v", err)
+	}
+	agentHome := filepath.Join(homeDir, ".agents")
+	wsDir := filepath.Join(agentHome, "workspaces", "demo")
+	codeRoot := filepath.Join(homeDir, "Projects", "app")
+	outside := filepath.Join(homeDir, "outside")
+	subDir := filepath.Join(codeRoot, "sub")
+	localRules := filepath.Join(agentHome, "local", "demo", "AGENTS.local.md")
+
+	for _, dir := range []string{
+		filepath.Join(wsDir, ".git"),
+		filepath.Join(wsDir, "skills", "demo-build"),
+		filepath.Join(codeRoot, ".git"),
+		subDir,
+		outside,
+		filepath.Dir(localRules),
+	} {
+		if err := os.MkdirAll(dir, 0o755); err != nil {
+			t.Fatalf("mkdir %s: %v", dir, err)
+		}
+	}
+	wsAgents := filepath.Join(wsDir, "AGENTS.md")
+	if err := os.WriteFile(wsAgents, []byte("# Demo\n"), 0o644); err != nil {
+		t.Fatalf("write ws AGENTS.md: %v", err)
+	}
+	if err := os.WriteFile(filepath.Join(wsDir, "skills", "demo-build", "SKILL.md"), []byte("---\nname: demo-build\ndescription: build\n---\n# Build\n"), 0o644); err != nil {
+		t.Fatalf("write skill: %v", err)
+	}
+	if err := os.WriteFile(localRules, []byte("# Local\n"), 0o644); err != nil {
+		t.Fatalf("write local rules: %v", err)
+	}
+
+	cfg := config.Config{
+		HomeDir:   homeDir,
+		AgentHome: agentHome,
+		Workspaces: map[config.WorkspaceID]config.WorkspaceConfig{
+			"demo": {
+				ID:         "demo",
+				Path:       wsDir,
+				CodeRoots:  []string{codeRoot},
+				LocalRules: localRules,
+				Grants: config.GrantsConfig{
+					PushContext: "ask",
+					IssueTarget: "local",
+				},
+			},
+		},
+	}
+
+	resolver := func(ctx context.Context, c config.Config, dir string) (hook.ResolvedWorkspace, error) {
+		res, err := workspace.Resolve(ctx, c, dir)
+		if err != nil {
+			switch {
+			case errors.Is(err, workspace.ErrNoWorkspaceMatch):
+				return hook.ResolvedWorkspace{}, hook.ErrNoWorkspaceMatch
+			case errors.Is(err, workspace.ErrAmbiguousMatch):
+				return hook.ResolvedWorkspace{}, fmt.Errorf("%w: %v", hook.ErrAmbiguousWorkspace, err)
+			default:
+				return hook.ResolvedWorkspace{}, err
+			}
+		}
+		return hook.ResolvedWorkspace{
+			WorkspaceID:  res.WorkspaceID,
+			WorkspaceDir: res.WorkspaceDir,
+			MatchKind:    res.MatchKind,
+			MatchedRoot:  res.MatchedRoot,
+			LocalRules:   res.LocalRules,
+			PushContext:  res.Grants.PushContext,
+			IssueTarget:  res.Grants.IssueTarget,
+		}, nil
+	}
+
+	runAgy := func(eventName, stdinStr string) (int, string, string) {
+		var out, errBuf bytes.Buffer
+		code := hook.DispatchAgent(t.Context(), hook.AgentOptions{
+			Harness:          "antigravity",
+			Event:            eventName,
+			Config:           cfg,
+			Stdin:            strings.NewReader(stdinStr),
+			Stdout:           &out,
+			Stderr:           &errBuf,
+			ResolveWorkspace: resolver,
+		})
+		return code, out.String(), errBuf.String()
+	}
+
+	// 1. SessionStart falls back to workspacePaths[0] when cwd is omitted and emits strict injectSteps shape.
+	code, stdout, stderr := runAgy("session-start", `{"workspacePaths":[`+mustJSONQuote(t, subDir)+`]}`)
+	if code != 0 || len(stdout) == 0 || len(stdout) >= 500 {
+		t.Fatalf("antigravity session-start exit=%d len=%d stderr=%s out=%s", code, len(stdout), stderr, stdout)
+	}
+	var ssOut struct {
+		InjectSteps []struct {
+			SystemMessage struct {
+				SystemMessage string `json:"systemMessage"`
+			} `json:"systemMessage"`
+		} `json:"injectSteps"`
+	}
+	if err := json.Unmarshal([]byte(stdout), &ssOut); err != nil {
+		t.Fatalf("unmarshal session-start injectSteps: %v\nraw: %s", err, stdout)
+	}
+	if len(ssOut.InjectSteps) != 1 {
+		t.Fatalf("injectSteps len = %d, want 1 (%s)", len(ssOut.InjectSteps), stdout)
+	}
+	msg := ssOut.InjectSteps[0].SystemMessage.SystemMessage
+	if !strings.Contains(msg, "workspace: demo") || !strings.Contains(msg, "loaded_at_cwd: false") || !strings.Contains(msg, "skills_dir:") {
+		t.Errorf("unexpected Antigravity SessionStart message:\n%s", msg)
+	}
+
+	// Symlink GEMINI.md at codeRoot -> loaded_at_cwd: true from subDir, unless a nested .git blocks walk.
+	geminiLink := filepath.Join(codeRoot, "GEMINI.md")
+	if err := os.Symlink(wsAgents, geminiLink); err != nil {
+		t.Fatalf("symlink GEMINI.md: %v", err)
+	}
+	code, stdout, stderr = runAgy("session-start", `{"cwd":`+mustJSONQuote(t, subDir)+`}`)
+	if code != 0 || json.Unmarshal([]byte(stdout), &ssOut) != nil || len(ssOut.InjectSteps) != 1 {
+		t.Fatalf("antigravity session-start (GEMINI.md) exit=%d stderr=%s out=%s", code, stderr, stdout)
+	}
+	if !strings.Contains(ssOut.InjectSteps[0].SystemMessage.SystemMessage, "loaded_at_cwd: true") {
+		t.Errorf("expected loaded_at_cwd: true via GEMINI.md, got:\n%s", ssOut.InjectSteps[0].SystemMessage.SystemMessage)
+	}
+
+	// Nested .git stops walk -> loaded_at_cwd: false again; AGENTS.md inside nested subDir sets loaded_at_cwd: true.
+	if err := os.MkdirAll(filepath.Join(subDir, ".git"), 0o755); err != nil {
+		t.Fatalf("mkdir nested .git: %v", err)
+	}
+	code, stdout, _ = runAgy("session-start", `{"cwd":`+mustJSONQuote(t, subDir)+`}`)
+	if code != 0 || json.Unmarshal([]byte(stdout), &ssOut) != nil || !strings.Contains(ssOut.InjectSteps[0].SystemMessage.SystemMessage, "loaded_at_cwd: false") {
+		t.Errorf("expected loaded_at_cwd: false across nested .git, got:\n%s", stdout)
+	}
+	if err := os.Symlink(wsAgents, filepath.Join(subDir, "AGENTS.md")); err != nil {
+		t.Fatalf("symlink nested AGENTS.md: %v", err)
+	}
+	code, stdout, _ = runAgy("session-start", `{"cwd":`+mustJSONQuote(t, subDir)+`}`)
+	if code != 0 || json.Unmarshal([]byte(stdout), &ssOut) != nil || !strings.Contains(ssOut.InjectSteps[0].SystemMessage.SystemMessage, "loaded_at_cwd: true") {
+		t.Errorf("expected loaded_at_cwd: true via nested AGENTS.md, got:\n%s", stdout)
+	}
+
+	// 2. PreToolUse blocks bypass with exit 0 + stdout JSON {"decision":"deny","reason":...}.
+	denyCases := []struct {
+		name  string
+		input string
+	}{
+		{
+			name:  "run_command commit --no-verify",
+			input: `{"cwd":` + mustJSONQuote(t, outside) + `,"toolCall":{"name":"run_command","args":{"CommandLine":"git commit --no-verify -m x"}}}`,
+		},
+		{
+			name:  "run_command core.hooksPath in workspace repo",
+			input: `{"workspacePaths":[` + mustJSONQuote(t, wsDir) + `],"toolCall":{"name":"run_command","args":{"CommandLine":"git -c core.hooksPath=/tmp commit -m x"}}}`,
+		},
+		{
+			name:  "run_command args.Cwd overrides outer cwd into workspace repo",
+			input: `{"cwd":` + mustJSONQuote(t, outside) + `,"toolCall":{"name":"run_command","args":{"CommandLine":"git -c core.hooksPath=/tmp commit -m x","Cwd":` + mustJSONQuote(t, wsDir) + `}}}`,
+		},
+	}
+	for _, tc := range denyCases {
+		t.Run(tc.name, func(t *testing.T) {
+			code, out, errStr := runAgy("pre-tool", tc.input)
+			if code != 0 {
+				t.Fatalf("antigravity pre-tool deny must exit 0 (not fail open/close mismatch), got %d (stderr=%s)", code, errStr)
+			}
+			var reply struct {
+				Decision string `json:"decision"`
+				Reason   string `json:"reason"`
+			}
+			if err := json.Unmarshal([]byte(out), &reply); err != nil {
+				t.Fatalf("unmarshal deny reply: %v\nraw: %q", err, out)
+			}
+			if reply.Decision != "deny" || !strings.Contains(reply.Reason, "agentctl: blocked git hook bypass:") {
+				t.Errorf("unexpected deny reply: %+v", reply)
+			}
+		})
+	}
+
+	// 3. Allowed/ignored calls and malformed args return exit 0 with empty stdout.
+	allowCases := []struct {
+		name  string
+		input string
+	}{
+		{
+			name:  "non-shell read_file tool",
+			input: `{"cwd":` + mustJSONQuote(t, wsDir) + `,"toolCall":{"name":"read_file","args":{"CommandLine":"git commit --no-verify"}}}`,
+		},
+		{
+			name:  "benign run_command",
+			input: `{"cwd":` + mustJSONQuote(t, wsDir) + `,"toolCall":{"name":"run_command","args":{"CommandLine":"git status"}}}`,
+		},
+		{
+			name:  "core.hooksPath in codeRoot (not workspace repo)",
+			input: `{"cwd":` + mustJSONQuote(t, codeRoot) + `,"toolCall":{"name":"run_command","args":{"CommandLine":"git -c core.hooksPath=/tmp commit -m x"}}}`,
+		},
+		{
+			name:  "malformed toolCall args fail open",
+			input: `{"cwd":` + mustJSONQuote(t, wsDir) + `,"toolCall":{"name":"run_command","args":"not-an-object"}}`,
+		},
+	}
+	for _, tc := range allowCases {
+		t.Run(tc.name, func(t *testing.T) {
+			code, out, _ := runAgy("pre-tool", tc.input)
+			if code != 0 {
+				t.Fatalf("exit = %d, want 0", code)
+			}
+			if strings.TrimSpace(out) != "" {
+				t.Errorf("expected empty stdout on allow/fail-open, got %q", out)
+			}
+		})
+	}
+}

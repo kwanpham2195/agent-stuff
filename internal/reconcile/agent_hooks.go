@@ -12,7 +12,14 @@ import (
 	"github.com/kwanpham2195/agent-stuff/internal/harness"
 )
 
-var agentHookHarnesses = []string{"claude", "codex"}
+var agentHookHarnesses = []string{"claude", "codex", "antigravity"}
+
+func agentHookDirReady(cfg config.Config, harnessName string) bool {
+	if harnessName == "antigravity" {
+		return dirExists(cfg.Harnesses.Paths.Antigravity)
+	}
+	return true
+}
 
 func enabledAgentHookSet(cfg config.Config, enabledHarnesses map[string]bool) map[string]bool {
 	out := make(map[string]bool, len(cfg.Hooks.AgentHooks))
@@ -28,7 +35,7 @@ func (b *planBuilder) planAgentHookJSONConfigs(enabledHarnesses map[string]bool)
 	wantHooks := enabledAgentHookSet(b.cfg, enabledHarnesses)
 	execPath := resolveExecPath(b.opts)
 	for _, harnessName := range agentHookHarnesses {
-		if !wantHooks[harnessName] {
+		if !wantHooks[harnessName] || !agentHookDirReady(b.cfg, harnessName) {
 			continue
 		}
 		targetPath, ok := harness.AgentHookTargetPath(b.cfg, harnessName)
@@ -158,7 +165,7 @@ func checkAgentHookConfigs(cfg config.Config) []DoctorFinding {
 
 	var findings []DoctorFinding
 	for _, harnessName := range agentHookHarnesses {
-		if !wantHooks[harnessName] {
+		if !wantHooks[harnessName] || !agentHookDirReady(cfg, harnessName) {
 			continue
 		}
 		targetPath, ok := harness.AgentHookTargetPath(cfg, harnessName)

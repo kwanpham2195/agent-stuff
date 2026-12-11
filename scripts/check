@@ -65,8 +65,11 @@ run 'Python formatting' "$@" format --check . scripts/eval
 run 'Shell lint' shellcheck -s sh -x -P SCRIPTDIR scripts/check
 run 'Secrets in the working tree' gitleaks dir --redact --no-banner .
 run 'Absolute home paths in tracked files' check_home_paths
-if ! python3 -m pytest --version >/dev/null 2>&1; then
-  printf 'Failed: pytest. Install it with python3 -m pip install pytest.\n' >&2
+if python3 -m pytest --version >/dev/null 2>&1; then
+  run 'pytest' python3 -m pytest -q
+elif command -v uvx >/dev/null 2>&1; then
+  run 'pytest' uvx --with markdown-it-py pytest -q
+else
+  printf 'Failed: pytest. Install it with python3 -m pip install pytest or install uv.\n' >&2
   exit 1
 fi
-run 'pytest' python3 -m pytest -q
