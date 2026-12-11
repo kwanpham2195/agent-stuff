@@ -275,6 +275,15 @@ has the full trigger and rules. In Claude Code, `simplify` replaces the bundled 
 
 ### Review
 
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/assets/review-security-gates-dark.svg" />
+  <source media="(prefers-color-scheme: light)" srcset="docs/assets/review-security-gates-light.svg" />
+  <img
+    alt="Review and security gates showing base-pinned rules, two-pass review, security and risk checks, human delivery, and learned guidelines"
+    src="docs/assets/review-security-gates-light.svg"
+  />
+</picture>
+
 | Skill                                                                        | What it does                                                                                                |
 | ---------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------- |
 | [`code-review`](skills/code-review/SKILL.md)                                 | Reviews changes for defects, then repository standards, then the original spec.                             |
@@ -301,6 +310,15 @@ has the full trigger and rules. In Claude Code, `simplify` replaces the bundled 
 A mission is a large project that the agent plans with you into features and milestones. The T3
 Code mission runner then runs it with worker agents and checks each milestone with validators.
 Start one with `missions`. The mission loads the other five skills itself.
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/assets/missions-lifecycle-dark.svg" />
+  <source media="(prefers-color-scheme: light)" srcset="docs/assets/missions-lifecycle-light.svg" />
+  <img
+    alt="Missions lifecycle showing upfront planning, runner sequencing, feature workers, dual milestone validators, and fix or milestone loops"
+    src="docs/assets/missions-lifecycle-light.svg"
+  />
+</picture>
 
 | Skill                                                              | What it does                                                 |
 | ------------------------------------------------------------------ | ------------------------------------------------------------ |

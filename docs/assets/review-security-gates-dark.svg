@@ -1,0 +1,144 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 632" width="1280" height="632" role="img" aria-labelledby="review-security-gates-dark-title review-security-gates-dark-desc">
+  <title id="review-security-gates-dark-title">Review &amp; Security Gates</title>
+  <desc id="review-security-gates-dark-desc">Four-stage code review, security, and pull request delivery flow with two-pass defect verification, risk assessment, and a bottom review-guidelines learning loop.</desc>
+  <defs>
+    <marker id="review-security-gates-dark-arrow" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto">
+      <polygon points="0 0, 8 3, 0 6" fill="#9aa6bc"/>
+    </marker>
+    <marker id="review-security-gates-dark-arrow-accent" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto">
+      <polygon points="0 0, 8 3, 0 6" fill="#f08a59"/>
+    </marker>
+    <marker id="review-security-gates-dark-arrow-link" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto">
+      <polygon points="0 0, 8 3, 0 6" fill="#6a95d8"/>
+    </marker>
+  </defs>
+
+  <!-- Canvas -->
+  <rect x="0" y="0" width="1280" height="632" rx="12" fill="#161922" stroke="#2d3448" stroke-width="1"/>
+
+  <!-- Header -->
+  <text x="24" y="36" font-family="ui-monospace, SFMono-Regular, 'SF Mono', Menlo, Consolas, monospace" font-size="10.5" font-weight="600" letter-spacing="0.14em" fill="#b8c1d1">AGENT-STUFF · REVIEW AND SECURITY GATES</text>
+  <text x="24" y="68" font-family="Georgia, 'Iowan Old Style', 'Times New Roman', serif" font-size="26" font-weight="400" fill="#f3f5f8">Review &amp; Security Gates</text>
+  <text x="24" y="92" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="13" font-weight="400" fill="#b8c1d1">Base-pinned rules, two-pass defect verification, threat checks, risk scoring, and learned guidelines</text>
+  <line x1="24" y1="108" x2="1256" y2="108" stroke="#2a3144" stroke-width="1"/>
+
+  <!-- Connectors (painted behind boxes) -->
+  <line x1="292" y1="276" x2="326" y2="276" stroke="#f08a59" stroke-width="1.8" marker-end="url(#review-security-gates-dark-arrow-accent)"/>
+  <line x1="620" y1="276" x2="654" y2="276" stroke="#f08a59" stroke-width="1.8" marker-end="url(#review-security-gates-dark-arrow-accent)"/>
+  <line x1="948" y1="276" x2="982" y2="276" stroke="#9aa6bc" stroke-width="1.5" marker-end="url(#review-security-gates-dark-arrow)"/>
+
+  <!-- Merged PR comments -> learn-review-guidelines -->
+  <path d="M 1120,424 V 512 Q 1120,520 1112,520 H 986" fill="none" stroke="#6a95d8" stroke-width="1.5" stroke-dasharray="5,4" marker-end="url(#review-security-gates-dark-arrow-link)"/>
+  <rect x="1008" y="492" width="88" height="16" rx="2" fill="#161922"/>
+  <text x="1052" y="503" font-family="ui-monospace, SFMono-Regular, 'SF Mono', Menlo, Consolas, monospace" font-size="8.5" font-weight="600" letter-spacing="0.08em" text-anchor="middle" fill="#6a95d8">PR COMMENTS</text>
+
+  <!-- Updated review guidelines -> Stage 01 -->
+  <path d="M 292,520 H 166 Q 158,520 158,512 V 426" fill="none" stroke="#6a95d8" stroke-width="1.5" marker-end="url(#review-security-gates-dark-arrow-link)"/>
+  <rect x="176" y="492" width="96" height="16" rx="2" fill="#161922"/>
+  <text x="224" y="503" font-family="ui-monospace, SFMono-Regular, 'SF Mono', Menlo, Consolas, monospace" font-size="8.5" font-weight="600" letter-spacing="0.08em" text-anchor="middle" fill="#6a95d8">REVIEW RULES</text>
+
+  <!-- Stage 01: Change & Rules Input -->
+  <rect x="24" y="128" width="268" height="296" rx="8" fill="#161922"/>
+  <rect x="24" y="128" width="268" height="296" rx="8" fill="#1e2330" stroke="#384158" stroke-width="1"/>
+  <rect x="36" y="140" width="26" height="20" rx="4" fill="#283044"/>
+  <text x="49" y="154" font-family="ui-monospace, SFMono-Regular, 'SF Mono', Menlo, Consolas, monospace" font-size="10.5" font-weight="600" text-anchor="middle" fill="#e4e9f2">01</text>
+  <text x="36" y="184" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="14.5" font-weight="600" fill="#f3f5f8">Change &amp; Rules Input</text>
+  <text x="36" y="204" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="11.5" fill="#b8c1d1">PR head or diff plus</text>
+  <text x="36" y="220" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="11.5" fill="#b8c1d1">base-pinned repo rules</text>
+  <rect x="36" y="232" width="244" height="28" rx="4" fill="#191e2a" stroke="#3b445e" stroke-width="0.8"/>
+  <text x="46" y="250" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="11" font-weight="500" fill="#f3f5f8">PR head, branch, or WIP diff</text>
+  <rect x="36" y="268" width="244" height="28" rx="4" fill="#262c3d" stroke="#3b445e" stroke-width="0.8"/>
+  <text x="46" y="286" font-family="ui-monospace, SFMono-Regular, 'SF Mono', Menlo, Consolas, monospace" font-size="10" font-weight="500" fill="#dce3ef">REVIEW.md (pinned at base SHA)</text>
+  <rect x="36" y="304" width="244" height="28" rx="4" fill="#262c3d" stroke="#3b445e" stroke-width="0.8"/>
+  <text x="46" y="322" font-family="ui-monospace, SFMono-Regular, 'SF Mono', Menlo, Consolas, monospace" font-size="10" font-weight="500" fill="#dce3ef">review-guidelines/SKILL.md</text>
+  <rect x="36" y="340" width="244" height="28" rx="4" fill="#262c3d" stroke="#3b445e" stroke-width="0.8"/>
+  <text x="46" y="358" font-family="ui-monospace, SFMono-Regular, 'SF Mono', Menlo, Consolas, monospace" font-size="10" font-weight="500" fill="#dce3ef">AGENTS.md · coding-standards</text>
+  <rect x="36" y="376" width="244" height="28" rx="4" fill="#262c3d" stroke="#3b445e" stroke-width="0.8"/>
+  <text x="46" y="394" font-family="ui-monospace, SFMono-Regular, 'SF Mono', Menlo, Consolas, monospace" font-size="10" font-weight="500" fill="#dce3ef">security-review-guidelines</text>
+
+  <!-- Stage 02: Two-Pass Code Review -->
+  <rect x="328" y="128" width="292" height="296" rx="8" fill="#161922"/>
+  <rect x="328" y="128" width="292" height="296" rx="8" fill="#292124" stroke="#f08a59" stroke-width="1.5"/>
+  <rect x="340" y="140" width="26" height="20" rx="4" fill="#3e2924"/>
+  <text x="353" y="154" font-family="ui-monospace, SFMono-Regular, 'SF Mono', Menlo, Consolas, monospace" font-size="10.5" font-weight="600" text-anchor="middle" fill="#ffc2a3">02</text>
+  <rect x="562" y="142" width="46" height="16" rx="2" fill="#372725" stroke="#f08a59" stroke-width="0.8"/>
+  <text x="585" y="153" font-family="ui-monospace, SFMono-Regular, 'SF Mono', Menlo, Consolas, monospace" font-size="8.5" font-weight="600" letter-spacing="0.08em" text-anchor="middle" fill="#ffc2a3">CORE</text>
+  <text x="340" y="184" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="14.5" font-weight="600" fill="#f3f5f8">Two-Pass Code Review</text>
+  <text x="340" y="204" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="11.5" fill="#b8c1d1">Broad candidate scan, then</text>
+  <text x="340" y="220" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="11.5" fill="#b8c1d1">code-confirmed verification</text>
+  <rect x="340" y="232" width="128" height="26" rx="4" fill="#372725" stroke="#8c4d35" stroke-width="0.8"/>
+  <text x="404" y="249" font-family="ui-monospace, SFMono-Regular, 'SF Mono', Menlo, Consolas, monospace" font-size="10.5" font-weight="500" text-anchor="middle" fill="#ffc2a3">code-review</text>
+  <rect x="480" y="232" width="128" height="26" rx="4" fill="#372725" stroke="#8c4d35" stroke-width="0.8"/>
+  <text x="544" y="249" font-family="ui-monospace, SFMono-Regular, 'SF Mono', Menlo, Consolas, monospace" font-size="10.5" font-weight="500" text-anchor="middle" fill="#ffc2a3">defect-review</text>
+  <rect x="340" y="270" width="268" height="64" rx="6" fill="#372725" stroke="#8c4d35" stroke-width="0.8"/>
+  <text x="350" y="288" font-family="ui-monospace, SFMono-Regular, 'SF Mono', Menlo, Consolas, monospace" font-size="8.5" font-weight="600" letter-spacing="0.08em" fill="#ffc2a3">PASS 1 · FIND BROADLY</text>
+  <text x="350" y="306" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="11" font-weight="600" fill="#f3f5f8">Defects first, plus Standards</text>
+  <text x="350" y="322" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="11" fill="#b8c1d1">and Spec axes on distinct models</text>
+  <rect x="340" y="344" width="268" height="64" rx="6" fill="#372725" stroke="#8c4d35" stroke-width="0.8"/>
+  <text x="350" y="362" font-family="ui-monospace, SFMono-Regular, 'SF Mono', Menlo, Consolas, monospace" font-size="8.5" font-weight="600" letter-spacing="0.08em" fill="#ffc2a3">PASS 2 · VERIFY IN CODE</text>
+  <text x="350" y="380" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="11" font-weight="600" fill="#f3f5f8">Confirm each candidate in code</text>
+  <text x="350" y="396" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="11" fill="#b8c1d1">and filter out unverified guesses</text>
+
+  <!-- Stage 03: Security & Risk Gates -->
+  <rect x="656" y="128" width="292" height="296" rx="8" fill="#161922"/>
+  <rect x="656" y="128" width="292" height="296" rx="8" fill="#1e2330" stroke="#384158" stroke-width="1"/>
+  <rect x="668" y="140" width="26" height="20" rx="4" fill="#283044"/>
+  <text x="681" y="154" font-family="ui-monospace, SFMono-Regular, 'SF Mono', Menlo, Consolas, monospace" font-size="10.5" font-weight="600" text-anchor="middle" fill="#e4e9f2">03</text>
+  <text x="668" y="184" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="14.5" font-weight="600" fill="#f3f5f8">Security &amp; Risk Gates</text>
+  <text x="668" y="204" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="11.5" fill="#b8c1d1">Threat checks, risk rubrics,</text>
+  <text x="668" y="220" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="11.5" fill="#b8c1d1">and fresh-context docs review</text>
+  <rect x="668" y="232" width="268" height="52" rx="6" fill="#191e2a" stroke="#3b445e" stroke-width="0.8"/>
+  <text x="678" y="252" font-family="ui-monospace, SFMono-Regular, 'SF Mono', Menlo, Consolas, monospace" font-size="10.5" font-weight="600" fill="#dce3ef">security-review</text>
+  <text x="678" y="271" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="11" fill="#b8c1d1">Two-pass STRIDE, OWASP, supply chain</text>
+  <rect x="668" y="294" width="268" height="52" rx="6" fill="#191e2a" stroke="#3b445e" stroke-width="0.8"/>
+  <text x="678" y="314" font-family="ui-monospace, SFMono-Regular, 'SF Mono', Menlo, Consolas, monospace" font-size="10.5" font-weight="600" fill="#dce3ef">pr-risk-assessment</text>
+  <text x="678" y="333" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="11" fill="#b8c1d1">3 scorers -&gt; certainty and verdict</text>
+  <rect x="668" y="356" width="268" height="52" rx="6" fill="#191e2a" stroke="#3b445e" stroke-width="0.8"/>
+  <text x="678" y="376" font-family="ui-monospace, SFMono-Regular, 'SF Mono', Menlo, Consolas, monospace" font-size="10.5" font-weight="600" fill="#dce3ef">docs-review</text>
+  <text x="678" y="395" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="11" fill="#b8c1d1">Facts, regressions, writing, renders</text>
+
+  <!-- Stage 04: Human Review & Delivery -->
+  <rect x="984" y="128" width="272" height="296" rx="8" fill="#161922"/>
+  <rect x="984" y="128" width="272" height="296" rx="8" fill="#1e2330" stroke="#384158" stroke-width="1"/>
+  <rect x="996" y="140" width="26" height="20" rx="4" fill="#283044"/>
+  <text x="1009" y="154" font-family="ui-monospace, SFMono-Regular, 'SF Mono', Menlo, Consolas, monospace" font-size="10.5" font-weight="600" text-anchor="middle" fill="#e4e9f2">04</text>
+  <text x="996" y="184" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="14.5" font-weight="600" fill="#f3f5f8">Human Review &amp; Delivery</text>
+  <text x="996" y="204" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="11.5" fill="#b8c1d1">Narrated diff coverage,</text>
+  <text x="996" y="220" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="11.5" fill="#b8c1d1">draft comments, and PR flow</text>
+  <rect x="996" y="232" width="248" height="28" rx="4" fill="#262c3d" stroke="#3b445e" stroke-width="0.8"/>
+  <text x="1006" y="250" font-family="ui-monospace, SFMono-Regular, 'SF Mono', Menlo, Consolas, monospace" font-size="10" font-weight="500" fill="#dce3ef">pull-request-layer-manifest</text>
+  <rect x="996" y="268" width="248" height="28" rx="4" fill="#191e2a" stroke="#3b445e" stroke-width="0.8"/>
+  <text x="1006" y="286" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="11" font-weight="500" fill="#f3f5f8">Checked diff line coverage</text>
+  <rect x="996" y="304" width="248" height="28" rx="4" fill="#191e2a" stroke="#3b445e" stroke-width="0.8"/>
+  <text x="1006" y="322" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="11" font-weight="500" fill="#f3f5f8">Draft inline review comments</text>
+  <rect x="996" y="340" width="248" height="28" rx="4" fill="#262c3d" stroke="#3b445e" stroke-width="0.8"/>
+  <text x="1006" y="358" font-family="ui-monospace, SFMono-Regular, 'SF Mono', Menlo, Consolas, monospace" font-size="10" font-weight="500" fill="#dce3ef">pr</text>
+  <rect x="996" y="376" width="248" height="28" rx="4" fill="#191e2a" stroke="#3b445e" stroke-width="0.8"/>
+  <text x="1006" y="394" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="11" font-weight="500" fill="#f3f5f8">CI watch and gated merge</text>
+
+  <!-- Stage 05: Learn Review Guidelines loop -->
+  <rect x="292" y="468" width="692" height="100" rx="8" fill="#161922"/>
+  <rect x="292" y="468" width="692" height="100" rx="8" fill="#1b2436" stroke="#4a6ea6" stroke-width="1.2"/>
+  <rect x="304" y="480" width="26" height="20" rx="4" fill="#253452"/>
+  <text x="317" y="494" font-family="ui-monospace, SFMono-Regular, 'SF Mono', Menlo, Consolas, monospace" font-size="10.5" font-weight="600" text-anchor="middle" fill="#bdd6fb">05</text>
+  <text x="340" y="495" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="14.5" font-weight="600" fill="#f3f5f8">Learn Review Guidelines</text>
+  <text x="532" y="495" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="11.5" fill="#b8c1d1">Distill accepted PR review comments into repo rules</text>
+  <rect x="304" y="524" width="216" height="28" rx="4" fill="#24314c" stroke="#456599" stroke-width="0.8"/>
+  <text x="412" y="542" font-family="ui-monospace, SFMono-Regular, 'SF Mono', Menlo, Consolas, monospace" font-size="10" font-weight="500" text-anchor="middle" fill="#bdd6fb">learn-review-guidelines</text>
+  <rect x="532" y="524" width="216" height="28" rx="4" fill="#24314c" stroke="#456599" stroke-width="0.8"/>
+  <text x="640" y="542" font-family="ui-monospace, SFMono-Regular, 'SF Mono', Menlo, Consolas, monospace" font-size="10" font-weight="500" text-anchor="middle" fill="#bdd6fb">acted_on.jsonl (&gt;=3 -&gt; rule)</text>
+  <rect x="760" y="524" width="212" height="28" rx="4" fill="#24314c" stroke="#456599" stroke-width="0.8"/>
+  <text x="866" y="542" font-family="ui-monospace, SFMono-Regular, 'SF Mono', Menlo, Consolas, monospace" font-size="10" font-weight="500" text-anchor="middle" fill="#bdd6fb">review-guidelines/SKILL.md</text>
+
+  <!-- Legend strip -->
+  <line x1="24" y1="588" x2="1256" y2="588" stroke="#2a3144" stroke-width="1"/>
+  <text x="24" y="610" font-family="ui-monospace, SFMono-Regular, 'SF Mono', Menlo, Consolas, monospace" font-size="8.5" font-weight="600" letter-spacing="0.12em" fill="#94a0b8">LEGEND</text>
+  <line x1="92" y1="606" x2="120" y2="606" stroke="#9aa6bc" stroke-width="1.5" marker-end="url(#review-security-gates-dark-arrow)"/>
+  <text x="128" y="610" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="11" fill="#b8c1d1">Gate handoff</text>
+  <line x1="224" y1="606" x2="252" y2="606" stroke="#f08a59" stroke-width="1.8" marker-end="url(#review-security-gates-dark-arrow-accent)"/>
+  <text x="260" y="610" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="11" fill="#b8c1d1">Core two-pass review</text>
+  <line x1="408" y1="606" x2="436" y2="606" stroke="#6a95d8" stroke-width="1.5" marker-end="url(#review-security-gates-dark-arrow-link)"/>
+  <text x="444" y="610" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="11" fill="#b8c1d1">Learned rules return to review</text>
+  <line x1="636" y1="606" x2="664" y2="606" stroke="#6a95d8" stroke-width="1.5" stroke-dasharray="5,4" marker-end="url(#review-security-gates-dark-arrow-link)"/>
+  <text x="672" y="610" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="11" fill="#b8c1d1">Acted-on PR review comments</text>
+</svg>

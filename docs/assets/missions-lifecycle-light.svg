@@ -1,0 +1,142 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 632" width="1280" height="632" role="img" aria-labelledby="missions-lifecycle-light-title missions-lifecycle-light-desc">
+  <title id="missions-lifecycle-light-title">Missions Lifecycle</title>
+  <desc id="missions-lifecycle-light-desc">Four-stage T3 Code mission lifecycle from upfront planning and runner sequencing through feature workers, dual milestone validators, and fix or next-milestone loops.</desc>
+  <defs>
+    <marker id="missions-lifecycle-light-arrow" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto">
+      <polygon points="0 0, 8 3, 0 6" fill="#4f5d75"/>
+    </marker>
+    <marker id="missions-lifecycle-light-arrow-accent" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto">
+      <polygon points="0 0, 8 3, 0 6" fill="#e55b26"/>
+    </marker>
+    <marker id="missions-lifecycle-light-arrow-link" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto">
+      <polygon points="0 0, 8 3, 0 6" fill="#2e5aa8"/>
+    </marker>
+  </defs>
+
+  <!-- Canvas -->
+  <rect x="0" y="0" width="1280" height="632" rx="12" fill="#f6f6f4" stroke="#d5dbe5" stroke-width="1"/>
+
+  <!-- Header -->
+  <text x="24" y="36" font-family="ui-monospace, SFMono-Regular, 'SF Mono', Menlo, Consolas, monospace" font-size="10.5" font-weight="600" letter-spacing="0.14em" fill="#4f5d75">AGENT-STUFF · MISSIONS LIFECYCLE</text>
+  <text x="24" y="68" font-family="Georgia, 'Iowan Old Style', 'Times New Roman', serif" font-size="26" font-weight="400" fill="#1f2430">Missions Lifecycle</text>
+  <text x="24" y="92" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="13" font-weight="400" fill="#4f5d75">Upfront planning, single-worktree feature workers, and dual milestone validators on T3 Code</text>
+  <line x1="24" y1="108" x2="1256" y2="108" stroke="#dde2ea" stroke-width="1"/>
+
+  <!-- Connectors (painted behind boxes) -->
+  <line x1="292" y1="276" x2="326" y2="276" stroke="#4f5d75" stroke-width="1.5" marker-end="url(#missions-lifecycle-light-arrow)"/>
+  <line x1="592" y1="276" x2="626" y2="276" stroke="#e55b26" stroke-width="1.8" marker-end="url(#missions-lifecycle-light-arrow-accent)"/>
+  <line x1="908" y1="276" x2="942" y2="276" stroke="#e55b26" stroke-width="1.8" marker-end="url(#missions-lifecycle-light-arrow-accent)"/>
+
+  <!-- Fail -> fix tasks loop -->
+  <path d="M 1048,424 V 472 Q 1048,480 1040,480 H 776 Q 768,480 768,472 V 426" fill="none" stroke="#2e5aa8" stroke-width="1.5" stroke-dasharray="5,4" marker-end="url(#missions-lifecycle-light-arrow-link)"/>
+  <rect x="870" y="454" width="76" height="16" rx="2" fill="#f6f6f4"/>
+  <text x="908" y="465" font-family="ui-monospace, SFMono-Regular, 'SF Mono', Menlo, Consolas, monospace" font-size="8.5" font-weight="600" letter-spacing="0.08em" text-anchor="middle" fill="#2e5aa8">FIX TASKS</text>
+
+  <!-- Pass -> outcome card -->
+  <line x1="1152" y1="424" x2="1152" y2="506" stroke="#2e5aa8" stroke-width="1.5" marker-end="url(#missions-lifecycle-light-arrow-link)"/>
+  <rect x="1164" y="458" width="68" height="16" rx="2" fill="#f6f6f4"/>
+  <text x="1198" y="469" font-family="ui-monospace, SFMono-Regular, 'SF Mono', Menlo, Consolas, monospace" font-size="8.5" font-weight="600" letter-spacing="0.08em" text-anchor="middle" fill="#2e5aa8">ALL PASS</text>
+
+  <!-- Next milestone return to runner -->
+  <path d="M 944,538 H 468 Q 460,538 460,530 V 426" fill="none" stroke="#2e5aa8" stroke-width="1.5" marker-end="url(#missions-lifecycle-light-arrow-link)"/>
+  <rect x="648" y="512" width="108" height="16" rx="2" fill="#f6f6f4"/>
+  <text x="702" y="523" font-family="ui-monospace, SFMono-Regular, 'SF Mono', Menlo, Consolas, monospace" font-size="8.5" font-weight="600" letter-spacing="0.08em" text-anchor="middle" fill="#2e5aa8">NEXT MILESTONE</text>
+
+  <!-- Stage 01: Plan & Contract -->
+  <rect x="24" y="128" width="268" height="296" rx="8" fill="#f6f6f4"/>
+  <rect x="24" y="128" width="268" height="296" rx="8" fill="#ffffff" stroke="#cfd5df" stroke-width="1"/>
+  <rect x="36" y="140" width="26" height="20" rx="4" fill="#eceff4"/>
+  <text x="49" y="154" font-family="ui-monospace, SFMono-Regular, 'SF Mono', Menlo, Consolas, monospace" font-size="10.5" font-weight="600" text-anchor="middle" fill="#2d3142">01</text>
+  <text x="36" y="184" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="14.5" font-weight="600" fill="#1f2430">Plan &amp; Contract</text>
+  <text x="36" y="204" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="11.5" fill="#4f5d75">Requirements, worker skills,</text>
+  <text x="36" y="220" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="11.5" fill="#4f5d75">and upfront approval</text>
+  <rect x="36" y="232" width="244" height="24" rx="4" fill="#f0f2f6" stroke="#d8dee8" stroke-width="0.8"/>
+  <text x="46" y="248" font-family="ui-monospace, SFMono-Regular, 'SF Mono', Menlo, Consolas, monospace" font-size="10.5" font-weight="500" fill="#2d3142">mission-planning</text>
+  <rect x="36" y="262" width="244" height="24" rx="4" fill="#f0f2f6" stroke="#d8dee8" stroke-width="0.8"/>
+  <text x="46" y="278" font-family="ui-monospace, SFMono-Regular, 'SF Mono', Menlo, Consolas, monospace" font-size="10.5" font-weight="500" fill="#2d3142">define-mission-skills</text>
+  <rect x="36" y="294" width="244" height="30" rx="4" fill="#e2ecfa" stroke="#b2c7e8" stroke-width="0.8"/>
+  <text x="158" y="313" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="11.5" font-weight="600" text-anchor="middle" fill="#1e407d">Approve promise.md &amp; plan.md</text>
+  <rect x="36" y="332" width="244" height="72" rx="6" fill="#f8f9fb" stroke="#c5cdd9" stroke-width="1" stroke-dasharray="4,3"/>
+  <text x="46" y="350" font-family="ui-monospace, SFMono-Regular, 'SF Mono', Menlo, Consolas, monospace" font-size="8.5" font-weight="600" letter-spacing="0.08em" fill="#647087">MISSIONDIR ARTIFACTS</text>
+  <text x="46" y="370" font-family="ui-monospace, SFMono-Regular, 'SF Mono', Menlo, Consolas, monospace" font-size="10" fill="#1f2430">features.json · services.yaml</text>
+  <text x="46" y="388" font-family="ui-monospace, SFMono-Regular, 'SF Mono', Menlo, Consolas, monospace" font-size="9.5" fill="#4f5d75">validation-contract.md · skills/</text>
+
+  <!-- Stage 02: T3 Mission Runner -->
+  <rect x="328" y="128" width="264" height="296" rx="8" fill="#f6f6f4"/>
+  <rect x="328" y="128" width="264" height="296" rx="8" fill="#ffffff" stroke="#cfd5df" stroke-width="1"/>
+  <rect x="340" y="140" width="26" height="20" rx="4" fill="#eceff4"/>
+  <text x="353" y="154" font-family="ui-monospace, SFMono-Regular, 'SF Mono', Menlo, Consolas, monospace" font-size="10.5" font-weight="600" text-anchor="middle" fill="#2d3142">02</text>
+  <text x="340" y="184" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="14.5" font-weight="600" fill="#1f2430">T3 Mission Runner</text>
+  <text x="340" y="204" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="11.5" fill="#4f5d75">Milestone sequencing,</text>
+  <text x="340" y="220" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="11.5" fill="#4f5d75">worktree, and status</text>
+  <rect x="340" y="232" width="240" height="26" rx="4" fill="#f0f2f6" stroke="#d8dee8" stroke-width="0.8"/>
+  <text x="350" y="249" font-family="ui-monospace, SFMono-Regular, 'SF Mono', Menlo, Consolas, monospace" font-size="10.5" font-weight="500" fill="#2d3142">missions</text>
+  <rect x="340" y="268" width="240" height="28" rx="4" fill="#f8f9fb" stroke="#d8dee8" stroke-width="0.8"/>
+  <text x="350" y="286" font-family="ui-monospace, SFMono-Regular, 'SF Mono', Menlo, Consolas, monospace" font-size="10" fill="#1f2430">t3 workflow start mission</text>
+  <rect x="340" y="304" width="240" height="28" rx="4" fill="#f8f9fb" stroke="#d8dee8" stroke-width="0.8"/>
+  <text x="350" y="322" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="11" fill="#4f5d75">Runs features.json in milestone order</text>
+  <rect x="340" y="340" width="240" height="28" rx="4" fill="#f8f9fb" stroke="#d8dee8" stroke-width="0.8"/>
+  <text x="350" y="358" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="11" fill="#4f5d75">Mission worktree · writes handoffs/</text>
+  <rect x="340" y="376" width="240" height="28" rx="4" fill="#f8f9fb" stroke="#d8dee8" stroke-width="0.8"/>
+  <text x="350" y="394" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="11" fill="#4f5d75">Orchestrator updates progress.json</text>
+
+  <!-- Stage 03: Feature Workers -->
+  <rect x="628" y="128" width="280" height="296" rx="8" fill="#f6f6f4"/>
+  <rect x="628" y="128" width="280" height="296" rx="8" fill="#fdf3ee" stroke="#e55b26" stroke-width="1.5"/>
+  <rect x="640" y="140" width="26" height="20" rx="4" fill="#fae0d4"/>
+  <text x="653" y="154" font-family="ui-monospace, SFMono-Regular, 'SF Mono', Menlo, Consolas, monospace" font-size="10.5" font-weight="600" text-anchor="middle" fill="#8f2e0f">03</text>
+  <rect x="850" y="142" width="46" height="16" rx="2" fill="#fbe6dc" stroke="#e55b26" stroke-width="0.8"/>
+  <text x="873" y="153" font-family="ui-monospace, SFMono-Regular, 'SF Mono', Menlo, Consolas, monospace" font-size="8.5" font-weight="600" letter-spacing="0.08em" text-anchor="middle" fill="#8f2e0f">CORE</text>
+  <text x="640" y="184" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="14.5" font-weight="600" fill="#1f2430">Feature Workers</text>
+  <text x="640" y="204" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="11.5" fill="#4f5d75">Isolated feature builds,</text>
+  <text x="640" y="220" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="11.5" fill="#4f5d75">TDD checks, and handoffs</text>
+  <rect x="640" y="232" width="256" height="26" rx="4" fill="#fbe6dc" stroke="#efb297" stroke-width="0.8"/>
+  <text x="650" y="249" font-family="ui-monospace, SFMono-Regular, 'SF Mono', Menlo, Consolas, monospace" font-size="10.5" font-weight="500" fill="#8f2e0f">mission-worker-base</text>
+  <rect x="640" y="268" width="256" height="28" rx="4" fill="#fbe6dc" stroke="#efb297" stroke-width="0.8"/>
+  <text x="650" y="286" font-family="ui-monospace, SFMono-Regular, 'SF Mono', Menlo, Consolas, monospace" font-size="10" fill="#8f2e0f">skills/{worker-type}/SKILL.md</text>
+  <rect x="640" y="304" width="256" height="28" rx="4" fill="#fbe6dc" stroke="#efb297" stroke-width="0.8"/>
+  <text x="650" y="322" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="11" fill="#8f2e0f">TDD tests + services.yaml checks</text>
+  <rect x="640" y="340" width="256" height="28" rx="4" fill="#fbe6dc" stroke="#efb297" stroke-width="0.8"/>
+  <text x="650" y="358" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="11" fill="#8f2e0f">Serial commits in worktree</text>
+  <rect x="640" y="376" width="256" height="28" rx="4" fill="#fbe6dc" stroke="#efb297" stroke-width="0.8"/>
+  <text x="650" y="394" font-family="ui-monospace, SFMono-Regular, 'SF Mono', Menlo, Consolas, monospace" font-size="9.5" fill="#8f2e0f">handoffs/{feature-id}-{attempt}.json</text>
+
+  <!-- Stage 04: Dual Milestone Validators -->
+  <rect x="944" y="128" width="312" height="296" rx="8" fill="#f6f6f4"/>
+  <rect x="944" y="128" width="312" height="296" rx="8" fill="#ffffff" stroke="#cfd5df" stroke-width="1"/>
+  <rect x="956" y="140" width="26" height="20" rx="4" fill="#eceff4"/>
+  <text x="969" y="154" font-family="ui-monospace, SFMono-Regular, 'SF Mono', Menlo, Consolas, monospace" font-size="10.5" font-weight="600" text-anchor="middle" fill="#2d3142">04</text>
+  <text x="956" y="184" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="14.5" font-weight="600" fill="#1f2430">Dual Milestone Validators</text>
+  <text x="956" y="204" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="11.5" fill="#4f5d75">Auto-injected milestone gates</text>
+  <text x="956" y="220" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="11.5" fill="#4f5d75">on distinct reviewer models</text>
+  <rect x="956" y="232" width="288" height="82" rx="6" fill="#f8f9fb" stroke="#cfd5df" stroke-width="0.8"/>
+  <rect x="966" y="242" width="176" height="22" rx="4" fill="#f0f2f6" stroke="#d8dee8" stroke-width="0.8"/>
+  <text x="976" y="257" font-family="ui-monospace, SFMono-Regular, 'SF Mono', Menlo, Consolas, monospace" font-size="10.5" font-weight="600" fill="#2d3142">scrutiny-validator</text>
+  <text x="966" y="282" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="11" fill="#1f2430">Runs services.yaml test, typecheck, lint</text>
+  <text x="966" y="300" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="11" fill="#4f5d75">Reviews features and writes synthesis.json</text>
+  <rect x="956" y="326" width="288" height="82" rx="6" fill="#f8f9fb" stroke="#cfd5df" stroke-width="0.8"/>
+  <rect x="966" y="336" width="176" height="22" rx="4" fill="#f0f2f6" stroke="#d8dee8" stroke-width="0.8"/>
+  <text x="976" y="351" font-family="ui-monospace, SFMono-Regular, 'SF Mono', Menlo, Consolas, monospace" font-size="10.5" font-weight="600" fill="#2d3142">user-testing-validator</text>
+  <text x="966" y="376" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="11" fill="#1f2430">Flow subagents check real user surfaces</text>
+  <text x="966" y="394" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="11" fill="#4f5d75">Updates validation-state.json and synthesis</text>
+
+  <!-- Pass outcome card -->
+  <rect x="944" y="508" width="312" height="60" rx="8" fill="#f6f6f4"/>
+  <rect x="944" y="508" width="312" height="60" rx="8" fill="#eef3fb" stroke="#9fb8e0" stroke-width="1.2"/>
+  <rect x="956" y="520" width="44" height="18" rx="4" fill="#dce7f8"/>
+  <text x="978" y="533" font-family="ui-monospace, SFMono-Regular, 'SF Mono', Menlo, Consolas, monospace" font-size="9.5" font-weight="600" text-anchor="middle" fill="#1e407d">PASS</text>
+  <text x="1010" y="534" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="13" font-weight="600" fill="#1f2430">Next Milestone or Delivery</text>
+  <text x="956" y="555" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="11" fill="#4f5d75">Loops back to runner · Final delivery via pr</text>
+
+  <!-- Legend strip -->
+  <line x1="24" y1="588" x2="1256" y2="588" stroke="#dde2ea" stroke-width="1"/>
+  <text x="24" y="610" font-family="ui-monospace, SFMono-Regular, 'SF Mono', Menlo, Consolas, monospace" font-size="8.5" font-weight="600" letter-spacing="0.12em" fill="#647087">LEGEND</text>
+  <line x1="92" y1="606" x2="120" y2="606" stroke="#4f5d75" stroke-width="1.5" marker-end="url(#missions-lifecycle-light-arrow)"/>
+  <text x="128" y="610" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="11" fill="#4f5d75">Stage handoff</text>
+  <line x1="236" y1="606" x2="264" y2="606" stroke="#e55b26" stroke-width="1.8" marker-end="url(#missions-lifecycle-light-arrow-accent)"/>
+  <text x="272" y="610" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="11" fill="#4f5d75">Core worker loop</text>
+  <line x1="400" y1="606" x2="428" y2="606" stroke="#2e5aa8" stroke-width="1.5" marker-end="url(#missions-lifecycle-light-arrow-link)"/>
+  <text x="436" y="610" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="11" fill="#4f5d75">Pass and next milestone</text>
+  <line x1="612" y1="606" x2="640" y2="606" stroke="#2e5aa8" stroke-width="1.5" stroke-dasharray="5,4" marker-end="url(#missions-lifecycle-light-arrow-link)"/>
+  <text x="648" y="610" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="11" fill="#4f5d75">Failed checks loop to fixes</text>
+</svg>

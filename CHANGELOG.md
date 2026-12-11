@@ -2,6 +2,12 @@
 
 ## Unreleased
 
+- Added light and dark SVG diagrams for Missions Lifecycle (`docs/assets/missions-lifecycle-light.svg`
+  and `docs/assets/missions-lifecycle-dark.svg`) and Review and Security Gates
+  (`docs/assets/review-security-gates-light.svg` and
+  `docs/assets/review-security-gates-dark.svg`), embedded under [Missions](README.md#missions) and
+  [Review](README.md#review) in `README.md`.
+
 - Added light and dark Software Factory Flows SVG diagrams under `docs/assets/` and a new
   [Software factory flows](README.md#software-factory-flows) section with a linked skill table in
   `README.md`.
