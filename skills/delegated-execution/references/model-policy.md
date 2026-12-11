@@ -7,6 +7,7 @@ Use the user's explicit model choices first. Read the global
 - Select by role from `t3.roles` or `direct.<harness>.roles`.
 - In `t3.roles`, each role holds an ordered list of `"provider/model[:level]"` entries. Entry 1 is primary, and remaining entries are authorized fallbacks in order.
 - An omitted `:level` uses the provider catalog's default; in T3 `delegate_task`, pass `options: {}` when no option is set so inherited parent options clear. A set `:level` maps to the provider's effort option (`codex` uses `reasoningEffort`, `claudeAgent` uses `effort`, and `antigravity` uses `thought_level`). Cap policy and catalog-default effort at `t3.max_thinking` when set, unless the user explicitly requested a higher level.
+- Antigravity's Orchestrator models (`gemini-pro-orchestrator` and `gemini-pro-orchestrator-*`) take no `thought_level` option. Pass `options: {}` in T3 and omit thinking options in the Antigravity CLI. Standalone Antigravity Gemini models can default to `high` in T3 catalogs instead of `medium` as in Antigravity docs. When `t3.max_thinking` is set, it still caps `xhigh` unless the user explicitly asks for higher effort.
 - A registered workspace can keep a sibling `model-policy.yaml` beside its index. Each listed role replaces its full global entry, including its fallback order. Use global defaults for omitted roles.
 - A skill that starts subagents can name its own role for each kind of subagent and a general role to fall back to, such as `review-recall` falling back to `review`. Use the skill's role when the table lists it, otherwise the fallback. Add a skill role to the table only to give that skill a different model.
 
@@ -22,7 +23,7 @@ When fallback is authorized, walk that role's remaining entries in order. Skip t
 
 ## Review pairing
 
-A reviewer always uses a different model from the work it reviews. When the review role's primary model matches the author's, walk that role's remaining entries in order and take the first model that differs, using that entry's `:level` (or `options: {}` when omitted). This substitution is not an outage fallback and needs no separate authorization. In a direct harness, such as plain Codex where one model both implements and reviews, pick a different supported reviewer model from the active harness's own catalog.
+A reviewer always uses a different model from the work it reviews. When the review role's primary model matches the author's, walk that role's remaining entries in order and take the first model that differs, using that entry's `:level` (or `options: {}` when omitted). This substitution is not an outage fallback and needs no separate authorization. When an author runs on an Antigravity Orchestrator model (`gemini-pro-orchestrator-neon`, `gemini-pro-orchestrator`, or `gemini-pro-orchestrator-argon`), treat its underlying planner model (Neon, Carbon, or Argon) as matching the author. Skip matching entries so review pairing picks a different model. In a direct harness, such as plain Codex or direct Antigravity where one model or tier both implements and reviews, pick a different supported reviewer model or tier from the active harness's own catalog.
 
 ## Concurrent subagents
 

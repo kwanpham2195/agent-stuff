@@ -2,7 +2,7 @@
 # Entry 1 is primary; remaining entries are authorized fallbacks in order.
 # For review pairing, pick the first entry whose model differs from the author.
 # Omit :level to use the provider's catalog default.
-# Option keys by provider: codex -> reasoningEffort, claudeAgent -> effort.
+# Option keys by provider: codex -> reasoningEffort, claudeAgent -> effort, antigravity -> thought_level.
 t3:
   max_thinking: high
   roles:
@@ -79,3 +79,20 @@ direct:
       advisor:
         model: openai/gpt-6.2-sol
         options: { variant: medium }
+  antigravity:
+    roles:
+      exploration:
+        model: flash
+        options: {}
+      implementation:
+        model: inherit
+        options: {}
+      review:
+        model: pro
+        options: {}
+      advisor:
+        model: pro
+        options: {}
+      docs-review:
+        model: flash
+        options: {}

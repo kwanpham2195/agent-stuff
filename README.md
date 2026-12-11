@@ -34,7 +34,7 @@ This repository holds no notes, session transcripts, credentials or login data.
 ## Quick start
 
 You need a macOS or Linux shell, Git, Go (1.25 or newer), and at least one supported agent (Claude
-Code, Codex, Antigravity, Cursor or Pi). T3 Code works through Claude Code or Codex.
+Code, Codex, Antigravity, Cursor or Pi). T3 Code works through Claude Code, Codex, or Antigravity.
 
 1. Build or install `agentctl` from source:
 

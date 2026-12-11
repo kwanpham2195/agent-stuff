@@ -23,3 +23,10 @@ Use [model policy](model-policy.md) to choose a model, then use the current harn
 | Result   | Wait through the native agent tool and inspect the child's result.                  |
 | Schedule | Use a supported scheduler only when the user asks.                                  |
 | Worktree | Keep shared checkout writes serial. Use T3 isolation for parallel writers.          |
+
+| Antigravity | Procedure                                                                                                                                                                                                                      |
+| ----------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Start       | Use `invoke_subagent` (or `define_subagent` first for a custom type) with `Model` (`inherit`, `flash_lite`, `flash`, or `pro`) and `Workspace` (`inherit`, `share`, or `branch`). Resume an existing child via `send_message`. |
+| Result      | Rely on reactive wakeup when the subagent finishes or blocks. Do not poll.                                                                                                                                                     |
+| Schedule    | Use `schedule` only when the user asks for a timer or recurring schedule.                                                                                                                                                      |
+| Worktree    | Use `Workspace: "share"` or `"branch"` for isolated parallel writers instead of creating Git worktrees manually. Integrate edits before calling `manage_subagents` (`kill`), which deletes the child workspace.                |

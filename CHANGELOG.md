@@ -2,6 +2,12 @@
 
 ## Unreleased
 
+- Added Antigravity delegation and model-policy support: documented Antigravity Orchestrator
+  no-option rules, T3 vs docs default thinking behavior, and planner-model review pairing in
+  [model policy](skills/delegated-execution/references/model-policy.md), added a direct Antigravity
+  harness table to [delegation tools](skills/delegated-execution/references/tools.md), and added
+  `direct.antigravity` role defaults to `model-policy.yaml`.
+
 - Added Git >= 2.54 `hook.agentctl-*` config-hook support to `agentctl` (coexisting with repo hook
   managers, migrating off legacy `$AGENT_HOME/hooks` `core.hooksPath`, installing `post-checkout`
   auto-projection for new code-root worktrees, extending shell `PreToolUse` guards to `hook.*`,
