@@ -351,6 +351,7 @@ Start one with `missions`. The mission loads the other five skills itself.
 | [`product-description`](skills/product-description/SKILL.md) | Documents product behavior feature by feature from source, tests and live checks. |
 | [`unslop`](skills/unslop/SKILL.md)                           | Removes AI writing patterns from prose.                                           |
 | [`visual-explainer`](skills/visual-explainer/SKILL.md)       | Builds self-contained HTML explanations, slides and videos.                       |
+| [`wiki`](skills/wiki/SKILL.md)                               | Generates or incrementally updates a codebase wiki pinned to a Git revision.      |
 
 To write or maintain agent instructions and skills, see
 [Write rules for agents](skills/references/agent-instructions.md).

@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+- Added the [`wiki`](skills/wiki/SKILL.md) skill (adapted from Factory's `wiki` skill) to generate
+  and incrementally refresh codebase wikis pinned to a Git revision, with workspace/in-repo/custom
+  destination choice, per-page `source_paths` and `skipped_directories` tracking in
+  `.wiki-meta.json`, assembly verification, and `docs-review` gating.
+
 - Fixed `agentctl` path and file preservation bugs: verify ancestor directories and target file
   types before deleting retired files in `agentctl update`, skip Git-tracked workspace skills and
   remove untracked markers safely in `apply` and `workspace unlink`, block symlinked
