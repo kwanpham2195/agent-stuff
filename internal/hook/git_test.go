@@ -40,7 +40,7 @@ func TestRenderGitShimFallbackPathAndMissingBinary(t *testing.T) {
 	}
 
 	shimPath := filepath.Join(tmp, "pre-commit")
-	shimContent := hook.RenderGitShim("pre-commit", fakeBin)
+	shimContent := hook.RenderGitShim("pre-commit", fakeBin, "")
 	if !hook.HasGitShimMarker(shimContent) {
 		t.Fatal("RenderGitShim missing marker")
 	}
@@ -58,6 +58,23 @@ func TestRenderGitShimFallbackPathAndMissingBinary(t *testing.T) {
 		t.Errorf("shim output = %q, want %q", strings.TrimSpace(string(out)), "called:hook git pre-commit --extra")
 	}
 
+	// Custom agentHome containing spaces and single quotes forwards --agent-home cleanly.
+	customHome := `/tmp/custom 'agent' home`
+	customShimPath := filepath.Join(tmp, "pre-commit-custom-home")
+	if err := os.WriteFile(customShimPath, hook.RenderGitShim("pre-commit", fakeBin, customHome), 0o755); err != nil {
+		t.Fatalf("write customShim: %v", err)
+	}
+	customCmd := exec.CommandContext(t.Context(), customShimPath, "--extra")
+	customCmd.Env = []string{"PATH=/usr/bin:/bin"}
+	customOut, err := customCmd.CombinedOutput()
+	if err != nil {
+		t.Fatalf("customHome shim failed: %v\n%s", err, customOut)
+	}
+	wantCustom := "called:--agent-home " + customHome + " hook git pre-commit --extra"
+	if strings.TrimSpace(string(customOut)) != wantCustom {
+		t.Errorf("customHome shim output = %q, want %q", strings.TrimSpace(string(customOut)), wantCustom)
+	}
+
 	// Missing binary must fail closed on pre-commit and pre-push, and fail open on post-merge.
 	for _, tc := range []struct {
 		event    string
@@ -68,7 +85,7 @@ func TestRenderGitShimFallbackPathAndMissingBinary(t *testing.T) {
 		{event: "post-merge", wantCode: 0},
 	} {
 		missingShim := filepath.Join(tmp, tc.event+"-missing")
-		if err := os.WriteFile(missingShim, hook.RenderGitShim(tc.event, filepath.Join(tmp, "absent-agentctl")), 0o755); err != nil {
+		if err := os.WriteFile(missingShim, hook.RenderGitShim(tc.event, filepath.Join(tmp, "absent-agentctl"), ""), 0o755); err != nil {
 			t.Fatalf("write %s: %v", missingShim, err)
 		}
 		c := exec.CommandContext(t.Context(), missingShim)
@@ -296,7 +313,7 @@ func TestRenderConfigHookCommand(t *testing.T) {
 		t.Fatalf("write fakeBin: %v", err)
 	}
 
-	preCmd := hook.RenderConfigHookCommand("pre-commit", fakeBin)
+	preCmd := hook.RenderConfigHookCommand("pre-commit", fakeBin, "")
 	// Git appends `"$@"` when executing hook.<name>.command under sh -c.
 	c1 := exec.CommandContext(t.Context(), "sh", "-c", preCmd+` "$@"`, "sh", "arg1", "arg 2")
 	c1.Env = []string{"PATH=/usr/bin:/bin"}
@@ -309,7 +326,20 @@ func TestRenderConfigHookCommand(t *testing.T) {
 		t.Errorf("pre-commit wrapper output = %q", out1)
 	}
 
-	postCmd := hook.RenderConfigHookCommand("post-checkout", fakeBin)
+	customHome := `/tmp/custom 'agent' home`
+	customPostCmd := hook.RenderConfigHookCommand("post-checkout", fakeBin, customHome)
+	cCustom := exec.CommandContext(t.Context(), "sh", "-c", customPostCmd+` "$@"`, "sh", "0", "1", "1")
+	cCustom.Env = []string{"PATH=/usr/bin:/bin"}
+	outCustom, errCustom := cCustom.CombinedOutput()
+	if errCustom != nil {
+		t.Fatalf("custom post-checkout wrapper err=%v out=%q", errCustom, outCustom)
+	}
+	wantCustomPost := "called:--agent-home " + customHome + " hook git --no-forward post-checkout 0 1 1"
+	if !strings.Contains(string(outCustom), wantCustomPost) {
+		t.Errorf("custom post-checkout output = %q, want %q", outCustom, wantCustomPost)
+	}
+
+	postCmd := hook.RenderConfigHookCommand("post-checkout", fakeBin, "")
 	c2 := exec.CommandContext(t.Context(), "sh", "-c", postCmd+` "$@"`, "sh", "arg1", "arg 2")
 	c2.Env = []string{"PATH=/usr/bin:/bin"}
 	out2, err2 := c2.CombinedOutput()
@@ -339,12 +369,12 @@ func TestRenderConfigHookCommand(t *testing.T) {
 
 	// Missing binary fails closed on pre-commit and fails open on post-checkout.
 	absent := filepath.Join(tmp, "missing-agentctl")
-	missingPre := exec.CommandContext(t.Context(), "sh", "-c", hook.RenderConfigHookCommand("pre-commit", absent), "sh")
+	missingPre := exec.CommandContext(t.Context(), "sh", "-c", hook.RenderConfigHookCommand("pre-commit", absent, ""), "sh")
 	missingPre.Env = []string{"PATH=/usr/bin:/bin"}
 	if err := missingPre.Run(); err == nil {
 		t.Fatal("missing binary pre-commit expected non-zero exit")
 	}
-	missingPost := exec.CommandContext(t.Context(), "sh", "-c", hook.RenderConfigHookCommand("post-checkout", absent), "sh")
+	missingPost := exec.CommandContext(t.Context(), "sh", "-c", hook.RenderConfigHookCommand("post-checkout", absent, ""), "sh")
 	missingPost.Env = []string{"PATH=/usr/bin:/bin"}
 	if err := missingPost.Run(); err != nil {
 		t.Fatalf("missing binary post-checkout expected exit 0, got %v", err)

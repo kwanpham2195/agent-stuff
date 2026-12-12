@@ -14,6 +14,7 @@ import (
 	"os/exec"
 	"path/filepath"
 	"regexp"
+	"slices"
 	"strconv"
 	"strings"
 
@@ -198,7 +199,8 @@ func RepoInfo(ctx context.Context, dir string) (Info, bool, error) {
 }
 
 // TrackedSet checks which paths in absPaths are tracked (staged or committed)
-// in Git under toplevel, returning a map keyed by canonical path.
+// in Git under toplevel, returning a map keyed by lexical index paths rooted at
+// canonical toplevel.
 func TrackedSet(ctx context.Context, toplevel string, absPaths []string) (map[string]bool, error) {
 	tracked := make(map[string]bool)
 	if len(absPaths) == 0 {
@@ -209,18 +211,18 @@ func TrackedSet(ctx context.Context, toplevel string, absPaths []string) (map[st
 	if err != nil {
 		return nil, err
 	}
+	cleanTop := filepath.Clean(toplevel)
 
 	var relArgs []string
 	for _, abs := range absPaths {
-		canonPath, err := fsx.CanonicalizeLocation(abs)
-		if err != nil {
-			return nil, err
+		if abs == "" {
+			return nil, errors.New("path must not be empty")
 		}
-		rel, err := filepath.Rel(canonTop, canonPath)
-		if err != nil {
-			continue
+		if !filepath.IsAbs(abs) {
+			return nil, fmt.Errorf("path %q must be absolute", abs)
 		}
-		if rel == ".." || strings.HasPrefix(rel, ".."+string(filepath.Separator)) {
+		rel, ok := relToCanonicalRoot(filepath.Clean(abs), cleanTop, canonTop)
+		if !ok {
 			continue
 		}
 		relArgs = append(relArgs, filepath.ToSlash(rel))
@@ -229,7 +231,7 @@ func TrackedSet(ctx context.Context, toplevel string, absPaths []string) (map[st
 		return tracked, nil
 	}
 
-	args := append([]string{"ls-files", "-z", "--"}, relArgs...)
+	args := append([]string{"--literal-pathspecs", "ls-files", "-z", "--"}, relArgs...)
 	out, err := RunBytes(ctx, canonTop, args...)
 	if err != nil {
 		return nil, err
@@ -239,13 +241,34 @@ func TrackedSet(ctx context.Context, toplevel string, absPaths []string) (map[st
 		if len(entry) == 0 {
 			continue
 		}
-		canonEntry, err := fsx.CanonicalizeLocation(filepath.Join(canonTop, filepath.FromSlash(string(entry))))
-		if err != nil {
-			return nil, err
-		}
-		tracked[canonEntry] = true
+		tracked[filepath.Join(canonTop, filepath.FromSlash(string(entry)))] = true
 	}
 	return tracked, nil
+}
+
+func relToCanonicalRoot(cleanAbs, cleanTop, canonTop string) (string, bool) {
+	for _, base := range []string{canonTop, cleanTop} {
+		if rel, err := filepath.Rel(base, cleanAbs); err == nil && rel != ".." && !strings.HasPrefix(rel, ".."+string(filepath.Separator)) {
+			return rel, true
+		}
+	}
+	cur := cleanAbs
+	var tail []string
+	for {
+		if resolved, err := filepath.EvalSymlinks(cur); err == nil && resolved == canonTop {
+			if len(tail) == 0 {
+				return ".", true
+			}
+			slices.Reverse(tail)
+			return filepath.Join(tail...), true
+		}
+		parent := filepath.Dir(cur)
+		if parent == cur {
+			return "", false
+		}
+		tail = append(tail, filepath.Base(cur))
+		cur = parent
+	}
 }
 
 // LocalHooksPath reads core.hooksPath configured locally on repoDir.

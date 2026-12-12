@@ -223,3 +223,185 @@ func TestSyncRejectsSkillCollisionsWithoutPartialWrites(t *testing.T) {
 		t.Error("Sync wrote AGENTS.md despite preflight collision")
 	}
 }
+
+func TestSyncRejectsSymlinkedParentOnStaleRemovalWithoutDeletingPrivateFile(t *testing.T) {
+	t.Parallel()
+
+	tmp := t.TempDir()
+	upstream := filepath.Join(tmp, "upstream")
+	seedUpstreamRepo(t, upstream)
+
+	cacheDir := filepath.Join(tmp, "cache")
+	agentHome := filepath.Join(tmp, "agent-home")
+	opts := source.SyncOptions{
+		CacheDir:   cacheDir,
+		AgentHome:  agentHome,
+		SourceRepo: upstream,
+		PinnedRef:  "main",
+	}
+	if _, err := source.Sync(t.Context(), opts); err != nil {
+		t.Fatalf("initial Sync: %v", err)
+	}
+
+	// Replace managed skills/alpha dir with a symlink to a private dir holding sensitive files.
+	alphaDir := filepath.Join(agentHome, "skills", "alpha")
+	if err := fsx.RemoveReadOnlyTree(alphaDir); err != nil {
+		t.Fatalf("RemoveReadOnlyTree alpha: %v", err)
+	}
+	privDir := filepath.Join(tmp, "private-alpha")
+	if err := os.MkdirAll(filepath.Join(privDir, "scripts"), 0o755); err != nil {
+		t.Fatalf("mkdir privDir: %v", err)
+	}
+	privSkill := filepath.Join(privDir, "SKILL.md")
+	privExtra := filepath.Join(privDir, "scripts", "probe.sh")
+	if err := os.WriteFile(privSkill, []byte("keep-private-skill"), 0o644); err != nil {
+		t.Fatalf("write privSkill: %v", err)
+	}
+	if err := os.WriteFile(privExtra, []byte("keep-private-script"), 0o644); err != nil {
+		t.Fatalf("write privExtra: %v", err)
+	}
+	if err := os.Symlink(privDir, alphaDir); err != nil {
+		t.Fatalf("symlink alphaDir: %v", err)
+	}
+
+	// Verify DetectCollisions reports symlinked non-skill ancestors too (context/templates).
+	agentHome2 := filepath.Join(tmp, "agent-home-2")
+	opts2 := opts
+	opts2.AgentHome = agentHome2
+	if _, err := source.Sync(t.Context(), opts2); err != nil {
+		t.Fatalf("initial Sync agentHome2: %v", err)
+	}
+	tplDir := filepath.Join(agentHome2, "context", "templates")
+	if err := fsx.RemoveReadOnlyTree(tplDir); err != nil {
+		t.Fatalf("RemoveReadOnlyTree templates: %v", err)
+	}
+	if err := os.Symlink(privDir, tplDir); err != nil {
+		t.Fatalf("symlink templates: %v", err)
+	}
+	detected, err := source.DetectCollisions(agentHome2)
+	if err != nil {
+		t.Fatalf("DetectCollisions: %v", err)
+	}
+	if len(detected) != 1 || detected[0] != tplDir {
+		t.Errorf("DetectCollisions = %v, want [%s]", detected, tplDir)
+	}
+
+	// Delete skills/alpha upstream and update AGENTS.md.
+	if err := os.RemoveAll(filepath.Join(upstream, "skills", "alpha")); err != nil {
+		t.Fatalf("remove upstream alpha: %v", err)
+	}
+	if err := os.WriteFile(filepath.Join(upstream, "AGENTS.md"), []byte("# Updated\n"), 0o644); err != nil {
+		t.Fatalf("update AGENTS.md: %v", err)
+	}
+	runGit(t, upstream, "add", "-A")
+	runGit(t, upstream, "commit", "-m", "drop alpha")
+
+	_, err = source.Sync(t.Context(), opts)
+	if !errors.Is(err, source.ErrCollision) {
+		t.Fatalf("Sync err = %v, want ErrCollision", err)
+	}
+
+	// Verify symlink, private files, and previous AGENTS.md remain untouched.
+	if info, lerr := os.Lstat(alphaDir); lerr != nil || info.Mode()&os.ModeSymlink == 0 {
+		t.Errorf("alphaDir symlink altered: info=%v err=%v", info, lerr)
+	}
+	for _, want := range []struct {
+		path string
+		body string
+	}{
+		{path: privSkill, body: "keep-private-skill"},
+		{path: privExtra, body: "keep-private-script"},
+		{path: filepath.Join(agentHome, "AGENTS.md"), body: "# Global Agents\n"},
+	} {
+		got, rerr := os.ReadFile(want.path)
+		if rerr != nil || string(got) != want.body {
+			t.Errorf("%s = %q err=%v, want %q", want.path, got, rerr, want.body)
+		}
+	}
+}
+
+func TestDetectCollisionsChecksBlockedSkillsDirAndOwnedLeafTypes(t *testing.T) {
+	t.Parallel()
+
+	tmp := t.TempDir()
+	upstream := filepath.Join(tmp, "upstream")
+	seedUpstreamRepo(t, upstream)
+
+	// Case 1: Regular file at $AGENT_HOME/skills returns ErrCollision (Sync) and [skillsPath] (DetectCollisions), not ENOTDIR.
+	agentHome1 := filepath.Join(tmp, "agent-home-file-skills")
+	opts1 := source.SyncOptions{
+		CacheDir:   filepath.Join(tmp, "cache"),
+		AgentHome:  agentHome1,
+		SourceRepo: upstream,
+		PinnedRef:  "main",
+	}
+	if _, err := source.Sync(t.Context(), opts1); err != nil {
+		t.Fatalf("Sync 1: %v", err)
+	}
+	skillsPath := filepath.Join(agentHome1, "skills")
+	if err := fsx.RemoveReadOnlyTree(skillsPath); err != nil {
+		t.Fatalf("RemoveReadOnlyTree skills: %v", err)
+	}
+	if err := os.WriteFile(skillsPath, []byte("not a dir"), 0o644); err != nil {
+		t.Fatalf("write regular skills file: %v", err)
+	}
+
+	detected1, err := source.DetectCollisions(agentHome1)
+	if err != nil {
+		t.Fatalf("DetectCollisions regular skills file returned err=%v, want nil with collision path", err)
+	}
+	if len(detected1) != 1 || detected1[0] != skillsPath {
+		t.Errorf("DetectCollisions regular skills = %v, want [%s]", detected1, skillsPath)
+	}
+	if _, err := source.Sync(t.Context(), opts1); !errors.Is(err, source.ErrCollision) {
+		t.Errorf("Sync regular skills err = %v, want ErrCollision", err)
+	}
+
+	// Case 2: Owned non-skill leaf replaced with a symlink is caught by DetectCollisions.
+	agentHome2 := filepath.Join(tmp, "agent-home-leaf-link")
+	opts2 := opts1
+	opts2.AgentHome = agentHome2
+	if _, err := source.Sync(t.Context(), opts2); err != nil {
+		t.Fatalf("Sync 2: %v", err)
+	}
+	scriptPath := filepath.Join(agentHome2, "scripts", "find-sessions.py")
+	if err := fsx.RemoveReadOnlyTree(scriptPath); err != nil {
+		t.Fatalf("remove find-sessions.py: %v", err)
+	}
+	targetFile := filepath.Join(tmp, "private-script.py")
+	if err := os.WriteFile(targetFile, []byte("private"), 0o644); err != nil {
+		t.Fatalf("write private target: %v", err)
+	}
+	if err := os.Symlink(targetFile, scriptPath); err != nil {
+		t.Fatalf("symlink find-sessions.py: %v", err)
+	}
+	detected2, err := source.DetectCollisions(agentHome2)
+	if err != nil {
+		t.Fatalf("DetectCollisions leaf symlink err=%v", err)
+	}
+	if len(detected2) != 1 || detected2[0] != scriptPath {
+		t.Errorf("DetectCollisions leaf symlink = %v, want [%s]", detected2, scriptPath)
+	}
+
+	// Case 3: Owned non-skill leaf replaced with a directory is also caught by DetectCollisions (!IsRegular()).
+	agentHome3 := filepath.Join(tmp, "agent-home-leaf-dir")
+	opts3 := opts1
+	opts3.AgentHome = agentHome3
+	if _, err := source.Sync(t.Context(), opts3); err != nil {
+		t.Fatalf("Sync 3: %v", err)
+	}
+	dirLeafPath := filepath.Join(agentHome3, "scripts", "find-sessions.py")
+	if err := fsx.RemoveReadOnlyTree(dirLeafPath); err != nil {
+		t.Fatalf("remove find-sessions.py for dir test: %v", err)
+	}
+	if err := os.MkdirAll(dirLeafPath, 0o755); err != nil {
+		t.Fatalf("mkdir dirLeafPath: %v", err)
+	}
+	detected3, err := source.DetectCollisions(agentHome3)
+	if err != nil {
+		t.Fatalf("DetectCollisions leaf dir err=%v", err)
+	}
+	if len(detected3) != 1 || detected3[0] != dirLeafPath {
+		t.Errorf("DetectCollisions leaf dir = %v, want [%s]", detected3, dirLeafPath)
+	}
+}

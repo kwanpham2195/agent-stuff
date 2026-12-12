@@ -140,27 +140,59 @@ func (b *planBuilder) planCodeRoot(ctx context.Context, ws config.WorkspaceConfi
 	rulesDir := filepath.Join(codeRoot, ".claude", "rules")
 	claudeRuleDest := filepath.Join(rulesDir, string(ws.ID)+".md")
 	wsLinkDest := filepath.Join(codeRoot, ".agents", "workspace")
+	claudeSkillsDir := filepath.Join(codeRoot, ".claude", "skills")
+	agentsSkillsDir := filepath.Join(codeRoot, ".agents", "skills")
+
+	agentsBlocked, agentsReason, err := checkDirPathInsideRoot(codeRoot, ".agents")
+	if err != nil {
+		return err
+	}
+	agentsSkillsBlocked, agentsSkillsReason, err := checkDirPathInsideRoot(codeRoot, ".agents", "skills")
+	if err != nil {
+		return err
+	}
+	claudeRulesBlocked, claudeRulesReason, err := checkDirPathInsideRoot(codeRoot, ".claude", "rules")
+	if err != nil {
+		return err
+	}
+	claudeSkillsBlocked, claudeSkillsReason, err := checkDirPathInsideRoot(codeRoot, ".claude", "skills")
+	if err != nil {
+		return err
+	}
+
+	reportedParentConflict := make(map[string]bool)
+	reportParentConflict := func(blocked, reason string) {
+		if blocked == "" || reportedParentConflict[blocked] {
+			return
+		}
+		reportedParentConflict[blocked] = true
+		b.add(Action{Kind: ActionConflict, Path: blocked, Reason: reason}, operation{kind: opNone})
+	}
 
 	tracked := make(map[string]bool)
 	if inRepo {
-		tracked, err = gitx.TrackedSet(ctx, gitInfo.TopLevel, []string{
-			agentsDest, claudeDest, geminiDest, agentsLocalDest, claudeLocalDest, claudeRuleDest, wsLinkDest,
-		})
+		trackedCandidates := []string{
+			agentsDest, claudeDest, geminiDest, agentsLocalDest, claudeLocalDest,
+		}
+		if claudeRulesBlocked == "" {
+			trackedCandidates = append(trackedCandidates, claudeRuleDest)
+		}
+		if agentsBlocked == "" {
+			trackedCandidates = append(trackedCandidates, wsLinkDest)
+		}
+		if claudeSkillsBlocked == "" {
+			trackedCandidates = append(trackedCandidates, claudeSkillsDir)
+		}
+		if agentsSkillsBlocked == "" {
+			trackedCandidates = append(trackedCandidates, agentsSkillsDir)
+		}
+		tracked, err = gitx.TrackedSet(ctx, gitInfo.TopLevel, trackedCandidates)
 		if err != nil {
 			return err
 		}
 	}
 
-	isTracked := func(p string) bool {
-		if !inRepo {
-			return false
-		}
-		c, err := fsx.CanonicalizeLocation(p)
-		if err != nil {
-			return false
-		}
-		return tracked[c]
-	}
+	isTracked := makeIsTrackedTree(inRepo, codeRoot, tracked)
 
 	var managedPaths []string
 	recordManaged := func(p string, active bool) {
@@ -195,7 +227,9 @@ func (b *planBuilder) planCodeRoot(ctx context.Context, ws config.WorkspaceConfi
 	if claudeEnabled {
 		if isTracked(claudeDest) {
 			b.add(Action{Kind: ActionSkipTracked, Path: claudeDest, Target: wsAgents, Reason: "tracked in Git"}, operation{kind: opNone})
-			if isTracked(claudeRuleDest) {
+			if claudeRulesBlocked != "" {
+				reportParentConflict(claudeRulesBlocked, claudeRulesReason)
+			} else if isTracked(claudeRuleDest) {
 				b.add(Action{Kind: ActionSkipTracked, Path: claudeRuleDest, Target: wsAgents, Reason: "tracked in Git"}, operation{kind: opNone})
 				keptManifest, err := b.planPruneTrackedClaudeRuleManifest(ws.ID, claudeRuleDest)
 				if err != nil {
@@ -217,25 +251,27 @@ func (b *planBuilder) planCodeRoot(ctx context.Context, ws config.WorkspaceConfi
 		} else {
 			ok := b.planCodeRootSymlink(claudeDest, wsAgents, "workspace CLAUDE.md")
 			recordManaged(claudeDest, ok)
-			if !isTracked(claudeRuleDest) {
-				kept, manifestNeeded, err := b.planStaleClaudeSideRuleRemove(ws.ID, claudeRuleDest)
-				if err != nil {
-					return err
+			if claudeRulesBlocked == "" {
+				if !isTracked(claudeRuleDest) {
+					kept, manifestNeeded, err := b.planStaleClaudeSideRuleRemove(ws.ID, claudeRuleDest)
+					if err != nil {
+						return err
+					}
+					if kept {
+						recordManaged(claudeRuleDest, true)
+					}
+					willKeepClaudeRulesManifest = manifestNeeded
+				} else {
+					keptManifest, err := b.planPruneTrackedClaudeRuleManifest(ws.ID, claudeRuleDest)
+					if err != nil {
+						return err
+					}
+					willKeepClaudeRulesManifest = keptManifest
 				}
-				if kept {
-					recordManaged(claudeRuleDest, true)
-				}
-				willKeepClaudeRulesManifest = manifestNeeded
-			} else {
-				keptManifest, err := b.planPruneTrackedClaudeRuleManifest(ws.ID, claudeRuleDest)
-				if err != nil {
-					return err
-				}
-				willKeepClaudeRulesManifest = keptManifest
 			}
 		}
 	}
-	if willKeepClaudeRulesManifest {
+	if willKeepClaudeRulesManifest && claudeRulesBlocked == "" {
 		manifestPath := filepath.Join(rulesDir, harness.ClaudeRuleMarkerName)
 		recordManaged(manifestPath, true)
 	}
@@ -270,7 +306,11 @@ func (b *planBuilder) planCodeRoot(ctx context.Context, ws config.WorkspaceConfi
 	}
 
 	// 4. .agents/workspace link.
-	if !isTracked(wsLinkDest) {
+	if agentsBlocked != "" {
+		reportParentConflict(agentsBlocked, agentsReason)
+	} else if isTracked(wsLinkDest) {
+		b.add(Action{Kind: ActionSkipTracked, Path: wsLinkDest, Target: ws.Path, Reason: "tracked in Git"}, operation{kind: opNone})
+	} else {
 		ok := b.planCodeRootSymlink(wsLinkDest, ws.Path, "workspace root link")
 		recordManaged(wsLinkDest, ok)
 	}
@@ -286,47 +326,66 @@ func (b *planBuilder) planCodeRoot(ctx context.Context, ws config.WorkspaceConfi
 	}
 
 	if claudeEnabled {
-		claudeSkillsDir := filepath.Join(codeRoot, ".claude", "skills")
-		if err := b.pruneStaleSkillSymlinks(claudeSkillsDir, wsSkillsRoot, skills); err != nil {
-			return err
-		}
-		for _, name := range slices.Sorted(maps.Keys(skills)) {
-			dest := filepath.Join(claudeSkillsDir, name)
-			ok := b.planCodeRootSymlink(dest, skills[name], "claude workspace skill")
-			recordManaged(dest, ok)
+		if claudeSkillsBlocked != "" {
+			if len(skills) > 0 {
+				reportParentConflict(claudeSkillsBlocked, claudeSkillsReason)
+			}
+		} else {
+			if err := b.pruneStaleSkillSymlinks(claudeSkillsDir, wsSkillsRoot, skills, isTracked); err != nil {
+				return err
+			}
+			for _, name := range slices.Sorted(maps.Keys(skills)) {
+				dest := filepath.Join(claudeSkillsDir, name)
+				if isTracked(dest) {
+					b.add(Action{Kind: ActionSkipTracked, Path: dest, Target: skills[name], Reason: "tracked in Git"}, operation{kind: opNone})
+					continue
+				}
+				ok := b.planCodeRootSymlink(dest, skills[name], "claude workspace skill")
+				recordManaged(dest, ok)
+			}
 		}
 	}
 
 	hasManagedAgentSkillCopies := false
 	if antigravityEnabled || codexEnabled {
-		agentsSkillsDir := filepath.Join(codeRoot, ".agents", "skills")
-		keptStale, err := b.pruneStaleAgentSkills(agentsSkillsDir, ws.Path, wsSkillsRoot, skills, antigravityEnabled)
-		if err != nil {
-			return err
-		}
-		managedPaths = append(managedPaths, keptStale...)
-		if len(keptStale) > 0 {
-			hasManagedAgentSkillCopies = true
-		}
+		if agentsSkillsBlocked != "" {
+			if len(skills) > 0 {
+				reportParentConflict(agentsSkillsBlocked, agentsSkillsReason)
+			}
+		} else {
+			keptStale, err := b.pruneStaleAgentSkills(agentsSkillsDir, ws.Path, wsSkillsRoot, skills, antigravityEnabled, isTracked)
+			if err != nil {
+				return err
+			}
+			managedPaths = append(managedPaths, keptStale...)
+			if len(keptStale) > 0 {
+				hasManagedAgentSkillCopies = true
+			}
 
-		for _, name := range slices.Sorted(maps.Keys(skills)) {
-			dest := filepath.Join(agentsSkillsDir, name)
-			src := skills[name]
-			if antigravityEnabled {
-				active, err := b.planManagedSkillCopy(ws.Path, name, src, dest)
-				if err != nil {
-					return err
+			for _, name := range slices.Sorted(maps.Keys(skills)) {
+				dest := filepath.Join(agentsSkillsDir, name)
+				src := skills[name]
+				if isTracked(dest) {
+					b.add(Action{Kind: ActionSkipTracked, Path: dest, Target: src, Reason: "tracked in Git"}, operation{kind: opNone})
+					b.planPruneTrackedSkillMarker(ws.Path, dest, isTracked)
+					continue
 				}
-				if active {
-					managedPaths = append(managedPaths, dest)
-					hasManagedAgentSkillCopies = true
+				if antigravityEnabled {
+					active, err := b.planManagedSkillCopy(ws.Path, name, src, dest)
+					if err != nil {
+						return err
+					}
+					if active {
+						managedPaths = append(managedPaths, dest)
+						hasManagedAgentSkillCopies = true
+					}
+				} else {
+					ok, err := b.planCodexSkillSymlink(ws.Path, dest, src)
+					if err != nil {
+						return err
+					}
+					recordManaged(dest, ok)
 				}
-			} else {
-				ok, err := b.planCodexSkillSymlink(ws.Path, dest, src)
-				if err != nil {
-					return err
-				}
-				recordManaged(dest, ok)
 			}
 		}
 	}
@@ -345,22 +404,96 @@ func (b *planBuilder) planCodeRoot(ctx context.Context, ws config.WorkspaceConfi
 			if err != nil || rel == ".." || strings.HasPrefix(rel, ".."+string(filepath.Separator)) {
 				continue
 			}
-			relPatterns = append(relPatterns, filepath.ToSlash(rel))
+			relPatterns = append(relPatterns, harness.EscapeExcludePath(rel))
 		}
-		if hasManagedAgentSkillCopies {
-			if rel, err := filepath.Rel(gitInfo.TopLevel, filepath.Join(codeRoot, ".agents", "skills")); err == nil && rel != ".." {
-				relPatterns = append(relPatterns, filepath.ToSlash(filepath.Join(rel, ".agentctl-*")))
+		if hasManagedAgentSkillCopies && agentsSkillsBlocked == "" {
+			if rel, err := filepath.Rel(gitInfo.TopLevel, agentsSkillsDir); err == nil && rel != ".." && !strings.HasPrefix(rel, ".."+string(filepath.Separator)) {
+				relPatterns = append(relPatterns, harness.EscapeExcludeDirGlob(rel, ".agentctl-*"))
 			}
 		}
-		if willKeepClaudeRulesManifest {
-			if rel, err := filepath.Rel(gitInfo.TopLevel, rulesDir); err == nil && rel != ".." {
-				relPatterns = append(relPatterns, filepath.ToSlash(filepath.Join(rel, ".agentctl-tmp-*")))
+		if willKeepClaudeRulesManifest && claudeRulesBlocked == "" {
+			if rel, err := filepath.Rel(gitInfo.TopLevel, rulesDir); err == nil && rel != ".." && !strings.HasPrefix(rel, ".."+string(filepath.Separator)) {
+				relPatterns = append(relPatterns, harness.EscapeExcludeDirGlob(rel, ".agentctl-tmp-*"))
 			}
 		}
 		b.wsExcludes[gitInfo.ExcludePath] = append(b.wsExcludes[gitInfo.ExcludePath], relPatterns...)
 	}
 
 	return nil
+}
+
+func checkDirPathInsideRoot(root string, relSegments ...string) (blockedPath, reason string, err error) {
+	cur := root
+	for _, seg := range relSegments {
+		cur = filepath.Join(cur, seg)
+		info, lerr := os.Lstat(cur)
+		if errors.Is(lerr, fs.ErrNotExist) {
+			return "", "", nil
+		}
+		if lerr != nil {
+			return "", "", fmt.Errorf("lstat %s: %w", cur, lerr)
+		}
+		if info.Mode()&os.ModeSymlink != 0 {
+			return cur, "symlinked parent directory blocks managed path", nil
+		}
+		if !info.IsDir() {
+			return cur, "non-directory parent blocks managed path", nil
+		}
+	}
+	return "", "", nil
+}
+
+func makeIsTrackedTree(inRepo bool, root string, tracked map[string]bool) func(string) bool {
+	canonRoot, rootErr := fsx.CanonicalizePath(root)
+	cleanRoot := filepath.Clean(root)
+	return func(p string) bool {
+		if !inRepo {
+			return false
+		}
+		var c string
+		if rootErr == nil {
+			cleanP := filepath.Clean(p)
+			if rel, err := filepath.Rel(cleanRoot, cleanP); err == nil && rel != ".." && !strings.HasPrefix(rel, ".."+string(filepath.Separator)) {
+				c = filepath.Join(canonRoot, rel)
+			}
+		}
+		if c == "" {
+			var err error
+			c, err = fsx.CanonicalizeLocation(p)
+			if err != nil {
+				return false
+			}
+		}
+		if tracked[c] {
+			return true
+		}
+		prefix := c + string(filepath.Separator)
+		for k := range tracked {
+			if strings.HasPrefix(k, prefix) {
+				return true
+			}
+		}
+		return false
+	}
+}
+
+func (b *planBuilder) planPruneTrackedSkillMarker(wsPath, dest string, isTrackedTree func(string) bool) {
+	info, err := os.Lstat(dest)
+	if err != nil || info.Mode()&os.ModeSymlink != 0 || !info.IsDir() {
+		return
+	}
+	markerPath := filepath.Join(dest, harness.ManagedSkillMarkerName)
+	if isTrackedTree(markerPath) {
+		return
+	}
+	marker, managed := readSkillMarker(dest)
+	if !managed || marker.Workspace != wsPath {
+		return
+	}
+	b.add(
+		Action{Kind: ActionRemove, Path: markerPath, Reason: "remove untracked marker inside tracked skill copy"},
+		operation{kind: opRemoveFile, path: markerPath},
+	)
 }
 
 func (b *planBuilder) planCodeRootSymlink(dest, target, reason string) bool {
@@ -507,7 +640,7 @@ func (b *planBuilder) planStaleClaudeSideRuleRemove(wsID config.WorkspaceID, des
 	return false, remainingAfter, nil
 }
 
-func (b *planBuilder) pruneStaleSkillSymlinks(skillsDir, wsSkillsRoot string, desired map[string]string) error {
+func (b *planBuilder) pruneStaleSkillSymlinks(skillsDir, wsSkillsRoot string, desired map[string]string, isTracked func(string) bool) error {
 	entries, err := os.ReadDir(skillsDir)
 	if errors.Is(err, fs.ErrNotExist) {
 		return nil
@@ -521,6 +654,9 @@ func (b *planBuilder) pruneStaleSkillSymlinks(skillsDir, wsSkillsRoot string, de
 			continue
 		}
 		linkPath := filepath.Join(skillsDir, entry.Name())
+		if isTracked(linkPath) {
+			continue
+		}
 		target, err := fsx.ResolveSymlinkTarget(linkPath)
 		if err != nil {
 			continue
@@ -538,7 +674,7 @@ func (b *planBuilder) pruneStaleSkillSymlinks(skillsDir, wsSkillsRoot string, de
 	return nil
 }
 
-func (b *planBuilder) pruneStaleAgentSkills(skillsDir, wsPath, wsSkillsRoot string, desired map[string]string, copiesMode bool) ([]string, error) {
+func (b *planBuilder) pruneStaleAgentSkills(skillsDir, wsPath, wsSkillsRoot string, desired map[string]string, copiesMode bool, isTracked func(string) bool) ([]string, error) {
 	entries, err := os.ReadDir(skillsDir)
 	if errors.Is(err, fs.ErrNotExist) {
 		return nil, nil
@@ -552,6 +688,9 @@ func (b *planBuilder) pruneStaleAgentSkills(skillsDir, wsPath, wsSkillsRoot stri
 		name := entry.Name()
 		full := filepath.Join(skillsDir, name)
 		if entry.Type()&os.ModeSymlink != 0 {
+			if isTracked(full) {
+				continue
+			}
 			target, err := fsx.ResolveSymlinkTarget(full)
 			if err != nil {
 				continue
@@ -564,6 +703,12 @@ func (b *planBuilder) pruneStaleAgentSkills(skillsDir, wsPath, wsSkillsRoot stri
 			continue
 		}
 		if !entry.IsDir() {
+			continue
+		}
+		if isTracked(full) {
+			if _, keep := desired[name]; !keep {
+				b.planPruneTrackedSkillMarker(wsPath, full, isTracked)
+			}
 			continue
 		}
 		marker, managed := readSkillMarker(full)

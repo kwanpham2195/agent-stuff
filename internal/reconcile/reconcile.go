@@ -474,11 +474,23 @@ func (b *planBuilder) planGlobalAntigravitySkills() error {
 	return nil
 }
 
+func customHookAgentHome(cfg config.Config) string {
+	defaultHome := filepath.Join(cfg.HomeDir, ".agents")
+	if canon, err := fsx.CanonicalizePath(defaultHome); err == nil {
+		defaultHome = canon
+	}
+	if cfg.AgentHome == "" || cfg.AgentHome == defaultHome {
+		return ""
+	}
+	return cfg.AgentHome
+}
+
 func (b *planBuilder) planGitHookShims(execPath string) error {
 	hooksDir := config.HooksDir(b.cfg.AgentHome)
+	hookAgentHome := customHookAgentHome(b.cfg)
 	for _, event := range hook.GitHookEvents {
 		dest := filepath.Join(hooksDir, event)
-		content := hook.RenderGitShim(event, execPath)
+		content := hook.RenderGitShim(event, execPath, hookAgentHome)
 		b.planGeneratedFile(dest, content, 0o755, hook.HasGitShimMarker)
 	}
 	return nil
@@ -537,8 +549,9 @@ func (b *planBuilder) planWorkspaceConfigHooks(ctx context.Context, ws config.Wo
 	}
 	b.seenWorkspaceHookRepos[info.CommonDir] = true
 
+	hookAgentHome := customHookAgentHome(b.cfg)
 	for _, event := range hook.WorkspaceConfigHookEvents {
-		wantCmd := hook.RenderConfigHookCommand(event, execPath)
+		wantCmd := hook.RenderConfigHookCommand(event, execPath, hookAgentHome)
 		if err := b.planConfigHook(ctx, info.TopLevel, hook.GitConfigHookName(event), event, wantCmd); err != nil {
 			return err
 		}
@@ -571,8 +584,9 @@ func (b *planBuilder) planCodeRootConfigHooks(ctx context.Context, codeRoot, exe
 	}
 	b.seenCodeRootHookRepos[info.CommonDir] = true
 
+	hookAgentHome := customHookAgentHome(b.cfg)
 	for _, event := range hook.CodeRootConfigHookEvents {
-		wantCmd := hook.RenderConfigHookCommand(event, execPath)
+		wantCmd := hook.RenderConfigHookCommand(event, execPath, hookAgentHome)
 		if err := b.planConfigHook(ctx, info.TopLevel, hook.GitConfigHookName(event), event, wantCmd); err != nil {
 			return err
 		}
@@ -782,6 +796,10 @@ func applyOperation(ctx context.Context, op operation) error {
 
 func pruneEmptyIfRequested(dirs []string) {
 	for _, dir := range dirs {
+		info, err := os.Lstat(dir)
+		if err != nil || info.Mode()&os.ModeSymlink != 0 || !info.IsDir() {
+			continue
+		}
 		entries, err := os.ReadDir(dir)
 		if err != nil || len(entries) > 0 {
 			continue

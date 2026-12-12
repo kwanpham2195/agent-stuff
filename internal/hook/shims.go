@@ -75,9 +75,17 @@ func missingAgentctlNotice(execPath string) string {
 	return "printf 'agentctl binary not found on PATH\\n' >&2"
 }
 
+func agentHomeFlag(agentHome string) string {
+	if agentHome == "" {
+		return ""
+	}
+	return "--agent-home " + shellSingleQuote(agentHome) + " "
+}
+
 // RenderGitShim builds a POSIX /bin/sh wrapper for event that locates agentctl on
 // PATH first and falls back to execPath when PATH is restricted (e.g. /usr/bin:/bin).
-func RenderGitShim(event, execPath string) []byte {
+// Non-empty agentHome forwards --agent-home when AGENT_HOME is unset.
+func RenderGitShim(event, execPath, agentHome string) []byte {
 	missingExit := "0"
 	if isFailClosedEvent(event) {
 		missingExit = "1"
@@ -98,19 +106,20 @@ func RenderGitShim(event, execPath string) []byte {
 	fmt.Fprintf(&b, "  %s\n", missingAgentctlNotice(execPath))
 	fmt.Fprintf(&b, "  exit %s\n", missingExit)
 	b.WriteString("fi\n")
-	fmt.Fprintf(&b, "exec \"$bin\" hook git %s \"$@\"\n", event)
+	fmt.Fprintf(&b, "exec \"$bin\" %shook git %s \"$@\"\n", agentHomeFlag(agentHome), event)
 	return []byte(b.String())
 }
 
 // RenderConfigHookCommand builds a POSIX shell function wrapper for Git >= 2.54
 // hook.<name>.command so Git's trailing hook arguments reach agentctl --no-forward.
 // Post hooks keep fail-open || : inside the function body so git worktree add never fails.
-func RenderConfigHookCommand(event, execPath string) string {
+func RenderConfigHookCommand(event, execPath, agentHome string) string {
+	homeFlag := agentHomeFlag(agentHome)
 	missingCode := "0"
-	invoke := fmt.Sprintf("\"$bin\" hook git --no-forward %s \"$@\" || :", event)
+	invoke := fmt.Sprintf("\"$bin\" %shook git --no-forward %s \"$@\" || :", homeFlag, event)
 	if isFailClosedEvent(event) {
 		missingCode = "1"
-		invoke = fmt.Sprintf("exec \"$bin\" hook git --no-forward %s \"$@\"", event)
+		invoke = fmt.Sprintf("exec \"$bin\" %shook git --no-forward %s \"$@\"", homeFlag, event)
 	}
 
 	var b strings.Builder

@@ -127,25 +127,46 @@ func BuildCleanupPlan(ctx context.Context, ws config.WorkspaceConfig, codeRoots 
 		claudeSkillsDir := filepath.Join(claudeDir, "skills")
 		agentsSkillsDir := filepath.Join(agentsDir, "skills")
 
+		agentsBlocked, _, err := checkDirPathInsideRoot(root, ".agents")
+		if err != nil {
+			return Plan{}, err
+		}
+		agentsSkillsBlocked, _, err := checkDirPathInsideRoot(root, ".agents", "skills")
+		if err != nil {
+			return Plan{}, err
+		}
+		claudeRulesBlocked, _, err := checkDirPathInsideRoot(root, ".claude", "rules")
+		if err != nil {
+			return Plan{}, err
+		}
+		claudeSkillsBlocked, _, err := checkDirPathInsideRoot(root, ".claude", "skills")
+		if err != nil {
+			return Plan{}, err
+		}
+
 		tracked := make(map[string]bool)
 		if inRepo {
-			tracked, err = gitx.TrackedSet(ctx, gitInfo.TopLevel, []string{
-				agentsDest, claudeDest, geminiDest, agentsLocalDest, claudeLocalDest, wsLinkDest, claudeRuleDest,
-			})
+			candidates := []string{
+				agentsDest, claudeDest, geminiDest, agentsLocalDest, claudeLocalDest,
+			}
+			if claudeRulesBlocked == "" {
+				candidates = append(candidates, claudeRuleDest)
+			}
+			if agentsBlocked == "" {
+				candidates = append(candidates, wsLinkDest)
+			}
+			if claudeSkillsBlocked == "" {
+				candidates = append(candidates, claudeSkillsDir)
+			}
+			if agentsSkillsBlocked == "" {
+				candidates = append(candidates, agentsSkillsDir)
+			}
+			tracked, err = gitx.TrackedSet(ctx, gitInfo.TopLevel, candidates)
 			if err != nil {
 				return Plan{}, err
 			}
 		}
-		isTracked := func(p string) bool {
-			if !inRepo {
-				return false
-			}
-			c, err := fsx.CanonicalizeLocation(p)
-			if err != nil {
-				return false
-			}
-			return tracked[c]
-		}
+		isTracked := makeIsTrackedTree(inRepo, root, tracked)
 
 		for _, item := range []struct {
 			dest   string
@@ -158,6 +179,9 @@ func BuildCleanupPlan(ctx context.Context, ws config.WorkspaceConfig, codeRoots 
 			{dest: claudeLocalDest, target: ws.LocalRules},
 			{dest: wsLinkDest, target: ws.Path},
 		} {
+			if item.dest == wsLinkDest && agentsBlocked != "" {
+				continue
+			}
 			if isTracked(item.dest) {
 				continue
 			}
@@ -175,7 +199,7 @@ func BuildCleanupPlan(ctx context.Context, ws config.WorkspaceConfig, codeRoots 
 
 		// Clean up managed .claude/rules/<id>.md.
 		hadConflict := false
-		if !isTracked(claudeRuleDest) {
+		if claudeRulesBlocked == "" && !isTracked(claudeRuleDest) {
 			if rInfo, err := os.Lstat(claudeRuleDest); err == nil && rInfo.Mode()&os.ModeSymlink == 0 && rInfo.Mode().IsRegular() {
 				manifest, ok, mErr := readClaudeRulesManifest(rulesDir)
 				if mErr == nil && ok {
@@ -202,65 +226,79 @@ func BuildCleanupPlan(ctx context.Context, ws config.WorkspaceConfig, codeRoots 
 		}
 
 		// Clean up managed .claude/skills/<id>-* symlinks.
-		if entries, err := os.ReadDir(claudeSkillsDir); err == nil {
-			for _, e := range entries {
-				if e.Type()&os.ModeSymlink == 0 {
-					continue
-				}
-				linkPath := filepath.Join(claudeSkillsDir, e.Name())
-				target, err := fsx.ResolveSymlinkTarget(linkPath)
-				if err != nil {
-					continue
-				}
-				if isInsideDir(target, wsSkillsRoot) {
-					b.add(
-						Action{Kind: ActionRemove, Path: linkPath, Reason: "remove managed claude skill link"},
-						operation{kind: opRemoveFile, path: linkPath, emptyPrune: []string{claudeSkillsDir, claudeDir}},
-					)
-				}
-			}
-		}
-
-		// Clean up managed .agents/skills/<id>-* symlinks or digest-verified folder copies.
-		if entries, err := os.ReadDir(agentsSkillsDir); err == nil {
-			for _, e := range entries {
-				full := filepath.Join(agentsSkillsDir, e.Name())
-				if e.Type()&os.ModeSymlink != 0 {
-					target, err := fsx.ResolveSymlinkTarget(full)
+		if claudeSkillsBlocked == "" {
+			if entries, err := os.ReadDir(claudeSkillsDir); err == nil {
+				for _, e := range entries {
+					if e.Type()&os.ModeSymlink == 0 {
+						continue
+					}
+					linkPath := filepath.Join(claudeSkillsDir, e.Name())
+					if isTracked(linkPath) {
+						continue
+					}
+					target, err := fsx.ResolveSymlinkTarget(linkPath)
 					if err != nil {
 						continue
 					}
 					if isInsideDir(target, wsSkillsRoot) {
 						b.add(
-							Action{Kind: ActionRemove, Path: full, Reason: "remove managed agent skill link"},
-							operation{kind: opRemoveFile, path: full, emptyPrune: []string{agentsSkillsDir, agentsDir}},
+							Action{Kind: ActionRemove, Path: linkPath, Reason: "remove managed claude skill link"},
+							operation{kind: opRemoveFile, path: linkPath, emptyPrune: []string{claudeSkillsDir, claudeDir}},
 						)
 					}
-					continue
 				}
-				if !e.IsDir() {
-					continue
-				}
-				marker, managed := readSkillMarker(full)
-				if !managed || marker.Workspace != ws.Path {
-					continue
-				}
-				diskDigest, err := fsx.TreeSHA256(full, harness.ManagedSkillMarkerName)
-				if err != nil {
-					return Plan{}, err
-				}
-				if diskDigest != marker.Digest && !opts.Force {
+			}
+		}
+
+		// Clean up managed .agents/skills/<id>-* symlinks or digest-verified folder copies.
+		if agentsSkillsBlocked == "" {
+			if entries, err := os.ReadDir(agentsSkillsDir); err == nil {
+				for _, e := range entries {
+					full := filepath.Join(agentsSkillsDir, e.Name())
+					if e.Type()&os.ModeSymlink != 0 {
+						if isTracked(full) {
+							continue
+						}
+						target, err := fsx.ResolveSymlinkTarget(full)
+						if err != nil {
+							continue
+						}
+						if isInsideDir(target, wsSkillsRoot) {
+							b.add(
+								Action{Kind: ActionRemove, Path: full, Reason: "remove managed agent skill link"},
+								operation{kind: opRemoveFile, path: full, emptyPrune: []string{agentsSkillsDir, agentsDir}},
+							)
+						}
+						continue
+					}
+					if !e.IsDir() {
+						continue
+					}
+					if isTracked(full) {
+						b.planPruneTrackedSkillMarker(ws.Path, full, isTracked)
+						continue
+					}
+					marker, managed := readSkillMarker(full)
+					if !managed || marker.Workspace != ws.Path {
+						continue
+					}
+					diskDigest, err := fsx.TreeSHA256(full, harness.ManagedSkillMarkerName)
+					if err != nil {
+						return Plan{}, err
+					}
+					if diskDigest != marker.Digest && !opts.Force {
+						b.add(
+							Action{Kind: ActionConflict, Path: full, Reason: "edited managed skill copy preserved (use --force to remove)"},
+							operation{kind: opNone},
+						)
+						hadConflict = true
+						continue
+					}
 					b.add(
-						Action{Kind: ActionConflict, Path: full, Reason: "edited managed skill copy preserved (use --force to remove)"},
-						operation{kind: opNone},
+						Action{Kind: ActionRemove, Path: full, Reason: "remove managed workspace skill copy"},
+						operation{kind: opRemoveDir, path: full, emptyPrune: []string{agentsSkillsDir, agentsDir}},
 					)
-					hadConflict = true
-					continue
 				}
-				b.add(
-					Action{Kind: ActionRemove, Path: full, Reason: "remove managed workspace skill copy"},
-					operation{kind: opRemoveDir, path: full, emptyPrune: []string{agentsSkillsDir, agentsDir}},
-				)
 			}
 		}
 

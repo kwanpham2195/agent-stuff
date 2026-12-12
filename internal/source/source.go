@@ -240,10 +240,10 @@ func Sync(ctx context.Context, opts SyncOptions) (SyncResult, error) {
 		if _, keep := newOwned[rel]; keep {
 			continue
 		}
-		dest := filepath.Join(opts.AgentHome, filepath.FromSlash(rel))
-		if err := removeOwnedFile(dest); err != nil {
+		if err := removeOwnedFile(opts.AgentHome, rel); err != nil {
 			return SyncResult{}, err
 		}
+		dest := filepath.Join(opts.AgentHome, filepath.FromSlash(rel))
 		pruneEmptyParents(filepath.Dir(dest), opts.AgentHome)
 		res.Removed++
 	}
@@ -261,7 +261,7 @@ func Sync(ctx context.Context, opts SyncOptions) (SyncResult, error) {
 	return res, nil
 }
 
-// DetectCollisions inspects existing state.Owned public skills under agentHome
+// DetectCollisions inspects existing state.Owned paths under agentHome
 // for symlink tampering or unmanaged files injected inside public skill folders.
 func DetectCollisions(agentHome string) ([]string, error) {
 	state, ok, err := LoadState(agentHome)
@@ -271,7 +271,92 @@ func DetectCollisions(agentHome string) ([]string, error) {
 	if !ok {
 		return nil, nil
 	}
-	return checkSkillBundleCollisions(agentHome, state.Owned, state.Owned)
+	var collisions []string
+	seen := make(map[string]struct{})
+	addCollision := func(path string) {
+		if _, dup := seen[path]; dup {
+			return
+		}
+		seen[path] = struct{}{}
+		collisions = append(collisions, path)
+	}
+
+	ancestorCache := make(map[string]ancestorState)
+	for _, rel := range slices.Sorted(maps.Keys(state.Owned)) {
+		blocked, allExist, err := checkAncestorSegments(agentHome, rel, ancestorCache)
+		if err != nil {
+			return nil, err
+		}
+		if blocked != "" {
+			addCollision(blocked)
+			continue
+		}
+		if !allExist {
+			continue
+		}
+		dest := filepath.Join(agentHome, filepath.FromSlash(rel))
+		info, err := os.Lstat(dest)
+		if errors.Is(err, fs.ErrNotExist) {
+			continue
+		}
+		if err != nil {
+			return nil, fmt.Errorf("lstat %s: %w", dest, err)
+		}
+		if info.Mode()&os.ModeSymlink != 0 || !info.Mode().IsRegular() {
+			addCollision(dest)
+		}
+	}
+
+	bundleCollisions, err := checkSkillBundleCollisions(agentHome, state.Owned, state.Owned, ancestorCache)
+	if err != nil {
+		return nil, err
+	}
+	for _, c := range bundleCollisions {
+		addCollision(c)
+	}
+	slices.Sort(collisions)
+	return collisions, nil
+}
+
+type ancestorState uint8
+
+const (
+	ancestorUnknown ancestorState = iota
+	ancestorDir
+	ancestorMissing
+	ancestorBlocked
+)
+
+func checkAncestorSegments(agentHome, rel string, cache map[string]ancestorState) (blockedPath string, allExist bool, err error) {
+	parts := strings.Split(rel, "/")
+	cur := agentHome
+	for i := range len(parts) - 1 {
+		cur = filepath.Join(cur, parts[i])
+		if state := cache[cur]; state != ancestorUnknown {
+			switch state {
+			case ancestorBlocked:
+				return cur, false, nil
+			case ancestorMissing:
+				return "", false, nil
+			case ancestorDir:
+				continue
+			}
+		}
+		info, err := os.Lstat(cur)
+		if errors.Is(err, fs.ErrNotExist) {
+			cache[cur] = ancestorMissing
+			return "", false, nil
+		}
+		if err != nil {
+			return "", false, fmt.Errorf("lstat parent %s: %w", cur, err)
+		}
+		if info.Mode()&os.ModeSymlink != 0 || !info.IsDir() {
+			cache[cur] = ancestorBlocked
+			return cur, false, nil
+		}
+		cache[cur] = ancestorDir
+	}
+	return "", true, nil
 }
 
 func checkPreflightCollisions(agentHome string, oldOwned, newOwned map[string]OwnedFile) ([]string, error) {
@@ -285,27 +370,18 @@ func checkPreflightCollisions(agentHome string, oldOwned, newOwned map[string]Ow
 		collisions = append(collisions, path)
 	}
 
-	checkedParents := make(map[string]bool)
+	ancestorCache := make(map[string]ancestorState)
 	for _, rel := range slices.Sorted(maps.Keys(newOwned)) {
-		// Verify no ancestor segment under agentHome is a file or symlink.
-		parts := strings.Split(rel, "/")
-		cur := agentHome
-		for i := range len(parts) - 1 {
-			cur = filepath.Join(cur, parts[i])
-			if checkedParents[cur] {
-				continue
-			}
-			checkedParents[cur] = true
-			info, err := os.Lstat(cur)
-			if errors.Is(err, fs.ErrNotExist) {
-				continue
-			}
-			if err != nil {
-				return nil, fmt.Errorf("lstat parent %s: %w", cur, err)
-			}
-			if info.Mode()&os.ModeSymlink != 0 || !info.IsDir() {
-				addCollision(cur)
-			}
+		blocked, allExist, err := checkAncestorSegments(agentHome, rel, ancestorCache)
+		if err != nil {
+			return nil, err
+		}
+		if blocked != "" {
+			addCollision(blocked)
+			continue
+		}
+		if !allExist {
+			continue
 		}
 
 		dest := filepath.Join(agentHome, filepath.FromSlash(rel))
@@ -320,12 +396,41 @@ func checkPreflightCollisions(agentHome string, oldOwned, newOwned map[string]Ow
 			addCollision(dest)
 			continue
 		}
-		if info.Mode()&os.ModeSymlink != 0 || info.IsDir() {
+		if info.Mode()&os.ModeSymlink != 0 || !info.Mode().IsRegular() {
 			addCollision(dest)
 		}
 	}
 
-	bundleCollisions, err := checkSkillBundleCollisions(agentHome, oldOwned, newOwned)
+	for _, rel := range slices.Sorted(maps.Keys(oldOwned)) {
+		if _, keep := newOwned[rel]; keep {
+			continue
+		}
+		blocked, allExist, err := checkAncestorSegments(agentHome, rel, ancestorCache)
+		if err != nil {
+			return nil, err
+		}
+		if blocked != "" {
+			addCollision(blocked)
+			continue
+		}
+		if !allExist {
+			continue
+		}
+
+		dest := filepath.Join(agentHome, filepath.FromSlash(rel))
+		info, err := os.Lstat(dest)
+		if errors.Is(err, fs.ErrNotExist) {
+			continue
+		}
+		if err != nil {
+			return nil, fmt.Errorf("lstat %s: %w", dest, err)
+		}
+		if info.Mode()&os.ModeSymlink != 0 || !info.Mode().IsRegular() {
+			addCollision(dest)
+		}
+	}
+
+	bundleCollisions, err := checkSkillBundleCollisions(agentHome, oldOwned, newOwned, ancestorCache)
 	if err != nil {
 		return nil, err
 	}
@@ -337,7 +442,7 @@ func checkPreflightCollisions(agentHome string, oldOwned, newOwned map[string]Ow
 	return collisions, nil
 }
 
-func checkSkillBundleCollisions(agentHome string, oldOwned, targetOwned map[string]OwnedFile) ([]string, error) {
+func checkSkillBundleCollisions(agentHome string, oldOwned, targetOwned map[string]OwnedFile, ancestorCache map[string]ancestorState) ([]string, error) {
 	skillNames := make(map[string]struct{})
 	for rel := range targetOwned {
 		rest, ok := strings.CutPrefix(rel, "skills/")
@@ -349,6 +454,23 @@ func checkSkillBundleCollisions(agentHome string, oldOwned, targetOwned map[stri
 			continue
 		}
 		skillNames[name] = struct{}{}
+	}
+	if len(skillNames) == 0 {
+		return nil, nil
+	}
+
+	if ancestorCache == nil {
+		ancestorCache = make(map[string]ancestorState)
+	}
+	blocked, allExist, err := checkAncestorSegments(agentHome, "skills/SKILL.md", ancestorCache)
+	if err != nil {
+		return nil, err
+	}
+	if blocked != "" {
+		return []string{blocked}, nil
+	}
+	if !allExist {
+		return nil, nil
 	}
 
 	var collisions []string
@@ -445,7 +567,18 @@ func fileMatchesExact(path, wantSHA string, wantMode fs.FileMode) (bool, error) 
 	return true, nil
 }
 
-func removeOwnedFile(path string) error {
+func removeOwnedFile(agentHome, rel string) error {
+	blocked, allExist, err := checkAncestorSegments(agentHome, rel, map[string]ancestorState{})
+	if err != nil {
+		return err
+	}
+	if blocked != "" {
+		return &CollisionError{Paths: []string{blocked}}
+	}
+	if !allExist {
+		return nil
+	}
+	path := filepath.Join(agentHome, filepath.FromSlash(rel))
 	info, err := os.Lstat(path)
 	if errors.Is(err, fs.ErrNotExist) {
 		return nil
@@ -453,7 +586,10 @@ func removeOwnedFile(path string) error {
 	if err != nil {
 		return fmt.Errorf("lstat %s: %w", path, err)
 	}
-	if info.Mode()&os.ModeSymlink == 0 && info.Mode().Perm()&0o200 == 0 {
+	if info.Mode()&os.ModeSymlink != 0 || !info.Mode().IsRegular() {
+		return &CollisionError{Paths: []string{path}}
+	}
+	if info.Mode().Perm()&0o200 == 0 {
 		_ = os.Chmod(path, info.Mode().Perm()|0o200)
 	}
 	if err := os.Remove(path); err != nil && !errors.Is(err, fs.ErrNotExist) {
@@ -463,7 +599,27 @@ func removeOwnedFile(path string) error {
 }
 
 func pruneEmptyParents(dir, stopAt string) {
+	if dir == stopAt || !strings.HasPrefix(dir, stopAt+string(filepath.Separator)) {
+		return
+	}
+	rel, err := filepath.Rel(stopAt, dir)
+	if err != nil || rel == "." || rel == ".." || strings.HasPrefix(rel, ".."+string(filepath.Separator)) {
+		return
+	}
+	cur := stopAt
+	for _, part := range strings.Split(filepath.ToSlash(rel), "/") {
+		cur = filepath.Join(cur, part)
+		info, err := os.Lstat(cur)
+		if err != nil || info.Mode()&os.ModeSymlink != 0 || !info.IsDir() {
+			return
+		}
+	}
+
 	for dir != stopAt && strings.HasPrefix(dir, stopAt+string(filepath.Separator)) {
+		info, err := os.Lstat(dir)
+		if err != nil || info.Mode()&os.ModeSymlink != 0 || !info.IsDir() {
+			return
+		}
 		entries, err := os.ReadDir(dir)
 		if err != nil || len(entries) > 0 {
 			return

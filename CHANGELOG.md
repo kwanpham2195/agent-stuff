@@ -2,6 +2,12 @@
 
 ## Unreleased
 
+- Fixed `agentctl` path and file preservation bugs: verify ancestor directories and target file
+  types before deleting retired files in `agentctl update`, skip Git-tracked workspace skills and
+  remove untracked markers safely in `apply` and `workspace unlink`, block symlinked
+  `.agents`/`.claude` parent directories, escape Gitignore metacharacters in `.git/info/exclude`,
+  and forward custom `--agent-home` in generated Git hooks.
+
 - Added light and dark SVG diagrams for Missions Lifecycle (`docs/assets/missions-lifecycle-light.svg`
   and `docs/assets/missions-lifecycle-dark.svg`) and Review and Security Gates
   (`docs/assets/review-security-gates-light.svg` and

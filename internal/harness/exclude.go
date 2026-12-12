@@ -10,9 +10,52 @@ import (
 	"github.com/kwanpham2195/agent-stuff/internal/config"
 )
 
+func escapeExcludeChars(s string) string {
+	var b strings.Builder
+	b.Grow(len(s))
+	for i := 0; i < len(s); i++ {
+		c := s[i]
+		switch c {
+		case '\\', '*', '?', '[', ']':
+			b.WriteByte('\\')
+		}
+		b.WriteByte(c)
+	}
+	return b.String()
+}
+
+// EscapeExcludePath escapes Gitignore pattern metacharacters in rel so literal
+// directory names (for example pkg[one]) match verbatim inside .git/info/exclude.
+func EscapeExcludePath(rel string) string {
+	trimmed := strings.TrimPrefix(filepath.ToSlash(rel), "/")
+	if trimmed == "" || trimmed == "." {
+		return ""
+	}
+	trailingSpaces := 0
+	for trailingSpaces < len(trimmed) && trimmed[len(trimmed)-1-trailingSpaces] == ' ' {
+		trailingSpaces++
+	}
+	core := trimmed[:len(trimmed)-trailingSpaces]
+	if trailingSpaces == 0 {
+		return escapeExcludeChars(core)
+	}
+	return escapeExcludeChars(core) + strings.Repeat(`\ `, trailingSpaces)
+}
+
+// EscapeExcludeDirGlob joins an escaped relative directory prefix with an
+// intentional glob suffix (such as .agentctl-*).
+func EscapeExcludeDirGlob(relDir, globSuffix string) string {
+	clean := normalizeExcludePrefix(relDir)
+	if clean == "." {
+		return globSuffix
+	}
+	return escapeExcludeChars(clean) + "/" + globSuffix
+}
+
 // RenderExcludeBlock updates or removes the fenced "# BEGIN agentctl (<id>)"
 // block inside existing git info/exclude content while preserving user lines
-// and blocks belonging to other workspaces.
+// and blocks belonging to other workspaces. relPatterns must already contain
+// valid Gitignore patterns (for literal paths, escape with EscapeExcludePath).
 func RenderExcludeBlock(existing string, id config.WorkspaceID, relPatterns []string) string {
 	begin := fmt.Sprintf("# BEGIN agentctl (%s)", id)
 	end := fmt.Sprintf("# END agentctl (%s)", id)
@@ -120,10 +163,10 @@ func PruneExcludeSubtree(existing string, id config.WorkspaceID, relPrefix strin
 			inBlock = false
 			continue
 		}
-		inRemoved := cleanRel == "." || matchesExcludePrefix(line, cleanRel)
+		inRemoved := cleanRel == "." || matchesExcludeSubtree(line, cleanRel)
 		inDescendant := false
 		for _, d := range descendants {
-			if matchesExcludePrefix(line, d) {
+			if matchesExcludeSubtree(line, d) {
 				inDescendant = true
 				break
 			}
@@ -148,6 +191,7 @@ func normalizeExcludePrefix(raw string) string {
 	return cleaned
 }
 
-func matchesExcludePrefix(line, prefix string) bool {
-	return line == "/"+prefix || strings.HasPrefix(line, "/"+prefix+"/")
+func matchesExcludeSubtree(line, rawPrefix string) bool {
+	return line == "/"+EscapeExcludePath(rawPrefix) ||
+		strings.HasPrefix(line, "/"+escapeExcludeChars(rawPrefix)+"/")
 }

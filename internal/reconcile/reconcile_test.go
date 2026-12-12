@@ -1022,7 +1022,7 @@ func TestGitConfigHooksCoexistenceMigrationWorktreeAndDoctor(t *testing.T) {
 			t.Fatalf("write husky pre-commit: %v", err)
 		}
 		runGit(t, wsDir, "config", "--local", "core.hooksPath", ".husky")
-		if err := gitx.SetConfigHook(t.Context(), wsDir, hook.GitConfigHookName("pre-commit"), "pre-commit", hook.RenderConfigHookCommand("pre-commit", fakeBin)); err != nil {
+		if err := gitx.SetConfigHook(t.Context(), wsDir, hook.GitConfigHookName("pre-commit"), "pre-commit", hook.RenderConfigHookCommand("pre-commit", fakeBin, "")); err != nil {
 			t.Fatalf("SetConfigHook fakeBin pre-commit: %v", err)
 		}
 		if err := os.WriteFile(filepath.Join(wsDir, "notes.txt"), []byte("hello\n"), 0o644); err != nil {
@@ -1042,5 +1042,418 @@ func TestGitConfigHooksCoexistenceMigrationWorktreeAndDoctor(t *testing.T) {
 		if strings.Count(logText, "husky") != 1 || strings.Count(logText, "agentctl:hook git --no-forward pre-commit") != 1 {
 			t.Errorf("unexpected hook invocations (want 1 husky + 1 agentctl):\n%s", logText)
 		}
+	}
+}
+
+func TestTrackedSkillsPreservedAcrossApplyAndCleanup(t *testing.T) {
+	t.Parallel()
+
+	cfg, wsDir, codeRoot := seedGlobalAndWorkspace(t, false)
+	extraSkillDir := filepath.Join(wsDir, "skills", "demo-extra")
+	if err := os.MkdirAll(extraSkillDir, 0o755); err != nil {
+		t.Fatalf("mkdir demo-extra: %v", err)
+	}
+	if err := os.WriteFile(filepath.Join(extraSkillDir, "SKILL.md"), []byte("---\nname: demo-extra\ndescription: Extra\n---\nextra v1\n"), 0o644); err != nil {
+		t.Fatalf("write demo-extra: %v", err)
+	}
+
+	opts := reconcile.Options{ExecPath: "/bin/sh"}
+	plan1, err := reconcile.BuildPlan(t.Context(), cfg, opts)
+	if err != nil {
+		t.Fatalf("BuildPlan 1: %v", err)
+	}
+	if _, err := reconcile.Execute(t.Context(), plan1, opts); err != nil {
+		t.Fatalf("Execute 1: %v", err)
+	}
+
+	// Track demo-build SKILL.md (leaving .agentctl-managed.json untracked), both files in demo-extra, and claude demo-build symlink.
+	// Also track a symlink .agents/skills/demo-link pointing to another managed copy dir whose marker must be preserved.
+	extCopy := filepath.Join(t.TempDir(), "other-managed-copy")
+	if err := os.MkdirAll(extCopy, 0o755); err != nil {
+		t.Fatalf("mkdir extCopy: %v", err)
+	}
+	extCopyMarker := filepath.Join(extCopy, ".agentctl-managed.json")
+	if err := os.WriteFile(extCopyMarker, []byte("{\"managed_by\":\"agentctl\",\"workspace\":\""+wsDir+"\",\"skill\":\"demo-link\",\"digest\":\"abc\"}\n"), 0o644); err != nil {
+		t.Fatalf("write extCopyMarker: %v", err)
+	}
+	if err := os.WriteFile(filepath.Join(extCopy, "SKILL.md"), []byte("---\nname: demo-link\ndescription: Link\n---\n"), 0o644); err != nil {
+		t.Fatalf("write extCopy SKILL.md: %v", err)
+	}
+	if err := os.Symlink(extCopy, filepath.Join(codeRoot, ".agents", "skills", "demo-link")); err != nil {
+		t.Fatalf("symlink demo-link: %v", err)
+	}
+	linkSkillDir := filepath.Join(wsDir, "skills", "demo-link")
+	if err := os.MkdirAll(linkSkillDir, 0o755); err != nil {
+		t.Fatalf("mkdir ws demo-link: %v", err)
+	}
+	if err := os.WriteFile(filepath.Join(linkSkillDir, "SKILL.md"), []byte("---\nname: demo-link\ndescription: Link\n---\n"), 0o644); err != nil {
+		t.Fatalf("write ws demo-link: %v", err)
+	}
+
+	runGit(
+		t, codeRoot, "add", "-f",
+		".agents/skills/demo-build/SKILL.md",
+		".agents/skills/demo-extra",
+		".agents/skills/demo-link",
+		".claude/skills/demo-build",
+	)
+	runGit(t, codeRoot, "commit", "-m", "track workspace skills")
+
+	// Update demo-build upstream and remove demo-extra upstream.
+	if err := os.WriteFile(filepath.Join(wsDir, "skills", "demo-build", "SKILL.md"), []byte("build v2\n"), 0o644); err != nil {
+		t.Fatalf("update demo-build upstream: %v", err)
+	}
+	if err := os.RemoveAll(extraSkillDir); err != nil {
+		t.Fatalf("remove demo-extra upstream: %v", err)
+	}
+
+	plan2, err := reconcile.BuildPlan(t.Context(), cfg, opts)
+	if err != nil {
+		t.Fatalf("BuildPlan 2: %v", err)
+	}
+	if plan2.Summary.HasConflicts() {
+		t.Fatalf("unexpected conflicts on tracked skills: %+v", plan2.Actions)
+	}
+	if _, err := reconcile.Execute(t.Context(), plan2, opts); err != nil {
+		t.Fatalf("Execute 2: %v", err)
+	}
+
+	// Untracked marker inside demo-build was removed, while tracked SKILL.md stays v1 and extCopy's marker is untouched.
+	gotBuild, err := os.ReadFile(filepath.Join(codeRoot, ".agents", "skills", "demo-build", "SKILL.md"))
+	if err != nil || string(gotBuild) != seedDemoSkillV1 {
+		t.Errorf("tracked demo-build modified: %q err=%v", gotBuild, err)
+	}
+	if _, err := os.Lstat(filepath.Join(codeRoot, ".agents", "skills", "demo-build", ".agentctl-managed.json")); !errors.Is(err, fs.ErrNotExist) {
+		t.Errorf("expected untracked marker in tracked demo-build to be removed, got err=%v", err)
+	}
+	if _, err := os.Lstat(extCopyMarker); err != nil {
+		t.Errorf("apply removed marker through tracked skill symlink demo-link: %v", err)
+	}
+	// Tracked demo-extra (including tracked marker), demo-link, and claude demo-build remain untouched.
+	for _, rel := range []string{
+		".agents/skills/demo-extra/SKILL.md",
+		".agents/skills/demo-extra/.agentctl-managed.json",
+		".agents/skills/demo-link",
+		".claude/skills/demo-build",
+	} {
+		if _, err := os.Lstat(filepath.Join(codeRoot, filepath.FromSlash(rel))); err != nil {
+			t.Errorf("tracked path %s missing after apply: %v", rel, err)
+		}
+	}
+	if st := runGit(t, codeRoot, "status", "--short"); st != "" {
+		t.Errorf("codeRoot dirty after apply:\n%s", st)
+	}
+
+	// Subsequent BuildPlan sees zero drift.
+	plan3, err := reconcile.BuildPlan(t.Context(), cfg, opts)
+	if err != nil {
+		t.Fatalf("BuildPlan 3: %v", err)
+	}
+	if plan3.Summary.HasDrift() || plan3.Summary.HasConflicts() {
+		t.Fatalf("expected zero drift after tracked skill convergence, got %+v", plan3.Actions)
+	}
+
+	// Cleanup (unlink) preserves all tracked skill paths and keeps git status clean.
+	cleanPlan, err := reconcile.BuildCleanupPlan(t.Context(), cfg.Workspaces["demo"], []string{codeRoot}, reconcile.Options{Force: true})
+	if err != nil {
+		t.Fatalf("BuildCleanupPlan: %v", err)
+	}
+	if _, err := reconcile.Execute(t.Context(), cleanPlan, reconcile.Options{Force: true}); err != nil {
+		t.Fatalf("Execute cleanup: %v", err)
+	}
+	for _, rel := range []string{
+		".agents/skills/demo-build/SKILL.md",
+		".agents/skills/demo-extra/SKILL.md",
+		".agents/skills/demo-extra/.agentctl-managed.json",
+		".agents/skills/demo-link",
+		".claude/skills/demo-build",
+	} {
+		if _, err := os.Lstat(filepath.Join(codeRoot, filepath.FromSlash(rel))); err != nil {
+			t.Errorf("tracked path %s removed during cleanup: %v", rel, err)
+		}
+	}
+	if _, err := os.Lstat(extCopyMarker); err != nil {
+		t.Errorf("cleanup removed marker through tracked skill symlink demo-link: %v", err)
+	}
+	if st := runGit(t, codeRoot, "status", "--short"); st != "" {
+		t.Errorf("codeRoot dirty after cleanup:\n%s", st)
+	}
+}
+
+func TestTrackedSkillWithSymlinkedSubdirPreserved(t *testing.T) {
+	t.Parallel()
+
+	cfg, wsDir, codeRoot := seedGlobalAndWorkspace(t, false)
+	subSkillDir := filepath.Join(wsDir, "skills", "demo-sub", "sub")
+	if err := os.MkdirAll(subSkillDir, 0o755); err != nil {
+		t.Fatalf("mkdir demo-sub: %v", err)
+	}
+	if err := os.WriteFile(filepath.Join(filepath.Dir(subSkillDir), "SKILL.md"), []byte("---\nname: demo-sub\ndescription: Sub\n---\n"), 0o644); err != nil {
+		t.Fatalf("write demo-sub SKILL.md: %v", err)
+	}
+	if err := os.WriteFile(filepath.Join(subSkillDir, "tracked.txt"), []byte("tracked\n"), 0o644); err != nil {
+		t.Fatalf("write demo-sub tracked.txt: %v", err)
+	}
+
+	opts := reconcile.Options{ExecPath: "/bin/sh"}
+	plan1, err := reconcile.BuildPlan(t.Context(), cfg, opts)
+	if err != nil {
+		t.Fatalf("BuildPlan 1: %v", err)
+	}
+	if _, err := reconcile.Execute(t.Context(), plan1, opts); err != nil {
+		t.Fatalf("Execute 1: %v", err)
+	}
+
+	// Track only the nested file inside sub/, then replace sub/ locally with a symlink outside codeRoot.
+	runGit(t, codeRoot, "add", "-f", ".agents/skills/demo-sub/sub/tracked.txt")
+	runGit(t, codeRoot, "commit", "-m", "track nested skill asset")
+
+	destSub := filepath.Join(codeRoot, ".agents", "skills", "demo-sub", "sub")
+	if err := fsx.RemoveReadOnlyTree(destSub); err != nil {
+		t.Fatalf("RemoveReadOnlyTree destSub: %v", err)
+	}
+	outsideSub := t.TempDir()
+	if err := os.WriteFile(filepath.Join(outsideSub, "tracked.txt"), []byte("external\n"), 0o644); err != nil {
+		t.Fatalf("write outside tracked.txt: %v", err)
+	}
+	if err := os.Symlink(outsideSub, destSub); err != nil {
+		t.Fatalf("symlink destSub: %v", err)
+	}
+
+	// Both forced apply and forced cleanup must recognize demo-sub as tracked by its lexical Git index path and preserve it.
+	plan2, err := reconcile.BuildPlan(t.Context(), cfg, reconcile.Options{Force: true, ExecPath: "/bin/sh"})
+	if err != nil {
+		t.Fatalf("BuildPlan 2: %v", err)
+	}
+	if _, err := reconcile.Execute(t.Context(), plan2, reconcile.Options{Force: true, ExecPath: "/bin/sh"}); err != nil {
+		t.Fatalf("Execute 2: %v", err)
+	}
+	if info, lerr := os.Lstat(destSub); lerr != nil || info.Mode()&os.ModeSymlink == 0 {
+		t.Errorf("forced apply overwrote tracked skill with symlinked subdir: info=%v err=%v", info, lerr)
+	}
+
+	cleanPlan, err := reconcile.BuildCleanupPlan(t.Context(), cfg.Workspaces["demo"], []string{codeRoot}, reconcile.Options{Force: true})
+	if err != nil {
+		t.Fatalf("BuildCleanupPlan: %v", err)
+	}
+	if _, err := reconcile.Execute(t.Context(), cleanPlan, reconcile.Options{Force: true}); err != nil {
+		t.Fatalf("Execute cleanup: %v", err)
+	}
+	if info, lerr := os.Lstat(destSub); lerr != nil || info.Mode()&os.ModeSymlink == 0 {
+		t.Errorf("forced cleanup removed tracked skill with symlinked subdir: info=%v err=%v", info, lerr)
+	}
+	if _, err := os.Lstat(filepath.Join(outsideSub, "tracked.txt")); err != nil {
+		t.Errorf("external symlink target file altered: %v", err)
+	}
+}
+
+func TestForeignSymlinkedParentDirBlockedInApplyAndCleanup(t *testing.T) {
+	t.Parallel()
+
+	// Case 1: .agents in codeRoot is a symlink to external directory.
+	cfg1, wsDir1, codeRoot1 := seedGlobalAndWorkspace(t, false)
+	extAgents := filepath.Join(t.TempDir(), "external-agents")
+	if err := os.MkdirAll(filepath.Join(extAgents, "skills"), 0o755); err != nil {
+		t.Fatalf("mkdir extAgents: %v", err)
+	}
+	if err := os.WriteFile(filepath.Join(extAgents, "keep.txt"), []byte("keep"), 0o644); err != nil {
+		t.Fatalf("write extAgents keep.txt: %v", err)
+	}
+	if err := os.Symlink(extAgents, filepath.Join(codeRoot1, ".agents")); err != nil {
+		t.Fatalf("symlink .agents: %v", err)
+	}
+
+	opts := reconcile.Options{ExecPath: "/bin/sh"}
+	plan1, err := reconcile.BuildPlan(t.Context(), cfg1, opts)
+	if err != nil {
+		t.Fatalf("BuildPlan extAgents: %v", err)
+	}
+	if !plan1.Summary.HasConflicts() {
+		t.Fatalf("expected conflict for symlinked .agents parent, got %+v", plan1.Actions)
+	}
+	if _, err := reconcile.Execute(t.Context(), plan1, opts); err != nil {
+		t.Fatalf("Execute extAgents: %v", err)
+	}
+	for _, unexpected := range []string{"workspace", filepath.Join("skills", "demo-build")} {
+		if _, err := os.Lstat(filepath.Join(extAgents, unexpected)); !errors.Is(err, fs.ErrNotExist) {
+			t.Errorf("wrote %s outside codeRoot through symlinked .agents", unexpected)
+		}
+	}
+
+	// Pre-populate extAgents/workspace -> wsDir1 and verify BuildCleanupPlan does not delete through symlinked .agents.
+	if err := os.Symlink(wsDir1, filepath.Join(extAgents, "workspace")); err != nil {
+		t.Fatalf("symlink extAgents/workspace: %v", err)
+	}
+	clean1, err := reconcile.BuildCleanupPlan(t.Context(), cfg1.Workspaces["demo"], []string{codeRoot1}, reconcile.Options{Force: true})
+	if err != nil {
+		t.Fatalf("BuildCleanupPlan extAgents: %v", err)
+	}
+	if _, err := reconcile.Execute(t.Context(), clean1, reconcile.Options{Force: true}); err != nil {
+		t.Fatalf("Execute cleanup extAgents: %v", err)
+	}
+	if _, err := os.Lstat(filepath.Join(extAgents, "workspace")); err != nil {
+		t.Errorf("cleanup deleted symlink inside foreign .agents symlink: %v", err)
+	}
+
+	// Case 2: .claude/skills is a symlink to external directory; BuildPlan blocks and BuildCleanupPlan ignores it.
+	cfg2, wsDir2, codeRoot2 := seedGlobalAndWorkspace(t, false)
+	extClaudeSkills := filepath.Join(t.TempDir(), "external-claude-skills")
+	if err := os.MkdirAll(extClaudeSkills, 0o755); err != nil {
+		t.Fatalf("mkdir extClaudeSkills: %v", err)
+	}
+	if err := os.Symlink(filepath.Join(wsDir2, "skills", "demo-build"), filepath.Join(extClaudeSkills, "demo-build")); err != nil {
+		t.Fatalf("symlink extClaudeSkills/demo-build: %v", err)
+	}
+	if err := os.MkdirAll(filepath.Join(codeRoot2, ".claude"), 0o755); err != nil {
+		t.Fatalf("mkdir .claude: %v", err)
+	}
+	if err := os.Symlink(extClaudeSkills, filepath.Join(codeRoot2, ".claude", "skills")); err != nil {
+		t.Fatalf("symlink .claude/skills: %v", err)
+	}
+
+	plan2, err := reconcile.BuildPlan(t.Context(), cfg2, opts)
+	if err != nil {
+		t.Fatalf("BuildPlan extClaudeSkills: %v", err)
+	}
+	foundClaudeConflict := false
+	for _, a := range plan2.Actions {
+		if a.Kind == reconcile.ActionConflict && a.Path == filepath.Join(codeRoot2, ".claude", "skills") {
+			foundClaudeConflict = true
+		}
+	}
+	if !foundClaudeConflict {
+		t.Errorf("expected ActionConflict on .claude/skills, got %+v", plan2.Actions)
+	}
+
+	clean2, err := reconcile.BuildCleanupPlan(t.Context(), cfg2.Workspaces["demo"], []string{codeRoot2}, reconcile.Options{Force: true})
+	if err != nil {
+		t.Fatalf("BuildCleanupPlan extClaudeSkills: %v", err)
+	}
+	if _, err := reconcile.Execute(t.Context(), clean2, reconcile.Options{Force: true}); err != nil {
+		t.Fatalf("Execute cleanup extClaudeSkills: %v", err)
+	}
+	if _, err := os.Lstat(filepath.Join(extClaudeSkills, "demo-build")); err != nil {
+		t.Errorf("cleanup deleted link inside symlinked .claude/skills: %v", err)
+	}
+}
+
+func TestNestedCodeRootWithGlobCharsCleanInGitStatus(t *testing.T) {
+	t.Parallel()
+
+	cfg, _, monoRoot := seedGlobalAndWorkspace(t, false)
+	pkgOne := filepath.Join(monoRoot, "pkg[one]")
+	pkgTwo := filepath.Join(monoRoot, "pkg[two]")
+	for _, dir := range []string{pkgOne, pkgTwo} {
+		if err := os.MkdirAll(dir, 0o755); err != nil {
+			t.Fatalf("mkdir %s: %v", dir, err)
+		}
+	}
+	ws := cfg.Workspaces["demo"]
+	ws.CodeRoots = []string{pkgOne, pkgTwo}
+	cfg.Workspaces["demo"] = ws
+
+	opts := reconcile.Options{ExecPath: "/bin/sh"}
+	plan, err := reconcile.BuildPlan(t.Context(), cfg, opts)
+	if err != nil {
+		t.Fatalf("BuildPlan glob roots: %v", err)
+	}
+	if _, err := reconcile.Execute(t.Context(), plan, opts); err != nil {
+		t.Fatalf("Execute glob roots: %v", err)
+	}
+
+	if st := runGit(t, monoRoot, "status", "--short", "--untracked-files=all"); st != "" {
+		t.Fatalf("expected clean git status with escaped glob paths, got:\n%s", st)
+	}
+
+	// Partial cleanup of pkg[one] keeps pkg[two] excluded cleanly.
+	cleanOne, err := reconcile.BuildCleanupPlan(t.Context(), cfg.Workspaces["demo"], []string{pkgOne}, reconcile.Options{Force: true})
+	if err != nil {
+		t.Fatalf("BuildCleanupPlan pkg[one]: %v", err)
+	}
+	if _, err := reconcile.Execute(t.Context(), cleanOne, reconcile.Options{Force: true}); err != nil {
+		t.Fatalf("Execute cleanup pkg[one]: %v", err)
+	}
+	if st := runGit(t, monoRoot, "status", "--short", "--untracked-files=all"); st != "" {
+		t.Fatalf("expected clean git status after partial cleanup, got:\n%s", st)
+	}
+}
+
+func TestCustomAgentHomeForwardedInGitHooks(t *testing.T) {
+	t.Parallel()
+
+	// Case A: Custom AgentHome != ~/.agents forwards --agent-home in both shims and config hooks.
+	cfgCustom, wsDirCustom, _ := seedGlobalAndWorkspace(t, false)
+	customHome := filepath.Join(filepath.Dir(cfgCustom.HomeDir), "custom-agents")
+	if err := os.MkdirAll(customHome, 0o755); err != nil {
+		t.Fatalf("mkdir customHome: %v", err)
+	}
+	canonCustom, _ := fsx.CanonicalizePath(customHome)
+	cfgCustom.AgentHome = canonCustom
+	cfgCustom.Harnesses.Enabled = []string{"codex"}
+
+	// Legacy shim mode.
+	optsLegacy := reconcile.Options{ExecPath: "/bin/sh", GitHookMode: reconcile.GitHookModeLegacy}
+	planLegacy, err := reconcile.BuildPlan(t.Context(), cfgCustom, optsLegacy)
+	if err != nil {
+		t.Fatalf("BuildPlan legacy custom home: %v", err)
+	}
+	if _, err := reconcile.Execute(t.Context(), planLegacy, optsLegacy); err != nil {
+		t.Fatalf("Execute legacy custom home: %v", err)
+	}
+	shimBytes, err := os.ReadFile(filepath.Join(canonCustom, "hooks", "post-checkout"))
+	if err != nil {
+		t.Fatalf("read legacy shim: %v", err)
+	}
+	if !strings.Contains(string(shimBytes), "--agent-home '"+canonCustom+"' hook git post-checkout") {
+		t.Errorf("legacy shim missing custom --agent-home:\n%s", shimBytes)
+	}
+
+	// Config hook mode (when forced or Git >= 2.54).
+	optsCfg := reconcile.Options{ExecPath: "/bin/sh", GitHookMode: reconcile.GitHookModeConfig}
+	planCfg, err := reconcile.BuildPlan(t.Context(), cfgCustom, optsCfg)
+	if err != nil {
+		t.Fatalf("BuildPlan config custom home: %v", err)
+	}
+	if _, err := reconcile.Execute(t.Context(), planCfg, optsCfg); err != nil {
+		t.Fatalf("Execute config custom home: %v", err)
+	}
+	ch, err := gitx.LocalConfigHook(t.Context(), wsDirCustom, hook.GitConfigHookName("pre-commit"))
+	if err != nil || !ch.Exists || len(ch.Commands) != 1 {
+		t.Fatalf("LocalConfigHook pre-commit: %+v err=%v", ch, err)
+	}
+	if !strings.Contains(ch.Commands[0], "--agent-home '"+canonCustom+"' hook git --no-forward pre-commit") {
+		t.Errorf("config hook missing custom --agent-home: %q", ch.Commands[0])
+	}
+
+	// Case B: Default ~/.agents omits --agent-home so default hooks stay minimal.
+	cfgDef, wsDirDef, _ := seedGlobalAndWorkspace(t, false)
+	cfgDef.Harnesses.Enabled = []string{"codex"}
+	planDefLegacy, err := reconcile.BuildPlan(t.Context(), cfgDef, optsLegacy)
+	if err != nil {
+		t.Fatalf("BuildPlan default legacy: %v", err)
+	}
+	if _, err := reconcile.Execute(t.Context(), planDefLegacy, optsLegacy); err != nil {
+		t.Fatalf("Execute default legacy: %v", err)
+	}
+	defShim, err := os.ReadFile(filepath.Join(cfgDef.AgentHome, "hooks", "post-checkout"))
+	if err != nil {
+		t.Fatalf("read default shim: %v", err)
+	}
+	if strings.Contains(string(defShim), "--agent-home") {
+		t.Errorf("default shim unexpectedly included --agent-home:\n%s", defShim)
+	}
+	planDefCfg, err := reconcile.BuildPlan(t.Context(), cfgDef, optsCfg)
+	if err != nil {
+		t.Fatalf("BuildPlan default config: %v", err)
+	}
+	if _, err := reconcile.Execute(t.Context(), planDefCfg, optsCfg); err != nil {
+		t.Fatalf("Execute default config: %v", err)
+	}
+	defCH, err := gitx.LocalConfigHook(t.Context(), wsDirDef, hook.GitConfigHookName("pre-commit"))
+	if err != nil || !defCH.Exists || len(defCH.Commands) != 1 {
+		t.Fatalf("default LocalConfigHook: %+v err=%v", defCH, err)
+	}
+	if strings.Contains(defCH.Commands[0], "--agent-home") {
+		t.Errorf("default config hook unexpectedly included --agent-home: %q", defCH.Commands[0])
 	}
 }

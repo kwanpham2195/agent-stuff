@@ -203,3 +203,75 @@ func TestRenderExcludeBlock(t *testing.T) {
 		})
 	}
 }
+
+func TestEscapeExcludePathAndPruneGlobSubtree(t *testing.T) {
+	t.Parallel()
+
+	cases := []struct {
+		in   string
+		want string
+	}{
+		{in: "pkg[one]", want: `pkg\[one\]`},
+		{in: "pkg[one]/AGENTS.md", want: `pkg\[one\]/AGENTS.md`},
+		{in: `dir*name?/file\x`, want: `dir\*name\?/file\\x`},
+		{in: "dir/trailing  ", want: `dir/trailing\ \ `},
+		{in: ".", want: ""},
+	}
+	for _, tc := range cases {
+		if got := harness.EscapeExcludePath(tc.in); got != tc.want {
+			t.Errorf("EscapeExcludePath(%q) = %q, want %q", tc.in, got, tc.want)
+		}
+	}
+
+	if got := harness.EscapeExcludeDirGlob(".", ".agentctl-*"); got != ".agentctl-*" {
+		t.Errorf("EscapeExcludeDirGlob root = %q", got)
+	}
+	if got := harness.EscapeExcludeDirGlob("pkg[one]/.agents/skills", ".agentctl-*"); got != `pkg\[one\]/.agents/skills/.agentctl-*` {
+		t.Errorf("EscapeExcludeDirGlob subdir = %q", got)
+	}
+
+	// PruneExcludeSubtree removes pkg[one] without double-escaping pkg[two], and preserves nested siblings.
+	initial := harness.RenderExcludeBlock("", "demo", []string{
+		harness.EscapeExcludePath("pkg[one]/AGENTS.md"),
+		harness.EscapeExcludeDirGlob("pkg[one]/.agents/skills", ".agentctl-*"),
+		harness.EscapeExcludePath("pkg[two]/AGENTS.md"),
+		harness.EscapeExcludePath("pkg[two]/.agents/skills/demo-a"),
+	})
+	pruned := harness.PruneExcludeSubtree(initial, "demo", "pkg[one]", []string{"pkg[two]"})
+	if strings.Contains(pruned, `pkg\[one\]`) {
+		t.Errorf("PruneExcludeSubtree did not remove pkg[one]:\n%s", pruned)
+	}
+	if !strings.Contains(pruned, `/pkg\[two\]/AGENTS.md`) || !strings.Contains(pruned, `/pkg\[two\]/.agents/skills/demo-a`) {
+		t.Errorf("PruneExcludeSubtree corrupted pkg[two] lines:\n%s", pruned)
+	}
+	if strings.Contains(pruned, `pkg\\[two\\]`) {
+		t.Errorf("PruneExcludeSubtree double-escaped pkg[two]:\n%s", pruned)
+	}
+
+	// PruneExcludeSubtree matches rendered prefixes (including trailing space before '/') cleanly and without sibling collisions.
+	withTrailingSpace := harness.RenderExcludeBlock("", "demo", []string{
+		harness.EscapeExcludePath("pkg[one] /AGENTS.md"),
+		harness.EscapeExcludeDirGlob("pkg[one] ", ".agentctl-*"),
+		harness.EscapeExcludePath("pkg[two] /AGENTS.md"),
+	})
+	prunedSpace := harness.PruneExcludeSubtree(withTrailingSpace, "demo", "pkg[one] ", []string{"pkg[two] "})
+	if strings.Contains(prunedSpace, `pkg\[one\]`) {
+		t.Errorf("trailing-space prefix not pruned:\n%s", prunedSpace)
+	}
+	if !strings.Contains(prunedSpace, `/pkg\[two\] /AGENTS.md`) {
+		t.Errorf("trailing-space sibling lost:\n%s", prunedSpace)
+	}
+
+	// Pruning literal backslash root pkg\[one\] must not match sibling pkg[one].
+	collisionBlock := harness.RenderExcludeBlock("", "demo", []string{
+		harness.EscapeExcludePath(`pkg\[one\]/AGENTS.md`),
+		harness.EscapeExcludePath("pkg[one]/AGENTS.md"),
+	})
+	prunedBackslash := harness.PruneExcludeSubtree(collisionBlock, "demo", `pkg\[one\]`, []string{"pkg[one]"})
+	if strings.Contains(prunedBackslash, `pkg\\\[one\\\]`) {
+		t.Errorf("literal backslash sibling not pruned:\n%s", prunedBackslash)
+	}
+	if !strings.Contains(prunedBackslash, `/pkg\[one\]/AGENTS.md`) {
+		t.Errorf("pkg[one] mistakenly matched when pruning pkg\\[one\\]:\n%s", prunedBackslash)
+	}
+}

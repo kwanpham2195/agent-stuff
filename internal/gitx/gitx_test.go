@@ -356,3 +356,68 @@ func TestParseGitVersionAndConfigHooks(t *testing.T) {
 		t.Fatalf("ConfigHook.Exists after remove = true, want false: %+v", gotAfterRemove)
 	}
 }
+
+func TestTrackedSetLexicalSymlinkSubdirAndLiteralPathspecs(t *testing.T) {
+	t.Parallel()
+
+	tmp := t.TempDir()
+	repo := filepath.Join(tmp, "repo")
+	initTestRepo(t, repo)
+
+	subFile := filepath.Join(repo, "sub", "tracked.txt")
+	if err := os.MkdirAll(filepath.Dir(subFile), 0o755); err != nil {
+		t.Fatalf("mkdir sub: %v", err)
+	}
+	if err := os.WriteFile(subFile, []byte("tracked\n"), 0o644); err != nil {
+		t.Fatalf("write subFile: %v", err)
+	}
+	literalFile := filepath.Join(repo, ":(literal)", "file.txt")
+	if err := os.MkdirAll(filepath.Dir(literalFile), 0o755); err != nil {
+		t.Fatalf("mkdir :(literal): %v", err)
+	}
+	if err := os.WriteFile(literalFile, []byte("lit\n"), 0o644); err != nil {
+		t.Fatalf("write literalFile: %v", err)
+	}
+	runGitTest(t, repo, "add", ".")
+	runGitTest(t, repo, "commit", "-m", "track sub and literal dir")
+
+	// Replace tracked sub/ locally with a symlink pointing outside the repo.
+	if err := os.RemoveAll(filepath.Join(repo, "sub")); err != nil {
+		t.Fatalf("remove sub: %v", err)
+	}
+	outside := filepath.Join(tmp, "outside")
+	if err := os.MkdirAll(outside, 0o755); err != nil {
+		t.Fatalf("mkdir outside: %v", err)
+	}
+	if err := os.Symlink(outside, filepath.Join(repo, "sub")); err != nil {
+		t.Fatalf("symlink sub: %v", err)
+	}
+	linkRepo := filepath.Join(tmp, "link-repo")
+	if err := os.Symlink(repo, linkRepo); err != nil {
+		t.Fatalf("symlink linkRepo: %v", err)
+	}
+
+	canonRepo, err := fsx.CanonicalizePath(repo)
+	if err != nil {
+		t.Fatalf("CanonicalizePath(repo): %v", err)
+	}
+
+	set, err := gitx.TrackedSet(t.Context(), repo, []string{
+		subFile,
+		filepath.Join(linkRepo, "sub", "tracked.txt"),
+		literalFile,
+		filepath.Join(repo, ":(invalid)", "AGENTS.md"),
+	})
+	if err != nil {
+		t.Fatalf("TrackedSet: %v", err)
+	}
+	if !set[filepath.Join(canonRepo, "sub", "tracked.txt")] {
+		t.Errorf("TrackedSet missed tracked child under replaced symlinked subdir: %v", set)
+	}
+	if !set[filepath.Join(canonRepo, ":(literal)", "file.txt")] {
+		t.Errorf("TrackedSet missed literal pathspec dir: %v", set)
+	}
+	if set[filepath.Join(canonRepo, ":(invalid)", "AGENTS.md")] {
+		t.Errorf("TrackedSet unexpectedly marked absent :(invalid) path: %v", set)
+	}
+}
