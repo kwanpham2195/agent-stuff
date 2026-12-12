@@ -221,9 +221,11 @@ stop.
 ## Skills
 
 Most skills load when a task matches. These run only when you name them: `ayo`, `bro`, `correct`,
-`create-verification-skill`, `egm`, `how`, `in-your-own-words`, `ketchup`, `maintain-verification-skill`,
-`missions`, `pstack`, `retro`, `sharpen`, `simplify`, `teach`, `why`, `workstream-ledger` and `write-design-doc`. Each `SKILL.md`
-has the full trigger and rules. In Claude Code, `simplify` replaces the bundled `/simplify`.
+`create-verification-skill`, `egm`, `how`, `in-your-own-words`, `ketchup`,
+`maintain-verification-skill`, `missions`, `pstack`, `retro`, `sharpen`, `simplify`, `teach`,
+`typescript-coding-standards`, `visual-pr`, `why`, `workstream-ledger` and `write-design-doc`.
+Each `SKILL.md` has the full trigger and rules. In Claude Code, `simplify` replaces the bundled
+`/simplify`.
 
 ### Plan and decide
 
@@ -240,6 +242,7 @@ has the full trigger and rules. In Claude Code, `simplify` replaces the bundled 
 | [`onboard-project`](skills/onboard-project/SKILL.md)         | Sets up a codebase as a workspace: folder mapping, issue tracker and one check, then offers optional setup.  |
 | [`prototype`](skills/prototype/SKILL.md)                     | Builds a throwaway prototype to answer a design question.                                                    |
 | [`pstack`](skills/pstack/SKILL.md)                           | Applies a pinned pstack playbook, only when you name it.                                                     |
+| [`rpi`](skills/rpi/SKILL.md)                                 | Runs HumanLayer's research, plan and implement flow at a pinned revision.                                    |
 | [`sharpen`](skills/sharpen/SKILL.md)                         | Rewrites a task prompt to be deeper, not bigger, before it runs.                                             |
 | [`workstream-ledger`](skills/workstream-ledger/SKILL.md)     | Starts or continues a workstream tracked in a ledger.                                                        |
 | [`write-design-doc`](skills/write-design-doc/SKILL.md)       | Writes a design doc that settles key decisions before implementation.                                        |
@@ -306,6 +309,7 @@ has the full trigger and rules. In Claude Code, `simplify` replaces the bundled 
 | [`pr`](skills/pr/SKILL.md)                             | Opens, repairs, watches and lands pull requests.                                       |
 | [`take`](skills/take/SKILL.md)                         | Takes a GitHub issue from assignment to an open pull request.                          |
 | [`update-changelog`](skills/update-changelog/SKILL.md) | Rules for updating a changelog.                                                        |
+| [`visual-pr`](skills/visual-pr/SKILL.md)               | Writes a pull request body from HumanLayer's template, only when you name it.          |
 
 ### Missions
 
