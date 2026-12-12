@@ -10,6 +10,7 @@
 4. For each entry, go back to the code and pin the cause to a file and line range. An entry without a cause is an observation, not a triage item.
 5. Assign severity and the decision needed. Sort the summary table by severity, then by area.
 6. Write the Summary paragraph last: how many were raised, how many remain after merging, how many are high, what the largest clusters are.
+7. Assign sequential `B-NN` IDs and never renumber or reuse them; mark retired entries obsolete in place.
 
 ## Shape
 

@@ -68,7 +68,7 @@ For each document:
 2. Read the matching tests in {test directory}. Files like {list the ones that read as executable specifications} are close to executable specifications of the edge cases.
 3. Draft the document.
 4. Try anything ambiguous {in the running product: URL, binary, or account}. Tests settle "what happens"; the running product settles how it feels, what is visible while the interaction is in progress, and what the timing is like.
-5. Record the commit verified against.
+5. Record the commit verified against in the document footer and the repo-root owning directories, shared dependencies, and behavior test paths in `.product-description-meta.json`.
 
 ### Verification
 
@@ -99,6 +99,7 @@ Progress is tracked in the [coverage table](#coverage) below.
 README.md                        this file
 goal.md                          the standing instructions for whoever drafts
 AGENTS.md                        entry point for agents: read README.md, then goal.md
+.product-description-meta.json   pinned source_sha, per-document source_paths, and skipped entry points
 glossary.md                      shared vocabulary
 bug-triage.md                    suspected defects collected from every document, with repro steps and decisions needed
 
@@ -124,7 +125,7 @@ cross-cutting/
 
 ## Coverage
 
-Status is one of `not started`, `drafted`, or `verified`. A topic row with no document uses `skipped` and gives the reason.
+Status is one of `not started`, `drafted`, or `verified`. A topic row with no document uses `skipped` and gives the reason. Reconcile this table against every user-facing entry point enumerated from the source repository so each surface maps to a document row, a named section, or a `skipped` row with a reason.
 
 | Document                       | Status      | Topics or skip reason          |
 | ------------------------------ | ----------- | ------------------------------ |

@@ -29,8 +29,9 @@ goal.md              the standing instructions for whoever drafts (you, subagent
 glossary.md          the vocabulary; the source of truth for every term of art
 AGENTS.md            "Read README.md, then goal.md. The coverage table in README.md is the work list."
 {area}/{feature}.md  one document per feature, all on the same skeleton
-verification/        README.md (protocol) + one checklist file per cluster of documents
-bug-triage.md        every suspected defect, deduplicated, with repro, cause, severity, decision needed
+verification/                    README.md (protocol) + one checklist file per cluster of documents
+bug-triage.md                    every suspected defect, deduplicated, with repro, cause, severity, decision needed
+.product-description-meta.json   pinned full source_sha, per-document source_paths, and skipped entry points
 ```
 
 ## Phase 0: scope
@@ -38,24 +39,45 @@ bug-triage.md        every suspected defect, deduplicated, with repro, cause, se
 Settle these before writing a file. Ask only for what you cannot infer from the conversation or the source repo; record the answers in the README's "Scope decisions" section.
 
 1. **Product and surface.** What exactly is being described: which app, which route, role, or configuration, with what customization (usually "the defaults, nothing customized"). One surface per repo.
-2. **Source of truth.** The path to the source repo (read-only reference) and the commit. Every document footer cites `git rev-parse --short HEAD` of that repo.
+2. **Source of truth.** The path to the source repo (read-only reference) and the pinned commit. Check `git status --short` in the source repo first; if uncommitted changes affect the surface, tell the user and either wait for them to commit or stash first, or choose tracked-`HEAD` reads. Once settled (or after choosing tracked-`HEAD` reads), pin `SOURCE_SHA=$(git rev-parse HEAD)` (re-pinning if `HEAD` changes before surveying begins). Record the full 40-character `source_sha` in `.product-description-meta.json`, and cite `git rev-parse --short "$SOURCE_SHA"` in every document footer. During Phases 1–4, read tracked source at `SOURCE_SHA` or confirm `git rev-parse HEAD` still equals `SOURCE_SHA` before accepting drafted documents and before writing `.product-description-meta.json`; if `HEAD` moved, stop and reconcile with the user before recording metadata.
 3. **Where to run it.** The command and URL, binary, or account that brings up the surface for verification.
 4. **Out of scope.** Name what is excluded and why, so later readers do not think it was forgotten.
 5. **Where the documents go.** Use the requested directory or the repository's documentation convention. A separate Git repository is optional; confirm its location when one is requested.
 6. **The product's shape.** Read `references/product-kinds.md` and decide, once: the unit of interaction and the names of its five phases; the variant axis (modifiers, flags, roles); the fixed interrupt list; the cross-cutting concerns and their order. These go into the README's "Document template" section and the glossary before the pilot is written, and they do not change afterwards without revisiting every document.
 
-Then do a reconnaissance pass over the source repo to find: where interaction state lives (state machines, reducers, controllers, route handlers, command definitions), where behavior tests are (the ones that read as executable specs of edge cases), where the UI is, and where defaults and thresholds are defined (options, constants, config schemas). These go into the README's "Reference" section and goal.md's reading order.
+Then do a reconnaissance pass over the source repo to find: where interaction state lives (state machines, reducers, controllers, route handlers, command definitions), where behavior tests are (the ones that read as executable specs of edge cases), where the UI is, and where defaults and thresholds are defined (options, constants, config schemas). Perform a **mechanical entry-point coverage cross-check**: enumerate every user-facing entry point for the chosen surface from source (routes, screens, menus, tools, CLI subcommands, slash commands, or feature modules via directory listings and registry searches) and reconcile that list against `README.md`'s coverage table so every surface maps to a planned document, a named section, or an explicit `skipped` row with a reason (no silent omissions). Put the located paths into the README's "Reference" section and goal.md's reading order.
 
 ## Phase 1: scaffold
 
 Write, in this order, adapting the templates in `references/`:
 
-1. **README.md** from `README-template.md`. The structure section is the plan: list every document you expect to write with a one-line gloss, grouped by how the user meets the feature (foundations, then the areas of the product, then cross-cutting concerns), never by package or module. Keep one coverage row per planned document. Start each document at `not started`. List the topics each document covers, and give the heading when a topic shares a page. Add a `skipped` row for each skipped topic and give the reason. Getting the structure right up front is most of the planning; expect to revise it as you learn, and update the table whenever you do.
+1. **README.md** from `README-template.md`. The structure section is the plan: list every document you expect to write with a one-line gloss, grouped by how the user meets the feature (foundations, then the areas of the product, then cross-cutting concerns), never by package or module. Keep one coverage row per planned document, reconciled against every user-facing entry point enumerated in Phase 0. Start each document at `not started`. List the topics each document covers, and give the heading when a topic shares a page. Add a `skipped` row for each skipped surface or topic and give the reason. Getting the structure right up front is most of the planning; expect to revise it as you learn, and update the table whenever you do.
 2. **glossary.md** from `glossary-guide.md`. Start with the terms the foundations will need and the interrupt words from Phase 0; grow it as documents demand new words. A term used in a document that is not in the glossary is a consistency bug.
 3. **goal.md** from `goal-template.md`. This is the prompt that drives all drafting. Its "Things already established" section is empty at first and fills in as the foundations are written.
 4. **AGENTS.md** with the one-line content shown under Outputs, following [Write rules for agents](../references/agent-instructions.md). Claude Code reads `AGENTS.md` itself, so add no `CLAUDE.md` unless one is explicitly requested.
+5. **.product-description-meta.json** after confirming `git rev-parse HEAD` in the source repo still matches `SOURCE_SHA`: initialize top-level `source_repo`, `source_sha`, empty `documents`, and `skipped_entry_points` (recording every excluded surface or entry point from Phase 0 with its reason):
 
-Commit: `docs: add README, glossary, goal`.
+```json
+{
+  "source_repo": "{owner/repo}",
+  "source_sha": "{40-char git rev-parse HEAD}",
+  "documents": {},
+  "skipped_entry_points": {
+    "src/routes/admin.tsx": "out of scope — admin role excluded from this surface"
+  }
+}
+```
+
+As documents land in Phases 2–3, populate one entry per document under `documents` covering its owning directories, shared dependencies, and behavior tests:
+
+```json
+"foundations/input-model.md": {
+  "source_sha": "{40-char sha}",
+  "source_paths": ["src/input/", "src/constants/thresholds.ts", "tests/input/"]
+}
+```
+
+Commit: `docs: add README, glossary, goal, metadata`.
 
 ## Phase 2: pilot, foundations, the hard part
 
@@ -65,17 +87,17 @@ Do these yourself, in sequence, not in parallel. They fix the template, tone, de
 2. **Foundations.** The documents everything else links to: the input or invocation model (events, thresholds, what cancels, completes, and interrupts), the core object or data model, the mode, tool, or navigation model, the viewport or session model. These _own_ the facts other documents link to instead of restating. As each is written, add its load-bearing facts (numbers, defaults, rules) to goal.md's "Things already established" so no later document re-derives or contradicts them.
 3. **The hardest area.** The bulk of the experience (the selection tool, the main editor, the `build` command, the composer plus the streaming response). Read all of its state handling before writing any of its documents, because the states hand off to each other and the documents must agree on where one ends and the next begins. Decide which document owns each state and write that down in goal.md.
 
-Commit after each document or coherent group: `docs: add {path}`.
+Record each finished document's `source_sha` and repo-root `source_paths` (covering owning feature directories, shared dependency files and directories, and behavior test directories and files so new files inside those boundaries are caught on refresh) in `.product-description-meta.json`. Commit after each document or coherent group: `docs: add {path}`.
 
 ## Phase 3: draft the rest
 
-Once the exemplars exist, the remaining documents are independent. Choose inline or delegated drafting under [delegated execution](../delegated-execution/SKILL.md). A subagent drafts one document or a small cluster. Assign shared glossary edits to one coordinator so workers do not overwrite each other's additions. Each drafter's prompt is:
+Once the exemplars exist, the remaining documents are independent. Choose inline or delegated drafting under [delegated execution](../delegated-execution/SKILL.md). A subagent drafts one document or a small cluster. Assign shared edits to `glossary.md` and `.product-description-meta.json` to one coordinator so workers do not overwrite each other's additions. Each drafter's prompt is:
 
-> Read `goal.md`, `README.md`, `glossary.md`, `{pilot}`, and `{the foundation document this feature depends on}`. Write `{area}/{feature}.md` on the same skeleton, at the same depth. Use the glossary's words; if you need a term it lacks, add it to `glossary.md` in the right section with a full definition rather than coining a synonym. Do not edit any other existing document. Do not modify the source repo. End with "## Open questions and verification" and the footer. Report what you could not determine from code and tests.
+> Read `goal.md`, `README.md`, `glossary.md`, `{pilot}`, and `{the foundation document this feature depends on}`. Write `{area}/{feature}.md` on the same skeleton, at the same depth. Use the glossary's words; if you need a term it lacks, report the proposed term, target section, and a full definition to the coordinator for `glossary.md` rather than coining a synonym or editing `glossary.md` directly. Do not edit any other existing document. Do not modify the source repo. End with "## Open questions and verification" and the footer. Report what you could not determine from code and tests, plus the repo-root owning directories, shared dependencies, and behavior test paths for this feature so the coordinator can record them in `.product-description-meta.json`.
 
-Check every result yourself, then get [artifact review](../references/work-lifecycle.md#artifact-review) before committing it. Check: glossary words used correctly, established facts not contradicted, relative links resolve, footer present, interrupt table complete (every row, even if the answer is "no effect"), suspected bugs stated plainly in "Open questions" rather than smoothed over.
+Check every result yourself, then get [artifact review](../references/work-lifecycle.md#artifact-review) before committing it. Check: source `HEAD` still matches `SOURCE_SHA` (when reading from the working tree), glossary words used correctly, established facts not contradicted, relative links resolve, footer present, interrupt table complete (every row, even if the answer is "no effect"), suspected bugs stated plainly in "Open questions" rather than smoothed over.
 
-Update the coverage table to `drafted` as each lands. Commit in groups: `docs: add {paths}`.
+Update the coverage table to `drafted` and update `.product-description-meta.json` as each lands. Commit in groups: `docs: add {paths}`.
 
 ## Phase 4: consistency pass
 
@@ -87,6 +109,7 @@ Over the whole set:
 - Every document has the footer and an "Open questions and verification" section.
 - The interrupt table has the same rows in the same order in every document; the cross-cutting concerns appear in the same order.
 - The README structure and document rows match the files on disk. Each topic has a page, a section, or a skip reason.
+- Every document has an entry in `.product-description-meta.json` whose `source_sha` matches its footer short SHA, every listed path in `source_paths` exists at that revision, and every user-facing entry point enumerated from source appears in a document or in `skipped_entry_points` and the README coverage table.
 
 Commit: `docs: revise the set after the consistency review`. Revisit documents when missing evidence, inconsistencies, or unresolved concerns justify another pass. A short open-question list alone does not require more work.
 
@@ -109,11 +132,20 @@ From `bug-triage-template.md`: collect every suspected defect from every documen
 
 A later session, or a request to add a feature that was out of scope, starts here rather than at Phase 0.
 
-1. Read `AGENTS.md`, `README.md` (structure, coverage table, scope decisions), `goal.md` (established facts), and `glossary.md`. Read the pilot to recalibrate depth.
-2. Confirm the source repo's commit. If it has moved, decide with the user whether new documents cite the new commit (and say so in their footer) or the repo pins the old one. Do not silently mix.
-3. To add a document: add it to the README structure and coverage table first, write it, add its checklist table to the right `verification/` file (new ID prefix, numbered from 01), add any new triage entries to `bug-triage.md` with the next `B-NN`, and commit each step: `docs: add {path}`, `docs: add the {name} checklist ({PREFIX}-01 to {PREFIX}-NN) to verification/{cluster}.md`, `docs: add B-NN to B-MM to bug-triage.md from the {name} work`.
+1. Read `AGENTS.md`, `README.md` (structure, coverage table, scope decisions), `goal.md` (established facts), `glossary.md`, and `.product-description-meta.json`. Read the pilot to recalibrate depth.
+2. Confirm the source repo's commit and run incremental delta detection before changing documents:
+   - Check `git status --short` in the source repo first; once settled (or after choosing tracked-`HEAD` reads), capture `TARGET_SHA=$(git rev-parse HEAD)` (re-pinning if `HEAD` changes after committing dirty edits).
+   - Read recorded base SHAs from `.product-description-meta.json`. If an existing repo predates `.product-description-meta.json`, run a full migration audit across all existing documents against `TARGET_SHA`: resolve each document's verified full `source_sha`, establish its complete `source_paths` (owning directories, shared dependencies, and behavior tests), reconcile all user-facing entry points against `README.md`'s coverage table and `skipped_entry_points`, update any drifted documents or checklists, and write `.product-description-meta.json` only after the migration audit passes. Never zero-change short-circuit before `.product-description-meta.json` exists.
+   - If the source commit moved, ask the user whether to refresh existing documents to `TARGET_SHA` or keep older documents pinned while adding new documents at `TARGET_SHA`. Do not silently mix. If older documents stay pinned while adding new ones at `TARGET_SHA`, leave top-level `source_sha` at the older baseline and record `TARGET_SHA` only on the newly added documents' `documents[path].source_sha` entries and footers.
+   - When checking or refreshing against `TARGET_SHA` from recorded `.product-description-meta.json` metadata:
+     1. Run `git diff --name-status <base_sha>..HEAD` (with `HEAD` pinned to `TARGET_SHA`) for each distinct recorded `documents[path].source_sha` (or top-level `source_sha` when every document matches it). On a **refresh-only request** where all documents are already current at `TARGET_SHA` (or every recorded `<base_sha>..HEAD` diff is empty) and no new documents, verification passes, post-verification revisions, or bug triage updates were requested, report that the repo is already current at `TARGET_SHA` and stop without modifying files. If other work was requested, skip refresh edits for current documents and continue with that work. Do **not** add a diff line-count full-rebuild threshold; always map changes incrementally.
+     2. Map changed paths (`A`/`M`/`D`/`T`, plus **both** old and new paths on `R` rename and `C` copy rows, or use `git diff --no-renames --name-status <base_sha>..HEAD`) from each document's own recorded `source_sha` against its `source_paths` in `.product-description-meta.json`. Conservatively audit any unmatched added or modified files (such as new helpers, shared utilities, dispatchers, constants or config, or new behavior tests outside recorded `source_paths`) and shared dependencies to confirm whether they affect existing features before leaving those documents untouched. Also compare newly added user-facing entry points against `README.md`'s coverage table and `skipped_entry_points`, and flag documents that rely on changed facts in `goal.md`.
+     3. Before editing, capture a pre-run SHA-256 baseline (`shasum -a 256` outside the docs repo or a read-only baseline copy) of existing documents and `verification/` files. Keep unaffected documents byte-for-byte verbatim (preserving their existing footer SHA, `documents[path].source_sha`, `verified` status, and manually verified checklist `Result` cells).
+     4. Update only affected documents (updating their footer short SHA to `git rev-parse --short "$TARGET_SHA"` and `documents[path].source_sha` + `source_paths`), and move only those affected documents from `verified` back to `drafted` in `README.md`. In `verification/{cluster}.md`, keep unaffected rows and their manual `Result` values intact, mark only changed-claim rows `needs re-verify (prior: {old result})`, append new claims at the next sequential `{PREFIX}-NN` ID, and mark retired claims obsolete in place.
+     5. Verify unaffected documents match their pre-run SHA-256 baseline byte-for-byte, verify `test "$(git rev-parse HEAD)" = "$TARGET_SHA"`, and update affected `documents` entries and `skipped_entry_points` in `.product-description-meta.json`. Advance top-level `source_sha` to `TARGET_SHA` only when all existing documents have been refreshed to or audited and confirmed unaffected through `TARGET_SHA`.
+3. To add a document: add it to the README structure and coverage table first, write it (recording its `source_sha` and `source_paths` — owning directories, shared dependencies, and behavior tests — in `.product-description-meta.json`), add its checklist table to the right `verification/` file (new ID prefix, numbered from 01), add any new triage entries to `bug-triage.md` with the next `B-NN`, and commit each step: `docs: add {path}`, `docs: add the {name} checklist ({PREFIX}-01 to {PREFIX}-NN) to verification/{cluster}.md`, `docs: add B-NN to B-MM to bug-triage.md from the {name} work`.
 4. To revise a document after a verification pass: change the document, update the checklist row's Result and note, update the triage entry's Status, and commit as `docs: revise {path}`.
-5. Never renumber checklist IDs or triage IDs once a pass or an issue has used them.
+5. Never renumber or reuse checklist IDs (`{PREFIX}-NN`) or triage IDs (`B-NN`). Mark retired claims or entries obsolete in place.
 
 ## Writing rules (carry into goal.md verbatim or adapted)
 

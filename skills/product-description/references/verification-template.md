@@ -65,7 +65,7 @@ Not checkable by hand:
 ### Rules for items
 
 - One observable claim per row. If a document sentence contains two claims, it is two rows.
-- IDs are `{PREFIX}-NN`, prefix per document (`INVITE`, `INIT`, `COMPOSE`), numbered in document order, never renumbered once a pass has used them.
+- IDs are `{PREFIX}-NN`, prefix per document (`INVITE`, `INIT`, `COMPOSE`), numbered in document order, never renumbered or reused; mark retired claims obsolete in place.
 - The claim links to the section it summarizes. The section is the authority; the row is the summary.
 - Setup states the starting state precisely (which record, which role, which fields filled; which files on disk, which flags, which environment; how many objects, which selected, which mode, which preferences).
 - Steps are numbered, imperative, and include exact distances, keys, and timings where the claim depends on them ("Type a 65-character name", "press Ctrl+C within 1 s of the first progress line", "drag 200 px right", "wait 500 ms before releasing").
@@ -74,5 +74,6 @@ Not checkable by hand:
 - Every cancel/interrupt table cell that is not "no effect" gets a row. Every modifier cell that is not "no effect" gets a row.
 - Numbers, colors, and timings are P3 unless many documents depend on them (the threshold that separates the short path from the extended one is P1).
 - The Result column is `—` until a pass fills it. Results are recorded in place, with a short note after anything other than `pass`.
+- When refreshing existing documents to a newer source commit, preserve prior manual Result cells on unaffected rows, mark only changed-claim rows `needs re-verify (prior: {old result})`, append new claims at the next `{PREFIX}-NN` ID, and mark retired claims obsolete in place without renumbering or reusing IDs.
 
 Expect on the order of a few dozen items per document; the count is driven by the document, not a target.

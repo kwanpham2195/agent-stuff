@@ -2,6 +2,12 @@
 
 ## Unreleased
 
+- Improved [`product-description`](skills/product-description/SKILL.md) with a mechanical
+  entry-point coverage cross-check in Phase 0/1, structured `source_sha` and per-document
+  `source_paths` tracking in `.product-description-meta.json`, and rename-safe delta-based
+  incremental refresh that preserves unaffected docs, manual verification results, and stable
+  checklist/triage IDs.
+
 - Added the [`wiki`](skills/wiki/SKILL.md) skill (adapted from Factory's `wiki` skill) to generate
   and incrementally refresh codebase wikis pinned to a Git revision, with workspace/in-repo/custom
   destination choice, per-page `source_paths` and `skipped_directories` tracking in
