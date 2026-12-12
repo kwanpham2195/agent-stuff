@@ -60,8 +60,9 @@ Each line names a principle and summarizes its shared reference, which holds the
 
 Then load additions for every language touched:
 
-- TypeScript or Effect: [TypeScript standards](../typescript-coding-standards/SKILL.md). Read its
-  files directly; this does not alter its explicit-only invocation policy.
+- TypeScript or Effect: [TypeScript standards](../typescript-coding-standards/SKILL.md) (which
+  routes Effect v4 code to [Effect](../effect/SKILL.md)). Read its files directly; this does not
+  alter its explicit-only invocation policy.
 - Go: [Go standards](../go-coding-standards/SKILL.md).
 - Mixed changes: load each applicable language's additions and keep prescriptions scoped to that
   language.

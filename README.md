@@ -262,16 +262,18 @@ has the full trigger and rules. In Claude Code, `simplify` replaces the bundled 
 
 ### Write code
 
-| Skill                                                                        | What it does                                                                                    |
-| ---------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------- |
-| [`coding-standards`](skills/coding-standards/SKILL.md)                       | Shared engineering rules for any language.                                                      |
-| [`go-coding-standards`](skills/go-coding-standards/SKILL.md)                 | Go additions to the shared rules.                                                               |
-| [`typescript-coding-standards`](skills/typescript-coding-standards/SKILL.md) | TypeScript and Effect additions to the shared rules.                                            |
-| [`correct`](skills/correct/SKILL.md)                                         | Finds mistakes agents repeat in a repository and makes each one impossible.                     |
-| [`simplify`](skills/simplify/SKILL.md)                                       | Reviews a finished change for reuse, needless compatibility code and efficiency, then fixes it. |
-| [`autoresearch`](skills/autoresearch/SKILL.md)                               | Improves a measured number by testing changes against a baseline, one experiment per agent.     |
-| [`create-verification-skill`](skills/create-verification-skill/SKILL.md)     | Generates a project skill that launches the app, drives a real user path and saves evidence.    |
-| [`maintain-verification-skill`](skills/maintain-verification-skill/SKILL.md) | Keeps that verification skill and its feature map current.                                      |
+| Skill                                                                        | What it does                                                                                       |
+| ---------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------- |
+| [`coding-standards`](skills/coding-standards/SKILL.md)                       | Shared engineering rules for any language.                                                         |
+| [`api-design`](skills/api-design/SKILL.md)                                   | Designs or audits an API, module boundary or codebase structure using six lenses.                  |
+| [`effect`](skills/effect/SKILL.md)                                           | Opinionated guide for building production TypeScript applications with Effect v4.                  |
+| [`go-coding-standards`](skills/go-coding-standards/SKILL.md)                 | Go additions to the shared rules.                                                                  |
+| [`typescript-coding-standards`](skills/typescript-coding-standards/SKILL.md) | TypeScript additions to the shared rules, routing Effect v4 work to `effect` and covering Alchemy. |
+| [`correct`](skills/correct/SKILL.md)                                         | Finds mistakes agents repeat in a repository and makes each one impossible.                        |
+| [`simplify`](skills/simplify/SKILL.md)                                       | Reviews a finished change for reuse, needless compatibility code and efficiency, then fixes it.    |
+| [`autoresearch`](skills/autoresearch/SKILL.md)                               | Improves a measured number by testing changes against a baseline, one experiment per agent.        |
+| [`create-verification-skill`](skills/create-verification-skill/SKILL.md)     | Generates a project skill that launches the app, drives a real user path and saves evidence.       |
+| [`maintain-verification-skill`](skills/maintain-verification-skill/SKILL.md) | Keeps that verification skill and its feature map current.                                         |
 
 ### Review
 

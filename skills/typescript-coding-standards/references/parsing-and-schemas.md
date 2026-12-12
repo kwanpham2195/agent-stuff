@@ -14,7 +14,7 @@ Generic `isRecord`, `isObject`, or `isArray` guards are not substitutes for conc
 
 ## Provenance
 
-A typed decoder is for input that is already assignable to its encoded type. Never widen or cast a value just to make it qualify. For decoder selection in Effect, see [decoder selection and public parsers](effect-schema-and-data.md#pick-the-decoder-by-the-input-you-hold).
+A typed decoder is for input that is already assignable to its encoded type. Never widen or cast a value just to make it qualify. For decoder selection in Effect, see [decoder selection in Effect Schema](../../effect/SCHEMA.md#records).
 
 ```ts
 const raw: unknown = JSON.parse(text);
@@ -33,4 +33,4 @@ Every representation type a schema owns should be derived from that schema. When
 - `assertX` is for tests or frameworks that need a throw.
 - Do not rename parsers to `validateX` or `normalizeX`.
 
-Keep reusable codecs private next to the boundary or schema, and export deliberate wrappers, usually taking one argument. Library parse options stay private unless the low-level contract includes them. The Effect schema notes show the private-codec-plus-wrapper pattern.
+Keep reusable codecs private next to the boundary or schema, and export deliberate wrappers, usually taking one argument. Library parse options stay private unless the low-level contract includes them. See [Effect Schema](../../effect/SCHEMA.md) for Effect v4 codec and parsing conventions.

@@ -1,6 +1,6 @@
 # TypeScript async work and workflows
 
-Apply [shared work ownership and workflow safety](../../coding-standards/references/workflows-transactions-and-idempotency.md). Effect code uses native scopes/concurrency and [scheduling/retry](effect-scheduling-and-retry.md), not Promise orchestration mixed into core workflows.
+Apply [shared work ownership and workflow safety](../../coding-standards/references/workflows-transactions-and-idempotency.md). Effect code uses native scopes/concurrency and [scheduling/retry](../../effect/SCHEDULING.md), not Promise orchestration mixed into core workflows.
 
 Plain TypeScript cancellable interfaces accept a final options object with `signal?: AbortSignal`. Propagate it through fetch, retry, sleep, and adapters. Do not replace it with hidden AbortController lifetimes. For uncancellable dependencies check before/after and document the limitation.
 

@@ -4,6 +4,8 @@
     "skills/unslop/SKILL.md",
     "skills/catch-up/SKILL.md",
     "skills/decisions/SKILL.md",
-    "skills/first-principles/SKILL.md"
+    "skills/first-principles/SKILL.md",
+    "skills/api-design/SKILL.md",
+    "skills/effect/*.md"
   ]
 }

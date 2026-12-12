@@ -2,6 +2,14 @@
 
 ## Unreleased
 
+- Added [`api-design`](skills/api-design/SKILL.md) and [`effect`](skills/effect/SKILL.md) (with all
+  nine reference files, copied unchanged from Kit Langton's skills and verified against `skills.json`
+  SHA-256 digests), routed Effect v4 guidance from
+  [`typescript-coding-standards`](skills/typescript-coding-standards/SKILL.md) and
+  [`coding-standards`](skills/coding-standards/SKILL.md) to [`effect`](skills/effect/SKILL.md),
+  removed the nine replaced `skills/typescript-coding-standards/references/effect*.md` files, and
+  preserved [Alchemy guidance](skills/typescript-coding-standards/references/effect-alchemy.md).
+
 - Improved [`product-description`](skills/product-description/SKILL.md) with a mechanical
   entry-point coverage cross-check in Phase 0/1, structured `source_sha` and per-document
   `source_paths` tracking in `.product-description-meta.json`, and rename-safe delta-based

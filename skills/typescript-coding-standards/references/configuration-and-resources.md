@@ -6,4 +6,4 @@ The [shared configuration and resources guidance](../../coding-standards/referen
 type Settings = { readonly dbUrl: Url; readonly signingKey: Redacted<string> };
 ```
 
-In Effect code, load the [Effect entry point](effect.md) and every branch that matches the work; managed layers and scopes handle acquiring and releasing resources. In plain TypeScript, pass capabilities through constructors and give each resource an explicit owner. For anything security-related or consequential, draw randomness from Web Crypto or the runtime's crypto equivalent, never `Math.random()`.
+In Effect code, load the [Effect skill](../../effect/SKILL.md) and every branch that matches the work; managed layers and scopes handle acquiring and releasing resources. In plain TypeScript, pass capabilities through constructors and give each resource an explicit owner. For anything security-related or consequential, draw randomness from Web Crypto or the runtime's crypto equivalent, never `Math.random()`.

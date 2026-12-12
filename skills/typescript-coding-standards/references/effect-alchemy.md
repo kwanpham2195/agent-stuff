@@ -4,7 +4,7 @@ Alchemy lets you declare cloud infrastructure and runtime handlers in Effect. It
 
 Use it when you change a worker, a durable object, a workflow, a service backed by a platform binding, or any other constructor that runs in two phases.
 
-Related: [services and layers notes](effect-services.md) (layers), [configuration and resources guide](configuration-and-resources.md) (lifetimes), [module and adapter guide](modules-services-and-adapters.md) (where wiring lives).
+Related: [services and layers notes](../../effect/SERVICES_LAYERS.md) (layers), [configuration and resources guide](configuration-and-resources.md) (lifetimes), [module and adapter guide](modules-services-and-adapters.md) (where wiring lives).
 
 ## Quick review
 
