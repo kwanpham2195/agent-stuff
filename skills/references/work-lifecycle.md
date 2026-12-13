@@ -172,7 +172,7 @@ time, choose another way to get the required evidence. Say why you changed appro
 
 Distinguish proposed from accepted changes. Pause for missing decisions, changed scope, agreed
 limits or repeated attempts without new evidence. After two failed corrections, check assumptions,
-missing context and inadequate evidence using [diagnostics](../ayo/references/diagnostics.md). Honor
+missing context and inadequate evidence using [diagnostics](../guide-me/references/diagnostics.md). Honor
 stricter limits. Report what was learned and propose a different probe or ask for help. Start a
 fresh session only when needed, authorized and handed off. Treat experiment results as evidence for
 the question tested.
@@ -346,7 +346,7 @@ visible. Silence does not establish consensus.
 
 Update stale visuals and criteria. For recurring failures, propose a focused repository check or
 skill correction backed by evidence. Follow
-[ayo's suggestion rules](../ayo/SKILL.md#suggesting-a-skill) for optional
+[guide-me's suggestion rules](../guide-me/SKILL.md#suggesting-a-skill) for optional
 [correct](../correct/SKILL.md) or [retro](../retro/SKILL.md). Keep lessons under their existing
 authority and seek approval for user policy changes. Avoid automatic rule additions or unrelated
 deletions.

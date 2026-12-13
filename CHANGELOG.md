@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+- Replaced `ayo` with [`guide-me`](skills/guide-me/SKILL.md): added a read-only Ask default for setup
+  and skill questions, added [`references/setup.md`](skills/guide-me/references/setup.md) for
+  interactive `USER.md`, validated `model-policy.local.yaml`, and optional project onboarding setup,
+  and preserved explicit-task routing and all existing playbooks.
+
 - Added [`api-design`](skills/api-design/SKILL.md) and [`effect`](skills/effect/SKILL.md) (with all
   nine reference files, copied unchanged from Kit Langton's skills and verified against `skills.json`
   SHA-256 digests), routed Effect v4 guidance from

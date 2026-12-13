@@ -52,7 +52,7 @@ Reach one agreed first user outcome and one runnable check before writing produc
    does not authorize implementing the application. If the user did not authorize building yet,
    pause for confirmation. Otherwise hand off to
    [rpi](../rpi/SKILL.md) when design choices stay open, or to the
-   [feature playbook](../ayo/references/feature.md) when the first slice is ready to build.
+   [feature playbook](../guide-me/references/feature.md) when the first slice is ready to build.
 
 ## Existing project
 

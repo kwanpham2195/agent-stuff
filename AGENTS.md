@@ -32,7 +32,7 @@ on unfamiliar docs, APIs or code, when a prior attempt failed on assumptions, or
 delegated run. Use
 [rpi](skills/rpi/SKILL.md) when the user requests it, a consequential design decision is open, or
 the work needs an agreed sequence of stages. A match counts as invoking it. `rpi` owns stage order
-and artifacts. [ayo](skills/ayo/SKILL.md) playbooks guide implementation.
+and artifacts. [guide-me](skills/guide-me/SKILL.md) playbooks guide implementation.
 
 Skills own tool workflows. Install external skills with `npx skills`. If a mentioned skill is absent
 from the listed skills, look in project-local skills first, then the agent home's `skills/`.

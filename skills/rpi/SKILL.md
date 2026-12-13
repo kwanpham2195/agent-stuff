@@ -58,9 +58,9 @@ workflow, implement directly.
   that serves none, or name the criterion it adds.
 - Before implementation, write the validation plan: for each criterion, the check, who runs it and
   when. Code-first work writes it in the change summary.
-- During implementation, follow the matching playbook: [feature](../ayo/references/feature.md) for
-  new or changed behavior, [refactoring](../ayo/references/refactoring.md) for structure, and
-  [diagnostics](../ayo/references/diagnostics.md) for a bug or failed fix.
+- During implementation, follow the matching playbook: [feature](../guide-me/references/feature.md) for
+  new or changed behavior, [refactoring](../guide-me/references/refactoring.md) for structure, and
+  [diagnostics](../guide-me/references/diagnostics.md) for a bug or failed fix.
 
 #### 4. Verify against the outcome
 
