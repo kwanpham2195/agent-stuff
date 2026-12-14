@@ -103,7 +103,7 @@ when(upload arrives)
   reply with the file id
 ```
 
-- Draw states and transitions as a state diagram, data movement as a flowchart, and interactions between actors as a sequence diagram. Render each one as a PNG with [mermaid-png](../mermaid-png/SKILL.md).
+- Draw states and transitions, data movement, and interactions between actors as diagrams. Choose each diagram type from [mermaid-png](../mermaid-png/SKILL.md#choose-a-diagram-type) instead of defaulting to a flowchart, then render it with [mermaid-png](../mermaid-png/SKILL.md).
 
 - If a flow has too many parts for one diagram, split it into a short series. Each diagram repeats the one before and adds a single part.
 
@@ -205,4 +205,4 @@ For ongoing discussion, read [work-lifecycle](../references/work-lifecycle.md). 
 
 ## Diagram images
 
-Never show Mermaid text. Render each diagram to a PNG and place it with [mermaid-png](../mermaid-png/SKILL.md).
+Never show Mermaid text. Choose the diagram type in [mermaid-png](../mermaid-png/SKILL.md#choose-a-diagram-type), then render and place each diagram with [mermaid-png](../mermaid-png/SKILL.md).

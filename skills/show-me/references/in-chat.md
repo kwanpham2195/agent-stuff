@@ -30,7 +30,8 @@ verification.
 
 - **Charts, simulations, step-throughs, data explorers and UI mockups**: write self-contained HTML
   and show it as described in [Check, then show](#check-then-show). Use the host's in-chat HTML renderer, when it has one.
-- **Standard diagrams** (sequence, flowchart, state, ER, timeline): write Mermaid and render it with
+- **Standard diagrams**: choose the diagram type in
+  [mermaid-png](../../mermaid-png/SKILL.md#choose-a-diagram-type) and render it with
   `mermaid-png <file>.mmd <file>.html`, as [mermaid-png](../../mermaid-png/SKILL.md) describes.
   Layout is automatic and the colors follow the theme.
 - **Hand-drawn SVG** when one element must stand out, such as the messages that involve the reader,

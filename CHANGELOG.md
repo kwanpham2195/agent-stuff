@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+- Added an intent-grouped 32-type Mermaid diagram decision index (omitting `info`) with verified
+  Pele 1.13.0 headers and `flowchart` boundaries to
+  [`mermaid-png`](skills/mermaid-png/SKILL.md#choose-a-diagram-type), and redirected Mermaid type
+  selection from [`show-me`](skills/show-me/SKILL.md) to it.
+
 - Fixed [`mermaid-png`](skills/mermaid-png/scripts/mermaid-png.mjs) colors for
   `color-mix(in srgb, ...)` cluster halos, SVG attribute scoping, and `.html` chart-label
   contrast in light and dark themes. Documented coloring syntax for all 32 Mermaid 12.1.0

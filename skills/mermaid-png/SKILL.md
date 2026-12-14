@@ -7,6 +7,78 @@ description: "Render Mermaid diagrams to PNG images instead of showing Mermaid t
 
 Never show Mermaid text to a reader. This covers chat, T3 threads, `review/` folders, saved artifacts, repository docs, issues and PR descriptions. A reader sees a picture, not a ` ```mermaid ` block.
 
+## Choose a diagram type
+
+Pick the specialized diagram type that matches the structure of your subject instead of defaulting to `flowchart`. Fall back to `flowchart` only for general branching graphs or data movement that no other type below fits. This index covers all 32 visual diagram types in Pele 1.13.0 and omits `info`, which only prints the renderer version.
+
+### Prefer a specialized type over `flowchart`
+
+- **Agent and tool pipelines.** Use `agentflow-beta` instead of `flowchart` for LLM loops, tool calls, and agent sub-flows.
+- **Owner lanes and handoffs.** Use `swimlane-beta` instead of `flowchart` with ad-hoc `subgraph` boxes when every step belongs to an owning team or role.
+- **Other specialized subjects.** Use the matching row from the tables below instead of drawing generic boxes in a `flowchart`.
+
+### Flow and process
+
+| Diagram        | Header                                 | Use when                                                                                                     |
+| -------------- | -------------------------------------- | ------------------------------------------------------------------------------------------------------------ |
+| Flowchart      | `flowchart` (`graph`, `flowchart-elk`) | General branching logic, data movement, or custom node-and-edge graphs when no other type below fits         |
+| Sequence       | `sequenceDiagram`                      | Time-ordered calls, messages, or handoffs across named actors or services                                    |
+| State          | `stateDiagram-v2` (`stateDiagram`)     | Finite states, events, guard transitions, and composite states of one entity                                 |
+| Swimlane       | `swimlane-beta`                        | Cross-functional processes where explicit owner lanes carry the main meaning                                 |
+| Agentflow      | `agentflow-beta`                       | AI agent pipelines and tool loops with typed task, tool, input, decision, reference doc, and action nodes    |
+| Event modeling | `eventmodeling`                        | Event-sourced systems arranged in time frames with UI screens, commands, events, read models, and processors |
+| User journey   | `journey`                              | User experience steps across stages with satisfaction scores (1 to 5) and participating actors               |
+
+### Architecture and structure
+
+| Diagram             | Header                                                                            | Use when                                                                                                         |
+| ------------------- | --------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------- |
+| Architecture        | `architecture-beta`                                                               | Cloud and infrastructure topologies with icon-typed services, storage, groups, and junctions                     |
+| C4                  | `C4Context`, `C4Container`, `C4Component`, `C4Dynamic`, `C4Deployment`            | Software architecture at a specific C4 zoom level (people, systems, containers, components, or deployment nodes) |
+| Block               | `block` (`block-beta`)                                                            | Fixed-grid layouts, layered stacks, or spatial block diagrams with explicit column spans                         |
+| Class               | `classDiagram`                                                                    | Types, interfaces, methods, fields, inheritance, and composition relationships                                   |
+| Entity-relationship | `erDiagram`                                                                       | Database tables, keys, attributes, and crow's-foot cardinality                                                   |
+| Requirement         | `requirementDiagram`                                                              | Requirements, risks, verification methods, and traceability links to design elements                             |
+| Use case            | `usecase-beta`                                                                    | Actors, system boundaries, and user-facing capabilities (`include`, `extend`, generalization)                    |
+| Packet              | `packet` (`packet-beta`)                                                          | Exact bit or byte field offsets in a network packet, binary frame, or protocol header                            |
+| Railroad            | `railroad-beta` (`railroad-ebnf-beta`, `railroad-abnf-beta`, `railroad-peg-beta`) | Formal grammar productions, CLI syntax rules, and parser token paths                                             |
+
+### Data and metrics
+
+| Diagram  | Header                     | Use when                                                                                 |
+| -------- | -------------------------- | ---------------------------------------------------------------------------------------- |
+| Pie      | `pie`                      | Part-to-whole shares of one total across a small number of slices                        |
+| XY chart | `xychart` (`xychart-beta`) | Bar or line series plotted against numeric or categorical axes                           |
+| Sankey   | `sankey` (`sankey-beta`)   | Weighted quantities splitting and merging across stages with widths proportional to flow |
+| Radar    | `radar-beta`               | Multi-metric profiles comparing items across three or more shared numeric axes           |
+| Quadrant | `quadrantChart`            | Items plotted on two continuous axes split into four labeled decision zones              |
+| Treemap  | `treemap` (`treemap-beta`) | Hierarchical part-to-whole magnitudes shown as nested area rectangles                    |
+
+### Time and planning
+
+| Diagram   | Header     | Use when                                                                           |
+| --------- | ---------- | ---------------------------------------------------------------------------------- |
+| Gantt     | `gantt`    | Dated schedules with task durations, dependencies, milestones, and critical paths  |
+| Timeline  | `timeline` | Chronological milestones or roadmap eras grouped into sections without bar lengths |
+| Git graph | `gitGraph` | Git commit history, branches, tags, cherry-picks, and merges                       |
+| Kanban    | `kanban`   | Work items organized into status columns such as a sprint board or backlog         |
+
+### Decisions and analysis
+
+| Diagram     | Header                       | Use when                                                                                                                       |
+| ----------- | ---------------------------- | ------------------------------------------------------------------------------------------------------------------------------ |
+| Cynefin     | `cynefin-beta`               | Classifying problems or incidents into the five Cynefin sense-making domains (Clear, Complicated, Complex, Chaotic, Confusion) |
+| Ishikawa    | `ishikawa` (`ishikawa-beta`) | Root cause analysis (fishbone diagram) grouping contributing causes under one problem head                                     |
+| Wardley map | `wardley-beta`               | Value chains plotted vertically against component evolution horizontally, from genesis to commodity                            |
+| Venn        | `venn-beta`                  | Set membership, shared intersections, and exclusive regions across overlapping groups                                          |
+
+### Hierarchy and maps
+
+| Diagram   | Header          | Use when                                                              |
+| --------- | --------------- | --------------------------------------------------------------------- |
+| Mindmap   | `mindmap`       | Radial topic breakdowns radiating from one central root               |
+| Tree view | `treeView-beta` | Indented directory, config, or file hierarchies rendered as a graphic |
+
 ## Render
 
 Write the Mermaid source to a `.mmd` file, then run:
