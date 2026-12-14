@@ -21,7 +21,7 @@ An `.html` output keeps the diagram as SVG and maps its colors to the chat's the
 
 If `mermaid-png` is not on PATH, run `scripts/mermaid-png` from this skill's folder.
 
-The script draws the diagram with [Pele](https://pele.run), a Mermaid renderer that needs no browser, and turns the SVG into a PNG with `rsvg-convert` at 2x on a white background, with a calm light theme. It supports every diagram type in Mermaid 12.1.0. The first run installs a pinned Pele into `~/.cache/mermaid-png/`, so it needs `npm` and network once.
+The script draws the diagram with [Pele](https://pele.run), a Mermaid renderer that needs no browser, and turns the SVG into a PNG with `rsvg-convert` at 2x on a white background, with a calm light theme. It supports every diagram type in Mermaid 12.1.0, 32 types plus `info`. The first run installs a pinned Pele into `~/.cache/mermaid-png/`, so it needs `npm` and network once.
 
 ## Color by meaning
 
@@ -52,4 +52,4 @@ HTML artifacts from `visual-explainer` are exempt. Its kit draws Mermaid as SVG 
 
 ## Update Pele
 
-Change `pele_version` in `scripts/mermaid-png`. Render a few diagram types (flowchart, sequence, state, class, ER, pie, Gantt) and look at each PNG before you commit.
+Change `pele_version` in `scripts/mermaid-png`. Render representative diagram types (including nested subgraphs with cluster labels, agentflow, cynefin, eventmodeling, kanban, requirement, swimlane, treemap, treeview, and usecase) and look at each PNG before you commit.

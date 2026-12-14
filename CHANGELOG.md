@@ -2,6 +2,12 @@
 
 ## Unreleased
 
+- Fixed [`mermaid-png`](skills/mermaid-png/scripts/mermaid-png.mjs) colors for
+  `color-mix(in srgb, ...)` cluster halos, SVG attribute scoping, and `.html` chart-label
+  contrast in light and dark themes. Documented coloring syntax for all 32 Mermaid 12.1.0
+  diagram types in [palette](skills/mermaid-png/references/palette.md) and noted 32 types plus
+  `info` support in [`SKILL.md`](skills/mermaid-png/SKILL.md).
+
 - Updated [`wiki`](skills/wiki/SKILL.md) to route diagrams through
   [`mermaid-png`](skills/mermaid-png/SKILL.md) with sibling `.mmd` and `.png` files under
   `assets/` (removing the stale pie-chart restriction), add a non-interactive destination fallback
