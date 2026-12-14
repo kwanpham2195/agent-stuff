@@ -2,6 +2,18 @@
 
 ## Unreleased
 
+- Enabled model invocation on `how`, `typescript-coding-standards`, `why`, and `write-design-doc` by
+  removing `disable-model-invocation: true` and setting `allow_implicit_invocation: true` in
+  `agents/openai.yaml` (adding a model trigger to `write-design-doc` and removing stale
+  explicit-only notes from `coding-standards`, `typescript-coding-standards`, and
+  `lifecycle-phases.md`).
+- Added `disable-model-invocation: true` and `agents/openai.yaml`
+  (`allow_implicit_invocation: false`) to `egm` and `visual-pr`.
+- Replaced `rpi`'s description with a model trigger matching `AGENTS.md`.
+- Updated `wrapped-skills.md` and `scripts/upstream-diff.py --check` to allow local invocation-policy
+  overrides (`disable-model-invocation` and `policy.allow_implicit_invocation`) while keeping all
+  other upstream frontmatter and `agents/openai.yaml` fields verbatim.
+
 - Fixed [`pull-request-layer-manifest`](skills/pull-request-layer-manifest/scripts/render_layers.py)
   HTML layout to wrap long diff lines with an aligned `+/-` gutter, wrap long file paths inside
   padded `Where` and `File` table cells, and add even horizontal page padding across chat and

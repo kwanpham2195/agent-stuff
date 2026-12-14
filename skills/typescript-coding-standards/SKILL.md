@@ -1,7 +1,6 @@
 ---
 name: typescript-coding-standards
 description: Engineering rules for TypeScript layered on the shared coding standards, routing Effect v4 work to the effect skill and covering Alchemy two-phase composition. Use when writing, changing, or reviewing TypeScript or Effect code, or when another skill needs these standards.
-disable-model-invocation: true
 ---
 
 # TypeScript and Effect coding standards
@@ -28,4 +27,4 @@ Then read in full each file below that matches the work.
 | Type signatures, mutation, assertions, compiler flags                            | [TypeScript safety](references/typescript-safety.md)                                                                                                                                                                     |
 | Async work, retries, transactions, resuming, compensation                        | [workflows](references/workflows-transactions-and-idempotency.md)                                                                                                                                                        |
 
-Finish and report evidence under the shared workflow. For TypeScript that includes inference of public types, complete error and Effect requirement channels, useful JSDoc, and a reason for every abstraction and cast. Keep this skill explicit-invocation only.
+Finish and report evidence under the shared workflow. For TypeScript that includes inference of public types, complete error and Effect requirement channels, useful JSDoc, and a reason for every abstraction and cast.

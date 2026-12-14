@@ -1,6 +1,6 @@
 ---
 name: rpi
-description: Only use when the user explicitly invokes this skill by name.
+description: Run the research, plan, and implement workflow with explicit stage order and artifacts. Use when the user requests RPI, a consequential design decision is open, or the work needs an agreed sequence of stages such as research, a spec or design, and implementation.
 ---
 
 # rpi

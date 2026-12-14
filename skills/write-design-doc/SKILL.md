@@ -1,7 +1,6 @@
 ---
 name: write-design-doc
-description: Write a design doc that makes a proposed system understandable and settles consequential decisions before implementation.
-disable-model-invocation: true
+description: Write a design doc that makes a proposed system understandable and settles consequential decisions before implementation. Use when asked to write a design doc or settle major architecture choices before building.
 ---
 
 # Write a design doc

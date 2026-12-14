@@ -7,10 +7,12 @@ names the upstream repository and path on one line:
 Upstream: `cursor/plugins` · `pstack/skills/teach/SKILL.md`
 ```
 
-Copy the upstream `SKILL.md` frontmatter word for word, so the wrapper keeps upstream's name,
-trigger and invocation policy. [upstream-pins.json](upstream-pins.json) holds one revision per
-upstream repository. Every wrapper of
-that repository uses it.
+Copy the upstream `SKILL.md` frontmatter word for word, so the wrapper keeps upstream's name and
+trigger. A wrapper may override upstream's invocation policy (`disable-model-invocation` in
+`SKILL.md` and `policy.allow_implicit_invocation` in `agents/openai.yaml`, kept in sync for
+`agentctl check --skills`). Folder wrappers whose local trigger must match `AGENTS.md` (currently
+`rpi`) may also override `description`. [upstream-pins.json](upstream-pins.json) holds one revision
+per upstream repository. Every wrapper of that repository uses it.
 
 ## Load upstream
 

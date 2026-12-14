@@ -65,11 +65,11 @@ run 'Python formatting' "$@" format --check . scripts/eval
 run 'Shell lint' shellcheck -s sh -x -P SCRIPTDIR scripts/check
 run 'Secrets in the working tree' gitleaks dir --redact --no-banner .
 run 'Absolute home paths in tracked files' check_home_paths
-if python3 -m pytest --version >/dev/null 2>&1; then
+if python3 -c 'import markdown_it, pytest, yaml' >/dev/null 2>&1; then
   run 'pytest' python3 -m pytest -q
 elif command -v uvx >/dev/null 2>&1; then
-  run 'pytest' uvx --with markdown-it-py pytest -q
+  run 'pytest' uvx --with markdown-it-py --with pyyaml pytest -q
 else
-  printf 'Failed: pytest. Install it with python3 -m pip install pytest or install uv.\n' >&2
+  printf 'Failed: pytest, markdown-it-py, and pyyaml. Install them with python3 -m pip install pytest markdown-it-py pyyaml or install uv.\n' >&2
   exit 1
 fi

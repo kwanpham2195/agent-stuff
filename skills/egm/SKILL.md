@@ -1,6 +1,7 @@
 ---
 name: egm
 description: "Only use when the user explicitly mentions EGM or the Elephant-Goldfish Model."
+disable-model-invocation: true
 ---
 
 # EGM

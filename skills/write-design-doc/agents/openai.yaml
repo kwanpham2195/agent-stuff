@@ -3,4 +3,4 @@ interface:
   short_description: "Make a proposed system understandable before implementation."
   default_prompt: "Use $write-design-doc to write a design doc for this work."
 policy:
-  allow_implicit_invocation: false
+  allow_implicit_invocation: true

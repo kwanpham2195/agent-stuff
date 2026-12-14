@@ -221,9 +221,9 @@ stop.
 ## Skills
 
 Most skills load when a task matches. These run only when you name them: `bro`, `correct`,
-`create-verification-skill`, `egm`, `guide-me`, `how`, `in-your-own-words`, `ketchup`,
+`create-verification-skill`, `egm`, `guide-me`, `in-your-own-words`, `ketchup`,
 `maintain-verification-skill`, `missions`, `pstack`, `retro`, `sharpen`, `simplify`, `teach`,
-`typescript-coding-standards`, `visual-pr`, `why`, `workstream-ledger` and `write-design-doc`.
+`visual-pr` and `workstream-ledger`.
 Each `SKILL.md` has the full trigger and rules. In Claude Code, `simplify` replaces the bundled
 `/simplify`.
 
@@ -599,8 +599,8 @@ stage, lints and formats Python (`ruff`) and `scripts/check` (`shellcheck`), sca
 (`gitleaks`) and absolute home paths, and runs `pytest`. GitHub Actions runs the same checks.
 
 Install Go, ShellCheck, and Gitleaks with your package manager, Oxfmt with
-`npm install --global oxfmt`, and Ruff (`ruff`), `pytest`, and `markdown-it-py` in an external
-Python environment or via `uv`.
+`npm install --global oxfmt`, and Ruff (`ruff`), `pytest`, `markdown-it-py`, and `pyyaml` in an
+external Python environment or via `uv`.
 
 ## Maintain this repository
 
