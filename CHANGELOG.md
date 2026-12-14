@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+- Fixed [`pull-request-layer-manifest`](skills/pull-request-layer-manifest/scripts/render_layers.py)
+  HTML layout to wrap long diff lines with an aligned `+/-` gutter, wrap long file paths inside
+  padded `Where` and `File` table cells, and add even horizontal page padding across chat and
+  standalone viewports.
+
 - Added an intent-grouped 32-type Mermaid diagram decision index (omitting `info`) with verified
   Pele 1.13.0 headers and `flowchart` boundaries to
   [`mermaid-png`](skills/mermaid-png/SKILL.md#choose-a-diagram-type), and redirected Mermaid type

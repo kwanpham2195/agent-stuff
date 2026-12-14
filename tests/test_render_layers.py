@@ -564,6 +564,7 @@ def small_repo(tmp_path, name, before, after):
     git(path, "config", "user.name", "Test")
     git(path, "config", "core.autocrlf", "false")
     for p, b in before.items():
+        (path / p).parent.mkdir(parents=True, exist_ok=True)
         (path / p).write_bytes(b)
     git(path, "add", "-A")
     git(path, "commit", "-qm", "base")
@@ -571,6 +572,7 @@ def small_repo(tmp_path, name, before, after):
     for p in before:
         (path / p).unlink()
     for p, b in after.items():
+        (path / p).parent.mkdir(parents=True, exist_ok=True)
         (path / p).write_bytes(b)
     git(path, "add", "-A")
     git(path, "commit", "-qm", "head")
@@ -692,3 +694,75 @@ def test_manifest_text_with_raw_bytes_still_renders(pr, tmp_path):
     page = render(path, data, tmp_path)
     assert "Adds caf\\xe9.txt." in page and "\\ud800 caf\\xe9.txt too" in page
     assert "caf#92;xe9.txt" in page
+
+
+def test_long_diff_lines_and_where_paths_preserve_markup_contract(home, tmp_path):
+    long_path = (
+        "api/internal/handler/rest/v2/sessions/expired_card_authorization_errors.go"
+    )
+    old_line = "const oldValue = " + ("x" * 160)
+    new_first = "const newFirst = " + ("y" * 160)
+    new_second = "const newSecond = 42"
+    path, base, head = small_repo(
+        tmp_path,
+        "wrap",
+        {long_path: f"{old_line}\n".encode("utf-8")},
+        {long_path: f"{new_first}\n\n{new_second}\n".encode("utf-8")},
+    )
+    data = one_layer(base, head, [long_path])
+    data["productChanges"] = [
+        {
+            "impact": "minor",
+            "title": "Return structured message",
+            "surface": "Session start",
+            "before": "Generic error",
+            "after": "Specific error",
+            "refs": [{"path": long_path, "line": 1}],
+        }
+    ]
+    data["internalChanges"] = [
+        {
+            "impact": "minor",
+            "category": "logging",
+            "title": "Include order id",
+            "summary": "Emit structured log context.",
+            "whyItMatters": "Helps trace failed captures.",
+            "refs": [{"path": long_path, "line": 1}],
+        }
+    ]
+    page = render(path, data, tmp_path)
+    rows, _, _, body = section(page, "all")
+    assert rows == [f"1- {old_line}", f"1+ {new_first}", "2+ ", f"3+ {new_second}"]
+    assert '<pre class="diff" style="--d-nw:5ch">' in body
+    assert (
+        '<span class="d-old"><span class="d-n">1</span><span class="d-m">- </span>'
+        in body
+    )
+    assert (
+        '<span class="d-new"><span class="d-n">2</span><span class="d-m">+ </span></span>'
+        in body
+    )
+    assert "user-select: none" not in page
+    assert '<table class="t-product">' in page
+    assert '<table class="t-internal">' in page
+    assert '<th class="refs">Where</th>' in page
+    assert '<td class="refs" data-label="Where">' in page
+    if shutil.which("node"):
+        built = kit(page, tmp_path)
+        chat_main_rules = re.findall(
+            r':root\[data-surface="chat"\]\s+main\s*\{([^}]*)\}', built
+        )
+        assert len(chat_main_rules) >= 2
+
+        def decls(body: str) -> dict[str, str]:
+            return {
+                k.strip(): v.strip()
+                for part in body.split(";")
+                if ":" in part
+                for k, v in [part.split(":", 1)]
+            }
+
+        assert decls(chat_main_rules[0]).get("padding") == "0"
+        override = decls(chat_main_rules[-1])
+        assert override.get("max-width") == "64rem"
+        assert override.get("padding") not in (None, "", "0")

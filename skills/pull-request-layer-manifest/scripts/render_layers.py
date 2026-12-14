@@ -168,7 +168,7 @@ def leaf_diff(
     claims: set, order: list[str], files: dict, gh: str | None, m: dict, cap: int
 ) -> str:
     """The section's diff rows, files in the manifest's segment order, capped at `cap` rows."""
-    rows, done, total = [], 0, 0
+    rows, done, total, max_num = [], 0, 0, 0
     links: list[str] = []
     rank = {p: i for i, p in reversed(list(enumerate(order)))}
     paths = sorted(
@@ -200,6 +200,7 @@ def leaf_diff(
             if hunk:
                 rows.append(f'<span class="d-hunk">{shown(hunk)}</span>')
                 hunk = None
+            max_num = max(max_num, num)
             mark = "+" if side == "new" else "-"
             notes = []
             if text.endswith(b"\r"):  # HTML would drop the carriage return
@@ -210,7 +211,8 @@ def leaf_diff(
                 notes.append(entry[3])
             eol = f'<span class="d-eol"> ({", ".join(notes)})</span>' if notes else ""
             rows.append(
-                f'<span class="d-{side}"><span class="d-n">{num}</span>{mark} {shown(text)}{eol}</span>'
+                f'<span class="d-{side}"><span class="d-n">{num}</span>'
+                f'<span class="d-m">{mark} </span>{shown(text)}{eol}</span>'
             )
             done += 1
         if gh:
@@ -224,7 +226,8 @@ def leaf_diff(
         f'<p class="d-links">Open on GitHub: {" · ".join(links)}</p>' if links else ""
     )
     joined = "".join(rows)
-    return f'<pre class="diff">{joined}</pre>{more}{link}'
+    num_width = max(4, len(str(max_num))) + 1
+    return f'<pre class="diff" style="--d-nw:{num_width}ch">{joined}</pre>{more}{link}'
 
 
 def refs_cell(refs, gh: str | None, m: dict) -> str:
@@ -386,22 +389,22 @@ def render(m: dict, repo: str, cap: int, link_host: str = "github.com") -> str:
             f'<tr><td><span class="chip {IMPACT_CHIP.get(c.get("impact"), "ok")}">{esc(c.get("impact", ""))}</span></td>'
             f"<td><b>{esc(c['title'])}</b><br><small>{esc(c.get('surface', ''))}</small></td>"
             f"<td>{'<small>Before</small> ' + esc(c['before']) + '<br>' if c.get('before') else ''}<small>After</small> {esc(c.get('after', ''))}</td>"
-            f"<td>{refs_cell(c.get('refs'), gh, m)}</td></tr>"
+            f'<td class="refs" data-label="Where">{refs_cell(c.get("refs"), gh, m)}</td></tr>'
             for c in product
         )
         body.append(f"""<section><div class="sec-head"><p class="ve-label caps">Product</p><h2>What users see change</h2></div>
-<div class="ve-table"><table><thead><tr><th>Impact</th><th>Change</th><th>Before and after</th><th>Where</th></tr></thead><tbody>{rows}</tbody></table></div></section>""")
+<div class="ve-table"><table class="t-product"><thead><tr><th>Impact</th><th>Change</th><th>Before and after</th><th class="refs">Where</th></tr></thead><tbody>{rows}</tbody></table></div></section>""")
 
     internal = m.get("internalChanges") or []
     if internal:
         rows = "".join(
             f'<tr><td><span class="chip {IMPACT_CHIP.get(c.get("impact"), "ok")}">{esc(c.get("impact", ""))}</span><br><small>{esc(c.get("category", ""))}</small></td>'
             f"<td><b>{esc(c['title'])}</b><br>{esc(c.get('summary', ''))}<br><small>Why it matters</small> {esc(c.get('whyItMatters', ''))}</td>"
-            f"<td>{refs_cell(c.get('refs'), gh, m)}</td></tr>"
+            f'<td class="refs" data-label="Where">{refs_cell(c.get("refs"), gh, m)}</td></tr>'
             for c in internal
         )
         body.append(f"""<section><div class="sec-head"><p class="ve-label caps">Internal</p><h2>What maintainers must know</h2></div>
-<div class="ve-table"><table><thead><tr><th>Impact</th><th>Change</th><th>Where</th></tr></thead><tbody>{rows}</tbody></table></div></section>""")
+<div class="ve-table"><table class="t-internal"><thead><tr><th>Impact</th><th>Change</th><th class="refs">Where</th></tr></thead><tbody>{rows}</tbody></table></div></section>""")
 
     if m.get("architecture"):
         body.append(architecture(m["architecture"]))
@@ -438,14 +441,14 @@ def render(m: dict, repo: str, cap: int, link_host: str = "github.com") -> str:
 
     if not covered:
         rows = "".join(
-            f"<tr><td><code>{shown(u['path'])}</code></td><td>{esc(u['side'])}</td><td>{esc(', '.join(f'{a}-{b}' if a != b else str(a) for a, b in u.get('lines', [])))}</td></tr>"
+            f'<tr><td class="refs" data-label="File"><code>{shown(u["path"])}</code></td><td data-label="Side">{esc(u["side"])}</td><td data-label="Lines">{esc(", ".join(f"{a}-{b}" if a != b else str(a) for a, b in u.get("lines", [])))}</td></tr>'
             for u in coverage["uncovered"]
         ) + "".join(
-            f"<tr><td><code>{shown(o.get('path', ''))}</code></td><td>claimed by {esc(', '.join(o.get('layerIds', [])))}</td><td>{esc(o.get('lines', ''))}</td></tr>"
+            f'<tr><td class="refs" data-label="File"><code>{shown(o.get("path", ""))}</code></td><td data-label="Side">claimed by {esc(", ".join(o.get("layerIds", [])))}</td><td data-label="Lines">{esc(o.get("lines", ""))}</td></tr>'
             for o in coverage["overlaps"]
         )
         body.append(f"""<section><div class="sec-head"><p class="ve-label caps">Unassigned</p><h2>Changed lines no section explains</h2></div>
-<div class="ve-table"><table><thead><tr><th>File</th><th>Side</th><th>Lines</th></tr></thead><tbody>{rows}</tbody></table></div></section>""")
+<div class="ve-table"><table class="t-unassigned"><thead><tr><th class="refs">File</th><th>Side</th><th>Lines</th></tr></thead><tbody>{rows}</tbody></table></div></section>""")
 
     body.append(
         f'<section class="sources" aria-label="Sources"><p class="ve-label caps">Sources</p>'
@@ -459,6 +462,23 @@ def render(m: dict, repo: str, cap: int, link_host: str = "github.com") -> str:
 <title>{title}</title>
 <link rel="stylesheet" href="kit.css" data-ve-kit>
 <style>
+:root[data-surface="chat"] main {{ max-width: 64rem; margin: 0 auto; padding: var(--s-5) clamp(var(--s-4), 3vw, var(--s-6)); }}
+:root[data-surface="chat"] header h1 {{ overflow-wrap: anywhere; }}
+.ve-table {{ position: relative; }}
+.ve-table table {{ table-layout: fixed; width: 100%; }}
+.ve-table th, .ve-table td {{ padding: var(--s-3) var(--s-4); overflow-wrap: anywhere; word-break: normal; }}
+.ve-table th.refs, .ve-table td.refs {{ padding-right: var(--s-5); }}
+.t-product th:nth-child(1) {{ width: 6.5rem; }}
+.t-product th:nth-child(2) {{ width: 24%; }}
+.t-product th:nth-child(4) {{ width: 28%; }}
+.t-internal th:nth-child(1) {{ width: 7.5rem; }}
+.t-internal th:nth-child(3) {{ width: 32%; }}
+.t-unassigned th:nth-child(1) {{ width: 55%; }}
+.t-unassigned th:nth-child(2) {{ width: 22%; }}
+@media (max-width: 44rem) {{
+  .ve-table th, .ve-table td {{ padding: var(--s-3); }}
+  .ve-table th.refs, .ve-table td.refs {{ padding-right: var(--s-4); }}
+}}
 .points {{ display: grid; gap: var(--s-2); }}
 .points p {{ margin: 0; }}
 .d-eol {{ color: var(--text-dim); font-style: italic; }}
@@ -471,15 +491,28 @@ def render(m: dict, repo: str, cap: int, link_host: str = "github.com") -> str:
 .l-bar {{ height: 6px; border-radius: 3px; background: var(--border); overflow: hidden; }}
 .l-bar span {{ display: block; height: 100%; background: var(--accent); }}
 .l-n {{ font: 500 var(--t-label) var(--font-mono); color: var(--text-dim); text-align: right; }}
-pre.diff {{ margin-top: var(--s-3); padding: var(--s-3); line-height: 1.45; max-width: 100%; overflow-x: auto; }}
+pre.diff {{ margin-top: var(--s-3); padding: var(--s-3); line-height: 1.45; tab-size: 4; max-width: 100%; white-space: pre-wrap; overflow-wrap: anywhere; overflow-x: auto; }}
 pre.diff > span {{ display: block; }}
+pre.diff > .d-new, pre.diff > .d-old {{ padding-left: calc(var(--d-nw, 5ch) + 2ch); text-indent: calc((var(--d-nw, 5ch) + 2ch) * -1); padding-right: var(--s-2); }}
 .d-file {{ font-weight: 600; color: var(--text); margin-top: var(--s-2); }}
+.d-file:first-child {{ margin-top: 0; }}
 .d-hunk, .d-note {{ color: var(--text-dim); }}
 .d-new {{ color: var(--ok); background: color-mix(in srgb, var(--ok) 10%, transparent); }}
 .d-old {{ color: var(--risk); background: color-mix(in srgb, var(--risk) 10%, transparent); }}
-.d-n {{ display: inline-block; min-width: 3.5ch; margin-right: var(--s-2); color: var(--text-dim); text-align: right; }}
-.d-more, .d-links {{ font: 500 var(--t-label) var(--font-mono); color: var(--text-dim); margin-top: var(--s-2); }}
-@media (max-width: 34rem) {{ .layer summary {{ grid-template-columns: minmax(0, 1fr) 5rem; }} .l-bar {{ display: none; }} }}
+.d-n {{ display: inline-block; width: var(--d-nw, 5ch); padding-right: 1ch; text-indent: 0; color: var(--text-dim); text-align: right; white-space: pre; }}
+.d-m {{ display: inline-block; width: 2ch; text-indent: 0; white-space: pre; }}
+.d-more, .d-links {{ font: 500 var(--t-label) var(--font-mono); color: var(--text-dim); margin-top: var(--s-2); overflow-wrap: anywhere; }}
+@media (max-width: 34rem) {{
+  .layer summary {{ grid-template-columns: minmax(0, 1fr) 5rem; }}
+  .l-bar {{ display: none; }}
+  .ve-table table, .ve-table tbody {{ display: block; width: 100%; }}
+  .ve-table thead {{ position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; border: 0; }}
+  .ve-table tbody tr {{ display: grid; gap: var(--s-2); padding: var(--s-3) var(--s-4); border-bottom: 1px solid var(--border); }}
+  .ve-table tbody tr:last-child {{ border-bottom: 0; }}
+  .ve-table tbody td {{ display: block; min-width: 0; border-bottom: 0; padding: 0; }}
+  .ve-table th.refs, .ve-table td.refs {{ padding-right: 0; }}
+  .ve-table tbody td[data-label]::before {{ content: attr(data-label); display: block; font: 600 var(--t-label)/1.3 var(--font-mono); letter-spacing: .08em; text-transform: uppercase; color: var(--text-dim); margin-bottom: var(--s-1); }}
+}}
 </style>
 </head>
 <body><main>
