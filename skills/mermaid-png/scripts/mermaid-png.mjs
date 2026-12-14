@@ -11,9 +11,9 @@ const { render, PeleError } = await import(pathToFileURL(pelePath).href);
 
 // Pele's defaults reject large charts; these are sized for large diagrams.
 const options = { fontSize: 16, limit: 1_000_000, outputLimit: 8_000_000, maxEdges: 10_000 };
-// Light theme for PNG output. Shapes without a class get a pale blue fill, and chart series use the
-// hues close to the classDef palette in references/palette.md. Each series color keeps white
-// chart labels at 4.5:1 contrast or better.
+// Light theme for PNG output. Shapes without a class get pale fills, and chart series use hues
+// close to the classDef palette in references/palette.md. Each series color keeps white chart
+// labels at 4.5:1 contrast or better; SVG-declared chart themeVariables override these defaults.
 const theme = {
   "--pele-font": "Helvetica, Arial, sans-serif", "--pele-font-mono": "Menlo, monospace",
   "--pele-fg": "#1f2937", "--pele-muted": "#5f6b7a", "--pele-line": "#5b6779",
@@ -50,12 +50,13 @@ if (output.endsWith(".html")) {
 // A value may hold one level of nested parentheses, such as var(--pele-bg,#fff).
 const value = String.raw`(?:[^;"()]|\([^()]*(?:\([^()]*\))?[^()]*\))+`;
 const props = { ...theme };
-for (const [, name, v] of svg.matchAll(new RegExp(String.raw`(--[\w-]+)\s*:\s*(${value})`, "g"))) {
-  if (!(name in props)) props[name] = v.trim();
+const rootStyle = svg.match(/<svg\b[^>]*>/)?.[0].match(/\bstyle="([^"]*)"/)?.[1] ?? "";
+for (const [, name, v] of rootStyle.matchAll(new RegExp(String.raw`(--[\w-]+)\s*:\s*(${value})`, "g"))) {
+  props[name] = v.trim();
 }
 const varCall = /var\(\s*(--[\w-]+)\s*(?:,\s*([^()]*(?:\([^()]*\))?[^()]*))?\)/g;
 const resolve = (s) => {
-  for (let prev; prev !== s; ) {
+  for (let i = 0, prev; i < 16 && prev !== s; i++) {
     prev = s;
     s = s.replace(varCall, (_, name, fallback) => props[name] ?? (fallback ?? "").trim());
   }
