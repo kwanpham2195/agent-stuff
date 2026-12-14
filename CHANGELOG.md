@@ -2,6 +2,14 @@
 
 ## Unreleased
 
+- Updated [`wiki`](skills/wiki/SKILL.md) to route diagrams through
+  [`mermaid-png`](skills/mermaid-png/SKILL.md) with sibling `.mmd` and `.png` files under
+  `assets/` (removing the stale pie-chart restriction), add a non-interactive destination fallback
+  and non-wiki file protection guard, read tracked `HEAD` via `git show` instead of creating
+  worktrees, keep `.wiki.git` as a publish-only Step 5 target, align parallel writers with
+  [`delegated-execution`](skills/delegated-execution/SKILL.md), and fix fallback metadata and
+  `index.md` checks.
+
 - Gave [`mermaid-png`](skills/mermaid-png/SKILL.md) PNG output a calm light theme with
   muted chart series colors, and added a [palette](skills/mermaid-png/references/palette.md)
   of `classDef` classes for coloring diagrams by meaning.
