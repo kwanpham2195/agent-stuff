@@ -11,7 +11,18 @@ const { render, PeleError } = await import(pathToFileURL(pelePath).href);
 
 // Pele's defaults reject large charts; these are sized for large diagrams.
 const options = { fontSize: 16, limit: 1_000_000, outputLimit: 8_000_000, maxEdges: 10_000 };
-const theme = { "--pele-font": "Helvetica, Arial, sans-serif", "--pele-font-mono": "Menlo, monospace" };
+// Light theme for PNG output. Shapes without a class get a pale blue fill, and chart series use the
+// hues close to the classDef palette in references/palette.md. Each series color keeps white
+// chart labels at 4.5:1 contrast or better.
+const theme = {
+  "--pele-font": "Helvetica, Arial, sans-serif", "--pele-font-mono": "Menlo, monospace",
+  "--pele-fg": "#1f2937", "--pele-muted": "#5f6b7a", "--pele-line": "#5b6779",
+  "--pele-surface": "#f5f7fa", "--pele-surface-alt": "#fafbfd", "--pele-border": "#b4c2d6",
+  "--pele-accent": "#3d6fa6", "--pele-critical": "#b4473f",
+  "--pele-series-1": "#3d6fa6", "--pele-series-2": "#a8661b", "--pele-series-3": "#2f7d4f",
+  "--pele-series-4": "#b4473f", "--pele-series-5": "#7a52a8", "--pele-series-6": "#2a7a85",
+  "--pele-series-7": "#a64d79", "--pele-series-8": "#6b7280",
+};
 
 let svg;
 try {
