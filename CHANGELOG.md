@@ -2,6 +2,14 @@
 
 ## Unreleased
 
+- Wrapped `statechart` and `technical-writing` from `cursor/plugins` as model-invocable skills
+  with `agents/openai.yaml` (`allow_implicit_invocation: true`), updated `guide-me` and `README.md`
+  references, and removed their stale external-skill allowlist entries and explicit-only notes.
+  Before running `agentctl update`, back up or remove any previously installed standalone
+  `statechart` and `technical-writing` directories from your agent home (for example with
+  `npx skills remove -g statechart technical-writing`) so `agentctl` does not abort on unowned
+  destination collisions.
+
 - Enabled model invocation on `how`, `typescript-coding-standards`, `why`, and `write-design-doc` by
   removing `disable-model-invocation: true` and setting `allow_implicit_invocation: true` in
   `agents/openai.yaml` (adding a model trigger to `write-design-doc` and removing stale

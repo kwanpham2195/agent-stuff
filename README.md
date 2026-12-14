@@ -277,6 +277,7 @@ Each `SKILL.md` has the full trigger and rules. In Claude Code, `simplify` repla
 | [`autoresearch`](skills/autoresearch/SKILL.md)                               | Improves a measured number by testing changes against a baseline, one experiment per agent.        |
 | [`create-verification-skill`](skills/create-verification-skill/SKILL.md)     | Generates a project skill that launches the app, drives a real user path and saves evidence.       |
 | [`maintain-verification-skill`](skills/maintain-verification-skill/SKILL.md) | Keeps that verification skill and its feature map current.                                         |
+| [`statechart`](skills/statechart/SKILL.md)                                   | Checks a TLA+ model of a system and draws a Mermaid statechart, using pstack's `statechart`.       |
 
 ### Review
 
@@ -355,6 +356,7 @@ Start one with `missions`. The mission loads the other five skills itself.
 | [`confluence`](skills/confluence/SKILL.md)                   | Reads and writes Confluence Cloud pages and attachments.                          |
 | [`mermaid-png`](skills/mermaid-png/SKILL.md)                 | Renders Mermaid diagrams to PNG.                                                  |
 | [`product-description`](skills/product-description/SKILL.md) | Documents product behavior feature by feature from source, tests and live checks. |
+| [`technical-writing`](skills/technical-writing/SKILL.md)     | Layered technical-writing standard, using pstack's `technical-writing`.           |
 | [`unslop`](skills/unslop/SKILL.md)                           | Removes AI writing patterns from prose.                                           |
 | [`visual-explainer`](skills/visual-explainer/SKILL.md)       | Builds self-contained HTML explanations, slides and videos.                       |
 | [`wiki`](skills/wiki/SKILL.md)                               | Generates or incrementally updates a codebase wiki pinned to a Git revision.      |
@@ -417,6 +419,8 @@ Check this list before you use these skills. It covers tools, accounts, limits a
   Playwright (`playwright-core`).
 - The command line route of `pr` needs the [GitHub CLI](https://cli.github.com/). For stacked pull
   requests, run `gh extension install github/gh-stack`.
+- `statechart` needs Node.js 22.18 to 22.x or 23.6+, Bun 1.1.5+, or Deno 2.0+, plus `mise` and
+  network access on first run to install TLC and Java. Chart rendering uses Pele.
 
 ## How each agent is connected
 
@@ -526,17 +530,20 @@ remote. Team members then join with `agentctl workspace join <id> <remote>` and 
 
 ## External skills
 
-`egm`, `how`, `pstack`, `rpi`, `teach`, `visual-pr` and `why` are wrapped skills. They ship here and
-load their upstream source at a pinned revision, as [wrapped skills](skills/references/wrapped-skills.md)
-describes. Do not install those upstream skills separately.
+`egm`, `how`, `pstack`, `rpi`, `statechart`, `teach`, `technical-writing`, `visual-pr` and `why` are
+wrapped skills. They ship here and load their upstream source at a pinned revision, as
+[wrapped skills](skills/references/wrapped-skills.md) describes. Do not install those upstream skills
+separately. If you previously installed standalone copies of any of them (such as `statechart` or
+`technical-writing`), back up or remove those unmanaged directories from your agent home before
+running `agentctl update`, because `agentctl update` aborts when an unowned destination already
+exists.
 
 The rules name some skills from other repositories. Install the ones your work needs:
 
 - `agent-memory-repo` when you set up a global memory repository.
-- `technical-writing` and `writing-guidelines` for documents a person reviews, as the
-  [writing reference](skills/references/writing.md) asks. Without one of them, the agent applies the
-  others and says which check it skipped.
-- `statechart` for questions about event order.
+- `writing-guidelines` for documents a person reviews, as the
+  [writing reference](skills/references/writing.md) asks. Without it, the agent applies
+  `technical-writing` and `unslop` and says which check it skipped.
 - `agent-browser` for browser work and `agent-desktop` for native desktop apps, as the global tool
   defaults say. `terminal-control` drives terminal apps when you or a workflow choose it.
 
@@ -548,11 +555,7 @@ it.
 npx skills add AgentMemoryRepo/agentmemoryrepo -g --skill agent-memory-repo
 
 # Writing checks for documents a person reviews
-npx skills add cursor/plugins -g --skill technical-writing
 npx skills add vercel-labs/agent-skills -g --skill writing-guidelines
-
-# State machine checks for event order questions
-npx skills add cursor/plugins -g --skill statechart
 
 # Browser automation and visual PR evidence
 npx skills add vercel-labs/agent-browser -g --skill agent-browser

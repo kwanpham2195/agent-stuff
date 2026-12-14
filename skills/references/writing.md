@@ -8,8 +8,6 @@ and when you review it:
 2. [unslop](../unslop/SKILL.md) for AI patterns: vocabulary, filler, hedging and formatting.
 3. [writing guidelines](../writing-guidelines/SKILL.md) for headings, tone and structure.
 
-- **Read them as references.** Reading technical-writing here does not change its setting that only
-  the user may invoke it as a skill.
 - **Keep the required format.** Preserve schemas, quoted evidence, raw output and required template
   fields.
 - **Report skipped checks.** If a skill is unavailable, apply the others and say which check you

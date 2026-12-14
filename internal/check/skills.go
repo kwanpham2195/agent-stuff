@@ -59,8 +59,6 @@ var (
 	builtInExternalSkills = map[string]bool{
 		"agent-browser":      true,
 		"agent-memory-repo":  true,
-		"statechart":         true,
-		"technical-writing":  true,
 		"terminal-control":   true,
 		"writing-guidelines": true,
 	}

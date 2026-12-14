@@ -22,7 +22,6 @@ ROOT = Path(__file__).resolve().parents[1]
 MARKDOWN = MarkdownIt().enable("table").enable("strikethrough")
 EXTERNAL_SKILLS = {
     Path("skills/agent-browser/SKILL.md"),
-    Path("skills/technical-writing/SKILL.md"),
     Path("skills/writing-guidelines/SKILL.md"),
 }
 SYNCED_ROOTS = (
