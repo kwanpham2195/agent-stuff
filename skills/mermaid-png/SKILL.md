@@ -21,7 +21,13 @@ An `.html` output keeps the diagram as SVG and maps its colors to the chat's the
 
 If `mermaid-png` is not on PATH, run `scripts/mermaid-png` from this skill's folder.
 
-The script draws the diagram with [Pele](https://pele.run), a Mermaid renderer that needs no browser, and turns the SVG into a PNG with `rsvg-convert` at 2x on a white background. It supports every diagram type in Mermaid 12.1.0. The first run installs a pinned Pele into `~/.cache/mermaid-png/`, so it needs `npm` and network once.
+The script draws the diagram with [Pele](https://pele.run), a Mermaid renderer that needs no browser, and turns the SVG into a PNG with `rsvg-convert` at 2x on a white background, with a calm light theme. It supports every diagram type in Mermaid 12.1.0. The first run installs a pinned Pele into `~/.cache/mermaid-png/`, so it needs `npm` and network once.
+
+## Color by meaning
+
+PNG output uses a light theme. When color would show the main path, the failures or the owner of each part, add the classes from [the palette](references/palette.md). Use at most 5 in one figure. Classes also apply to `.html` output, where their fills stay light in dark mode. The renderer ignores general Mermaid shape theme settings, so color shapes with these classes instead.
+
+## Check the result
 
 Open the PNG and look at it before you show it. Fix clipped labels, crossed lines or a cramped layout in the source, then render again.
 

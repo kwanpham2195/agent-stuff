@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+- Gave [`mermaid-png`](skills/mermaid-png/SKILL.md) PNG output a calm light theme with
+  muted chart series colors, and added a [palette](skills/mermaid-png/references/palette.md)
+  of `classDef` classes for coloring diagrams by meaning.
+
 - Replaced `ayo` with [`guide-me`](skills/guide-me/SKILL.md): added a read-only Ask default for setup
   and skill questions, added [`references/setup.md`](skills/guide-me/references/setup.md) for
   interactive `USER.md`, validated `model-policy.local.yaml`, and optional project onboarding setup,
