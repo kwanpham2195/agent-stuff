@@ -2,6 +2,13 @@
 
 ## Unreleased
 
+- Rewrote [`define-goal`](skills/define-goal/SKILL.md) and its
+  [contract template](skills/define-goal/references/contract-template.md) around three rigor tiers
+  (`Tiny`, `Standard`, `Bigger`), a `Passing looks like` preview with a one-image PNG rule
+  (`Measured` or `Sketch`), and numbered `Done when`, `Still works`, and `Must not happen` items
+  with inline checks, and updated cross-references in `rpi`, `onboard-project`, `grill-for-unknowns`,
+  `lifecycle-phases`, `workspace-verification`, and `README.md`.
+
 - Consolidated [`THIRD-PARTY.md`](THIRD-PARTY.md) into a short credits list of upstream authors
   and sources, removed inline adaptation and comparison notes from skill docs, `README.md`, and
   `ruff.toml`, kept all required `LICENSE` and `PELE-LICENSE` files intact, and ensured modified

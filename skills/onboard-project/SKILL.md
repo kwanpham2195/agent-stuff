@@ -37,7 +37,7 @@ Use portable baseline commands and paths in shared workspaces. Follow
 Reach one agreed first user outcome and one runnable check before writing product code.
 
 1. **Agree the first outcome.** Use [define-goal](../define-goal/SKILL.md) to settle the
-   smallest observable first user outcome (Objective, A1, and its verification evidence). Run
+   smallest observable first user outcome (Goal, `Done when 1`, and its inline check). Run
    [grill-for-unknowns](../grill-for-unknowns/SKILL.md) when the stack, target environment, or
    constraints carry material unknowns.
 2. **Pick the first runnable check.** Choose one concrete check that fails before the first slice

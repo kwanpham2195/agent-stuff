@@ -49,8 +49,8 @@ with the step that stopped, then run step 6.
    process or remote environment.
 4. **Drive one user action across the boundary.** Exercise the real user path from the entry surface
    (UI, CLI, or caller) across the boundary (API, event, or shared contract) to the downstream side
-   effect and back. Cover every agreed A, K, and F criterion that crosses repositories. List any
-   stand-in, mock, or stub explicitly. A boundary replaced by a mock stays unverified.
+   effect and back. Cover every agreed `Done when`, `Still works`, and `Must not happen` item that
+   crosses repositories. List any stand-in, mock, or stub explicitly. A boundary replaced by a mock stays unverified.
 5. **Save the combined revision receipt.** Write `cross-repo-receipt.md` (or `.json`) under
    `evidence/<yyyymmdd>-<slug>/` using the shape below, and place raw logs, snapshots, or traces in
    the Git-ignored `raw/` folder beside it.
@@ -81,7 +81,7 @@ with the step that stopped, then run step 6.
 ## Combined check
 
 - Commands run: <exact commands or owning verification skills>
-- Criteria evaluated: <A, K, and F IDs with observed result>
+- Criteria evaluated: <Done when / Still works / Must not happen item numbers with observed result>
 - Stand-ins or mocks: <none, or list what stayed unverified>
 - Raw captures: <link to raw/ folder>
 ```

@@ -46,11 +46,11 @@ flow question. The user's requested step or flow wins, then the work item's reco
 | Reversible, known files, no open decision    | code-first: the change or a sketch, with the diff as the review artifact; `workflow: oneshot` |
 | Trivial edits, lookups, answers from context | inline, no documents                                                                          |
 
-In a PRD, the Success section holds the A, K and F criteria, and the Scope section holds the
-contract's scope, non-goals and constraints. Constraints stay in Scope, not Deferred to TDD, because
-they can rule out product options. Switch to a heavier step when a sketch
-exposes a consequential decision or the change keeps growing. When the user says to skip the
-workflow, implement directly.
+In a PRD, the Success section holds the `Done when`, `Still works` and `Must not happen` items, and
+the Scope section holds the contract's `Scope map` (when present), `Out of scope` items, and
+`Constraints`. Constraints stay in Scope, not Deferred to TDD, because they can rule out product
+options. Switch to a heavier step when a sketch exposes a consequential decision or the change keeps
+growing. When the user says to skip the workflow, implement directly.
 
 #### 3. Trace every step to the criteria
 
@@ -64,8 +64,9 @@ workflow, implement directly.
 
 #### 4. Verify against the outcome
 
-- The final report is the table of A, K and F criteria: each criterion passed, failed, blocked or
-  awaiting the user, with its evidence. Passing tests alone do not pass a criterion that needs more.
+- The final report covers every `Done when`, `Still works` and `Must not happen` item: each passed,
+  failed, blocked or awaiting the user, with its check result. Passing tests alone do not pass an
+  item that needs more.
 - Judgment calls stay awaiting the user until the user decides. Never weaken a criterion to match the
   result; record any change the user approves.
 

@@ -1,74 +1,55 @@
 # Goal: [short title]
 
-## Objective
+**Goal [`Direct` | `RPI`]:** [One sentence: what will be true when done.]
 
-_Required. One sentence: the outcome, the evidence that proves it, and its scope bounds. Draft this
-first._
+## Passing looks like (`Measured` | `Sketch`)
 
-## Why
+_[Measured preview from real data when it exists, or Sketch. Fix: failing check today (fails before
+the fix, passes after). New feature: sample passing output or mockup marking required vs
+illustrative details. Improvement: today's number next to target. Research or decision: shape of the
+answer. Docs or cleanup: before and after excerpt. Include at most one PNG image (via mermaid-png or
+show-me, never raw Mermaid text, labeled Measured or Sketch by the image's own data) only when it
+reads faster than text: UI mockup or annotated screenshot, bigger-goal scope map, improvement chart,
+or flow/state before-and-after diagram. No image for fixes, docs, or tiny goals.]_
 
-_Include when the request does not already say why the work matters now._
+## Done when
 
-## User and problem
+1. [Observable outcome] (check: [test, command, or human check; fixture/owner if needed])
 
-_Include when the user is not obvious: who has the problem, in what situation, and what they need._
+## Still works
 
-## Today
+1. [Existing behavior, caller, stored data, or setting] (check: [test, command, or human check])
 
-_Required. Current behavior and what depends on it: callers, stored data, settings, and uncommitted
-or user-customized files._
+## Must not happen
 
-## Scope
-
-_Required. What this work covers._
-
-## Non-goals
-
-_Required. Related outcomes this work will not deliver, even though someone could expect them. Write
-`none` when there are none._
+1. [Plausible failure path, or bypass/poison case for a guard, cache, validator, or limit] (check:
+   [test, command, or human check])
 
 ## Constraints
 
-_Required. Limits any solution must respect, and who or what set each one: the user, another owner or
-the system. A preferred design is not a constraint. Write `none` when there are none._
+_Omit when empty. Hard limits any solution must respect and who set each one; a preferred design is
+not a constraint._
 
-## Success criteria
+## Out of scope
 
-### Must achieve
+_Omit when empty. Related outcomes this work will not deliver._
 
-- **A1:** Given … when … then …
-  - Evidence: method, conditions, expected observation, limits of a pass
-  - Decision owner: only when a person must accept the result
+## Decision
 
-### Must keep working
+_Omit when none. At most one blocking decision, with `My pick`. State reversible choices as
+defaults._
 
-_Existing behavior the change could break. Write `none` when nothing is at risk._
+## Scope map
 
-- **K1:** Given existing … when … then it still …
-  - Evidence: method, conditions, expected observation, limits of a pass
+_Bigger goals only. What changes and what stays untouched. Use a compact PNG diagram (via
+mermaid-png or show-me, never raw Mermaid text, labeled Sketch) only when no other image case
+applies and it reads faster than text (not on fixes or docs); otherwise use a two-line text list._
 
-### Must not fail this way
+## Appetite and stop when
 
-_Plausible failure paths from the pre-mortem. Write `none` when there are none._
+_Bigger goals only. Bounds (files, schemas, dependencies, or timebox), stop-and-ask triggers, and
+review tier. No cost estimate._
 
-- **F1:** Given … when … then … (from the pre-mortem; for a guard, cache, validator or limit, include
-  a bypass or poison case)
-  - Evidence: method, conditions, expected observation, limits of a pass
+## Not tested
 
-## Stop and ask when
-
-_Required. Conditions that should make the agent stop and ask instead of continuing._
-
-## External facts
-
-_Include when a criterion depends on a fact another party owns: the fact, its source, and how it was
-checked._
-
-## Open assumptions and decisions
-
-_Include while anything is unresolved: the question and who or what can settle it._
-
-## Approval
-
-_Include while anything is unconfirmed: agreed requirements versus proposed additions still pending
-the user._
+_Bigger goals only. One line naming what passing checks do not prove._

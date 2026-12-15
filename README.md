@@ -232,7 +232,7 @@ Each `SKILL.md` has the full trigger and rules. In Claude Code, `simplify` repla
 | Skill                                                        | What it does                                                                                                              |
 | ------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------- |
 | [`decisions`](skills/decisions/SKILL.md)                     | Walks you through open decisions, one per message, with its pick on top.                                                  |
-| [`define-goal`](skills/define-goal/SKILL.md)                 | Defines a goal before work: why, scope, non-goals, constraints and checks.                                                |
+| [`define-goal`](skills/define-goal/SKILL.md)                 | Defines a goal before work: Goal, passing sketch, Done when / Still works / Must not happen, and inline checks.           |
 | [`delegated-execution`](skills/delegated-execution/SKILL.md) | Decides when to hand work to other agents and how to brief, review and recover them.                                      |
 | [`egm`](skills/egm/SKILL.md)                                 | Applies the Elephant-Goldfish Model, only when you name it.                                                               |
 | [`first-principles`](skills/first-principles/SKILL.md)       | Tests an apparent tool, API or library limit at the layer that enforces it before settling for a workaround.              |
