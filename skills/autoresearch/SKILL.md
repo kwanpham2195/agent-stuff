@@ -9,8 +9,7 @@ description:
 
 # Autoresearch
 
-Adapted from Factory's `autoresearch` skill. Factory runs it as a task in a workstream, with its
-own agent and task tools. Here the top-level thread owns the run, starts agents under
+The top-level thread owns the run, starts agents under
 [delegated execution](../delegated-execution/SKILL.md), and keeps the run's files in the owning
 workspace's private context folder.
 

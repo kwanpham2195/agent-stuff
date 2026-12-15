@@ -6,13 +6,13 @@ disable-model-invocation: true
 
 # Missions
 
-This skill adapts Factory Missions to T3 Code. You are the orchestrator in the top-level thread. Plan the mission with the user, get one approval, then let the [mission runner](references/runner.md) execute features through workers and validators. Read [work lifecycle](../references/work-lifecycle.md) and [delegated execution](../delegated-execution/SKILL.md) first; they still own permissions, delegation and review. Choose a mission when features and milestones can be planned up front; choose `workstream-ledger` when the work should unfold from a conversation.
+You are the orchestrator in the top-level thread. Plan the mission with the user, get one approval, then let the [mission runner](references/runner.md) execute features through workers and validators. Read [work lifecycle](../references/work-lifecycle.md) and [delegated execution](../delegated-execution/SKILL.md) first; they still own permissions, delegation and review. Choose a mission when features and milestones can be planned up front; choose `workstream-ledger` when the work should unfold from a conversation.
 
 Execution after approval follows [managing execution](references/execution.md). Mission files follow [mission artifacts](references/artifacts.md).
 
 ## Where things live
 
-- **Ledger** (`{ledgerDir}` = `work/<id>/ledger/` in the owning work item): `promise.md` (the approved proposal: what was agreed) and `plan.md` (the approach, milestones and infrastructure). Factory calls this record `mission.md`. Keep `progress.json` current under the [workstream ledger](../workstream-ledger/SKILL.md); you are its only writer.
+- **Ledger** (`{ledgerDir}` = `work/<id>/ledger/` in the owning work item): `promise.md` (the approved proposal: what was agreed) and `plan.md` (the approach, milestones and infrastructure). Keep `progress.json` current under the [workstream ledger](../workstream-ledger/SKILL.md); you are its only writer.
 - **missionDir** (`work/<id>/evidence/<YYYYMMDD>-mission/`, dated the day you create it): every other mission file. See [mission artifacts](references/artifacts.md). Keep using an older mission's `work/<id>/mission/` folder where it is.
 - **Mission worktree**: one T3 Code worktree that the runner prepares; workers commit there one at a time. The approved promise records that these commits skip per-commit independent review; the independent delivery review always covers them, and `scrutiny-validator` does too at each milestone unless the user approved skipping it. Nothing pushes. Open a pull request only after delivery, under the `pr` skill.
 - **Validation settings** (`plan.md`): the worker, validator and helper models and the reviewers and testers per milestone that the user confirmed. Pass them on every run start and resume, as [the runner contract](references/runner.md#start-and-resume) says.

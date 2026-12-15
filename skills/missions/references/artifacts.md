@@ -18,7 +18,7 @@ Create the following artifacts in this order:
 
 If you discover knowledge gaps during decomposition, pause and spawn research subagents to fill those gaps before proceeding.
 
-Note: the approved proposal is the ledger's `promise.md` and `plan.md` in `work/<id>/ledger/` (see the `workstream-ledger` skill). Factory calls this record `mission.md`; here `promise.md` holds what was agreed and `plan.md` holds the approach, milestones and infrastructure.
+Note: the approved proposal is the ledger's `promise.md` and `plan.md` in `work/<id>/ledger/` (see the `workstream-ledger` skill): `promise.md` holds what was agreed and `plan.md` holds the approach, milestones and infrastructure.
 
 The mission folder and the ledger are committed records. In every file you or a session writes there,
 use paths relative to the repository or the mission folder, and the placeholders `<mission worktree>`

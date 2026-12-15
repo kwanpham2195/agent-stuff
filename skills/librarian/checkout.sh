@@ -1,4 +1,5 @@
 #!/usr/bin/env bash
+# Modified from mitsuhiko/agent-stuff under the Apache License 2.0 (see LICENSE).
 set -euo pipefail
 
 usage() {

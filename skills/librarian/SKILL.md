@@ -3,6 +3,8 @@ name: librarian
 description: "Cache and refresh remote Git repositories for local source reference. Use when the user provides a GitHub, GitLab, Bitbucket, SSH, or owner/repo reference, or when upstream source is needed for analysis."
 ---
 
+Modified from [mitsuhiko/agent-stuff](https://github.com/mitsuhiko/agent-stuff) under the Apache License 2.0 (see [LICENSE](LICENSE)).
+
 Use this skill when the user points you to a remote git repository (GitHub/GitLab/Bitbucket URLs, `git@...`, or `owner/repo` shorthand).
 
 The goal is to keep a reusable local checkout that is:

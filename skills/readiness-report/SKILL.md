@@ -1,7 +1,7 @@
 ---
 name: readiness-report
 description:
-  "Score how ready a repository is for agents to work in with Factory's 84 readiness criteria: a
+  "Score how ready a repository is for agents to work in across 84 readiness criteria: a
   level from 1 to 5, a score and reason for every criterion, and the top fixes. Use when the user
   asks for a readiness report, an agent readiness score, or how ready a repository is for agents,
   or to re-run or compare one."
@@ -9,8 +9,7 @@ description:
 
 # Readiness report
 
-Adapted from Factory's [Agent Readiness](https://docs.factory.com/agent-readiness/overview) report,
-as implemented in Factory Desktop 1.28.0. The report inspects one repository without
+The report inspects one repository without
 changing it, scores the [criteria](references/criteria.md), and gives a level from 1 to 5 with two
 or three actions to reach the next one. [readiness-fix](../readiness-fix/SKILL.md) works through
 the failures.
@@ -74,7 +73,7 @@ The count, N, is fixed for the rest of the report.
 Evaluate all 84 criteria, 44 repository and 40 application. For each, record:
 
 - `numerator`: for a `repo` criterion, 1 for a pass and 0 for a failure. For an `app` criterion,
-  the number of applications that pass, from 0 to N. `null` only for a criterion marked skippable, when its rule allows a skip. A skip covers the whole criterion: Factory's report has no skip for one application. For example, with two applications where only one has a database, `database_schema` is evaluated and scores 1/2 when that one has a schema.
+  the number of applications that pass, from 0 to N. `null` only for a criterion marked skippable, when its rule allows a skip. A skip covers the whole criterion: there is no per-application skip. For example, with two applications where only one has a database, `database_schema` is evaluated and scores 1/2 when that one has a schema.
 - `denominator`: 1 for a `repo` criterion, N for an `app` criterion.
 - `rationale`: at most 500 characters, citing the evidence, such as a path, a setting or a count.
 
@@ -136,8 +135,7 @@ Use its results in the displayed summary.
 | 60 to below 80 percent | 4     |
 | 80 percent or more     | 5     |
 
-Factory's public documentation describes an older rule, where each level needs 80 percent of the
-level below it. Its current command uses the pass rate, and so does this skill.
+Use the overall pass rate table above, not a per-level 80 percent unlock rule.
 
 ### 7. Recommend
 
@@ -175,7 +173,7 @@ Level 3
 - pre_commit_hooks: 0/2 → 2/2 (added .husky/pre-commit)
 ```
 
-Group the criteria under the nine Factory category names in the criteria list. Give more detail
+Group the criteria under the nine category names in the criteria list. Give more detail
 for failures. List only the criteria and applications that changed since the previous report, and
 omit that section when there is no previous report. When the host can show HTML inline, render the
 Markdown report as a page with [show-me](../show-me/SKILL.md) instead.
@@ -189,7 +187,7 @@ or `$AGENT_HOME/local/<workspace-id>/` in a shared workspace (see
 has two files, `<YYYYMMDD>-report.json` and `<YYYYMMDD>-report.md`; a second report on the same day
 adds `-2`, `-3`. The previous report is the newest JSON by `created_at`, unless the caller names the report to compare with. readiness-fix uses only a report of the default branch without uncommitted changes.
 
-The JSON keeps Factory's report shape, with the run details beside it. This excerpt shows two of
+The JSON uses the report shape below, with the run details beside it. This excerpt shows two of
 the 84 criteria:
 
 ```json

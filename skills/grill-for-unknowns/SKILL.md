@@ -9,8 +9,7 @@ license: MIT
 
 Before building, identify the questions whose answers could change the plan. Ask the user to
 resolve only the decisions that require their judgment. When the plan stalls on an apparent tool,
-API or library limit, use [first-principles](../first-principles/SKILL.md) before accepting it. See [upstream attribution](references/upstream.md)
-for Nico Bailon's MIT-licensed `grill-for-unknowns`.
+API or library limit, use [first-principles](../first-principles/SKILL.md) before accepting it.
 
 A subagent that runs this skill returns its questions and its unknowns list to its parent. Only the
 parent asks the user.

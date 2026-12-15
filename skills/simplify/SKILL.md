@@ -6,7 +6,7 @@ disable-model-invocation: true
 
 # Simplify: Code Review and Cleanup
 
-Adapted from Factory's `simplify` skill. It runs only when the user names it, and it edits the
+This skill runs only when the user names it, and it edits the
 change it reviews.
 
 Review all changed files for reuse, quality, compatibility provenance, and efficiency. Fix any issues found.

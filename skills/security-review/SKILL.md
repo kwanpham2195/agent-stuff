@@ -9,7 +9,7 @@ description:
 
 # Security review
 
-Adapted from Factory's `security-review` skill. Review code for high-confidence security
+Review code for high-confidence security
 vulnerabilities in one of two modes: **diff mode** (the changes between branches or in a pull
 request) and **full-project mode** (every source file in the repository). The method every reviewer
 applies is in [methodology](references/methodology.md); read it in full before Pass 1.

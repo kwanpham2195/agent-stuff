@@ -52,7 +52,7 @@ WINDOW = 6  # lines around the discussed line that count as the discussed region
 EXCERPT_LIMIT = 6000
 SEARCH_LIMIT = 1000  # GitHub search returns at most this many results per query
 RATE_LIMIT_HEADROOM = 1000  # GraphQL points left for the rest of the installation
-# Measured by Factory on its monorepo: writing the rules from what this budget yields costs about as much again,
+# Monorepo benchmark: writing the rules from what this budget yields costs about as much again,
 # and the whole run takes about 25 minutes.
 DEFAULT_TOKEN_BUDGET = 10_000_000
 HISTORY_START = date(2008, 1, 1)

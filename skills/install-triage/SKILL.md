@@ -5,7 +5,7 @@ description: "Scaffold a scheduled Slack triage automation: a Python tool layer 
 
 # Install Triage
 
-Adapted from Factory's `install-triage` skill. Factory resolves channels through its Slack and ticketing connectors and runs the automation from its own scheduler. Here the tool layer resolves them with the runtime credentials, and the host's scheduler runs it: in T3 Code, `schedule_task`.
+The tool layer resolves Slack channels and ticketing destinations with runtime credentials, and the host's scheduler runs it: in T3 Code, `schedule_task`.
 
 Your task is to scaffold a scheduled **triage automation** for this user.
 

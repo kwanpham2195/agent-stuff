@@ -1,7 +1,6 @@
 # Mission runner contract
 
-The mission runner is a T3 Code file workflow named `mission`. It plays the part of Factory's
-`start_mission_run`: it runs features in order, adds the milestone validators, and hands control
+The mission runner is a T3 Code file workflow named `mission`. It runs features in order, adds the milestone validators, and hands control
 back to the orchestrator thread. Workers and validators never set a feature's status. The runner
 owns transitions during a run. While it is stopped or waiting for an answer, the orchestrator may
 cancel a pending feature or record independently verified completion.
@@ -277,7 +276,7 @@ t3 workflow signal '{"action":"stop","note":"<why>"}' --run <run-id> --wait 'orc
 On `continue`, the runner reruns the gates. It also checks that the handback was dealt with: either
 `features.json` changed after the handoff, or the handoff file has a `dismissed` list with a reason
 for each actionable item. Otherwise it hands back again with that problem, the same handoff path
-and the items still open. This is the T3 Code version of Factory's `dismiss_handoff_items`.
+and the items still open.
 
 ```json
 { "dismissed": [{ "item": "discoveredIssues[0]", "reason": "<why no action is needed>" }] }

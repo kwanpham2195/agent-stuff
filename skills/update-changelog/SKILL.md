@@ -3,6 +3,8 @@ name: update-changelog
 description: "Read this skill before updating changelogs"
 ---
 
+Modified from [mitsuhiko/agent-stuff](https://github.com/mitsuhiko/agent-stuff) under the Apache License 2.0 (see [LICENSE](LICENSE)).
+
 Update the repository changelog with changes between the last release and the current version (`main`) that are not yet incorporated. If `CHANGELOG.md` does not exist, use `CHANGELOG` instead. If neither exists, stop and report it; do not create one.
 
 ## Step-by-Step Process

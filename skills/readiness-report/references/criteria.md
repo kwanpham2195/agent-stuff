@@ -1,7 +1,7 @@
 # Readiness criteria
 
-Factory Desktop 1.28.0 defines 84 criteria across nine categories. The tables preserve Factory's
-criterion IDs, names, levels, scopes, and skip flags. The evidence rules use original wording.
+These tables define 84 criteria across nine categories, with fixed criterion IDs, names, levels,
+scopes, and skip flags.
 
 - Evaluate each of the 44 `repo` criteria once, with denominator 1. Evaluate each of the 40
   `app` criteria for every application, with denominator N.

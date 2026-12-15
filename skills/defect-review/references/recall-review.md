@@ -1,6 +1,6 @@
 # Recall review
 
-Adapted from Factory's `review` skill (recall variant). Read this when defect-review runs, alone or as
+Read this when defect-review runs, alone or as
 code-review's Defects axis. The shared methodology sections (Review Focus through Deduplication) go verbatim into every group reviewer's prompt, and into the single small-change reviewer's brief.
 
 ## Review Focus

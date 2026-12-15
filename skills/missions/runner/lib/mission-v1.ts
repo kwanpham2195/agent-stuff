@@ -1042,7 +1042,7 @@ export const README_WAIVER = /^README waived:[ \t]*\S/m;
 export const isReadmePath = (path: string): boolean => /^readme(?:\.[^/]*)?$/i.test(basename(path));
 
 /**
- * Factory's README gate: the mission completes only after a completed feature marked
+ * README gate: the mission completes only after a completed feature marked
  * `"readme": true` whose commit changed a README file, or with the user's waiver recorded in
  * promise.md. `readmeChanged` says, for each completed README feature, whether its accepted
  * commit changed a README file.

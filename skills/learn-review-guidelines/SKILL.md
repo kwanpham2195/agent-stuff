@@ -5,7 +5,7 @@ description: "Learn or refresh a repository's review-guidelines skill from past 
 
 # Learn review guidelines
 
-Adapted from Factory's `learn-review-guidelines` skill. [code-review](../code-review/SKILL.md)
+[code-review](../code-review/SKILL.md)
 applies a repository's `review-guidelines` skill when one exists. This skill builds that file from
 evidence: review comments that reviewers in this repository made and that PR authors then acted on.
 Guidelines built this way mostly add the maintainability and convention points a generic reviewer

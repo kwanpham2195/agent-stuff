@@ -1,6 +1,6 @@
 # Security review methodology
 
-Adapted from Factory's `security-review` skill. Every Pass 1 reviewer gets this file verbatim. Supply chain registry commands follow the network policy in [security-review](../SKILL.md#network-policy).
+Every Pass 1 reviewer gets this file verbatim. Supply chain registry commands follow the network policy in [security-review](../SKILL.md#network-policy).
 
 ## STRIDE Threat Categories
 
