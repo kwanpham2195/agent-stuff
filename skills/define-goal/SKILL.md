@@ -1,158 +1,132 @@
 ---
 name: define-goal
 description:
-  "Write an acceptance contract before choosing a solution: objective, why, scope, non-goals,
-  constraints and checks. Use when the user wants to plan work or define a goal, or before
-  changing files without a stated done check, except for exploration and trivial edits."
+  "Define a goal before choosing a solution: a one-screen review with a passing preview, numbered
+  Done when, Still works, and Must not happen checks, constraints, and out-of-scope bounds. Use when
+  the user wants to plan work or define a goal, or before changing files without a stated done
+  check, except for exploration and trivial edits."
 ---
 
-Deliver a compact acceptance contract that a fresh developer, agent, or reviewer can evaluate
-without the conversation. Reuse sufficient existing criteria. Scale to the work: a small change
-needs an objective, one A row, and K rows only for behavior it could break.
+# Define a goal
 
-The contract states what must be true and the limits any solution must respect. It does not choose
-the solution; the plan, PRD or design document does that. Spend words on what an agent cannot learn
-from the repository: decisions made elsewhere, why the work matters, its limits, and what done means
-this time.
+Match rigor to scope using three tiers:
 
-## Establish the target
+- **Tiny** (1 to 2 files in one module, reversible, clear intent, no open decisions): do not pause
+  for approval before work. Still run one check from each group (`Done when`, `Still works`,
+  `Must not happen`) and report them at handback.
+- **Standard** (everything else that is not tiny or bigger): present the one-screen goal review
+  inline before work; confirm proposed criteria or an open choice when anything is unconfirmed.
+- **Bigger** (touches more than 3 files, touches 2 or more packages or apps, changes an API, schema,
+  persisted format, or external integration, or goes through [rpi](../rpi/SKILL.md)): add the
+  bigger-goal fields below and save the contract in the owning work item's `review/` folder (never
+  in a project repository).
 
-1. Read the request and relevant existing product decisions, issues, examples, and behavior. Extract
-   what is already agreed; distinguish user requirements, observed facts, and your proposals. Record
-   how the system behaves today and what depends on it, such as callers, stored data, settings, and
-   uncommitted or user-customized files, as `Today`. Investigate factual questions yourself. When a
-   criterion depends on a fact another party owns, such as a vendor limit or a tenant's field types,
-   record its source and how it was checked. Probe or ask before fixing a number on an unchecked
-   fact.
-2. Identify the user, situation, problem, scope, non-goals and constraints. Non-goals are related
-   outcomes this work will not deliver. Constraints are limits any solution must respect, such as
-   "no schema changes" or "keep the API response shape", from the user, another owner or the
-   system. A preferred design is not a constraint. For discretionary new work, capture
-   why it matters now and what evidence would make it unnecessary when those affect the decision.
-   Reuse stated intent; do not require a business case for a routine fix. Write the result as the
-   `Objective` line: outcome, evidence, and scope bounds. Reject pure activity goals such as "make
-   progress," "keep investigating," or "improve X" until they are sharpened into a verifiable
-   outcome. Name the stop condition: what should make the agent stop and ask instead of grinding.
-   Ask only questions requiring user intent or judgment. For complex or unfamiliar work, use
-   [grill-for-unknowns](../grill-for-unknowns/SKILL.md) to find assumptions that could change
-   the criteria and decide which questions to ask. Do not invent users, targets, constraints, or
-   approval to fill the template. Use what the user requested or decided as the agreed
-   acceptance criteria. Keep agent defaults and implementation choices in the plan. Mark new
-   proposed requirements as pending until the user confirms them.
-3. Describe observable scenarios with starting conditions, action, and expected result. Write each
-   behavior the change must keep as a K row. Then run a short pre-mortem: assume the change shipped
-   and failed, and ask why. For a guard, cache, validator, or limit, also ask how input could bypass
-   or poison it. Turn each answer with a plausible path into an F row with its own evidence. Skip
-   cases with no plausible path. Include performance, accessibility, compatibility, or safety
-   constraints only when required or materially relevant, and confirm proposed thresholds.
-4. For each criterion, specify evidence: automated test, live demonstration, measurement, or human
-   review. State the environment or fixture when it affects the verdict. Make it quantitative when
-   the domain supports it, with a threshold the decision owner would act on. If no metric exists,
-   propose the most honest binary check. Identify the decision owner for subjective acceptance; if
-   unknown, leave it unresolved rather than assigning someone. For each check, state what a pass
-   does not prove, such as untested surfaces, profiles or data.
-5. Agree early on a route the user can access. Use a pull request, a preview URL, a download or a
-   file they can open. Check access from the user's session before relying on a local path or URL.
-   Record the agreed route with the contract when it affects acceptance.
-6. Propose a pilot when a material risk would surface only at scale. An approach pilot tests the
-   method on a small slice from start to finish. An acceptance pilot checks whether the user accepts
-   the output before repeating the work. Choose examples that cover difficult cases and common
-   variations. Keep proposed pilot details in the plan until the user agrees.
+The goal states what must be true and the limits any solution must respect. It does not choose the
+solution or authorize implementation or publishing. Pause before work only when asked to plan, when
+adding or changing requirements, when proposed criteria or a blocking decision need confirmation, or
+on bigger goals.
 
-### Evidence defaults by kind of work
+## Every goal (one screen)
 
-- Bugs: reproduction steps, and a check that fails before the fix and passes after.
-- Test or CI work: the exact command and the required pass condition.
-- Performance: the metric, target threshold, measurement method, and number of runs.
-- Quality work: an observable bar such as reviewed examples, passing checks, or an approved
-  artifact.
-- Research: the decision it must enable, the sources in scope, and the evidence standard.
-- Operations: the healthy state, monitoring window, failure threshold, and rollback or escalation
-  trigger.
+Every goal review fits on one screen and spends words only on what an agent cannot learn from the
+repository:
 
-## Record the contract
+- **Goal (`Direct` or `RPI`):** one line stating what will be true, tagged `RPI` when
+  [AGENTS.md](../../AGENTS.md) selects [rpi](../rpi/SKILL.md) and `Direct` otherwise. Reject vague
+  activity goals (such as "improve X" or "make progress") until sharpened into a verifiable outcome.
+- **Passing looks like (`Measured` or `Sketch`):** concrete preview using real data whenever it
+  exists, labeled `Measured` (observed from the real system or data; never invent baselines) or
+  `Sketch`. Pick the form that fits the kind of goal:
+  - **Fix:** the check run today showing the problem (fails before the fix, passes after).
+  - **New feature:** a sample of passing output or a mockup.
+  - **Improvement:** today's number next to the target.
+  - **Research or decision:** the shape of the answer.
+  - **Docs or cleanup:** a before and after excerpt.
+- **At most one image (optional):** include an image only when it reads faster than text, rendered
+  as a PNG through [mermaid-png](../mermaid-png/SKILL.md) or [show-me](../show-me/SKILL.md) (never
+  raw Mermaid text) and labeled `Measured` (real data) or `Sketch` according to the image's own
+  data (scope maps and mockups are `Sketch`):
+  - **UI goals:** a mockup or annotated screenshot, with required details marked apart from
+    illustrative ones.
+  - **Bigger goals:** the scope map, when no other image case applies and it reads faster than text.
+  - **Improvements:** a small chart of today's number against the target.
+  - **Flow or state changes:** a before and after diagram.
+  - **Fixes, docs, and tiny goals:** no image (even on a bigger fix or docs goal, keep `Scope map`
+    as text).
+- **Three numbered check groups:** plain headings `Done when`, `Still works`, and `Must not happen`:
+  - Number each group `1`, `2`, `3` and refer to items by heading and number (such as `Done when 1`,
+    `Still works 2`, `Must not happen 1`). Numbers stay fixed once the user approves them.
+  - Write plain assertions without letter codes or Given/When/Then phrasing. Put each item's check
+    inline (a test, command, or human check), using a quantitative threshold when the domain
+    supports it or a clear binary check otherwise. State the fixture, environment, or decision owner
+    inline only when it affects the verdict.
+  - **Done when:** observable outcomes that prove the goal succeeded.
+  - **Still works:** existing behavior, callers, stored data, settings, or user-customized files the
+    change could break.
+  - **Must not happen:** plausible failure paths from a short pre-mortem (assuming the change
+    shipped and failed, asking why; for a guard, cache, validator, or limit, include a bypass or
+    poison case). Skip cases with no plausible path.
+- **Constraints** and **Out of scope:** include only when not empty. `Constraints` holds hard limits
+  any solution must respect and who set them; a preferred design is not a constraint. `Out of scope`
+  holds related outcomes this work will not deliver.
+- **Decision:** include only when unresolved; cap at one blocking decision with `My pick`. Settle
+  multiple blocking calls one per turn with [decisions](../decisions/SKILL.md) first. State
+  reversible choices as defaults instead of asking.
 
-Keep small contracts inline. For durable work, follow
-[context-routing](../references/context-routing.md) for the authoritative contract home and link it
-from plans. Do not create a PRD or standalone outcome or acceptance file by default. Follow
-[work-lifecycle](../references/work-lifecycle.md) for checkpointing and resumption.
+## Bigger goals add
 
-For durable work, write the contract from
-[the contract template](references/contract-template.md), whose sections follow RPI's documents.
-
-- Required: `Objective`, `Today`, `Scope`, `Non-goals`, `Constraints`, `Success criteria` and
-  `Stop and ask when`. Success criteria need at least one A row, K rows for existing behavior the
-  change could break, and F rows for plausible failure paths; write `none` under a subsection with
-  nothing at risk. Write `none` under `Non-goals` or `Constraints` when there is
-  nothing to record.
-- Conditional: `Why` when the request does not already say it, `User and problem` when the user is
-  not obvious, `External facts` when a criterion depends on one, and `Open assumptions and
-  decisions` and `Approval` while anything is unconfirmed.
-
-Small inline contracts use the same headings as labels and keep only the ones that help, as in the
-example under [Check and confirm](#check-and-confirm).
-
-Use stable criterion IDs when plans, issues, or tests need to reference them. When a PRD, design
-document, or issue already owns criteria, plans reference those IDs instead of duplicating them. For
-visual or interaction requirements, use [show-me](../show-me/SKILL.md) to include mockups, diagrams,
-sample outputs, or behavior sketches. Mark which details are required and which are illustrative.
-Leave the solution out. Record a required approach only under `Constraints`.
+- **Scope map:** what changes and what stays untouched. Render it as a compact PNG diagram (via
+  [mermaid-png](../mermaid-png/SKILL.md) or [show-me](../show-me/SKILL.md), labeled `Sketch`) only
+  when no other image case applies and it reads faster than text; otherwise write a two-line text
+  list (one line for what changes, one for what stays untouched).
+- **Appetite and stop when:** concrete bounds (files, schemas, dependencies, or timebox),
+  stop-and-ask triggers, and the review tier (for example, full P0/P1 review or a P0-only pass).
+  Never include a cost estimate.
+- **Not tested:** one line naming what passing checks do not prove (untested surfaces, profiles, or
+  data).
+- **Saved file:** write the contract from [the contract template](references/contract-template.md)
+  in the owning work item's `review/` folder (see [context routing](../references/context-routing.md))
+  and link it from plans, PRDs, and issues so downstream docs reference approved numbers
+  (`Done when 1`) instead of duplicating or renumbering them.
 
 ## Check and confirm
 
-Before presenting, check that the contract answers each applicable question:
+Investigate factual questions yourself first, and ask only questions requiring user intent or
+judgment. Distinguish user requirements, observed facts, and your proposals. Never invent baselines,
+users, targets, constraints, or approval, and leave an unknown decision owner unresolved rather than
+assigning one. When a check depends on an external fact another party owns (such as a vendor limit
+or tenant field types), probe or ask before fixing a number, and note its source and how you checked
+it. For complex or unfamiliar work, use [grill-for-unknowns](../grill-for-unknowns/SKILL.md) to
+uncover hidden assumptions before presenting the goal.
 
-- What concrete thing will be true when this is done?
-- What evidence will prove it, and what quantitative or binary threshold defines success?
-- What does each passing check leave unverified?
-- What is out of scope, even though it is related?
-- What limits must any solution respect, and who set each one?
-- Does the contract leave the solution open?
-- What existing behavior must keep working?
-- For a guard, cache, validator, or limit: which input could pass one check and break a later step,
-  and which F row covers it?
-- What should cause the agent to stop and ask?
+Mark new proposed criteria as pending until confirmed, and present unresolved assumptions, proposed
+criteria, and any single blocking decision for confirmation. Existing explicit requirements need no
+redundant approval. Do not proceed past a consequential unresolved decision (research and prototypes
+may continue within authorized scope). Once approved, keep item numbers fixed and never weaken a
+criterion to match the implementation. If growing scope or feedback changes the goal, record the
+change and approval before continuing.
 
-Good small contract:
+Keep required checks distinct from checks actually run; criteria stay pending until verified, and
+passing automated checks do not substitute for required human acceptance. Report any incomplete or
+untested criteria instead of declaring the goal done.
+
+Example small goal review (illustrative values):
 
 ```text
-Objective: the nightly invoice export, which starts at 01:00, is ready before 06:00 for accounts
-with up to 200k invoices.
-Why: finance starts reconciliation at 06:00, and late files delay the month-end close.
-Constraints: keep the CSV columns and their order; no new infrastructure (platform team).
-Non-goals: a new export format; exporting credit notes.
-A1: run the export from a 01:00 start on the 200k-invoice fixture and show the file ready before
-06:00.
+Goal [Direct]: The nightly invoice export starting at 01:00 finishes before 06:00 for accounts up to 200k invoices.
+Passing looks like (Measured): Today's 200k-invoice run started at 01:00 and finished at 06:42; target is ready before 06:00.
+
+Done when:
+1. Export finishes before 06:00 from a 01:00 start on the 200k-invoice fixture (check: export benchmark script exits 0 under 5h; owner: finance lead).
+
+Still works:
+1. CSV column names and column order match the current schema (check: schema snapshot test passes).
+
+Must not happen:
+1. Truncated or missing trailing rows pass as complete (check: row-count assertion on 200k fixture passes).
+
+Constraints: Keep existing CSV columns and order; no new infrastructure (platform team).
+Out of scope: New export format; exporting credit notes.
 ```
 
-Non-goals name outcomes the work will not deliver. A limit on how to build it goes under
-`Constraints`. Weak: "Make the export faster."
-
-Present unresolved assumptions and proposed criteria for confirmation. Existing explicit
-requirements need no redundant approval. If an applicable answer is missing, return the unresolved
-decisions and who or what can settle them. Do not proceed past a consequential unresolved decision;
-research or prototypes may continue within authorized scope. Defining acceptance does not authorize
-implementation or publishing.
-
-## Suggest the next step
-
-After the user confirms the contract, name the next step. When RPI is already running, return to its
-next stage instead.
-
-- When [AGENTS.md](../../AGENTS.md) selects `rpi`, say that RPI comes next and why: the user asked
-  for it, or name the open design decisions or stages that call for it.
-- Otherwise suggest implementing directly against the contract, and mention `rpi` as an option if
-  the user wants staged research and design documents.
-
-## Verify without redefining success
-
-- Keep required evidence distinct from evidence actually collected. Before checks run, criteria are
-  pending.
-- Report evaluated criteria as **passed**, **failed**, **blocked**, or **awaiting human review**,
-  with supporting results or the missing evidence. Reserve **passed** for criteria whose required
-  evidence is satisfied; passing automated checks does not substitute for required human acceptance.
-- Evaluate both behavior correctness and whether it achieves the agreed user outcome. Report
-  incomplete or untested criteria rather than declaring the whole task done.
-- When feedback or growing scope changes the target, record the decision, rationale, and approval
-  source, and confirm before continuing. Update affected plans, visuals, issues, and checks through
-  links to the owning contract. Do not weaken criteria merely to match the implementation.
+Weak: `"Make the export faster."`

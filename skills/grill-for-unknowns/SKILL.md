@@ -52,7 +52,8 @@ This skill supplies the questions and the unknowns pass. It does not add a stage
 - Stay in read-only exploration and planning until every material unknown is resolved, defaulted or
   accepted as a labeled assumption.
 - [define-goal](../define-goal/SKILL.md) owns the acceptance contract. The unknowns you find
-  become its open assumptions and decisions, and its stop-and-ask line.
+  become its unresolved `Decision` (or reversible defaults), `Constraints` or `Out of scope`
+  bounds, and `Appetite and stop when` triggers on bigger goals.
 - Follow the stage order from [rpi](../rpi/SKILL.md) when it applies. Use this skill inside its
   research and design steps.
 - Before building, ask the user to confirm only the open assumptions and proposed criteria, as
@@ -236,7 +237,7 @@ Before the work is reported done:
 
 ## Report after the work
 
-Report to the user with the [define-goal](../define-goal/SKILL.md) results table, and add:
+Report to the user with the [define-goal](../define-goal/SKILL.md) checks (`Done when`, `Still works`, `Must not happen`), and add:
 
 - What changed and why.
 - Which unknowns were resolved.
