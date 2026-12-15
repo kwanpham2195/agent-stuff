@@ -163,6 +163,11 @@ Return unmet criteria for correction. Review every artifact under
 [human review pause](../references/work-lifecycle.md#pause-for-human-review) when the user owns
 acceptance.
 
+When fixing review findings before re-review, treat each finding as a rule rather than a single
+line. Find every place that reads or writes the same data, and confirm the rule holds in all of
+them. Then write a small reproduction that tries to break the rule, and confirm it fails on the old
+code.
+
 Before retrying, confirm the child's state and preserve partial work. If a launch or write has an
 uncertain result, reconcile it before repeating the action. Narrow a task after repeated
 corrections. Report blocked or unverified criteria plainly.

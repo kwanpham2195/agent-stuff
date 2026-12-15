@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+- Added a pre-re-review rule in
+  [`delegated-execution`](skills/delegated-execution/SKILL.md#review-and-recovery) to treat each
+  review finding as a rule across every reader and writer of the same data, and confirm a small
+  reproduction fails on the old code before re-review.
+
 - Wrapped `statechart` and `technical-writing` from `cursor/plugins` as model-invocable skills
   with `agents/openai.yaml` (`allow_implicit_invocation: true`), updated `guide-me` and `README.md`
   references, and removed their stale external-skill allowlist entries and explicit-only notes.
