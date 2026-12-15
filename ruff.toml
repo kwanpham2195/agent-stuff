@@ -1,6 +1,6 @@
 target-version = "py311"
 include = ["*.py"]
-# Factory's poll.py is kept byte for byte, so it stays comparable with the upstream file.
+# skills/cve-remediation/files/poll.py is kept byte for byte from its upstream source; see THIRD-PARTY.md.
 extend-exclude = ["skills/cve-remediation/files/poll.py"]
 
 [lint]

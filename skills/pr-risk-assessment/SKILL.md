@@ -1,11 +1,11 @@
 ---
 name: pr-risk-assessment
-description: "Assess whether a pull request is low risk: three subagents score regression risk, impact and structural risk, then the agent scores certainty and gives an Approve or Do not approve verdict in Factory's Risk Assessment comment format. Use when asked to assess the risk of a PR."
+description: "Assess whether a pull request is low risk: three subagents score regression risk, impact and structural risk, then the agent scores certainty and gives an Approve or Do not approve verdict in a structured Risk Assessment comment format. Use when asked to assess the risk of a PR."
 ---
 
 # PR risk assessment
 
-Adapted from Factory's `pr-risk-assessment` skill. The assessment is written to files and shown in
+The assessment is written to files and shown in
 chat; it is posted to the pull request only when the user asks.
 
 You assess whether a code change is low risk.

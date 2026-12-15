@@ -2,6 +2,12 @@
 
 ## Unreleased
 
+- Consolidated [`THIRD-PARTY.md`](THIRD-PARTY.md) into a short credits list of upstream authors
+  and sources, removed inline adaptation and comparison notes from skill docs, `README.md`, and
+  `ruff.toml`, kept all required `LICENSE` and `PELE-LICENSE` files intact, and ensured modified
+  Apache-2.0 skill files (`agents-md`, `librarian`, and `update-changelog`) carry inline change
+  notices.
+
 - Added a pre-re-review rule in
   [`delegated-execution`](skills/delegated-execution/SKILL.md#review-and-recovery) to treat each
   review finding as a rule across every reader and writer of the same data, and confirm a small

@@ -8,13 +8,8 @@ description:
 
 # Readiness fix
 
-Adapted from the [`/readiness-fix`](https://docs.factory.com/agent-readiness/readiness-report)
-command in Factory Desktop 1.28.0. Work through the failures in the latest
-[readiness-report](../readiness-report/SKILL.md) for one repository.
-
-It differs from Factory's command on purpose. Factory can fix without a report, asks for one
-category and then one criterion when no focus is given, and fixes matched failures in sequence in
-the session. This skill always starts from a clean default-branch report, so the re-run shows what
+Work through the failures in the latest [readiness-report](../readiness-report/SKILL.md) for one
+repository. This skill always starts from a clean default-branch report, so the re-run shows what
 changed, proposes a list to choose from, and delivers each fix as its own pull request.
 
 ## Process

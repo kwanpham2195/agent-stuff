@@ -5,7 +5,7 @@ description: "Generate or incrementally update comprehensive codebase documentat
 
 # Wiki generation
 
-Adapted from Factory's `wiki` skill. Use this skill for a developer-facing codebase map (architecture, subsystems, features, and history) pinned to a source revision. Use [product-description](../product-description/SKILL.md) for live-verified user-facing product behavior.
+Use this skill for a developer-facing codebase map (architecture, subsystems, features, and history) pinned to a source revision. Use [product-description](../product-description/SKILL.md) for live-verified user-facing product behavior.
 
 Read a repository, then produce a set of interconnected documentation pages that explain what the code does and how it fits together. The output is a directory of Markdown files with a `.wiki-meta.json` manifest at its root.
 

@@ -1,6 +1,6 @@
 # Change mode template
 
-Copy everything below the line into the generated skill as `change-mode.md`, beside its `SKILL.md`. Replace `<app>` and `<default branch>`. Keep the rules; they come from Factory's `install-qa` orchestrator.
+Copy everything below the line into the generated skill as `change-mode.md`, beside its `SKILL.md`. Replace `<app>` and `<default branch>`. Keep the rules below intact.
 
 ---
 

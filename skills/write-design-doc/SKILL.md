@@ -9,7 +9,7 @@ Before drafting or materially revising the design, read and apply [Writing revie
 
 Write for builders, reviewers, operators, and stakeholders without prior context.
 
-This skill is a faithful adaptation of Michael Lynch's [Write an effective design doc](https://refactoringenglish.com/excerpts/write-an-effective-design-doc/). The [Little Moments design doc](https://refactoringenglish.com/excerpts/write-an-effective-design-doc/little-moments-design-doc/) shows the depth and project-specific sections that a substantial design may need. The instructions below remain usable without either page.
+The [Little Moments design doc](https://refactoringenglish.com/excerpts/write-an-effective-design-doc/little-moments-design-doc/) shows the depth and project-specific sections that a substantial design may need. The instructions below remain usable without it.
 
 ## 1. Decide whether to write one at all
 

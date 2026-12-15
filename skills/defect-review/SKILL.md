@@ -8,7 +8,7 @@ description:
 
 # Defect review
 
-Adapted from Factory's `review` skill (its recall variant). It looks for bugs, departures from the
+This skill looks for bugs, departures from the
 repository's own conventions, and additions nothing needs. It does not check the coding standards
 baseline or the originating spec; [code-review](../code-review/SKILL.md) adds those as its Standards
 and Spec axes and uses this skill for its Defects axis.

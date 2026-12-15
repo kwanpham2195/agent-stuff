@@ -5,7 +5,7 @@ description: "Inspect or change what a scheduled automation remembers between ru
 
 # Automation memory
 
-Adapted from Factory's `automation-memory` skill. Factory reaches an automation's files through its `ReadAutomationFiles` and `EditAutomationFiles` tools. They check a base hash before a whole-file write or a deletion, and refuse files the scheduler owns. Here each automation's own tool layer does the writing. For `install-triage`, the run log is a separate file only its runs append to, and notes edits take a lock with a hash check.
+Each automation's own tool layer does the writing. For `install-triage`, the run log is a separate file only its runs append to, and notes edits take a lock with a hash check.
 
 An automation keeps what it learns between runs in files under its own directory, usually `memory/`. Its tool layer or orchestrator owns most of that state. The automation's prompt, `HEARTBEAT.md`, is the instruction for every future run; anything written into it becomes an instruction the next run follows.
 
@@ -56,6 +56,6 @@ Send setup changes to the owning orchestrator's thread. Do not edit its files.
 
 Answer from the run records: `memory/run-log.md` on current triage installs, or the `## Run log` section of `notes.md` on an older one; the automation's report files and database; and the host's run history. Quote the record that answers the question, with its time.
 
-Do not change a past run's recorded outcome. Factory can mark a failed run as successful while keeping the real result beside it; here run receipts stay as they happened. If a run's outcome looks wrong, explain it from the records and offer to fix the cause instead.
+Do not change a past run's recorded outcome. Run receipts stay as they happened. If a run's outcome looks wrong, explain it from the records and offer to fix the cause instead.
 
 A database row changes only through the tool layer's own commands. Do not edit the database directly. For requests such as triaging a message again, check whether the tool layer offers a command. If no command exists, explain what command would be needed.
