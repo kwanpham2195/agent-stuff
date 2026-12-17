@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+- Trimmed [`rpi`](skills/rpi/SKILL.md) overrides: upstream `workflow.md` now owns the four flows,
+  downstream RPI documents link the saved `define-goal` contract instead of copying its items, and
+  the redundant traceability, validation-plan, `guide-me`, and verification text is removed. Updated
+  [`lifecycle-phases.md`](skills/references/lifecycle-phases.md) to match.
+
 - Rewrote [`define-goal`](skills/define-goal/SKILL.md) and its
   [contract template](skills/define-goal/references/contract-template.md) around three rigor tiers
   (`Tiny`, `Standard`, `Bigger`), a `Passing looks like` preview with a one-image PNG rule

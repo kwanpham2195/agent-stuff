@@ -13,62 +13,29 @@ Load the upstream as [wrapped skills](../references/wrapped-skills.md) says. Cal
 
 ## Overrides
 
-### Run RPI
+### Workflow and goal contract
 
-[AGENTS.md](../../AGENTS.md) decides when RPI runs. Once it runs, follow these steps.
-
-```text
-agreed outcome + evidence ─► the lightest steps that fit ─► verify: each criterion passed / failed / blocked / awaiting the user
-```
-
-#### 1. Agree the outcome first
-
-- Before research questions, write the acceptance contract with
-  [define-goal](../define-goal/SKILL.md); its template owns the fields.
-- Put it in the request document, or inline in chat for small work. Reuse criteria an issue or
-  earlier document already holds.
-- Use [grill-for-unknowns](../grill-for-unknowns/SKILL.md) to frame questions for the user and check
-  for missed constraints during research and design. Keep the existing stage order.
-- Ask the user to confirm proposed criteria. Pause research or design that depends on the user's decision.
-  Continue authorized fact-finding that can proceed independently.
-
-#### 2. Choose the lightest steps that fit
-
-Pick the fewest steps that settle the open decisions, and say which you skip and why. Propose them
-with the step 1 contract, so one confirmation from the user covers both; this replaces RPI's separate
-flow question. The user's requested step or flow wins, then the work item's recorded `workflow`.
-
-| Work                                         | Steps                                                                                         |
-| -------------------------------------------- | --------------------------------------------------------------------------------------------- |
-| Product behavior or a new capability         | research, PRD, then TDD only if technical choices are open, outline only for several phases   |
-| A technical change with open design choices  | research, design discussion, outline if it has several phases                                 |
-| A question about the current system          | research only                                                                                 |
-| Reversible, known files, no open decision    | code-first: the change or a sketch, with the diff as the review artifact; `workflow: oneshot` |
-| Trivial edits, lookups, answers from context | inline, no documents                                                                          |
-
-In a PRD, the Success section holds the `Done when`, `Still works` and `Must not happen` items, and
-the Scope section holds the contract's `Scope map` (when present), `Out of scope` items, and
-`Constraints`. Constraints stay in Scope, not Deferred to TDD, because they can rule out product
-options. Switch to a heavier step when a sketch exposes a consequential decision or the change keeps
-growing. When the user says to skip the workflow, implement directly.
-
-#### 3. Trace every step to the criteria
-
-- Each design question, TDD decision and outline phase names the criteria it serves. Drop a phase
-  that serves none, or name the criterion it adds.
-- Before implementation, write the validation plan: for each criterion, the check, who runs it and
-  when. Code-first work writes it in the change summary.
-- During implementation, follow the matching playbook: [feature](../guide-me/references/feature.md) for
-  new or changed behavior, [refactoring](../guide-me/references/refactoring.md) for structure, and
-  [diagnostics](../guide-me/references/diagnostics.md) for a bug or failed fix.
-
-#### 4. Verify against the outcome
-
-- The final report covers every `Done when`, `Still works` and `Must not happen` item: each passed,
-  failed, blocked or awaiting the user, with its check result. Passing tests alone do not pass an
-  item that needs more.
-- Judgment calls stay awaiting the user until the user decides. Never weaken a criterion to match the
-  result; record any change the user approves.
+- **Follow upstream flows.** [AGENTS.md](../../AGENTS.md) decides when RPI runs. Once it runs, follow
+  upstream's four flows in `$RPI/references/workflow.md`. The user's requested step or flow wins,
+  then the work item's recorded `workflow`; a recorded `workflow: oneshot` means implement directly
+  with no RPI documents.
+- **Confirm the goal contract before design or implementation.** Run
+  [define-goal](../define-goal/SKILL.md) when [AGENTS.md](../../AGENTS.md) calls for it, before
+  research questions by default. When unfamiliar facts block real baselines or checks, run research
+  first and confirm the contract before design or implementation. When open product choices block
+  them in a PRD, confirm the contract once the PRD settles them, before TDD or implementation.
+- **Skip `define-goal` only for pure research.** Skip it for research-only questions that end in an
+  answer. If research leads to changes, confirm the contract before implementation.
+- **Link the contract instead of duplicating it.** Link the saved goal contract (or the issue or
+  document that holds the approved criteria) from downstream RPI documents (PRD, TDD, design
+  discussion, and outline) and cite its approved item numbers (such as `Done when 1`) instead of
+  copying them into PRD `Success` or `Scope`.
+- **Keep product constraints in PRD `Scope`.** In a PRD, keep product constraints in `Scope` rather
+  than `Deferred to TDD` because they can rule out product options.
+- **Verify against the contract.** Report every contract item as passed, failed, blocked, or
+  awaiting the user, with its check result, following
+  [define-goal](../define-goal/SKILL.md#check-and-confirm) and
+  [work lifecycle](../references/work-lifecycle.md#plan-act-verify-accept).
 
 ### Task directory
 
