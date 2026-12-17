@@ -41,8 +41,8 @@ Make text a reviewer can act on quickly. Each step below names when it applies a
 
 Copied from [HumanLayer's `prose.md`](https://github.com/humanlayer/skills/blob/4d69d20f6e9b57b4fcf0d501ccfb1be961f0f329/plugins/rpi/skills/rpi/references/prose.md).
 
-In an artifact, nobody can ask a follow-up. Lead with the point or the decision the reader must make.
-Link to detail instead of offering to expand. Keep what the format or its writing guide requires,
+In an artifact, nobody can ask a follow-up. Open each page and section with the point or the
+decision the reader must make, not background. Link to detail instead of offering to expand. Keep what the format or its writing guide requires,
 such as motivation, open questions and skipped checks.
 
 - Answer in plain language, like one person talking to another.
