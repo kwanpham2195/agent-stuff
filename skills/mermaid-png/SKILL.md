@@ -97,7 +97,7 @@ The script draws the diagram with [Pele](https://pele.run), a Mermaid renderer t
 
 ## Color by meaning
 
-PNG output uses a light theme. When color would show the main path, the failures or the owner of each part, add the classes from [the palette](references/palette.md). Use at most 5 in one figure. Classes also apply to `.html` output, where their fills stay light in dark mode. The renderer ignores general Mermaid shape theme settings, so color shapes with these classes instead.
+PNG output uses a light theme. When color would show the main path, the failures or the owner of each part, add the classes from [the palette](references/palette.md). Use at most 5 in one figure. Classes also apply to `.html` output, where their fills stay light in dark mode. The renderer ignores general Mermaid shape theme settings, so color shapes with these classes instead. When two or more colors carry meaning that labels do not state, render the key inside the image with a `%% legend:` comment as [the palette](references/palette.md#legends) describes instead of writing color explanations in captions.
 
 ## Check the result
 

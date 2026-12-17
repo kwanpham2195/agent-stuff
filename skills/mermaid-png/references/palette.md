@@ -9,7 +9,8 @@ before reading labels.
 - **Color only what carries meaning.** Leave other shapes in the default theme.
 - **Use at most 5 classes** in one figure.
 - **Keep one meaning per class** across a set of figures, so `bad` is always a failure.
-- **Explain colors that are not obvious** in the caption or the text around the figure.
+- **Put non-obvious color keys inside the image.** Use a `%% legend:` comment (see
+  [Legends](#legends)). Never explain colors in captions, PR bodies, or surrounding text.
 - **Do not rely on hue alone.** Only `done` (solid) and `legacy` (dashed) differ without color.
   Label failure paths and other states in text too.
 
@@ -41,6 +42,30 @@ classDef legacy fill:#f3f4f5,stroke:#b8bcc1,color:#5f6368,stroke-dasharray:4 3
 | `external` | Systems or services owned by someone else                          |
 | `store`    | Databases, topics, queues, files                                   |
 | `legacy`   | Old paths and tables that remain but are no longer the main design |
+
+## Legends
+
+Add a `%% legend:` comment anywhere in the `.mmd` source to render a bottom legend strip inside both
+`.png` and `.html` output:
+
+```text
+%% legend: start=Our API, external=Vendor API, store=Database, legacy=Old path, bad=Failure
+```
+
+Keys match declared `classDef` names first (preserving fill, stroke, and `stroke-dasharray`), then
+the 8 built-in palette names above (so `sequenceDiagram` `rect` and `box` blocks work without
+`classDef`), then raw `#hex`, `rgb(...)`, or `rgba(...)` colors. Unknown keys or malformed entries
+fail the render.
+
+- **Opt-in for non-obvious colors only.** Add `%% legend:` only when two or more colors carry
+  meaning that labels do not already state (such as `external`, `store`, or `legacy`). Skip it for
+  single-color highlights or obvious green/red states with clear text labels.
+- **No legends in captions or surrounding text.** Keep color explanations inside the rendered image.
+- **Skip native-legend charts.** Never add `%% legend:` on `pie`, `journey`, or any chart that
+  already renders its own legend.
+- **Match what is drawn (max 5, domain labels).** List only colors used in that figure, capped at 5.
+  Use 1 to 3 word domain labels (`Vendor API`, `Old path`) instead of class names (`external`,
+  `legacy`).
 
 ## Apply classes by diagram type
 

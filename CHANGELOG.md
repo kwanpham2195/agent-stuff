@@ -2,6 +2,12 @@
 
 ## Unreleased
 
+- Added opt-in `%% legend:` rendering to
+  [`mermaid-png`](skills/mermaid-png/scripts/mermaid-png.mjs) (supporting `classDef`, built-in
+  palette names, and raw CSS colors with multi-row wrapping across `.png` and `.html` output) and
+  replaced the caption color-key rule in
+  [`palette.md`](skills/mermaid-png/references/palette.md#legends) with four in-image legend rules.
+
 - Simplified [`writing.md`](skills/references/writing.md) and
   [`agent-instructions.md`](skills/references/agent-instructions.md), retired the
   `technical-writing` wrapper along with `response-styles.md` and `historical-investigation.md`,

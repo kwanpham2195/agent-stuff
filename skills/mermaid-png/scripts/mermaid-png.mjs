@@ -168,6 +168,308 @@ const buildResolvedSeriesInit = (type, rootSeries) => {
   return `%%{init: ${JSON.stringify({ themeVariables: tv })}}%%`;
 };
 
+const parseRgba = (raw) => {
+  const m = raw.trim().toLowerCase().match(
+    /^rgba\(\s*(\d+(?:\.\d+)?)\s*,\s*(\d+(?:\.\d+)?)\s*,\s*(\d+(?:\.\d+)?)\s*,\s*((?:\d+(?:\.\d+)?|\.\d+))\s*\)$/
+  );
+  if (!m) return null;
+  const a = Number(m[4]);
+  if (!Number.isFinite(a) || a < 0 || a > 1) return null;
+  const rgb = m.slice(1, 4).map((v) => Math.min(255, Math.max(0, Math.round(Number(v)))));
+  return { rgb, a };
+};
+
+// Built-in palette classes from references/palette.md so %% legend: works even without classDef
+// (for example on sequenceDiagram rect/box blocks).
+const builtinPalette = {
+  start: { fill: "#eaf1fb", stroke: "#8fb0dc" },
+  active: { fill: "#e9f5ee", stroke: "#8cc4a2" },
+  pending: { fill: "#fdf5e3", stroke: "#e3c27a" },
+  done: { fill: "#2e7d4f", stroke: "#2e7d4f" },
+  bad: { fill: "#fbeceb", stroke: "#e3a19b" },
+  external: { fill: "#f3eefb", stroke: "#b9a3dc" },
+  store: { fill: "#e8f5f6", stroke: "#8cc7cc" },
+  legacy: { fill: "#f3f4f5", stroke: "#b8bcc1", dash: "4 3" },
+};
+
+const stripFrontmatter = (src) => src.replace(/^---\r?\n[\s\S]*?\r?\n---(?:\r?\n|$)/, "");
+
+const escXml = (s) =>
+  s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+
+const deriveBorder = (color) => {
+  const rgb = parseRgb(color) ?? parseRgba(color)?.rgb;
+  if (!rgb) return "var(--pele-border)";
+  return resolveColorMix(`color-mix(in srgb, rgb(${rgb.join(",")}) 72%, #1f2937)`);
+};
+
+const multilineQuoteTypes = new Set([
+  "er", "block", "mindmap", "kanban", "c4", "pie", "gitGraph", "xychart",
+  "architecture", "requirement",
+]);
+
+const canOpenQuotedString = (stmt, type) => {
+  const t = stmt.trim();
+  if (/^acc(?:Title|Descr)\b/i.test(t)) return false;
+  if (type === "flowchart" || type === "agentflow") return true;
+  if (type === "state") return /^state$/i.test(t);
+  if (type === "class") return /[(\[{,=]$/.test(t) || /^(?:note|namespace)$/i.test(t);
+  if (!multilineQuoteTypes.has(type)) return false;
+  if (!t) return true;
+  if (/[(\[{|>:,=/\\]$/.test(t)) return true;
+  return /^(?:title|section|namespace)$/i.test(t);
+};
+
+// Scan Mermaid source outside double-quoted strings (for diagram types that support multiline
+// quotes) and %%{...}%% blocks so multiline labels do not trigger legend/classDef parsing and
+// semicolon-separated classDef statements resolve.
+const scanMermaid = (src, type) => {
+  const text = stripFrontmatter(src);
+  const comments = [];
+  const statements = [];
+  let stmt = "";
+  let atLineStart = true;
+  let inQuote = false;
+
+  const flushStmt = () => {
+    const trimmed = stmt.trim();
+    if (trimmed) statements.push(trimmed);
+    stmt = "";
+  };
+
+  for (let i = 0; i < text.length; i++) {
+    const ch = text[i];
+    if (inQuote) {
+      stmt += ch;
+      if (ch === '"') inQuote = false;
+      continue;
+    }
+    if (text.startsWith("%%{", i)) {
+      const end = text.indexOf("}%%", i + 3);
+      if (end === -1) break;
+      i = end + 2;
+      continue;
+    }
+    if (atLineStart && text.startsWith("%%", i)) {
+      let end = i + 2;
+      while (end < text.length && text[end] !== "\n" && text[end] !== "\r") end++;
+      comments.push(text.slice(i, end));
+      i = end - 1;
+      atLineStart = false;
+      continue;
+    }
+    if (ch === "\n" || ch === "\r") {
+      flushStmt();
+      atLineStart = true;
+      continue;
+    }
+    if (ch === ";") {
+      flushStmt();
+      atLineStart = false;
+      continue;
+    }
+    if (ch === '"' && canOpenQuotedString(stmt, type) && text.indexOf('"', i + 1) !== -1) {
+      inQuote = true;
+      stmt += ch;
+      atLineStart = false;
+      continue;
+    }
+    stmt += ch;
+    if (ch !== " " && ch !== "\t") atLineStart = false;
+  }
+  flushStmt();
+  return { comments, statements };
+};
+
+const parseClassDefs = (statements) => {
+  const defs = Object.create(null);
+  for (const stmt of statements) {
+    const m = stmt.match(/^classDef\s+([\w,-]+)\s+(.+?)\s*$/);
+    if (!m) continue;
+    const style = {};
+    for (const part of splitTopLevel(m[2], ",")) {
+      const colon = part.indexOf(":");
+      if (colon === -1) continue;
+      const k = part.slice(0, colon).trim().toLowerCase();
+      const v = part.slice(colon + 1).trim().replace(/;+$/, "").trim();
+      if (!v) continue;
+      if (k === "fill") style.fill = v;
+      else if (k === "stroke") style.stroke = v;
+      else if (k === "color") style.color = v;
+      else if (k === "stroke-dasharray") style.dash = v;
+    }
+    if (!Object.keys(style).length) continue;
+    for (const name of m[1].split(",").map((s) => s.trim()).filter(Boolean)) {
+      defs[name] = { ...defs[name], ...style };
+    }
+  }
+  return defs;
+};
+
+const parseLegend = (comments, inputName) => {
+  const items = [];
+  for (const line of comments) {
+    const m = line.match(/^%%\s*legend\s*:(.*)$/i);
+    if (!m) continue;
+    const body = m[1].trim();
+    if (!body) {
+      console.error(`mermaid-png: ${inputName}: empty legend directive`);
+      process.exit(1);
+    }
+    for (const rawPart of splitTopLevel(body, ",")) {
+      const part = rawPart.trim();
+      const eq = part.indexOf("=");
+      const key = eq === -1 ? "" : part.slice(0, eq).trim();
+      const label = eq === -1 ? "" : part.slice(eq + 1).trim();
+      if (!key || !label) {
+        console.error(`mermaid-png: ${inputName}: invalid legend entry "${part}"`);
+        process.exit(1);
+      }
+      items.push({ key, label });
+    }
+  }
+  return items;
+};
+
+const resolveLegendStyle = (key, classDefs, inputName) => {
+  if (Object.hasOwn(classDefs, key)) {
+    const d = classDefs[key];
+    const fill = d.fill ?? (d.stroke ? "none" : d.color) ?? "var(--pele-surface)";
+    const stroke = d.stroke ?? d.color ?? (d.fill ? deriveBorder(d.fill) : "var(--pele-border)");
+    const dash = d.dash && /^[\d.\s,]+$/.test(d.dash) ? d.dash : null;
+    return { fill, stroke, dash };
+  }
+  if (Object.hasOwn(builtinPalette, key)) {
+    return { dash: null, ...builtinPalette[key] };
+  }
+  if (parseRgb(key) || parseRgba(key)) {
+    const color = key.trim();
+    return { fill: color, stroke: deriveBorder(color), dash: null };
+  }
+  console.error(`mermaid-png: ${inputName}: unknown legend key "${key}"`);
+  process.exit(1);
+};
+
+const isZeroWidth = (cp) =>
+  cp === 0x00ad ||
+  (cp >= 0x0300 && cp <= 0x036f) ||
+  (cp >= 0x200b && cp <= 0x200f) ||
+  (cp >= 0xfe00 && cp <= 0xfe0f) ||
+  cp === 0xfeff ||
+  (cp >= 0xe0100 && cp <= 0xe01ef);
+
+const isWideGlyph = (cp) =>
+  cp === 0x2014 ||
+  cp === 0x2026 ||
+  (cp >= 0x1100 && cp <= 0x115f) ||
+  (cp >= 0x231a && cp <= 0x27bf) ||
+  (cp >= 0x2e80 && cp <= 0xa4cf) ||
+  (cp >= 0xac00 && cp <= 0xd7a3) ||
+  (cp >= 0xf900 && cp <= 0xfaff) ||
+  (cp >= 0xfe10 && cp <= 0xfe6f) ||
+  (cp >= 0xff00 && cp <= 0xff60) ||
+  (cp >= 0xffe0 && cp <= 0xffe6) ||
+  (cp >= 0x1f000 && cp <= 0x3ffff);
+
+// Conservative pixel width estimate at 13px sans-serif, including CJK/fullwidth/emoji and
+// uppercase non-ASCII scripts (e.g., Cyrillic/Greek) so legend text never clips.
+const measureText13 = (txt) => {
+  let w = 0;
+  for (const ch of txt) {
+    const cp = ch.codePointAt(0);
+    if (isZeroWidth(cp)) continue;
+    if (isWideGlyph(cp)) w += 14.5;
+    else if (cp > 0x7f) w += /\p{Lu}/u.test(ch) ? 12.5 : 9.5;
+    else if ("ilI1.,:;|!'` ".includes(ch)) w += 3.8;
+    else if ("fjrt()-/".includes(ch)) w += 4.8;
+    else if ("mwMW@%".includes(ch)) w += 12.6;
+    else if (ch >= "A" && ch <= "Z") w += 9.8;
+    else w += 7.4;
+  }
+  return Math.ceil(w);
+};
+
+const appendLegend = (markup, src, inputName, type) => {
+  const scanned = scanMermaid(src, type);
+  const rawItems = parseLegend(scanned.comments, inputName);
+  if (!rawItems.length) return markup;
+  const openTagMatch = markup.match(/<svg\b[^>]*>/);
+  if (!openTagMatch) return markup;
+  const vbMatch = openTagMatch[0].match(/\bviewBox="([^"]+)"/);
+  if (!vbMatch) return markup;
+  const vbParts = vbMatch[1].trim().split(/[\s,]+/).map(Number);
+  if (vbParts.length !== 4 || vbParts.some((n) => !Number.isFinite(n))) return markup;
+  const [vx, vy, vw, vh] = vbParts;
+
+  const classDefs = parseClassDefs(scanned.statements);
+  const items = rawItems.map((it) => ({
+    ...it,
+    style: resolveLegendStyle(it.key, classDefs, inputName),
+  }));
+
+  const fontSize = 13;
+  const swatchW = 14;
+  const swatchH = 14;
+  const swatchGap = 7;
+  const itemGap = 20;
+  const padX = 16;
+  const rowH = 26;
+  const topGap = 16;
+  const afterDivider = 14;
+  const bottomPad = 14;
+
+  const availW = Math.max(vw - padX * 2, 160);
+  const rows = [];
+  let row = [], rowW = 0;
+  for (const it of items) {
+    const w = swatchW + swatchGap + measureText13(it.label);
+    if (row.length > 0 && rowW + itemGap + w > availW) {
+      rows.push({ items: row, width: rowW });
+      row = [];
+      rowW = 0;
+    }
+    row.push({ ...it, width: w });
+    rowW = row.length === 1 ? w : rowW + itemGap + w;
+  }
+  if (row.length) rows.push({ items: row, width: rowW });
+
+  const maxRowW = Math.max(...rows.map((r) => r.width));
+  const newVw = Math.max(vw, maxRowW + padX * 2);
+  const newVx = Number((vx - (newVw - vw) / 2).toFixed(2));
+  const legendH = topGap + afterDivider + (rows.length - 1) * rowH + swatchH + bottomPad;
+  const newVh = vh + legendH;
+
+  let nextOpenTag = openTagMatch[0]
+    .replace(/\bviewBox="[^"]+"/, `viewBox="${newVx} ${vy} ${newVw} ${newVh}"`)
+    .replace(/\bwidth="[\d.]+"/, `width="${newVw}"`)
+    .replace(/\bheight="[\d.]+"/, `height="${newVh}"`);
+  markup = markup.slice(0, openTagMatch.index) + nextOpenTag + markup.slice(openTagMatch.index + openTagMatch[0].length);
+
+  const dividerY = vy + vh + topGap;
+  const startY = dividerY + afterDivider;
+  const parts = [
+    `<g class="pele-legend" font-family="var(--pele-font)" font-size="${fontSize}">`,
+    `<line x1="${(newVx + padX).toFixed(1)}" y1="${dividerY.toFixed(1)}" x2="${(newVx + newVw - padX).toFixed(1)}" y2="${dividerY.toFixed(1)}" stroke="color-mix(in srgb, var(--pele-border) 45%, var(--pele-bg))" stroke-width="1"/>`,
+  ];
+
+  rows.forEach((r, ri) => {
+    let x = newVx + Math.max(padX, (newVw - r.width) / 2);
+    const y = startY + ri * rowH;
+    for (const it of r.items) {
+      const dashAttr = it.style.dash ? ` stroke-dasharray="${escXml(it.style.dash)}"` : "";
+      parts.push(
+        `<rect x="${x.toFixed(1)}" y="${y.toFixed(1)}" width="${swatchW}" height="${swatchH}" rx="3.5" fill="${escXml(it.style.fill)}" stroke="${escXml(it.style.stroke)}" stroke-width="1.5"${dashAttr}/>`
+      );
+      parts.push(
+        `<text x="${(x + swatchW + swatchGap).toFixed(1)}" y="${(y + swatchH / 2 + 0.5).toFixed(1)}" dominant-baseline="central" fill="var(--pele-muted)">${escXml(it.label)}</text>`
+      );
+      x += it.width + itemGap;
+    }
+  });
+  parts.push(`</g>`);
+  return markup.replace(/<\/svg>\s*$/, () => `${parts.join("")}\n</svg>`);
+};
+
 const source = readFileSync(input, "utf8");
 let type, svg;
 try {
@@ -183,6 +485,7 @@ if (initOverride) {
   const patched = `${source}\n${initOverride}\n`;
   ({ svg } = render(patched, { ...options, limit: Math.max(options.limit, patched.length) }));
 }
+svg = appendLegend(svg, source, input, type);
 
 // An .html output maps Pele's surface tokens to chat theme variables while keeping --pele-bg
 // opaque for cards/masks and pairing palette fills with white chart labels across light and dark.
