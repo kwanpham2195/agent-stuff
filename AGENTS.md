@@ -2,8 +2,7 @@ The agent home is `$AGENT_HOME` if set, otherwise `~/.agents`. Resolve `USER.md`
 relative links from it. Read `USER.md` for the user's facts and preferences. Follow its
 `## Private instructions` section, if present, as standing user instructions that override this guide
 where they conflict. Explicit current instructions still win. Follow any additional user profile
-instructions from the host. When the user asks to switch reply style (`brief`, `teach`, or a standing
-reply rule), follow [response styles](skills/references/response-styles.md). When the user says "make
+instructions from the host. When the user says "make
 a note", add it to that section if it exists, otherwise edit this guide, then continue the task.
 
 Top-level threads run startup before their first read or write in any workspace and when scope

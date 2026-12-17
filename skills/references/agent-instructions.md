@@ -1,7 +1,6 @@
 # Write rules for agents
 
-Write instructions an agent can act on at a glance. Use the [working vocabulary](glossary.md) for
-terms that set scope, authority and completion.
+Write instructions an agent can act on at a glance.
 
 - **Goal first.** Open with what the instruction is for, in one sentence.
 - **One rule per line.** Write a bold lead-in ending in a period, then one line of new detail. Put a
@@ -27,16 +26,6 @@ Good:
 
 Bad: a paragraph that states the rule, its exceptions and its history in one block.
 
-## Editing instructions
-
-- **List every changed rule.** In the PR description, or the handback when there is no PR, mark
-  each removed or changed rule line as moved (destination), reworded (what changed in meaning),
-  dropped (reason) or lost.
-- **Restore lost rules.** Before merge, restore a rule lost by accident or get an explicit decision
-  to drop it.
-- **Trace before merging a rewrite.** Walk a normal request, an applicable exception and a handoff
-  when the workflow has one. Check that links resolve and a reader can act without prior context.
-
 ## Repository instructions
 
 - **Use agents-md.** Write or change a repository `AGENTS.md` with [agents-md](../agents-md/SKILL.md).
@@ -57,7 +46,3 @@ Bad: a paragraph that states the rule, its exceptions and its history in one blo
   `disable-model-invocation: true` in `SKILL.md` for Claude and
   `policy.allow_implicit_invocation: false` in `agents/openai.yaml` for Codex. Check both when
   changing the policy, and check other harnesses separately.
-- **Validators do not decide.** A validator rejection alone does not justify removing another
-  harness's setting.
-- **Routers suggest only.** A router may suggest an explicit-only skill, then waits for the user to
-  invoke it.

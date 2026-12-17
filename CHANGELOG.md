@@ -2,6 +2,12 @@
 
 ## Unreleased
 
+- Simplified [`writing.md`](skills/references/writing.md) and
+  [`agent-instructions.md`](skills/references/agent-instructions.md), retired the
+  `technical-writing` wrapper along with `response-styles.md` and `historical-investigation.md`,
+  and updated links across `AGENTS.md`, `README.md`, `bro`, `guide-me`, `lifecycle-phases.md`, and
+  `context/templates/research.md` (routing history questions to [`why`](skills/why/SKILL.md)).
+
 - Trimmed [`rpi`](skills/rpi/SKILL.md) overrides: upstream `workflow.md` now owns the four flows,
   downstream RPI documents link the saved `define-goal` contract instead of copying its items, and
   the redundant traceability, validation-plan, `guide-me`, and verification text is removed. Updated

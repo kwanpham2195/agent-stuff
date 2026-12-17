@@ -200,14 +200,6 @@ The agent may ask you to register or select a workspace before it saves. Small t
 read-only request needs your permission before the agent saves notes. See
 [Context folder](#context-folder).
 
-### Change how the agent replies
-
-Ask in plain words. The same wording works in Claude Code, Codex, Cursor and T3 Code:
-`"brief: what broke?"`, `"teach for this thread"`,
-`"for this thread, end every reply with the decision I need to make"` or `"reset style"`. A request
-applies to one reply unless you say `"for this thread"`. See
-[response styles](skills/references/response-styles.md).
-
 ### When to name a skill
 
 Name a skill when you want its method or its result, for example "Use show-me to explain this flow"
@@ -356,7 +348,6 @@ Start one with `missions`. The mission loads the other five skills itself.
 | [`confluence`](skills/confluence/SKILL.md)                   | Reads and writes Confluence Cloud pages and attachments.                          |
 | [`mermaid-png`](skills/mermaid-png/SKILL.md)                 | Renders Mermaid diagrams to PNG.                                                  |
 | [`product-description`](skills/product-description/SKILL.md) | Documents product behavior feature by feature from source, tests and live checks. |
-| [`technical-writing`](skills/technical-writing/SKILL.md)     | Layered technical-writing standard, using pstack's `technical-writing`.           |
 | [`unslop`](skills/unslop/SKILL.md)                           | Removes AI writing patterns from prose.                                           |
 | [`visual-explainer`](skills/visual-explainer/SKILL.md)       | Builds self-contained HTML explanations, slides and videos.                       |
 | [`wiki`](skills/wiki/SKILL.md)                               | Generates or incrementally updates a codebase wiki pinned to a Git revision.      |
@@ -530,11 +521,11 @@ remote. Team members then join with `agentctl workspace join <id> <remote>` and 
 
 ## External skills
 
-`egm`, `how`, `pstack`, `rpi`, `statechart`, `teach`, `technical-writing`, `visual-pr` and `why` are
+`egm`, `how`, `pstack`, `rpi`, `statechart`, `teach`, `visual-pr` and `why` are
 wrapped skills. They ship here and load their upstream source at a pinned revision, as
 [wrapped skills](skills/references/wrapped-skills.md) describes. Do not install those upstream skills
-separately. If you previously installed standalone copies of any of them (such as `statechart` or
-`technical-writing`), back up or remove those unmanaged directories from your agent home before
+separately. If you previously installed standalone copies of any of them (such as `statechart`),
+back up or remove those unmanaged directories from your agent home before
 running `agentctl update`, because `agentctl update` aborts when an unowned destination already
 exists.
 
@@ -543,7 +534,7 @@ The rules name some skills from other repositories. Install the ones your work n
 - `agent-memory-repo` when you set up a global memory repository.
 - `writing-guidelines` for documents a person reviews, as the
   [writing reference](skills/references/writing.md) asks. Without it, the agent applies
-  `technical-writing` and `unslop` and says which check it skipped.
+  the prose rules and `unslop`.
 - `agent-browser` for browser work and `agent-desktop` for native desktop apps, as the global tool
   defaults say. `terminal-control` drives terminal apps when you or a workflow choose it.
 
