@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+- Scoped the question-widget ban in [`decisions`](skills/decisions/SKILL.md) to judgment calls
+  (deferring approvals and settings to [`AGENTS.md`](AGENTS.md)) and replaced the labeled form
+  template in [`grill-for-unknowns`](skills/grill-for-unknowns/SKILL.md) with plain prose under
+  `decisions`.
+
 - Removed raw ` ```mermaid ` fence instructions and examples from
   [`catch-up`](skills/catch-up/SKILL.md), [`decisions`](skills/decisions/SKILL.md), and
   [`workstream-ledger`](skills/workstream-ledger/references/progress.md), routing diagrams through

@@ -132,16 +132,9 @@ Bad questions:
   prototype or a reference to discuss that preference.
 - An open "anything else?" with no context.
 
-Ask as [decisions](../decisions/SKILL.md) says. When an answer blocks progress, ask one question in
-this shape:
-
-```text
-Blocking question: <question>
-Why it matters: <what changes if the answer is A or B>
-Evidence: <doc, source, test or reference>
-Recommended answer: <default and why>
-If you don't care: I'll proceed with <default>.
-```
+Ask each blocking question one at a time using [decisions](../decisions/SKILL.md). Include what
+changes between options, the doc or source evidence, your recommended default, and what you will
+proceed with if the user does not care, written in plain prose rather than labeled form fields.
 
 Keep useful but non-blocking questions in the queue. Ask the next unresolved material decision
 first.

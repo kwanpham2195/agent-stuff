@@ -14,7 +14,7 @@ For a status summary before making calls, use `catch-up`. When the decision is a
 1. **Order simplest to biggest** (or most time-sensitive first).
 2. **Send one decision per message.** Never bundle two unrelated calls into one turn.
 3. **Act on the answer right away.** Confirm what you did in one short line, then move to the next open decision.
-4. **Never re-ask** a decision the user already settled, and never reach for a multiple-choice question widget.
+4. **Never re-ask** a decision the user already settled, and never use a multiple-choice question widget for judgment calls (use the harness's question tool only for approvals and settings, as [AGENTS.md](../../AGENTS.md) says).
 
 ## The shape
 
@@ -79,7 +79,7 @@ Should we start with dry-run, go straight to live, or leave it parked?
 
 ## Desktop + phone Markdown rules
 
-- **Plain Markdown only.** No custom UI blocks (they rarely render on a phone) and no question widgets.
+- **Plain Markdown only.** No custom UI blocks (they rarely render on a phone), and reserve question widgets for approvals and settings under [AGENTS.md](../../AGENTS.md).
 - **No `###` headings and no `---` rules.** Use bold lines and single blank lines for breathing room.
 - **Compact tables and rendered diagrams are welcome** whenever a 2–3 column comparison or flow diagram lands faster than prose (keep table cells short so they stay readable on a phone, and render Mermaid through [mermaid-png](../mermaid-png/SKILL.md) instead of raw ` ```mermaid ` blocks).
 - **No `>` blockquotes** (except verbatim quotes from a person), **no emoji bullets, and no em dashes.**
