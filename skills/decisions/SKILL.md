@@ -25,7 +25,7 @@ Every decision message follows the same comprehension-first structure:
    - Line 2: `**<Plain-English title>**`
    - Line 3: `*My pick: **<Choice>***`
 2. **Normal connected sentences with generous spacing.** Write short paragraphs separated by blank lines, the way a smart teammate explains a call out loud. Do not use robotic `Today:` / `Proposed:` / `Risk:` form fields.
-3. **Show the real thing whenever seeing beats reading.** Drop in a concrete example of the user's actual problem (not an abstract spec), a Mermaid diagram showing the flow or all options, a compact 2–3 column comparison table, a type or interface shape, a call graph, or an image or before-and-after link. Keep prose and visual complementary: do not repeat in text what the diagram or table already shows.
+3. **Show the real thing whenever seeing beats reading.** Drop in a concrete example of the user's actual problem (not an abstract spec), a rendered diagram via [mermaid-png](../mermaid-png/SKILL.md) showing the flow or all options (never a raw ` ```mermaid ` block), a compact 2–3 column comparison table, a type or interface shape, a call graph, or an image or before-and-after link. Keep prose and visual complementary: do not repeat in text what the diagram or table already shows.
 4. **Name the hinge and reversibility naturally.** State the single tipping point that flips the choice (*"Only pick B if you need X"*) and whether the call is easily reversible (two-way) or hard to undo (one-way).
 5. **End naturally.** Ask a short plain question, or just stop when the choice is obvious. Never append robotic `Say **"1"** or **"2"**` trigger boilerplate.
 
@@ -61,7 +61,7 @@ Good to go with flat rules?
 
 ### Example: single-call decision with a diagram
 
-````markdown
+```markdown
 *Decision 2 of 2*
 
 **Ship the memory watchdog in dry-run mode first?**
@@ -70,24 +70,18 @@ Good to go with flat rules?
 
 Last night two Python jobs inside an agent session spiked to 46 GB and froze the workstation. The design is a small watchdog that tracks memory by process subtree and only watches processes spawned inside an agent's shell, so it can never touch the agent server itself.
 
-```mermaid
-flowchart LR
-  A[agent shell] --> B[agent subtree]
-  B -->|footprint > cap| C{mode}
-  C -->|dry-run| D[log only]
-  C -->|live| E[SIGTERM then SIGKILL]
-```
+![Memory watchdog flow rendered with mermaid-png](watchdog-flow.png)
 
 Running dry-run first lets us confirm it catches real spikes without false positives, and it will not stop anything until you turn live mode on.
 
 Should we start with dry-run, go straight to live, or leave it parked?
-````
+```
 
 ## Desktop + phone Markdown rules
 
 - **Plain Markdown only.** No custom UI blocks (they rarely render on a phone) and no question widgets.
 - **No `###` headings and no `---` rules.** Use bold lines and single blank lines for breathing room.
-- **Compact tables and Mermaid diagrams are welcome** whenever a 2–3 column comparison or flow diagram lands faster than prose (keep table cells short so they stay readable on a phone).
+- **Compact tables and rendered diagrams are welcome** whenever a 2–3 column comparison or flow diagram lands faster than prose (keep table cells short so they stay readable on a phone, and render Mermaid through [mermaid-png](../mermaid-png/SKILL.md) instead of raw ` ```mermaid ` blocks).
 - **No `>` blockquotes** (except verbatim quotes from a person), **no emoji bullets, and no em dashes.**
 - **Never start a line with `#123`.** Many mobile renderers read a leading `#` as a top-level heading; write `PR #123`. Never double-wrap inline code backticks.
 - **Plain English everywhere.** Translate PR numbers, commit hashes, flags, and internal symbol names into what changes for the user, so they can answer cold without remembering yesterday's session.

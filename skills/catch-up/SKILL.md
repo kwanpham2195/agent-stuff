@@ -1,6 +1,6 @@
 ---
 name: catch-up
-description: "Give the user a scannable plain-Markdown status summary in plain English: theme-grouped, zero internal ledger soup, compact tables or Mermaid diagrams when they beat prose (`catch me up`, `where are we`, `what's left`, `open threads`)."
+description: "Give the user a scannable plain-Markdown status summary in plain English: theme-grouped, zero internal ledger soup, compact tables or rendered diagrams when they beat prose (`catch me up`, `where are we`, `what's left`, `open threads`)."
 ---
 
 # Catch-up
@@ -16,9 +16,9 @@ Once the user wants to make calls on open items, switch to `decisions` (strictly
 - **0–1 inline code tokens per bullet (prefer zero).** Every backticked token slows down reading. If a bullet has 3+ code tokens, rewrite it in English. Never double-wrap backticks.
 - **60–120 word budget.** Lead with one bold headline and a short italic window or count joined by `·`, highlight the single biggest win or blocker in 1–2 plain sentences, then at most 3–5 short bullets (one line each, no stacked parentheticals).
 - **Checkboxes only for real tracking items.** Use `- [x]` / `- [ ]` for open threads, milestones, or items the user is tracking. For a healthy background fleet with nothing needing the user, plain bullets or a compact table read cleaner than 8 unchecked boxes.
-- **Use compact tables and Mermaid diagrams when they beat prose.**
+- **Use compact tables and rendered diagrams when they beat prose.**
   - **Tables:** great for benchmarks, before/after metrics, or side-by-side status. Keep to 2–3 columns with short cells so they stay scannable on a phone.
-  - **Mermaid diagrams:** great for showing pipeline stages, dependency chains, or what unblocks what in one glance.
+  - **Diagrams:** great for showing pipeline stages, dependency chains, or what unblocks what in one glance. Render Mermaid through [mermaid-png](../mermaid-png/SKILL.md) (or in-chat HTML via [show-me](../show-me/SKILL.md)) instead of pasting raw ` ```mermaid ` blocks.
 - **Deltas only.** Report what changed since the last check-in; collapse unchanged items into one short italic line (*"4 other items unchanged"*).
 
 ## Bad vs. good (orchestrator / fleet update)
@@ -65,9 +65,9 @@ Nothing needs you right now. Want to drill into any of those?
 Want to walk through the open decisions one at a time, or jump straight to one?
 ```
 
-**Compact table + Mermaid when numbers or dependencies are the story:**
+**Compact table + rendered diagram when numbers or dependencies are the story:**
 
-````markdown
+```markdown
 **Memory benchmark** · *30 coding tasks*
 
 | Setup | Pass rate | Avg cost |
@@ -76,14 +76,8 @@ Want to walk through the open decisions one at a time, or jump straight to one?
 | Frozen prefix + full-text search | 87% | $0.24 |
 | Embeddings + reranker | 84% | $0.31 |
 
-```mermaid
-flowchart LR
-  A[PR #154 CI] --> B[Tag v0.3.15]
-  B --> C[Windows zip]
-  B --> D[Mac installer + update feed]
-  C & D --> E[Deploy site]
+![Release pipeline rendered with mermaid-png](release-pipeline.png)
 ```
-````
 
 **All clear (nothing needs the user):**
 

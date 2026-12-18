@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+- Removed raw ` ```mermaid ` fence instructions and examples from
+  [`catch-up`](skills/catch-up/SKILL.md), [`decisions`](skills/decisions/SKILL.md), and
+  [`workstream-ledger`](skills/workstream-ledger/references/progress.md), routing diagrams through
+  [`mermaid-png`](skills/mermaid-png/SKILL.md).
+
 - Updated the global browser default in [`AGENTS.md`](AGENTS.md) and [`README.md`](README.md) to
   prefer the harness's built-in browser (`preview_*` in T3 Code) when available, using
   `agent-browser` only when asked or as fallback.

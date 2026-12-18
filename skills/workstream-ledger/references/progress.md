@@ -113,9 +113,9 @@ decision, setback or qualification needs it.
 ## Writing rules
 
 - `summary`, `remainingWork` and each `description` are Markdown. In the summary and history,
-  paragraphs, lists, links, bold, italics, inline code and code blocks are fine. Put small Mermaid
-  diagrams in code blocks marked `mermaid`. Put long explanations and evidence in other records and
-  link them.
+  paragraphs, lists, links, bold, italics, inline code and code blocks are fine. Put long
+  explanations, rendered diagrams (via [mermaid-png](../../mermaid-png/SKILL.md)) and evidence in
+  other records and link them; never put raw ` ```mermaid ` blocks in `progress.json`.
 - Write each pull request as its own full URL, without a custom title, issue-style shorthand or a
   range.
 - Read the latest file immediately before preparing the replacement. Replace the whole body, and
