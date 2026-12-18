@@ -19,10 +19,7 @@ def test_mission_runner_helpers_pass_their_node_tests():
 
 
 MISSION_DOCS = [
-    *sorted((ROOT / "skills").glob("mission*/**/*.md")),
-    *sorted((ROOT / "skills" / "define-mission-skills").glob("**/*.md")),
-    *sorted((ROOT / "skills" / "scrutiny-validator").glob("**/*.md")),
-    *sorted((ROOT / "skills" / "user-testing-validator").glob("**/*.md")),
+    *sorted((ROOT / "skills" / "missions").glob("**/*.md")),
 ]
 
 
@@ -42,8 +39,8 @@ def test_mission_skill_shell_examples_parse(path):
 @pytest.mark.parametrize(
     "path",
     [
-        ROOT / "skills" / "scrutiny-validator" / "SKILL.md",
-        ROOT / "skills" / "user-testing-validator" / "SKILL.md",
+        ROOT / "skills" / "missions" / "references" / "scrutiny-validator.md",
+        ROOT / "skills" / "missions" / "references" / "user-testing-validator.md",
     ],
     ids=lambda path: str(path.relative_to(ROOT)),
 )

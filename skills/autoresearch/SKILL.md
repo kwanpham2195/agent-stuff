@@ -5,6 +5,7 @@ description:
   with a pull request for each result that clears its bar. Use when the user wants a number
   improved by trying ideas (\"make the build faster, try a few ideas\"), starts or continues an
   autoresearch run, or wants a tuning sweep."
+disable-model-invocation: true
 ---
 
 # Autoresearch
@@ -35,7 +36,7 @@ Each step says what must be true before the next one starts.
    - consent for the run to create a branch per experiment, `autoresearch/<run-id>/<id>`, and,
      outside T3 Code, to switch the shared checkout between them.
 
-   The run's `run.md` records each answer, the budget, and `Continue: load the autoresearch skill.`
+   The run's `run.md` records each answer, the budget, and `Continue: invoke /autoresearch.`
 
 2. **Baseline.** The user has agreed on the goal, each metric (its direction, its goal or limit,
    and which one ranks results, the ranking metric), how to measure it (the command, which number

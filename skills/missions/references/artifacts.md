@@ -330,7 +330,7 @@ Note: The library has a **flat structure** (no nested folders). Organize by topi
 
 ### skills/{worker-type}/SKILL.md
 
-Worker skills are created in missionDir. See the `define-mission-skills` skill for details on creating these.
+Worker skills are created in missionDir. See [define-worker-skills.md](define-worker-skills.md) for details on creating these.
 
 ---
 

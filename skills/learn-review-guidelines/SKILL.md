@@ -1,6 +1,7 @@
 ---
 name: learn-review-guidelines
 description: "Learn or refresh a repository's review-guidelines skill from past pull request review comments that authors acted on. Use when asked to create, refresh or update the review guidelines code-review applies. Writes `.agents/skills/review-guidelines/SKILL.md` and opens a PR."
+disable-model-invocation: true
 ---
 
 # Learn review guidelines

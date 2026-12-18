@@ -33,7 +33,7 @@ Done when you have 2–3 candidate approaches, including at least one that goes 
 
 ## 4. Plan from evidence
 
-Hand the research to one strong planning agent to synthesize a phased plan with a **measurable gate**: an eval, benchmark or test that decides go/no-go (use `autoresearch` for measure-change-measure loops). Start with a short spike that proves or kills the riskiest assumption.
+Hand the research to one strong planning agent to synthesize a phased plan with a **measurable gate**: an eval, benchmark or test that decides go/no-go (follow [autoresearch](../autoresearch/SKILL.md) when the user explicitly runs a measure-change-measure loop). Start with a short spike that proves or kills the riskiest assumption.
 
 Done when the plan names the gate, the spike and the evidence behind the recommendation.
 

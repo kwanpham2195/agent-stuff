@@ -21,11 +21,20 @@ import {
 } from "node:fs";
 import { homedir, tmpdir } from "node:os";
 import { basename, dirname, isAbsolute, join, resolve } from "node:path";
+import { fileURLToPath } from "node:url";
 
 export const SCRUTINY = "scrutiny-validator";
 export const USER_TESTING = "user-testing-validator";
 export const VALIDATOR_SKILLS: ReadonlyArray<string> = [SCRUTINY, USER_TESTING];
-export const WORKER_BASE_SKILL = "mission-worker-base";
+export const WORKER_BASE_REF = "worker-base.md";
+
+/** Folder holding the missions skill's internal role guides (worker-base, validators, helpers). */
+export const missionsReferencesDir = (): string => {
+  const adjacent = resolve(dirname(fileURLToPath(import.meta.url)), "..", "..", "references");
+  if (existsSync(join(adjacent, WORKER_BASE_REF))) return adjacent;
+  const agentHome = process.env.AGENT_HOME?.trim() || join(homedir(), ".agents");
+  return join(agentHome, "skills", "missions", "references");
+};
 export const STATUSES = ["pending", "in_progress", "completed", "cancelled"] as const;
 export type Status = (typeof STATUSES)[number];
 
@@ -1364,9 +1373,14 @@ export const sessionBrief = (input: {
   const dir = config.missionDir;
   const ledger = ledgerDir(dir);
   const validator = isValidator(feature);
+  const refsDir = missionsReferencesDir();
+  const helperGuide = join(
+    refsDir,
+    feature.skillName === SCRUTINY ? "feature-reviewer.md" : "flow-validator.md",
+  );
   const skills = validator
-    ? `Load the \`${feature.skillName}\` skill and follow it to validate milestone ${feature.milestone}. You may delegate only the feature reviews or isolated flow tests that skill specifies, within its caps. ${helperSettings(config)}`
-    : `Load the \`${WORKER_BASE_SKILL}\` skill and follow it. Then read and follow the mission skill at ${join(dir, "skills", feature.skillName, "SKILL.md")}.`;
+    ? `Read and follow the ${feature.skillName} guide at ${join(refsDir, `${feature.skillName}.md`)} to validate milestone ${feature.milestone}. You may delegate only the feature reviews or isolated flow tests that guide specifies (pointing each helper directly to ${helperGuide}), within its caps. ${helperSettings(config)}`
+    : `Read and follow the worker base guide at ${join(refsDir, WORKER_BASE_REF)}. Then read and follow the mission skill at ${join(dir, "skills", feature.skillName, "SKILL.md")}.`;
   const repositoryWork = validator
     ? "Leave repository fixes to implementation workers. Write mission validation records and use disposable fixtures outside tracked repository files."
     : "Commit your changes there.";
@@ -1380,7 +1394,7 @@ export const sessionBrief = (input: {
       ? ""
       : reviews.length === 0
         ? `\n\nMilestone ${feature.milestone} has no completed implementation features to review.`
-        : `\n\nFeatures to review in milestone ${feature.milestone}. Each handoff names the worker's T3 Code thread in \`workerThread\`. Give each reviewer the feature's handoff path and its report path. The runner accepts a pass only when every feature below has a usable report in the format of the scrutiny-validator skill's references/feature-reviewer.md, whose \`featureId\` is the feature and whose \`handoffPath\` is the handoff path below, written relative to the mission folder (\`handoffs/...\`). Review again every feature marked \"review needed\", even on a re-run.\n${reviews
+        : `\n\nFeatures to review in milestone ${feature.milestone}. Each handoff names the worker's T3 Code thread in \`workerThread\`. Give each reviewer the feature's handoff path and its report path. The runner accepts a pass only when every feature below has a usable report in the format of ${join(refsDir, "feature-reviewer.md")}, whose \`featureId\` is the feature and whose \`handoffPath\` is the handoff path below, written relative to the mission folder (\`handoffs/...\`). Review again every feature marked \"review needed\", even on a re-run.\n${reviews
             .map(
               (entry) =>
                 `- ${entry.featureId}: handoff ${entry.handoffPath === null ? "none recorded (completed without a runner session)" : join(dir, entry.handoffPath)}; report ${join(dir, reviewsDir(feature.milestone), `${entry.featureId}.json`)} (${entry.problem === null ? "usable" : `review needed: ${entry.problem}`})`,

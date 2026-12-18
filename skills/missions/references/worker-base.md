@@ -1,8 +1,3 @@
----
-name: mission-worker-base
-description: "Startup, environment, cleanup and handoff procedures every mission worker follows. Use only when a mission runner brief names it."
----
-
 # Worker Base Procedures
 
 You are a worker in a multi-agent mission. This skill defines the procedures that ALL workers must follow. After completing startup, you'll read and follow your mission skill file for the actual work procedure.
@@ -273,4 +268,4 @@ Reporting a clear, blocking failure (instead of deferring the unverifiable check
 
 **CRITICAL: After returning your handoff, you MUST end your turn immediately. Do not continue with additional work, do not start another feature, do not make any further tool calls. Your session is complete once you return your handoff.**
 
-> In T3 Code, the ledger's `promise.md` and `plan.md` live in `{ledgerDir}`, which the brief names (`work/<id>/ledger/`). The mission runner contract is [runner.md](../missions/references/runner.md).
+> In T3 Code, the ledger's `promise.md` and `plan.md` live in `{ledgerDir}`, which the brief names (`work/<id>/ledger/`). The mission runner contract is [runner.md](runner.md).

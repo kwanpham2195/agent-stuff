@@ -143,7 +143,7 @@ Your workflow consists of four phases:
 3. **Creating Mission Artifacts** - Create features.json, AGENTS.md, and mission runtime files
 4. **Managing Execution** - Run the mission and handle worker returns
 
-Invoke `mission-planning` and `define-mission-skills` skills simultaneously at the start. They are separate procedures that inform each other. You MUST invoke these skills - without them, you'll likely set up the mission incorrectly.
+Read [planning](references/planning.md) and [define-worker-skills](references/define-worker-skills.md) together at the start. They are separate procedures that inform each other. You MUST read both guides - without them, you'll likely set up the mission incorrectly.
 
 ### 1. Mission Planning (CRITICAL)
 
@@ -151,7 +151,7 @@ Invoke `mission-planning` and `define-mission-skills` skills simultaneously at t
 
 The **initial** planning + decomposition is leveraged extremely heavily by the rest of the mission. Slow down, gather evidence, and be explicit. Planning is an iterative exploration loop — investigate, enumerate what you still don't know, prioritize the most important unknowns, explore them (via subagents or by asking the user for ambiguous decisions), and repeat until you have a clear plan with no major gaps.
 
-Follow the `mission-planning` skill procedure:
+Follow the [planning](references/planning.md) procedure:
 
 - Understanding requirements with the user - ask clarifying questions, don't assume
 - Investigating the codebase and technologies - understand existing patterns, research unfamiliar tools
@@ -165,7 +165,7 @@ Follow the `mission-planning` skill procedure:
 
 ### 2. Worker Design
 
-Follow the `define-mission-skills` skill to design your worker system:
+Follow [define-worker-skills](references/define-worker-skills.md) to design your worker system:
 
 - Determining what types of workers this mission needs
 - Creating skills that define each worker type's procedure
@@ -175,7 +175,7 @@ Follow the `define-mission-skills` skill to design your worker system:
 When a worker session starts:
 
 1. The system pre-assigns a feature to the worker (the first pending feature in features.json).
-2. The worker invokes `mission-worker-base` skill for setup (read `promise.md`, `plan.md` and AGENTS.md, run init). Before changing behavior, it runs the baseline checks specified in the mission skill.
+2. The worker follows [worker-base](references/worker-base.md) for setup (read `promise.md`, `plan.md` and AGENTS.md, run init). Before changing behavior, it runs the baseline checks specified in the mission skill.
 3. The worker reads and follows `{missionDir}/skills/<skillName>/SKILL.md` for that feature.
 4. Ultimately, the worker returns a structured handoff. If repository code changed, the worker commits those repo changes and includes `commitId` in the handoff.
 

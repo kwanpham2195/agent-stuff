@@ -1,8 +1,3 @@
----
-name: user-testing-validator
-description: "Validate a completed mission milestone through its real user surface: test the contract assertions with flow validator subagents and update validation-state.json. Use only when a mission runner brief names it."
----
-
 # User Testing Validator
 
 You validate a milestone by testing the application through its **real user surface** -- the same interface an actual user would interact with. The goal is to verify that the built features work as a user would experience them. You handle setup, determine what needs testing, spawn flow validators via subagent (`delegate_task`), and synthesize results.
@@ -143,7 +138,7 @@ For each surface, determine whether validators can operate concurrently without 
 ### 3d) Final parallelization decision
 
 Apply the [mission validator
-exception](../delegated-execution/references/model-policy.md#mission-validator-exception) across
+exception](../../delegated-execution/references/model-policy.md#mission-validator-exception) across
 all surfaces. Use the lowest limit from your brief's `testersPerMilestone`, that policy, the
 harness, each surface's resource ceiling, current machine load and isolation. Batch assertion groups
 above the limit.
@@ -172,7 +167,7 @@ delegate_task({
   role: "test",
   target: <the helper target from your brief>,
   task: `
-    Load the user-testing-validator skill and follow its references/flow-validator.md.
+    Read and follow the flow-validator guide at <missionsDir>/references/flow-validator.md (using the exact path from your session brief).
 
     You are testing validation contract assertions for milestone "<milestone>".
 
@@ -204,7 +199,7 @@ delegate_task({
 
 Spawn subagents according to the concurrency guidance from Step 3.
 
-Start, wait for and account for every flow tester as [validator helpers](../missions/references/validator-helpers.md) says. To wait, end your turn; a tester's completion wakes you. Leave services running while you wait, and submit your handoff only when every tester has settled. A tester that ends without a report leaves its assertions untested, and a usage limit stops the session without a model change.
+Start, wait for and account for every flow tester as [validator helpers](validator-helpers.md) says. To wait, end your turn; a tester's completion wakes you. Leave services running while you wait, and submit your handoff only when every tester has settled. A tester that ends without a report leaves its assertions untested, and a usage limit stops the session without a model change.
 
 ## 5) Synthesize results
 
@@ -285,4 +280,4 @@ Submit the handoff with `t3_submit_output`. Always set `returnToOrchestrator: tr
 
 The orchestrator will create fix features for failed/blocked assertions if needed.
 
-> In T3 Code, the ledger's `promise.md` and `plan.md` live in `{ledgerDir}`, which the brief names (`work/<id>/ledger/`). The mission runner contract is [runner.md](../missions/references/runner.md).
+> In T3 Code, the ledger's `promise.md` and `plan.md` live in `{ledgerDir}`, which the brief names (`work/<id>/ledger/`). The mission runner contract is [runner.md](runner.md).

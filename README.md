@@ -319,14 +319,14 @@ Start one with `missions`. The mission loads the other five skills itself.
   />
 </picture>
 
-| Skill                                                              | What it does                                                 |
-| ------------------------------------------------------------------ | ------------------------------------------------------------ |
-| [`missions`](skills/missions/SKILL.md)                             | Starts, resumes or runs a mission.                           |
-| [`mission-planning`](skills/mission-planning/SKILL.md)             | Plans the mission with you, from requirements to milestones. |
-| [`define-mission-skills`](skills/define-mission-skills/SKILL.md)   | Designs the worker types and writes a skill for each.        |
-| [`mission-worker-base`](skills/mission-worker-base/SKILL.md)       | Startup, cleanup and handoff steps every worker follows.     |
-| [`scrutiny-validator`](skills/scrutiny-validator/SKILL.md)         | Checks a milestone with tests and per-feature review.        |
-| [`user-testing-validator`](skills/user-testing-validator/SKILL.md) | Checks a milestone the way a user would use it.              |
+| Skill / Guide                                                                       | What it does                                                                 |
+| ----------------------------------------------------------------------------------- | ---------------------------------------------------------------------------- |
+| [`missions`](skills/missions/SKILL.md)                                              | Starts, resumes or runs a mission (explicit-only entrypoint).                |
+| [`planning.md`](skills/missions/references/planning.md)                             | Internal guide: plans the mission with you, from requirements to milestones. |
+| [`define-worker-skills.md`](skills/missions/references/define-worker-skills.md)     | Internal guide: designs the worker types and writes a skill for each.        |
+| [`worker-base.md`](skills/missions/references/worker-base.md)                       | Internal guide: startup, cleanup and handoff steps every worker follows.     |
+| [`scrutiny-validator.md`](skills/missions/references/scrutiny-validator.md)         | Internal guide: checks a milestone with tests and per-feature review.        |
+| [`user-testing-validator.md`](skills/missions/references/user-testing-validator.md) | Internal guide: checks a milestone the way a user would use it.              |
 
 ### Repository readiness and automation
 

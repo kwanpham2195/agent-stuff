@@ -1,6 +1,7 @@
 ---
 name: pr-risk-assessment
 description: "Assess whether a pull request is low risk: three subagents score regression risk, impact and structural risk, then the agent scores certainty and gives an Approve or Do not approve verdict in a structured Risk Assessment comment format. Use when asked to assess the risk of a PR."
+disable-model-invocation: true
 ---
 
 # PR risk assessment

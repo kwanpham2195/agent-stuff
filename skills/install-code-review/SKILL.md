@@ -1,6 +1,7 @@
 ---
 name: install-code-review
 description: "Set up automatic code review for a GitHub repository: a T3 Code webhook task that reviews each new pull request head and leaves draft review comments for the user to submit. Use when the user wants pull requests reviewed automatically."
+disable-model-invocation: true
 ---
 
 # Install Code Review

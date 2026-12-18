@@ -1,6 +1,7 @@
 ---
 name: prepare-system-design-interview
 description: Prepare a bounded system design interview with a candidate brief and a separate private interviewer guide, tailored to role, seniority, and duration. Not for coding or general interview preparation.
+disable-model-invocation: true
 ---
 
 # Prepare a system design interview

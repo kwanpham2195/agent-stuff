@@ -5,6 +5,7 @@ description:
   level from 1 to 5, a score and reason for every criterion, and the top fixes. Use when the user
   asks for a readiness report, an agent readiness score, or how ready a repository is for agents,
   or to re-run or compare one."
+disable-model-invocation: true
 ---
 
 # Readiness report

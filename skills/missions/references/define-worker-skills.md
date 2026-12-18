@@ -1,8 +1,3 @@
----
-name: define-mission-skills
-description: "Design the worker types and write a mission-local skill for each. Use when the missions skill designs its worker system."
----
-
 # Designing Your Worker System
 
 Your job is to design a system of workers that will produce complete, high-quality work.
@@ -76,7 +71,7 @@ description: { One-line description }
 
 # {Worker Type}
 
-NOTE: Startup and cleanup are handled by `mission-worker-base`. This skill defines the WORK PROCEDURE.
+NOTE: Startup and cleanup are handled by [worker-base.md](worker-base.md). This skill defines the WORK PROCEDURE.
 
 ## Required Skills and Tools
 
@@ -134,4 +129,4 @@ Before proceeding to create mission artifacts:
 - [ ] Each implementing worker's Work Procedure includes the test-first step and states its exception
 - [ ] Each skill's Work Procedure ends with a programmatic verification step that reflects the user-approved Programmatic Validation Plan
 
-> In T3 Code, the ledger's `promise.md` and `plan.md` live in `{ledgerDir}`, which the brief names (`work/<id>/ledger/`). The mission runner contract is [runner.md](../missions/references/runner.md).
+> In T3 Code, the ledger's `promise.md` and `plan.md` live in `{ledgerDir}`, which the brief names (`work/<id>/ledger/`). The mission runner contract is [runner.md](runner.md).

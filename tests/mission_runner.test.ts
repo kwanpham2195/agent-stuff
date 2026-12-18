@@ -62,7 +62,7 @@ import {
   type RunnerState,
   type Snapshot,
   type Worktree,
-} from "../skills/missions/runner/lib/mission-v1.ts?v=7";
+} from "../skills/missions/runner/lib/mission-v1.ts?v=8";
 
 // No test may reach the real `t3` CLI: a stand-in that always fails comes first on PATH, and
 // tests that expect messages put their own stand-in before it.
@@ -354,7 +354,7 @@ test("a round starts the first pending feature, and in_progress from an ended ru
   assert.equal(planned.plan.featureId, "left");
   assert.equal(planned.plan.number, 3);
   assert.equal(planned.plan.validator, false);
-  assert.match(planned.plan.brief, /`mission-worker-base`/);
+  assert.match(planned.plan.brief, /skills\/missions\/references\/worker-base\.md/);
   assert.match(planned.plan.brief, /handoffs\/left-1\.json\n- .*handoffs\/left-2\.json/);
   // The reset does not count as an attempt. Reset and restarted, features.json needs no write.
   assert.equal(planned.featuresText, null);
@@ -369,8 +369,9 @@ test("validators run on the validator model without the worker base skill", () =
   if (planned.plan.kind !== "run") return;
   assert.equal(planned.plan.featureId, "scrutiny-validator-m1");
   assert.equal(planned.plan.validator, true);
-  assert.doesNotMatch(planned.plan.brief, /mission-worker-base/);
-  assert.match(planned.plan.brief, /Load the `scrutiny-validator` skill/);
+  assert.doesNotMatch(planned.plan.brief, /worker-base\.md/);
+  assert.match(planned.plan.brief, /Read and follow the scrutiny-validator guide at .*skills\/missions\/references\/scrutiny-validator\.md/);
+  assert.match(planned.plan.brief, /skills\/missions\/references\/feature-reviewer\.md/);
 });
 
 test("with nothing pending, the run completes only when every assertion passed", () => {
@@ -981,14 +982,14 @@ test("the workflow body runs a mission end to end: prepare, work, validators, ha
           writeFileSync(join(dir, "features.json"), "{}");
           return { outcome: "done", value: handoff({ successState: "failure" }, { whatWasLeftUndone: "all of it" }), thread };
         }
-        if (brief.includes("Load the `scrutiny-validator` skill")) {
+        if (brief.includes("Read and follow the scrutiny-validator guide at ")) {
           scrutinyBrief = brief;
           const accepted = loadState(dir).accepted;
           for (const id of ["a", "b"]) {
             writeAtomic(join(dir, "validation", "m1", "scrutiny", "reviews", `${id}.json`), reviewReport(id, join(dir, accepted[id]!)));
           }
         }
-        if (brief.includes("Load the `user-testing-validator` skill")) {
+        if (brief.includes("Read and follow the user-testing-validator guide at ")) {
           writeFileSync(
             join(dir, "validation-state.json"),
             JSON.stringify({ assertions: { "VAL-API-001": { status: "passed" }, "VAL-API-002": { status: "passed" } } }),

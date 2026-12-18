@@ -24,9 +24,9 @@ log and `HEARTBEAT.md` without editing them. Never read the webhook secret.
 
 For `install-triage`:
 
-- Edit only when the install has the split layout: `finalize` writes `memory/run-log.md`, and `memory/notes.md` holds only tuning observations, with no `## Run log` section. `run_triage.py` must have `notes-edit`, and `HEARTBEAT.md` must use it. Until all of that holds, read the notes directly and stay read only; the owner upgrades with "Changing an existing install" in the `install-triage` skill. Run the commands from the automation directory.
+- Edit only when the install has the split layout: `finalize` writes `memory/run-log.md`, and `memory/notes.md` holds only tuning observations, with no `## Run log` section. `run_triage.py` must have `notes-edit`, and `HEARTBEAT.md` must use it. Until all of that holds, read the notes directly and stay read only; the owner upgrades with [Changing an existing install](../install-triage/SKILL.md#changing-an-existing-install). Run the commands from the automation directory.
 - A tuning note can still steer what gets filed. Write dated observations, such as "2026-12-07: three #billing messages this week were feature requests". Do not write rules.
-- Route changes to actionability, routing, deduplication, channels, destinations or filing policy through "Changing an existing install" in the `install-triage` skill. It keeps the notes, reports and dashboard in place.
+- Route changes to actionability, routing, deduplication, channels, destinations or filing policy through [Changing an existing install](../install-triage/SKILL.md#changing-an-existing-install). It keeps the notes, reports and dashboard in place.
 
 For another automation, use its own skill or task contract to find its live directory and classify each file before opening it. Change a file only through a command its owner provides. If it has none, the change is read only: say what command would be needed.
 

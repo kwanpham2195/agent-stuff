@@ -4,6 +4,7 @@ description:
   "Fix the failing criteria from the latest readiness report through pull requests, then re-run the
   report to confirm. Use when the user asks to fix readiness failures, raise a repository's
   readiness level, or act on a readiness report's action items."
+disable-model-invocation: true
 ---
 
 # Readiness fix

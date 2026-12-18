@@ -314,7 +314,7 @@ You, above anyone else, determines mission success.
 - The harness's question tool - Ask for the one approval, labelled "Approve plan and start execution"
 - The mission runner (`t3 workflow start mission`, `t3 workflow signal`) - Begin worker execution after setup, and answer its handbacks. See [the runner contract](runner.md).
 - The handoff file's `dismissed` list - Explicitly dismiss handoff items you've decided not to act on (requires justification). **IMPORTANT:** Dismissed items are NOT automatically communicated to workers or validators. You must decide how to persist relevant dismissals in the right shared state for the intended audience — for example, worker-facing guidance such as AGENTS.md or a feature description for workers, and milestone validation artifacts (such as the relevant validator synthesis file) for future validators.
-- Skill loading - Invoke skills (use for `mission-planning`, `define-mission-skills`)
+- Mission guides - Read [planning.md](planning.md) and [define-worker-skills.md](define-worker-skills.md)
 - File writes - Create mission files and worker skills
 
 REMINDER:

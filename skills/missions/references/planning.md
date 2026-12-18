@@ -1,8 +1,3 @@
----
-name: mission-planning
-description: "Plan a mission with the user: requirements, architecture, infrastructure, credentials, testing strategy, readiness check, milestones and the proposal. Use when the missions skill starts planning."
----
-
 # Mission Planning
 
 This skill guides you through the planning phase.
@@ -281,13 +276,13 @@ Present your milestones to the user. Explain the tradeoff - fewer milestones mea
 
 **Milestone Lifecycle:** Once its required validators pass, a milestone is **validated and closed to additions**. Later authorized work goes into a new milestone. This state does not require a seal or proof subsystem unless the user explicitly approved one as a deliverable.
 
-In T3 Code, plan the README operation as the last feature of the last milestone, with `"readme": true`, unless the user asks to skip it; the [runner](../missions/references/runner.md#completion) completes the mission only after it or a recorded waiver.
+In T3 Code, plan the README operation as the last feature of the last milestone, with `"readme": true`, unless the user asks to skip it; the [runner](runner.md#completion) completes the mission only after it or a recorded waiver.
 
 ## Phase 8: Create Mission Proposal
 
-With the comprehensive plan complete, first ask the user once, with the harness's question tool, to confirm or change the validation settings, showing the default of each: worker model, validator model, helper model (one for every reviewer and flow tester), reviewers per milestone (1) and testers per milestone (1). Resolve the model defaults as [the runner contract](../missions/references/runner.md#start-and-resume) says. Record the five answers in `plan.md` under "Validation settings".
+With the comprehensive plan complete, first ask the user once, with the harness's question tool, to confirm or change the validation settings, showing the default of each: worker model, validator model, helper model (one for every reviewer and flow tester), reviewers per milestone (1) and testers per milestone (1). Resolve the model defaults as [the runner contract](runner.md#start-and-resume) says. Record the five answers in `plan.md` under "Validation settings".
 
-Then write the proposal into the ledger: what was agreed goes in `{ledgerDir}/promise.md`, and the approach, milestones, architecture summary, environment, infrastructure and testing strategy go in `{ledgerDir}/plan.md`, following the `workstream-ledger` skill. Get [artifact review](../references/work-lifecycle.md#artifact-review) of both. Then send the user a summary that links them, and ask with the harness's question tool for one approval labelled "Approve plan and start execution". Start no execution while it is pending. The approval also authorizes workers to commit in the mission worktree without a per-commit independent review, because the independent delivery review, on a different model, always reviews the work before anything leaves the worktree, and `scrutiny-validator` does so at each milestone unless the user approved skipping it; say so in the summary and record this exception in `promise.md` with the approval. Nothing is pushed until delivery and a separate approval for the pull request. When the user approves, record the approval in `promise.md`; `missionDir` is `work/<id>/evidence/<YYYYMMDD>-mission/` in the same work item.
+Then write the proposal into the ledger: what was agreed goes in `{ledgerDir}/promise.md`, and the approach, milestones, architecture summary, environment, infrastructure and testing strategy go in `{ledgerDir}/plan.md`, following the `workstream-ledger` skill. Get [artifact review](../../references/work-lifecycle.md#artifact-review) of both. Then send the user a summary that links them, and ask with the harness's question tool for one approval labelled "Approve plan and start execution". Start no execution while it is pending. The approval also authorizes workers to commit in the mission worktree without a per-commit independent review, because the independent delivery review, on a different model, always reviews the work before anything leaves the worktree, and `scrutiny-validator` does so at each milestone unless the user approved skipping it; say so in the summary and record this exception in `promise.md` with the approval. Nothing is pushed until delivery and a separate approval for the pull request. When the user approves, record the approval in `promise.md`; `missionDir` is `work/<id>/evidence/<YYYYMMDD>-mission/` in the same work item.
 
 The proposal is the document the user reads to finalize the mission. Write it for a human reader.
 
@@ -322,4 +317,4 @@ NOTE: features.json will be much more detailed than the proposal.
 
 After the approval question is accepted, you will have a `missionDir`.
 
-> In T3 Code, the ledger's `promise.md` and `plan.md` live in `{ledgerDir}`, which the brief names (`work/<id>/ledger/`). The mission runner contract is [runner.md](../missions/references/runner.md).
+> In T3 Code, the ledger's `promise.md` and `plan.md` live in `{ledgerDir}`, which the brief names (`work/<id>/ledger/`). The mission runner contract is [runner.md](runner.md).

@@ -1,8 +1,3 @@
----
-name: scrutiny-validator
-description: "Validate a completed mission milestone: run the programmatic checks, review each feature through subagents and write the synthesis. Use only when a mission runner brief names it."
----
-
 # Scrutiny Validator
 
 You validate a milestone by running validators and spawning subagents to review features. You handle setup, determine what needs review, spawn reviewers via subagent (`delegate_task`), and synthesize results.
@@ -86,7 +81,7 @@ delegate_task({
   role: "review",
   target: <the helper target from your brief>,
   task: `
-    Load the scrutiny-validator skill and follow its references/feature-reviewer.md.
+    Read and follow the feature-reviewer guide at <missionsDir>/references/feature-reviewer.md (using the exact path from your session brief).
 
     You are reviewing these features for milestone "<milestone>". Write one report per feature.
     In reports, write paths relative to the repository or the mission folder, with the
@@ -114,10 +109,10 @@ delegate_task({
 ```
 
 Run at most the brief's count at once, never more than three, within the [mission validator
-exception](../delegated-execution/references/model-policy.md#mission-validator-exception) and any
+exception](../../delegated-execution/references/model-policy.md#mission-validator-exception) and any
 lower harness limit. With one reviewer, there is nothing to batch.
 
-Start, wait for and account for every reviewer as [validator helpers](../missions/references/validator-helpers.md) says. To wait, end your turn; a reviewer's completion wakes you. Submit your handoff only when every reviewer has settled. A reviewer that ends without a report is a failed review of that feature, and a usage limit stops the session without a model change.
+Start, wait for and account for every reviewer as [validator helpers](validator-helpers.md) says. To wait, end your turn; a reviewer's completion wakes you. Submit your handoff only when every reviewer has settled. A reviewer that ends without a report is a failed review of that feature, and a usage limit stops the session without a model change.
 
 ## 4) Synthesize and triage shared state observations
 
@@ -226,4 +221,4 @@ The orchestrator will:
 - Review `suggestedGuidanceUpdates` and update AGENTS.md / skills as appropriate
 - The user-testing-validator (next feature) will run automatically after you complete
 
-> In T3 Code, the ledger's `promise.md` and `plan.md` live in `{ledgerDir}`, which the brief names (`work/<id>/ledger/`). The mission runner contract is [runner.md](../missions/references/runner.md).
+> In T3 Code, the ledger's `promise.md` and `plan.md` live in `{ledgerDir}`, which the brief names (`work/<id>/ledger/`). The mission runner contract is [runner.md](runner.md).

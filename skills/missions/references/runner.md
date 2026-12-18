@@ -42,7 +42,7 @@ helper model that matches the worker model across provider instances. The valida
 may share a model.
 
 Confirm the selections in the harness catalog and the five values with the user during
-[planning](../../mission-planning/SKILL.md#phase-8-create-mission-proposal), which records them in
+[planning](planning.md#phase-8-create-mission-proposal), which records them in
 `plan.md` under "Validation settings". Pass those values on every run start and resume.
 
 When a selected model is unavailable or hits a usage limit, in a worker, validator or helper
@@ -109,8 +109,11 @@ with `continue`.
 ## Mission worktree
 
 The runner lives in this skill's [runner](../runner/mission.ts) folder; install `mission.ts` and
-its `lib/` folder into the T3 Code workflows folder (`~/.t3/workflows/`). `repository` must be a
-registered T3 Code project.
+its `lib/` folder into the T3 Code workflows folder (`~/.t3/workflows/`). If you copied them
+instead of symlinking them, replace both `mission.ts` and `lib/` after updating this repository
+(before starting or resuming a mission) so the runner points workers and validators to
+`skills/missions/references/` rather than the removed standalone mission skills. `repository` must
+be a registered T3 Code project.
 
 On the first run, the runner starts one agent in a new T3 Code worktree from `baseRef`, fetching
 it first when it is a remote branch such as `origin/main`. That agent runs the repository's setup
@@ -184,10 +187,13 @@ fixed.
    pending, go to [Completion](#completion). If the feature already used `maxAttempts` attempts,
    hand back instead (see [Attempt limit](#attempt-limit)). Otherwise mark it `in_progress`.
 4. Run one agent session for it in the mission worktree with `full-access`: the worker model for
-   mission skills, the validator model for validators. The brief tells it to use
-   `mission-worker-base` (workers only) and then its skill, and names the mission folder, the
-   ledger and the feature. A scrutiny brief also lists each feature to review with its handoff path
-   and report path. A validator brief names the helper target and counts. Its typed result is the
+   mission skills, the validator model for validators. The brief points workers to
+   [worker-base.md](worker-base.md) and then their mission skill, and points validators to
+   [scrutiny-validator.md](scrutiny-validator.md) or
+   [user-testing-validator.md](user-testing-validator.md) (plus their helper guide), and names the
+   mission folder, the ledger and the feature. A scrutiny brief also lists each feature to review
+   with its handoff path and report path. A validator brief names the helper target and counts. Its
+   typed result is the
    handoff below. A validator ends its turn to wait for its [helpers](validator-helpers.md); each
    completion wakes it, and it submits the handoff once all have settled. The runner asks for the
    handoff only after the thread had no turn for `agentTimeout`. The step's own `agentTimeout`
@@ -200,8 +206,8 @@ fixed.
    blocking issue. A `commitId` must exist in the worktree. `successState: "success"` needs
    `validatorsPassed: true`. A scrutiny pass needs a report in
    `validation/<milestone>/scrutiny/reviews/<feature-id>.json` for every completed implementation
-   feature of the milestone. Each report must be a file holding a JSON object in the format of the
-   scrutiny-validator skill's `references/feature-reviewer.md`: `featureId` is the feature,
+   feature of the milestone. Each report must be a file holding a JSON object in the format of
+   [feature-reviewer.md](feature-reviewer.md): `featureId` is the feature,
    `handoffPath` names the handoff that completed it, `status` is `pass` or `fail`, `reviewedAt`
    and `summary` are filled in, `transcriptSkeletonReviewed` is `true`, `diffReviewed` is `true`
    (or `false` only when that handoff names no `commitId`), `codeReview` has a `summary` and an

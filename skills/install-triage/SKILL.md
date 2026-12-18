@@ -1,6 +1,7 @@
 ---
 name: install-triage
 description: "Scaffold a scheduled Slack triage automation: a Python tool layer (run_triage.py) plus a HEARTBEAT.md agent loop that scans configured Slack channels for actionable messages, dedupes against Linear or Jira, files tickets, and posts a run summary. Use when the user wants to stand up an automated triage bot."
+disable-model-invocation: true
 ---
 
 # Install Triage

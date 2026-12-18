@@ -2,6 +2,18 @@
 
 ## Unreleased
 
+- Folded the 5 mission-internal sub-skills (`mission-planning`, `define-mission-skills`,
+  `mission-worker-base`, `scrutiny-validator`, `user-testing-validator`) into
+  [`skills/missions/references/`](skills/missions/SKILL.md) (updating
+  [`mission-v1.ts`](skills/missions/runner/lib/mission-v1.ts) to pass direct guide paths) and
+  switched 10 high-ceremony/scaffolding skills (`autoresearch`, `cve-remediation`,
+  `install-code-review`, `install-triage`, `learn-review-guidelines`, `pr-risk-assessment`,
+  `prepare-system-design-interview`, `readiness-fix`, `readiness-report`, `statechart`) to
+  explicit-only (`disable-model-invocation: true` + `agents/openai.yaml`). Upgrade note: if you
+  copied `skills/missions/runner/mission.ts` and its `lib/` folder into `~/.t3/workflows/` instead
+  of symlinking them, replace both copies after `agentctl update` before starting or resuming a
+  mission.
+
 - Scoped the question-widget ban in [`decisions`](skills/decisions/SKILL.md) to judgment calls
   (deferring approvals and settings to [`AGENTS.md`](AGENTS.md)) and replaced the labeled form
   template in [`grill-for-unknowns`](skills/grill-for-unknowns/SKILL.md) with plain prose under
