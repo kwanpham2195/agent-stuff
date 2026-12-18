@@ -124,7 +124,7 @@ For branch or PR work, follow [pr](skills/pr/SKILL.md).
 
 Quote every glob. Check whether `sed` is GNU or BSD before using `sed -i`; where it differs, edit files with `perl -pi -e` or a Python or Node one-liner. Use `trash` to remove local files.
 
-Default to `agent-browser` for browser automation, `agent-desktop` for native desktop use and `rex`
+Default to the harness's built-in browser (`preview_*` in T3 Code) when available, and use `agent-browser` only when asked or when no built-in browser is available. Default to `agent-desktop` for native desktop use and `rex`
 for servers, watchers and interactive terminals. Run web dev servers through Portless and browse the
 URL `portless get <name>` prints. Reuse a suitable existing Rex project session; ask before creating
 one when none exists. Verify the terminal identity, process cwd and current command before sending

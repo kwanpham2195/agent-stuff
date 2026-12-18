@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+- Updated the global browser default in [`AGENTS.md`](AGENTS.md) and [`README.md`](README.md) to
+  prefer the harness's built-in browser (`preview_*` in T3 Code) when available, using
+  `agent-browser` only when asked or as fallback.
+
 - Added opt-in `%% legend:` rendering to
   [`mermaid-png`](skills/mermaid-png/scripts/mermaid-png.mjs) (supporting `classDef`, built-in
   palette names, and raw CSS colors with multi-row wrapping across `.png` and `.html` output) and

@@ -535,7 +535,7 @@ The rules name some skills from other repositories. Install the ones your work n
 - `writing-guidelines` for documents a person reviews, as the
   [writing reference](skills/references/writing.md) asks. Without it, the agent applies
   the prose rules and `unslop`.
-- `agent-browser` for browser work and `agent-desktop` for native desktop apps, as the global tool
+- `agent-browser` when explicitly requested or when no built-in harness browser is available, and `agent-desktop` for native desktop apps, as the global tool
   defaults say. `terminal-control` drives terminal apps when you or a workflow choose it.
 
 The other skills in the block below support optional workflows. Review each skill before you install
