@@ -214,7 +214,7 @@ stop.
 
 Most skills load when a task matches. These run only when you name them: `bro`, `correct`,
 `create-verification-skill`, `egm`, `guide-me`, `in-your-own-words`, `ketchup`,
-`maintain-verification-skill`, `missions`, `pstack`, `retro`, `sharpen`, `simplify`, `teach`,
+`maintain-verification-skill`, `missions`, `pstack`, `reload`, `retro`, `sharpen`, `simplify`, `teach`,
 `visual-pr` and `workstream-ledger`.
 Each `SKILL.md` has the full trigger and rules. In Claude Code, `simplify` replaces the bundled
 `/simplify`.
@@ -248,6 +248,7 @@ Each `SKILL.md` has the full trigger and rules. In Claude Code, `simplify` repla
 | [`how`](skills/how/SKILL.md)                 | Explains how code works, using pstack's `how` at a pinned revision.                  |
 | [`ketchup`](skills/ketchup/SKILL.md)         | Catches you up since your last message, then takes waiting decisions one at a time.  |
 | [`recall`](skills/recall/SKILL.md)           | Rebuilds the state of a workspace after compaction, a model change or a new thread.  |
+| [`reload`](skills/reload/SKILL.md)           | Re-reads global, model-policy, workspace and named skill instructions from disk.     |
 | [`retro`](skills/retro/SKILL.md)             | Runs a retrospective on a coding session.                                            |
 | [`show-me`](skills/show-me/SKILL.md)         | Explains technical work with diagrams, structural diffs and short code.              |
 | [`teach`](skills/teach/SKILL.md)             | Teaches a change or subsystem with `how`, `why` and figures, using pstack's `teach`. |

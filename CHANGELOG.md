@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+- Added the explicit-only [`reload`](skills/reload/SKILL.md) skill (`disable-model-invocation: true`
+  and `agents/openai.yaml`) to re-read global rules, `USER.md`, model policy, workspace rules, and
+  named or active skills from disk in an open thread without running `recall`.
+
 - Separated `infra_error` from `model_fail` in `scripts/eval`: results are now `PASS`,
   `MODEL_FAIL`, or `INFRA_ERROR` (replacing `FAIL` and `BLOCKED`), a nonzero harness exit counts
   as `INFRA_ERROR`, and each run reports token usage (`n/a` when the harness emits none) plus a
