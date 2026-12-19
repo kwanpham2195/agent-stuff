@@ -2,6 +2,12 @@
 
 ## Unreleased
 
+- Separated `infra_error` from `model_fail` in `scripts/eval`: results are now `PASS`,
+  `MODEL_FAIL`, or `INFRA_ERROR` (replacing `FAIL` and `BLOCKED`), a nonzero harness exit counts
+  as `INFRA_ERROR`, and each run reports token usage (`n/a` when the harness emits none) plus a
+  summary line. Added [`evals/README.md`](evals/README.md), which sets the result format for
+  behavioural evals: pass rate beside token cost per reasoning effort tier.
+
 - Hardened `agentctl` hooks and skill checks: added `hooks.pre_tool_on_failure = "open" | "block"`
   for fail-closed `PreToolUse` error handling (keeping `SessionStart` fail-open); added per-entry
   JSON-path hook diagnostics in `agentctl doctor` and safe refusal (`ActionConflict`) to overwrite

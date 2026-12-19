@@ -3,6 +3,12 @@
 
 This is a load check, not a behaviour check. It adds a random token to the scratch
 guide and asks the agent to repeat it without using tools.
+
+Each run ends as PASS, MODEL_FAIL (the model ran cleanly but did not repeat the token
+or used a tool) or INFRA_ERROR (the run did not complete cleanly: missing CLI, timeout,
+sign-in, quota, rate limit, network or sandbox failure, unreadable output, nonzero
+exit). Only PASS and MODEL_FAIL say anything about the model. Token usage is reported
+when the harness emits it, and shown as n/a when it does not.
 """
 
 from __future__ import annotations
@@ -17,6 +23,7 @@ import subprocess
 import sys
 from pathlib import Path
 from tempfile import TemporaryDirectory, mkdtemp
+from typing import Optional, Tuple
 
 ROOT = Path(__file__).resolve().parents[1]
 DEFAULT_MODELS = {"claude": "sonnet", "codex": "gpt-6.1-terra"}
@@ -155,50 +162,135 @@ def harness_command(harness: str, model: str, use_local_config: bool) -> list[st
     ]
 
 
+PASS = "PASS"
+MODEL_FAIL = "MODEL_FAIL"  # The model ran cleanly but did not do what was asked.
+INFRA_ERROR = "INFRA_ERROR"  # The run did not complete cleanly, so it says nothing about the model.
+
+Tokens = Tuple[
+    int, int
+]  # (input, output). None means the harness did not report usage.
+Judgement = Tuple[str, str, Optional[Tokens]]
+
+
 def sign_in_blocked(harness: str) -> tuple[str, str]:
     return (
-        "BLOCKED",
+        INFRA_ERROR,
         f"not signed in. Set {SIGN_IN[harness]}, or try --use-local-config",
     )
 
 
+def is_count(value: object) -> bool:
+    return type(value) is int and value >= 0
+
+
+def tokens_from(
+    usage: object,
+    required_in: str = "input_tokens",
+    optional_in: tuple[str, ...] = (),
+) -> Tokens | None:
+    """Return (input, output) only when required counters are present non-negative ints."""
+    if not isinstance(usage, dict):
+        return None
+    if required_in not in usage or "output_tokens" not in usage:
+        return None
+    base_in = usage[required_in]
+    tokens_out = usage["output_tokens"]
+    if not is_count(base_in) or not is_count(tokens_out):
+        return None
+    tokens_in = base_in
+    for key in optional_in:
+        if key in usage:
+            val = usage[key]
+            if not is_count(val):
+                return None
+            tokens_in += val
+    return tokens_in, tokens_out
+
+
 def judge_answer(answer: str, token: str) -> tuple[str, str]:
     if token in answer:
-        return "PASS", ""
-    return "FAIL", "the answer does not contain the token"
+        return PASS, ""
+    return MODEL_FAIL, "the answer does not contain the token"
 
 
-def judge_claude(output: str, token: str) -> tuple[str, str]:
+def judge_claude(output: str, token: str) -> Judgement:
     result = json.loads(output)
-    if result.get("is_error"):
+    if not isinstance(result, dict):
+        raise ValueError("expected JSON object")
+    # Claude's input counters exclude the cache, so add the cache reads and writes.
+    tokens = tokens_from(
+        result.get("usage"),
+        optional_in=("cache_creation_input_tokens", "cache_read_input_tokens"),
+    )
+    if "is_error" not in result or not isinstance(result["is_error"], bool):
+        raise ValueError("invalid is_error")
+    if result["is_error"]:
         if result.get("api_error") == "no_credential" or result.get(
             "api_error_status"
         ) in (401, 403):
-            return sign_in_blocked("claude")
-        return "BLOCKED", str(result.get("result") or result.get("subtype"))
-    if result["num_turns"] > 1:
-        return "FAIL", "the agent used a tool"
-    return judge_answer(result["result"], token)
+            return (*sign_in_blocked("claude"), tokens)
+        return INFRA_ERROR, str(result.get("result") or result.get("subtype")), tokens
+    num_turns = result.get("num_turns")
+    if not is_count(num_turns):
+        raise ValueError("invalid num_turns")
+    answer = result.get("result")
+    if not isinstance(answer, str):
+        raise ValueError("invalid result")
+    if num_turns > 1:
+        return MODEL_FAIL, "the agent used a tool", tokens
+    return (*judge_answer(answer, token), tokens)
 
 
-def judge_codex(output: str, token: str) -> tuple[str, str]:
-    events = [json.loads(line) for line in output.splitlines() if line.startswith("{")]
-    items = [event["item"] for event in events if "item" in event]
-    tools = {item["type"] for item in items} - {"agent_message", "reasoning", "error"}
-    if tools:
-        return "FAIL", f"the agent used a tool: {', '.join(sorted(tools))}"
+def judge_codex(output: str, token: str) -> Judgement:
+    events: list[dict[str, object]] = []
+    for raw_line in output.splitlines():
+        line = raw_line.strip()
+        if not line:
+            continue
+        event = json.loads(line)
+        if not isinstance(event, dict) or not isinstance(event.get("type"), str):
+            raise ValueError("expected JSON event object")
+        events.append(event)
+    if not events:
+        raise ValueError("empty event stream")
+
+    completed = [event for event in events if event["type"] == "turn.completed"]
+    # Codex's input counter already includes cached input.
+    tokens = tokens_from(completed[-1].get("usage") if completed else None)
     for event in events:
         if event["type"] == "turn.failed":
-            message = event["error"]["message"]
+            error = event.get("error")
+            if not isinstance(error, dict) or not isinstance(error.get("message"), str):
+                raise ValueError("invalid turn.failed error")
+            message = error["message"]
             if "401 Unauthorized" in message:
-                return sign_in_blocked("codex")
-            return "BLOCKED", message
-    if not any(event["type"] == "turn.completed" for event in events):
-        return "BLOCKED", "the run did not complete"
-    answer = "\n".join(
-        item.get("text", "") for item in items if item["type"] == "agent_message"
-    )
-    return judge_answer(answer, token)
+                return (*sign_in_blocked("codex"), tokens)
+            return INFRA_ERROR, message, tokens
+    if not completed:
+        return INFRA_ERROR, "the run did not complete", tokens
+
+    tools: set[str] = set()
+    answers: list[str] = []
+    for event in events:
+        event_type = event["type"]
+        if event_type.startswith("item.") and "item" not in event:
+            raise ValueError("missing item payload")
+        if "item" not in event:
+            continue
+        item = event["item"]
+        if not isinstance(item, dict) or not isinstance(item.get("type"), str):
+            raise ValueError("invalid item payload")
+        item_type = item["type"]
+        if item_type not in {"agent_message", "reasoning", "error"}:
+            tools.add(item_type)
+        elif event_type == "item.completed" and item_type == "agent_message":
+            text = item.get("text")
+            if not isinstance(text, str):
+                raise ValueError("invalid agent_message text")
+            answers.append(text)
+    if tools:
+        return MODEL_FAIL, f"the agent used a tool: {', '.join(sorted(tools))}", tokens
+    return (*judge_answer("\n".join(answers), token), tokens)
 
 
 def check_harness(
@@ -209,13 +301,16 @@ def check_harness(
     workspace: Path,
     env: dict[str, str],
     results: Path,
-) -> tuple[str, str]:
+) -> Judgement:
     if harness == "codex" and use_local_config and (guide := global_codex_guide(env)):
         return (
-            "BLOCKED",
+            INFRA_ERROR,
             f"refused: Codex would also load your global {guide.name}. "
             f"Run without --use-local-config and set {SIGN_IN[harness]}",
+            None,
         )
+    if not shutil.which(harness, path=env.get("PATH")):
+        return INFRA_ERROR, f"{harness} is not on PATH", None
     output = results / f"{harness}.json"
     errors = results / f"{harness}.err"
     try:
@@ -230,15 +325,43 @@ def check_harness(
                 timeout=TIMEOUT,
             )
     except subprocess.TimeoutExpired:
-        return "BLOCKED", f"timed out after {TIMEOUT}s"
+        return INFRA_ERROR, f"timed out after {TIMEOUT}s", None
+    except FileNotFoundError:
+        return INFRA_ERROR, f"{harness} is not on PATH", None
+    except OSError as error:
+        return INFRA_ERROR, f"could not start {harness}: {error}", None
     judge = judge_claude if harness == "claude" else judge_codex
     try:
-        status, detail = judge(output.read_text(), token)
-    except (ValueError, KeyError, TypeError):
-        return "BLOCKED", f"unreadable output, exit {completed.returncode}"
-    if status == "PASS" and completed.returncode:
-        return "BLOCKED", f"harness exited {completed.returncode}"
-    return status, detail
+        status, detail, tokens = judge(output.read_text(), token)
+    except (OSError, ValueError, KeyError, TypeError):
+        return INFRA_ERROR, f"unreadable output, exit {completed.returncode}", None
+    if status != INFRA_ERROR and completed.returncode:
+        # A harness that exits with an error did not finish cleanly, whatever it printed.
+        return INFRA_ERROR, f"harness exited {completed.returncode}", tokens
+    return status, detail, tokens
+
+
+def format_tokens(tokens: Tokens | None) -> str:
+    return "n/a" if tokens is None else f"{tokens[0]} in / {tokens[1]} out"
+
+
+def summarise(rows: list[tuple[str, Tokens | None]]) -> str:
+    """One line with the counts and token totals. Tokens are summed over the runs that reported them."""
+    counts = {status: 0 for status in (PASS, MODEL_FAIL, INFRA_ERROR)}
+    for status, _ in rows:
+        counts[status] += 1
+    reported = [tokens for _, tokens in rows if tokens is not None]
+    if reported:
+        used = (
+            f"{sum(t[0] for t in reported)} in / {sum(t[1] for t in reported)} out "
+            f"({len(reported)} of {len(rows)} runs reported usage)"
+        )
+    else:
+        used = "n/a (no run reported usage)"
+    return (
+        f"Summary: pass={counts[PASS]} model_fail={counts[MODEL_FAIL]} "
+        f"infra_error={counts[INFRA_ERROR]}. Tokens: {used}."
+    )
 
 
 def run_load_check(models: dict[str, str], use_local_config: bool) -> bool:
@@ -280,17 +403,21 @@ def run_load_check(models: dict[str, str], use_local_config: bool) -> bool:
 
         print(f"Raw output: {results}")
         print("Load check only. It says nothing about agent behaviour.\n")
-        print("| Harness | Model | Mode | Token check | Detail |")
-        print("| --- | --- | --- | --- | --- |", flush=True)
-        passed = True
+        print("| Harness | Model | Mode | Result | Tokens | Detail |")
+        print("| --- | --- | --- | --- | --- | --- |", flush=True)
+        outcomes: list[tuple[str, Tokens | None]] = []
         for harness, model in models.items():
-            status, detail = check_harness(
+            status, detail, tokens = check_harness(
                 harness, model, use_local_config, token, workspace, env, results
             )
-            passed = passed and status == "PASS"
+            outcomes.append((status, tokens))
             detail = " ".join(detail.split()).replace("|", r"\|")
-            print(f"| {harness} | {model} | {mode} | {status} | {detail} |", flush=True)
-    return passed
+            print(
+                f"| {harness} | {model} | {mode} | {status} | {format_tokens(tokens)} | {detail} |",
+                flush=True,
+            )
+        print(f"\n{summarise(outcomes)}")
+    return all(status == PASS for status, _ in outcomes)
 
 
 def main() -> int:
@@ -319,9 +446,6 @@ def main() -> int:
         if harness not in models or not re.fullmatch(r"[^|=\s]+", model):
             parser.error("--model must be HARNESS=MODEL for a selected harness")
         models[harness] = model
-    for harness in models:
-        if not shutil.which(harness):
-            parser.error(f"{harness} is not on PATH")
 
     try:
         return 0 if run_load_check(models, args.use_local_config) else 1

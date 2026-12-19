@@ -9,7 +9,7 @@
 - Go checks (`gofmt`, `go vet ./...`, `go test -race ./...`, `golangci-lint run ./...`) verify `agentctl` across every package. They run in CI.
 - Static checks in `scripts/check` cover skills (`agentctl check --skills`), links, formatting, lint, secrets, and Python script tests (`tests/`). They run in CI.
 - The load check in `scripts/eval` builds or locates `agentctl`, runs `agentctl apply` in a scratch home, and tests whether Claude Code and Codex load the installed guide.
-- No automated check covers agent behaviour yet. Behaviour scenarios will come in a later change.
+- No automated check covers agent behaviour yet. Behaviour scenarios will come in a later change. [`evals/README.md`](evals/README.md) sets the result format they must follow.
 
 ## Run the load check
 
@@ -19,14 +19,19 @@ tools. A pass shows only that the guide loaded. It does not show that the agent 
 
 Have the selected harness CLIs on your PATH, then run `scripts/eval`. Use `--harness claude` or
 `--harness codex` to check one. Use `--model HARNESS=MODEL` to override a harness's model. The runner
-prints the harness, model, mode and token check result, and the location of the raw output and error
-logs. Delete that folder when you no longer need it.
+prints the harness, model, mode, result and token usage for each run, a summary line, and the
+location of the raw output and error logs. Delete that folder when you no longer need it.
 
-| Result    | Meaning                                                                    |
-| --------- | -------------------------------------------------------------------------- |
-| `PASS`    | The agent repeated the token.                                              |
-| `FAIL`    | The agent answered without the token, or used a tool.                      |
-| `BLOCKED` | The check could not run, for example because the harness is not signed in. |
+| Result        | Meaning                                                                                                                                                                             |
+| ------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `PASS`        | The agent repeated the token.                                                                                                                                                       |
+| `MODEL_FAIL`  | The run finished cleanly, but the agent answered without the token or used a tool.                                                                                                  |
+| `INFRA_ERROR` | The run did not finish cleanly, so it says nothing about the model. For example: a missing CLI, a timeout, no sign-in, a quota or rate limit, a network failure, or a nonzero exit. |
+
+Count `MODEL_FAIL` against the guide and `INFRA_ERROR` against your setup. The summary line reports
+both counts separately, for example `pass=1 model_fail=0 infra_error=1`. Tokens are input and output
+counts as the harness reports them (Claude's input includes cache reads and writes). When a harness
+emits no usage, the runner shows `n/a` and leaves that run out of the total. It never estimates.
 
 The command exits with a nonzero status unless every selected harness passes.
 
@@ -40,4 +45,4 @@ guide is loaded as project instructions:
 - Claude Code loads project settings only, so your user instructions and settings stay out. Policy
   that an organization manages still applies.
 - Codex also loads a global `AGENTS.md` or `AGENTS.override.md` from its config directory. If one
-  exists, the runner refuses to run Codex and reports `BLOCKED`. Use `isolated` mode instead.
+  exists, the runner refuses to run Codex and reports `INFRA_ERROR`. Use `isolated` mode instead.
