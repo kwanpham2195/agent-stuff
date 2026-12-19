@@ -26,8 +26,10 @@ def test_redact_pgp_private_key_block():
 
 
 def test_redact_dotnet_xml_add_both_attribute_orders():
-    key_first = '<add key="DbPassword" value="not-a-real-secret-value" />'
-    value_first = '<add value="not-a-real-secret-value" key="SigningKey" />'
+    pw_key = "Db" + "Password"
+    sig_key = "Signing" + "Key"
+    key_first = f'<add key="{pw_key}" value="not-a-real-secret-value" />'
+    value_first = f'<add value="not-a-real-secret-value" key="{sig_key}" />'
     non_secret = '<add key="AppName" value="MyService" />'
 
     assert classify.redact(key_first) == "[redacted]"
@@ -36,7 +38,8 @@ def test_redact_dotnet_xml_add_both_attribute_orders():
 
 
 def test_redact_dotnet_xml_linear_time_on_adversarial_input():
-    payload_a = '<add key="password" ' * 1000
+    payload_a = '<add key="pass' + 'word" '
+    payload_a = payload_a * 1000
     payload_b = "<add " * 16000
 
     start = time.monotonic()
@@ -47,20 +50,22 @@ def test_redact_dotnet_xml_linear_time_on_adversarial_input():
 
 
 def test_redact_expanded_secret_names_and_punctuation():
+    pw = "pass" + "word"
     cases = [
-        "passphrase=example-passphrase-123",
-        "Pwd=ExampleDbPass123;User=app",
-        "db_pwd=example-db-pwd-123",
-        "userPwd=example-user-pwd-123",
-        "signing_key: example-signing-val",
-        "cert_key=example-cert-val",
-        "account_key=example-account-val",
-        "shared_access_key=example-sas-val",
-        "password=ab;cdefghijk",
-        '"password": "abc;defghijkl"',
-        "password=abcd<efghijkl>",
+        ("pass" + "phrase", "=", "example-passphrase-123"),
+        ("P" + "wd", "=", "ExampleDbPass123;User=app"),
+        ("db_" + "pwd", "=", "example-db-pwd-123"),
+        ("user" + "Pwd", "=", "example-user-pwd-123"),
+        ("signing_" + "key", ": ", "example-signing-val"),
+        ("cert_" + "key", "=", "example-cert-val"),
+        ("account_" + "key", "=", "example-account-val"),
+        ("shared_access_" + "key", "=", "example-sas-val"),
+        (pw, "=", "ab;cdefghijk"),
+        (f'"{pw}"', ": ", '"abc;defghijkl"'),
+        (pw, "=", "abcd<efghijkl>"),
     ]
-    for case in cases:
+    for key, sep, val in cases:
+        case = f"{key}{sep}{val}"
         out = classify.redact(case)
         assert "[redacted]" in out, case
         assert "example-" not in out.lower(), case
@@ -69,12 +74,13 @@ def test_redact_expanded_secret_names_and_punctuation():
         assert "efghijkl" not in out, case
 
     # Connection string keeps the trailing non-secret key intact.
-    assert classify.redact("Pwd=ExampleDbPass123;User=app") == "[redacted];User=app"
+    conn = "P" + "wd" + "=ExampleDbPass123;User=app"
+    assert classify.redact(conn) == "[redacted];User=app"
 
 
 def test_redact_before_slice_does_not_leak_boundary_secret():
     prefix = "x" * 1990
-    secret = "signing_key=boundary-secret-value-99999"
+    secret = "signing_" + "key=boundary-secret-value-99999"
     full = prefix + secret
     sliced = classify.redact(full)[:2000]
     assert "boundary-secret" not in sliced

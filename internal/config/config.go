@@ -52,6 +52,9 @@ var ValidHarnesses = []string{"claude", "codex", "antigravity", "cursor", "pi"}
 // ValidAgentHookHarnesses enumerates harnesses that support agent hooks.
 var ValidAgentHookHarnesses = []string{"claude", "codex", "antigravity"}
 
+// ValidPreToolOnFailure enumerates allowed values for hooks.pre_tool_on_failure.
+var ValidPreToolOnFailure = []string{"open", "block"}
+
 // ValidPushContextGrants enumerates allowed values for grants.push_context.
 var ValidPushContextGrants = []string{"allow", "ask", "deny"}
 
@@ -113,8 +116,9 @@ type CheckConfig struct {
 
 // HooksConfig controls generated Git hooks and harness JSON hook installation.
 type HooksConfig struct {
-	GitHooks   bool
-	AgentHooks []string
+	GitHooks         bool
+	AgentHooks       []string
+	PreToolOnFailure string
 }
 
 // ConfigPath returns the path to config.toml under agentHome.
@@ -203,8 +207,9 @@ func DefaultConfig(agentHome, homeDir string) (Config, error) {
 			MaxAddedFiles:            2000,
 		},
 		Hooks: HooksConfig{
-			GitHooks:   true,
-			AgentHooks: slices.Clone(ValidAgentHookHarnesses),
+			GitHooks:         true,
+			AgentHooks:       slices.Clone(ValidAgentHookHarnesses),
+			PreToolOnFailure: "open",
 		},
 		Workspaces: make(map[WorkspaceID]WorkspaceConfig),
 	}, nil
@@ -245,8 +250,9 @@ type rawCheckConfig struct {
 }
 
 type rawHooksConfig struct {
-	GitHooks   *bool     `toml:"git_hooks"`
-	AgentHooks *[]string `toml:"agent_hooks"`
+	GitHooks         *bool     `toml:"git_hooks"`
+	AgentHooks       *[]string `toml:"agent_hooks"`
+	PreToolOnFailure *string   `toml:"pre_tool_on_failure"`
 }
 
 // Load strictly decodes config.toml and workspaces.toml under agentHome, falling
@@ -341,6 +347,12 @@ func loadMainConfig(cfg *Config) error {
 				return err
 			}
 			cfg.Hooks.AgentHooks = agentHooks
+		}
+		if raw.Hooks.PreToolOnFailure != nil {
+			if !slices.Contains(ValidPreToolOnFailure, *raw.Hooks.PreToolOnFailure) {
+				return fmt.Errorf("%w: hooks.pre_tool_on_failure unsupported value %q (allowed: %v)", ErrInvalidConfig, *raw.Hooks.PreToolOnFailure, ValidPreToolOnFailure)
+			}
+			cfg.Hooks.PreToolOnFailure = *raw.Hooks.PreToolOnFailure
 		}
 	}
 
@@ -465,7 +477,29 @@ max_added_files = 2000
 [hooks]
 git_hooks = true
 agent_hooks = ["claude", "codex", "antigravity"]
+pre_tool_on_failure = "open"
 `
+
+// PeekPreToolOnFailure best-effort reads hooks.pre_tool_on_failure from config.toml
+// even when full config loading fails (for example, an unknown key or a broken workspaces.toml).
+// Returns "block" only when explicitly set to "block"; otherwise returns "open".
+func PeekPreToolOnFailure(agentHome string) string {
+	if agentHome == "" {
+		return "open"
+	}
+	var partial struct {
+		Hooks struct {
+			PreToolOnFailure string `toml:"pre_tool_on_failure"`
+		} `toml:"hooks"`
+	}
+	if _, err := toml.DecodeFile(ConfigPath(agentHome), &partial); err != nil {
+		return "open"
+	}
+	if partial.Hooks.PreToolOnFailure == "block" {
+		return "block"
+	}
+	return "open"
+}
 
 // WriteDefaultConfigIfMissing creates config.toml under agentHome with the
 // documented default template when the file does not already exist. Existing

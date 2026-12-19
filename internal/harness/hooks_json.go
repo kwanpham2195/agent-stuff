@@ -6,7 +6,10 @@ import (
 	"errors"
 	"fmt"
 	"io"
+	"maps"
+	"math"
 	"path/filepath"
+	"slices"
 	"strings"
 
 	"github.com/kwanpham2195/agent-stuff/internal/config"
@@ -128,6 +131,9 @@ func MergeAgentHooksJSON(existing []byte, harnessName, execPath string) ([]byte,
 	if err != nil {
 		return nil, false, err
 	}
+	if structErrs := validateStandardHooksEntries(hooksObj); len(structErrs) > 0 {
+		return nil, false, fmt.Errorf("refusing to overwrite malformed hook config: %s", strings.Join(structErrs, "; "))
+	}
 
 	if len(bytes.TrimSpace(existing)) > 0 && agentHooksConverged(hooksObj, harnessName, execPath, specs) {
 		return existing, false, nil
@@ -190,7 +196,7 @@ func CheckAgentHooksJSON(existing []byte, harnessName string) []string {
 		return []string{err.Error()}
 	}
 
-	var problems []string
+	problems := validateStandardHooksEntries(hooksObj)
 	for _, spec := range specs {
 		raw, exists := hooksObj[spec.jsonEvent]
 		if !exists {
@@ -199,7 +205,6 @@ func CheckAgentHooksJSON(existing []byte, harnessName string) []string {
 		}
 		entries, ok := raw.([]any)
 		if !ok {
-			problems = append(problems, fmt.Sprintf("hooks.%s must be a JSON array", spec.jsonEvent))
 			continue
 		}
 
@@ -390,6 +395,9 @@ func mergeAntigravityHooksJSON(existing []byte, execPath string) ([]byte, bool, 
 	if err != nil {
 		return nil, false, err
 	}
+	if structErrs := validateAntigravityHooksEntries(root); len(structErrs) > 0 {
+		return nil, false, fmt.Errorf("refusing to overwrite malformed hook config: %s", strings.Join(structErrs, "; "))
+	}
 	if len(bytes.TrimSpace(existing)) > 0 && antigravityHooksConverged(root, execPath) {
 		return existing, false, nil
 	}
@@ -491,16 +499,14 @@ func checkAntigravityHooksJSON(existing []byte) []string {
 		return []string{fmt.Sprintf("top-level %q entry must be a JSON object", AntigravityHookKey)}
 	}
 
-	var problems []string
+	problems := validateAntigravityHooksEntries(root)
 	if enabled, ok := entry["enabled"].(bool); ok && !enabled {
 		problems = append(problems, "antigravity agentctl hook is disabled (enabled=false)")
 	}
 
 	if rawSS, exists := entry["SessionStart"]; !exists {
 		problems = append(problems, fmt.Sprintf("missing %s.SessionStart entry for antigravity", AntigravityHookKey))
-	} else if ssEntries, ok := rawSS.([]any); !ok {
-		problems = append(problems, fmt.Sprintf("%s.SessionStart must be a JSON array", AntigravityHookKey))
-	} else {
+	} else if ssEntries, ok := rawSS.([]any); ok {
 		matchedCount, managedCount := countManagedHandlers(ssEntries, "antigravity", "session-start", "", "")
 		if matchedCount == 0 {
 			problems = append(problems, fmt.Sprintf("missing or outdated agentctl %s.SessionStart entry", AntigravityHookKey))
@@ -511,9 +517,7 @@ func checkAntigravityHooksJSON(existing []byte) []string {
 
 	if rawPre, exists := entry["PreToolUse"]; !exists {
 		problems = append(problems, fmt.Sprintf("missing %s.PreToolUse entry for antigravity", AntigravityHookKey))
-	} else if preEntries, ok := rawPre.([]any); !ok {
-		problems = append(problems, fmt.Sprintf("%s.PreToolUse must be a JSON array", AntigravityHookKey))
-	} else {
+	} else if preEntries, ok := rawPre.([]any); ok {
 		matchedCount := 0
 		managedCount := 0
 		for _, item := range preEntries {
@@ -538,6 +542,135 @@ func checkAntigravityHooksJSON(existing []byte) []string {
 	}
 
 	return problems
+}
+
+func validateStandardHooksEntries(hooksObj map[string]any) []string {
+	var errs []string
+	for _, eventName := range slices.Sorted(maps.Keys(hooksObj)) {
+		rawList := hooksObj[eventName]
+		basePath := "hooks." + eventName
+		entries, ok := rawList.([]any)
+		if !ok {
+			errs = append(errs, basePath+" must be a JSON array")
+			continue
+		}
+		for i, item := range entries {
+			errs = append(errs, validateHookMatcherBlock(fmt.Sprintf("%s[%d]", basePath, i), item)...)
+		}
+	}
+	return errs
+}
+
+func validateAntigravityHooksEntries(root map[string]any) []string {
+	rawEntry, exists := root[AntigravityHookKey]
+	if !exists {
+		return nil
+	}
+	entry, ok := rawEntry.(map[string]any)
+	if !ok {
+		return []string{fmt.Sprintf("%s must be a JSON object", AntigravityHookKey)}
+	}
+	var errs []string
+	if rawEnabled, hasEnabled := entry["enabled"]; hasEnabled {
+		if _, ok := rawEnabled.(bool); !ok {
+			errs = append(errs, fmt.Sprintf("%s.enabled must be a boolean", AntigravityHookKey))
+		}
+	}
+	if rawSS, hasSS := entry["SessionStart"]; hasSS {
+		ssPath := AntigravityHookKey + ".SessionStart"
+		if ssEntries, ok := rawSS.([]any); !ok {
+			errs = append(errs, ssPath+" must be a JSON array")
+		} else {
+			for i, item := range ssEntries {
+				errs = append(errs, validateHookHandler(fmt.Sprintf("%s[%d]", ssPath, i), item)...)
+			}
+		}
+	}
+	if rawPre, hasPre := entry["PreToolUse"]; hasPre {
+		prePath := AntigravityHookKey + ".PreToolUse"
+		if preEntries, ok := rawPre.([]any); !ok {
+			errs = append(errs, prePath+" must be a JSON array")
+		} else {
+			for i, item := range preEntries {
+				errs = append(errs, validateHookMatcherBlock(fmt.Sprintf("%s[%d]", prePath, i), item)...)
+			}
+		}
+	}
+	return errs
+}
+
+func validateHookMatcherBlock(path string, item any) []string {
+	block, ok := item.(map[string]any)
+	if !ok {
+		return []string{path + " must be a JSON object"}
+	}
+	var errs []string
+	if rawMatcher, hasMatcher := block["matcher"]; hasMatcher {
+		if _, ok := rawMatcher.(string); !ok {
+			errs = append(errs, path+".matcher must be a string")
+		}
+	}
+	rawHooks, hasHooks := block["hooks"]
+	if !hasHooks {
+		return append(errs, path+".hooks is missing")
+	}
+	innerHooks, ok := rawHooks.([]any)
+	if !ok {
+		return append(errs, path+".hooks must be a JSON array")
+	}
+	for j, h := range innerHooks {
+		errs = append(errs, validateHookHandler(fmt.Sprintf("%s.hooks[%d]", path, j), h)...)
+	}
+	return errs
+}
+
+func validateHookHandler(path string, item any) []string {
+	hm, ok := item.(map[string]any)
+	if !ok {
+		return []string{path + " must be a JSON object"}
+	}
+	var errs []string
+	typ, ok := hm["type"].(string)
+	if !ok || strings.TrimSpace(typ) == "" {
+		errs = append(errs, path+".type must be a non-empty string")
+	} else if typ == "command" {
+		cmd, ok := hm["command"].(string)
+		if !ok || strings.TrimSpace(cmd) == "" {
+			errs = append(errs, path+".command must be a non-empty string")
+		}
+	}
+	if rawTimeout, hasTimeout := hm["timeout"]; hasTimeout {
+		timeout, ok := jsonPositiveInt(rawTimeout)
+		if !ok || timeout <= 0 {
+			errs = append(errs, path+".timeout must be a positive integer")
+		}
+	}
+	return errs
+}
+
+func jsonPositiveInt(v any) (int, bool) {
+	switch n := v.(type) {
+	case json.Number:
+		if i, err := n.Int64(); err == nil {
+			return int(i), i > 0
+		}
+		f, err := n.Float64()
+		if err != nil || math.IsNaN(f) || math.IsInf(f, 0) || f <= 0 || f != math.Trunc(f) || f > float64(math.MaxInt) {
+			return 0, false
+		}
+		return int(f), true
+	case float64:
+		if math.IsNaN(n) || math.IsInf(n, 0) || n <= 0 || n != math.Trunc(n) || n > float64(math.MaxInt) {
+			return 0, false
+		}
+		return int(n), true
+	case int:
+		return n, n > 0
+	case int64:
+		return int(n), n > 0
+	default:
+		return 0, false
+	}
 }
 
 func countManagedHandlers(entries []any, harnessName, cliEvent, actualMatcher, wantMatcher string) (matchedCount, managedCount int) {

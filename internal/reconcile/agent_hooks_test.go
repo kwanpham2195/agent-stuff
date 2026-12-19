@@ -356,3 +356,94 @@ func TestAntigravityHooksJSONMergeBackupDoctorAndAbsentDir(t *testing.T) {
 		t.Errorf("absent antigravity dir hooks status = %s, want ok (%+v)", hooksCheck.Status, hooksCheck.Findings)
 	}
 }
+
+func TestAgentHooksJSONPathDiagnosticsAndSafeRefusal(t *testing.T) {
+	cfg, _, _ := seedGlobalAndWorkspace(t, false)
+	cfg.Hooks.GitHooks = false
+	cfg.Hooks.AgentHooks = []string{"claude", "antigravity"}
+
+	claudeSettingsPath := filepath.Join(cfg.Harnesses.Paths.Claude, "settings.json")
+	agHooksPath := filepath.Join(cfg.Harnesses.Paths.Antigravity, "hooks.json")
+	for _, dir := range []string{filepath.Dir(claudeSettingsPath), filepath.Dir(agHooksPath)} {
+		if err := os.MkdirAll(dir, 0o755); err != nil {
+			t.Fatalf("mkdir %s: %v", dir, err)
+		}
+	}
+
+	// Claude settings with structurally invalid hook timeout (string instead of positive int).
+	malformedClaude := `{
+  "hooks": {
+    "PreToolUse": [
+      {"matcher": "Bash", "hooks": [{"type": "command", "command": "echo ok", "timeout": "five"}]}
+    ]
+  }
+}
+`
+	if err := os.WriteFile(claudeSettingsPath, []byte(malformedClaude), 0o600); err != nil {
+		t.Fatalf("write malformed claude settings: %v", err)
+	}
+
+	// Antigravity hooks with structurally invalid SessionStart handler (missing command).
+	malformedAgy := `{
+  "agentctl": {
+    "SessionStart": [{"type": "command", "timeout": 5}],
+    "PreToolUse": [{"matcher": "run_command", "hooks": [{"type": "command", "command": "echo hi", "timeout": 0}]}]
+  }
+}
+`
+	if err := os.WriteFile(agHooksPath, []byte(malformedAgy), 0o600); err != nil {
+		t.Fatalf("write malformed antigravity hooks: %v", err)
+	}
+
+	opts := reconcile.Options{ExecPath: "/opt/bin/agentctl"}
+
+	// Doctor must report exact JSON paths for both files.
+	rep, err := reconcile.RunDoctor(t.Context(), cfg, opts)
+	if err != nil {
+		t.Fatalf("RunDoctor: %v", err)
+	}
+	hooksCheck := hooksDoctorCheck(t, rep)
+	if hooksCheck.Status != reconcile.StatusFail {
+		t.Fatalf("hooks doctor status = %s, want fail", hooksCheck.Status)
+	}
+	var allMsgs []string
+	for _, f := range hooksCheck.Findings {
+		allMsgs = append(allMsgs, f.Message)
+	}
+	joined := strings.Join(allMsgs, "\n")
+	for _, wantPath := range []string{
+		"hooks.PreToolUse[0].hooks[0].timeout",
+		"agentctl.SessionStart[0].command",
+		"agentctl.PreToolUse[0].hooks[0].timeout",
+	} {
+		if !strings.Contains(joined, wantPath) {
+			t.Errorf("doctor findings missing JSON path %q:\n%s", wantPath, joined)
+		}
+	}
+
+	// BuildPlan + Execute must refuse to overwrite either malformed file (Conflict + bytes intact).
+	plan, err := reconcile.BuildPlan(t.Context(), cfg, opts)
+	if err != nil {
+		t.Fatalf("BuildPlan: %v", err)
+	}
+	conflicts := map[string]bool{}
+	for _, a := range plan.Actions {
+		if a.Kind == reconcile.ActionConflict {
+			conflicts[a.Path] = true
+		}
+	}
+	if !conflicts[claudeSettingsPath] || !conflicts[agHooksPath] {
+		t.Fatalf("expected ActionConflict on both malformed hook configs, got %+v", plan.Actions)
+	}
+	if _, err := reconcile.Execute(t.Context(), plan, opts); err != nil {
+		t.Fatalf("Execute: %v", err)
+	}
+	gotClaude, _ := os.ReadFile(claudeSettingsPath)
+	if string(gotClaude) != malformedClaude {
+		t.Errorf("malformed claude settings was overwritten:\n%s", gotClaude)
+	}
+	gotAgy, _ := os.ReadFile(agHooksPath)
+	if string(gotAgy) != malformedAgy {
+		t.Errorf("malformed antigravity hooks was overwritten:\n%s", gotAgy)
+	}
+}

@@ -2,6 +2,14 @@
 
 ## Unreleased
 
+- Hardened `agentctl` hooks and skill checks: added `hooks.pre_tool_on_failure = "open" | "block"`
+  for fail-closed `PreToolUse` error handling (keeping `SessionStart` fail-open); added per-entry
+  JSON-path hook diagnostics in `agentctl doctor` and safe refusal (`ActionConflict`) to overwrite
+  malformed hook configs in `agentctl apply`; expanded `internal/check/secrets.go` (PGP private key
+  blocks, `.NET` XML `<add>` tags, and additional secret keys); and wired `CheckSkills`
+  (`agentctl check --skills` and `agentctl doctor`) to scan skill prompts and scripts for embedded
+  secrets.
+
 - Hardened review, security, and research skills: added fail-closed base-commit guideline fallback
   and untrusted-evidence/no-secret-echo rules to [`code-review`](skills/code-review/SKILL.md),
   [`defect-review`](skills/defect-review/SKILL.md), and

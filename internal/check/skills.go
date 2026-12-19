@@ -38,6 +38,7 @@ type SkillsOptions struct {
 	WorkspaceID  config.WorkspaceID
 	GlobalSkills map[string]struct{}
 	CheckLocks   bool
+	SkipSecrets  bool
 }
 
 var (
@@ -109,6 +110,7 @@ func CheckSkills(ctx context.Context, tree SkillTree, opts SkillsOptions) ([]Fin
 	var findings []Finding
 	ownedRoots := make(map[string]bool)
 	var skillRelPaths []string
+	var bundleFilePaths []string
 	markdownByRoot := make(map[string][]string)
 
 	topEntries := make(map[string]SkillEntry)
@@ -214,6 +216,7 @@ func CheckSkills(ctx context.Context, tree SkillTree, opts SkillsOptions) ([]Fin
 		if !ownedRoots[top] {
 			continue
 		}
+		bundleFilePaths = append(bundleFilePaths, e.RelPath)
 		if path.Base(e.RelPath) == "SKILL.md" {
 			skillRelPaths = append(skillRelPaths, e.RelPath)
 		}
@@ -222,6 +225,7 @@ func CheckSkills(ctx context.Context, tree SkillTree, opts SkillsOptions) ([]Fin
 		}
 	}
 	slices.Sort(skillRelPaths)
+	slices.Sort(bundleFilePaths)
 
 	if opts.WorkspaceID == "" && extManifest != nil && len(skillRelPaths) == 0 {
 		findings = append(findings, Finding{
@@ -236,6 +240,7 @@ func CheckSkills(ctx context.Context, tree SkillTree, opts SkillsOptions) ([]Fin
 
 	seenNames := make(map[string]string)
 	skillBodies := make(map[string][]byte, len(skillRelPaths))
+	scannedSecrets := make(map[string]bool, len(bundleFilePaths))
 
 	for _, rel := range skillRelPaths {
 		data, err := tree.ReadFile(ctx, rel)
@@ -250,7 +255,11 @@ func CheckSkills(ctx context.Context, tree SkillTree, opts SkillsOptions) ([]Fin
 			continue
 		}
 		skillBodies[rel] = data
+		scannedSecrets[rel] = true
 		findings = append(findings, validateSkillFile(ctx, tree, rel, data, seenNames, opts, extManifest)...)
+		if !opts.SkipSecrets {
+			findings = append(findings, scanTextSecrets(skillDisplayPath(tree, rel), data)...)
+		}
 	}
 
 	// Check Markdown links across non-template *.md files inside owned skill bundles.
@@ -272,8 +281,33 @@ func CheckSkills(ctx context.Context, tree SkillTree, opts SkillsOptions) ([]Fin
 				})
 				continue
 			}
+			scannedSecrets[mdRel] = true
 			skillDir := top
 			findings = append(findings, validateSkillMarkdownLinks(ctx, tree, mdRel, skillDir, data, opts.WorkspaceID != "", extManifest)...)
+			if !opts.SkipSecrets {
+				findings = append(findings, scanTextSecrets(skillDisplayPath(tree, mdRel), data)...)
+			}
+		}
+	}
+
+	// Scan remaining skill scripts, templates, and supporting text files for embedded secrets.
+	if !opts.SkipSecrets {
+		for _, rel := range bundleFilePaths {
+			if scannedSecrets[rel] {
+				continue
+			}
+			data, err := tree.ReadFile(ctx, rel)
+			if err != nil {
+				findings = append(findings, Finding{
+					Checker:  "skills",
+					Rule:     "read-error",
+					Severity: SeverityError,
+					Path:     skillDisplayPath(tree, rel),
+					Message:  fmt.Sprintf("read skill file: %v", err),
+				})
+				continue
+			}
+			findings = append(findings, scanTextSecrets(skillDisplayPath(tree, rel), data)...)
 		}
 	}
 

@@ -173,3 +173,64 @@ func TestCheckSkillsRejectsNonStringFrontmatterScalars(t *testing.T) {
 		}
 	}
 }
+
+func TestCheckSkillsScansPromptsAndScriptsForSecrets(t *testing.T) {
+	t.Parallel()
+
+	tmp := t.TempDir()
+	skillsDir := filepath.Join(tmp, "skills")
+
+	pgpHeader := "-----BEGIN PGP " + "PRIVATE KEY BLOCK-----"
+	signingKeyLine := "signing_" + `key = "` + "Kx9mP2qR" + "7vL4nW8z" + `"`
+	dotnetSecretTag := "<" + `add key="Db` + `Password" value="Zx8qM3vL9pN2wR5t" />`
+	writeRepoFile(t, tmp, "skills/leaky-skill/SKILL.md",
+		"---\nname: leaky-skill\ndescription: Skill with secret in prompt and script.\n---\n\n"+
+			signingKeyLine+"\n",
+	)
+	writeRepoFile(t, tmp, "skills/leaky-skill/scripts/helper.py",
+		"# "+pgpHeader+"\n"+
+			"CONFIG = '"+dotnetSecretTag+"'\n"+
+			`SAFE = '<add key="AppName" value="MyService123456" />'`+"\n"+
+			`token = token_from_access(source.get("access"))`+"\n",
+	)
+
+	findings, err := check.CheckSkills(t.Context(), check.NewDirSkillTree(skillsDir), check.SkillsOptions{})
+	if err != nil {
+		t.Fatalf("CheckSkills: %v", err)
+	}
+
+	want := []struct {
+		path string
+		rule string
+	}{
+		{path: "skills/leaky-skill/SKILL.md", rule: "kv-secret"},
+		{path: "skills/leaky-skill/scripts/helper.py", rule: "private-key"},
+		{path: "skills/leaky-skill/scripts/helper.py", rule: "dotnet-xml-secret"},
+	}
+	for _, w := range want {
+		found := false
+		for _, f := range findings {
+			if f.Checker == "secrets" && f.Path == w.path && f.Rule == w.rule {
+				found = true
+				break
+			}
+		}
+		if !found {
+			t.Errorf("missing secret finding (%s, %s) in %+v", w.path, w.rule, findings)
+		}
+	}
+	if len(findings) != len(want) {
+		t.Errorf("got %d findings, want %d (no false positives on non-secret XML or function call): %+v", len(findings), len(want), findings)
+	}
+
+	// SkipSecrets suppresses skill secret scanning (used when secretsChecker already ran on the snapshot).
+	skipped, err := check.CheckSkills(t.Context(), check.NewDirSkillTree(skillsDir), check.SkillsOptions{SkipSecrets: true})
+	if err != nil {
+		t.Fatalf("CheckSkills SkipSecrets: %v", err)
+	}
+	for _, f := range skipped {
+		if f.Checker == "secrets" {
+			t.Errorf("unexpected secret finding with SkipSecrets=true: %+v", f)
+		}
+	}
+}

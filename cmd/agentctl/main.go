@@ -473,6 +473,11 @@ func runHook(ctx context.Context, g globalOpts, args []string, ioCfg cliIO) int 
 			return 2
 		}
 		cfg, cfgErr := loadConfig(g)
+		if cfgErr != nil {
+			if agentHome, _, pathErr := config.ResolvePaths(g.agentHome); pathErr == nil {
+				cfg.Hooks.PreToolOnFailure = config.PeekPreToolOnFailure(agentHome)
+			}
+		}
 		return hook.DispatchAgent(ctx, hook.AgentOptions{
 			Harness:          args[1],
 			Event:            args[2],

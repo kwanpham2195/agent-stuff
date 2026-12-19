@@ -111,6 +111,7 @@ func Run(ctx context.Context, snap *gitx.Snapshot, req Request) (Report, error) 
 		sf, err := CheckSkills(ctx, NewSnapshotSkillTree(snap, "skills"), SkillsOptions{
 			WorkspaceID:  wsID,
 			GlobalSkills: req.GlobalSkills,
+			SkipSecrets:  true,
 		})
 		if err != nil {
 			return Report{}, fmt.Errorf("skills checker: %w", err)

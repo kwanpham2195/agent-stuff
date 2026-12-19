@@ -100,8 +100,9 @@ func IsValidAgentEvent(event string) bool {
 }
 
 // DispatchAgent handles Claude Code, Codex, and Antigravity SessionStart and PreToolUse JSON hooks.
-// JSON, IO, or configuration errors fail open (exit 0) so users are never locked out;
-// shell hook-bypass detections in PreToolUse exit 2 for Claude/Codex or emit decision=deny (exit 0) for Antigravity.
+// SessionStart always fails open (exit 0) so users are never locked out of starting a session.
+// PreToolUse fails open by default and fails closed when hooks.pre_tool_on_failure = "block";
+// denials exit 2 for Claude/Codex or emit decision=deny (exit 0) for Antigravity.
 func DispatchAgent(ctx context.Context, opts AgentOptions) int {
 	if !IsValidAgentHarness(opts.Harness) {
 		if opts.Stderr != nil {
@@ -117,26 +118,23 @@ func DispatchAgent(ctx context.Context, opts AgentOptions) int {
 	}
 
 	if opts.ConfigErr != nil {
-		if opts.Stderr != nil {
-			_, _ = fmt.Fprintf(opts.Stderr, "agentctl hook fail-open (config): %v\n", opts.ConfigErr)
-		}
-		return 0
+		return handleHookFailure(opts, "config", opts.ConfigErr.Error())
 	}
 
-	raw, ok := readBoundedHookStdin(opts.Stdin, opts.Stderr)
-	if !ok {
-		return 0
+	raw, failKind, failDetail := readBoundedHookStdin(opts.Stdin)
+	if failKind != "" {
+		return handleHookFailure(opts, failKind, failDetail)
 	}
 	if len(bytes.TrimSpace(raw)) == 0 {
+		if preToolFailClosed(opts) {
+			return denyPreToolUse(opts, "agentctl: blocked pre-tool hook (empty stdin)")
+		}
 		return 0
 	}
 
 	var payload agentHookPayload
 	if err := json.Unmarshal(raw, &payload); err != nil {
-		if opts.Stderr != nil {
-			_, _ = fmt.Fprintf(opts.Stderr, "agentctl hook fail-open (json): %v\n", err)
-		}
-		return 0
+		return handleHookFailure(opts, "json", err.Error())
 	}
 
 	cwd := strings.TrimSpace(payload.CWD)
@@ -164,24 +162,58 @@ func DispatchAgent(ctx context.Context, opts AgentOptions) int {
 	}
 }
 
-func readBoundedHookStdin(r io.Reader, stderr io.Writer) ([]byte, bool) {
+func readBoundedHookStdin(r io.Reader) (data []byte, failKind, failDetail string) {
 	if r == nil {
-		return nil, true
+		return nil, "", ""
 	}
-	data, err := io.ReadAll(io.LimitReader(r, maxHookStdinBytes+1))
+	raw, err := io.ReadAll(io.LimitReader(r, maxHookStdinBytes+1))
 	if err != nil {
-		if stderr != nil {
-			_, _ = fmt.Fprintf(stderr, "agentctl hook fail-open (io): %v\n", err)
-		}
-		return nil, false
+		return nil, "io", err.Error()
 	}
-	if len(data) > maxHookStdinBytes {
-		if stderr != nil {
-			_, _ = fmt.Fprintln(stderr, "agentctl hook fail-open: stdin exceeds 1 MiB limit")
-		}
-		return nil, false
+	if len(raw) > maxHookStdinBytes {
+		return nil, "stdin", "stdin exceeds 1 MiB limit"
 	}
-	return data, true
+	return raw, "", ""
+}
+
+func preToolFailClosed(opts AgentOptions) bool {
+	return opts.Event == "pre-tool" && opts.Config.Hooks.PreToolOnFailure == "block"
+}
+
+func handleHookFailure(opts AgentOptions, kind, detail string) int {
+	if preToolFailClosed(opts) {
+		return denyPreToolUse(opts, fmt.Sprintf("agentctl: blocked pre-tool hook (%s): %s", kind, detail))
+	}
+	if opts.Stderr != nil {
+		_, _ = fmt.Fprintf(opts.Stderr, "agentctl hook fail-open (%s): %s\n", kind, detail)
+	}
+	return 0
+}
+
+func denyPreToolUse(opts AgentOptions, reason string) int {
+	if opts.Harness == "antigravity" {
+		if opts.Stdout != nil {
+			out := struct {
+				Decision string `json:"decision"`
+				Reason   string `json:"reason"`
+			}{
+				Decision: "deny",
+				Reason:   reason,
+			}
+			enc := json.NewEncoder(opts.Stdout)
+			enc.SetEscapeHTML(false)
+			if err := enc.Encode(out); err != nil && opts.Stderr != nil {
+				_, _ = fmt.Fprintf(opts.Stderr, "agentctl hook fail-open (encode deny): %v\n", err)
+			}
+		}
+		// User/workspace Antigravity PreToolUse hooks fail open on non-zero exit code;
+		// blocking requires exit 0 with decision="deny" on stdout.
+		return 0
+	}
+	if opts.Stderr != nil {
+		_, _ = fmt.Fprintln(opts.Stderr, reason)
+	}
+	return 2
 }
 
 func handleSessionStart(ctx context.Context, opts AgentOptions, payload agentHookPayload, cwd string) int {
@@ -426,10 +458,7 @@ func handlePreToolUse(ctx context.Context, opts AgentOptions, payload agentHookP
 
 	var input shellToolInput
 	if err := json.Unmarshal(payload.ToolInput, &input); err != nil {
-		if opts.Stderr != nil {
-			_, _ = fmt.Fprintf(opts.Stderr, "agentctl hook fail-open (tool_input): %v\n", err)
-		}
-		return 0
+		return handleHookFailure(opts, "tool_input", err.Error())
 	}
 
 	shellOpts := buildShellOptions(opts, cwd, input.Workdir, input.CWD)
@@ -447,10 +476,7 @@ func handlePreToolUse(ctx context.Context, opts AgentOptions, payload agentHookP
 			reason = InspectCommandArgv(ctx, argv, shellOpts)
 			break
 		}
-		if opts.Stderr != nil {
-			_, _ = fmt.Fprintln(opts.Stderr, "agentctl hook fail-open (unsupported command field)")
-		}
-		return 0
+		return handleHookFailure(opts, "command", "unsupported command field")
 	case input.Cmd != "":
 		reason = InspectShellCommand(ctx, input.Cmd, shellOpts)
 	default:
@@ -458,10 +484,7 @@ func handlePreToolUse(ctx context.Context, opts AgentOptions, payload agentHookP
 	}
 
 	if reason != "" {
-		if opts.Stderr != nil {
-			_, _ = fmt.Fprintf(opts.Stderr, "agentctl: blocked git hook bypass: %s\n", reason)
-		}
-		return 2
+		return denyPreToolUse(opts, "agentctl: blocked git hook bypass: "+reason)
 	}
 	return 0
 }
@@ -476,10 +499,7 @@ func handleAntigravityPreToolUse(ctx context.Context, opts AgentOptions, payload
 
 	var args agyShellToolArgs
 	if err := json.Unmarshal(payload.ToolCall.Args, &args); err != nil {
-		if opts.Stderr != nil {
-			_, _ = fmt.Fprintf(opts.Stderr, "agentctl hook fail-open (toolCall.args): %v\n", err)
-		}
-		return 0
+		return handleHookFailure(opts, "toolCall.args", err.Error())
 	}
 	if strings.TrimSpace(args.CommandLine) == "" {
 		return 0
@@ -492,23 +512,7 @@ func handleAntigravityPreToolUse(ctx context.Context, opts AgentOptions, payload
 		return 0
 	}
 
-	if opts.Stdout != nil {
-		out := struct {
-			Decision string `json:"decision"`
-			Reason   string `json:"reason"`
-		}{
-			Decision: "deny",
-			Reason:   "agentctl: blocked git hook bypass: " + reason,
-		}
-		enc := json.NewEncoder(opts.Stdout)
-		enc.SetEscapeHTML(false)
-		if err := enc.Encode(out); err != nil && opts.Stderr != nil {
-			_, _ = fmt.Fprintf(opts.Stderr, "agentctl hook fail-open (encode deny): %v\n", err)
-		}
-	}
-	// User/workspace Antigravity PreToolUse hooks fail open on non-zero exit code;
-	// blocking requires exit 0 with decision="deny" on stdout.
-	return 0
+	return denyPreToolUse(opts, "agentctl: blocked git hook bypass: "+reason)
 }
 
 func buildShellOptions(opts AgentOptions, baseCWD, workdir, cwdOverride string) ShellOptions {

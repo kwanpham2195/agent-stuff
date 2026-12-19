@@ -489,3 +489,68 @@ func TestCLICheckModesSkillsAndGitHooksEndToEnd(t *testing.T) {
 		}
 	}
 }
+
+func TestAgentHookPreToolBlockSurvivesConfigLoadError(t *testing.T) {
+	bin := buildCLI(t)
+	homeDir := t.TempDir()
+	agentHome := filepath.Join(homeDir, ".agents")
+	if err := os.MkdirAll(agentHome, 0o755); err != nil {
+		t.Fatalf("mkdir agentHome: %v", err)
+	}
+
+	// Valid pre_tool_on_failure = "block", plus an unknown key that makes config.Load fail.
+	badCfg := "version = 1\nunknown_key = true\n\n[hooks]\npre_tool_on_failure = \"block\"\n"
+	if err := os.WriteFile(filepath.Join(agentHome, "config.toml"), []byte(badCfg), 0o644); err != nil {
+		t.Fatalf("write config.toml: %v", err)
+	}
+
+	env := testCLIEnv(bin, homeDir, agentHome)
+	payload := `{"cwd":".","tool_name":"Bash","tool_input":{"command":"git status"}}`
+
+	// Claude PreToolUse must fail closed (exit 2) on config load error when block is configured.
+	cmd := exec.CommandContext(t.Context(), bin, "hook", "agent", "claude", "pre-tool")
+	cmd.Env = env
+	cmd.Stdin = strings.NewReader(payload)
+	out, err := cmd.CombinedOutput()
+	if err == nil {
+		t.Fatalf("expected non-zero exit for claude pre-tool on config error with block, got 0 (%s)", out)
+	}
+	var exitErr *exec.ExitError
+	if !errors.As(err, &exitErr) || exitErr.ExitCode() != 2 {
+		t.Fatalf("claude pre-tool exit = %v, want exit 2 (%s)", err, out)
+	}
+	if !strings.Contains(string(out), "(config)") {
+		t.Errorf("claude pre-tool output missing (config): %s", out)
+	}
+
+	// Antigravity PreToolUse must fail closed via exit 0 + JSON decision="deny".
+	agyCmd := exec.CommandContext(t.Context(), bin, "hook", "agent", "antigravity", "pre-tool")
+	agyCmd.Env = env
+	agyCmd.Stdin = strings.NewReader(`{"toolCall":{"name":"run_command","args":{"CommandLine":"git status"}}}`)
+	agyOut, err := agyCmd.Output()
+	if err != nil {
+		t.Fatalf("antigravity pre-tool exit error: %v", err)
+	}
+	var reply struct {
+		Decision string `json:"decision"`
+		Reason   string `json:"reason"`
+	}
+	if err := json.Unmarshal(agyOut, &reply); err != nil {
+		t.Fatalf("unmarshal antigravity deny: %v (%q)", err, agyOut)
+	}
+	if reply.Decision != "deny" || !strings.Contains(reply.Reason, "(config)") {
+		t.Errorf("unexpected antigravity deny reply: %+v", reply)
+	}
+
+	// SessionStart must still fail open (exit 0, empty stdout) even with pre_tool_on_failure = "block".
+	ssCmd := exec.CommandContext(t.Context(), bin, "hook", "agent", "claude", "session-start")
+	ssCmd.Env = env
+	ssCmd.Stdin = strings.NewReader(`{"cwd":"."}`)
+	ssOut, err := ssCmd.Output()
+	if err != nil {
+		t.Fatalf("session-start should fail open on config error, got err=%v", err)
+	}
+	if strings.TrimSpace(string(ssOut)) != "" {
+		t.Errorf("expected empty stdout on session-start fail-open, got %q", ssOut)
+	}
+}

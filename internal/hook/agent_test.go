@@ -1068,3 +1068,106 @@ func TestAntigravityAgentHooksSessionStartAndPreTool(t *testing.T) {
 		})
 	}
 }
+
+func TestDispatchAgentPreToolFailClosedAndSessionStartFailOpen(t *testing.T) {
+	t.Parallel()
+
+	cfg := config.Config{
+		HomeDir:   t.TempDir(),
+		AgentHome: t.TempDir(),
+		Hooks: config.HooksConfig{
+			PreToolOnFailure: "block",
+		},
+	}
+
+	// SessionStart must stay fail-open even when PreToolOnFailure == "block".
+	for _, harnessName := range []string{"claude", "codex", "antigravity"} {
+		var out, errBuf bytes.Buffer
+		code := hook.DispatchAgent(t.Context(), hook.AgentOptions{
+			Harness: harnessName,
+			Event:   "session-start",
+			Config:  cfg,
+			Stdin:   strings.NewReader("{bad json"),
+			Stdout:  &out,
+			Stderr:  &errBuf,
+		})
+		if code != 0 {
+			t.Errorf("session-start %s exit = %d, want 0 (always fail-open)", harnessName, code)
+		}
+		if strings.TrimSpace(out.String()) != "" {
+			t.Errorf("session-start %s unexpected stdout %q", harnessName, out.String())
+		}
+	}
+
+	// Claude and Codex PreToolUse fail closed with exit 2 on malformed/oversized/empty payloads.
+	claudeCodexCases := []struct {
+		name    string
+		harness string
+		stdin   string
+		wantSub string
+	}{
+		{name: "claude malformed json", harness: "claude", stdin: "{bad", wantSub: "(json)"},
+		{name: "claude empty stdin", harness: "claude", stdin: "   ", wantSub: "(empty stdin)"},
+		{name: "claude oversized stdin", harness: "claude", stdin: strings.Repeat("a", (1<<20)+10), wantSub: "1 MiB"},
+		{name: "claude bad tool_input", harness: "claude", stdin: `{"tool_name":"Bash","tool_input":"oops"}`, wantSub: "(tool_input)"},
+		{name: "codex unsupported command type", harness: "codex", stdin: `{"tool_name":"Bash","tool_input":{"command":123}}`, wantSub: "(command)"},
+	}
+	for _, tc := range claudeCodexCases {
+		t.Run(tc.name, func(t *testing.T) {
+			t.Parallel()
+			var out, errBuf bytes.Buffer
+			code := hook.DispatchAgent(t.Context(), hook.AgentOptions{
+				Harness: tc.harness,
+				Event:   "pre-tool",
+				Config:  cfg,
+				Stdin:   strings.NewReader(tc.stdin),
+				Stdout:  &out,
+				Stderr:  &errBuf,
+			})
+			if code != 2 {
+				t.Fatalf("exit = %d, want 2 (stderr=%q)", code, errBuf.String())
+			}
+			if !strings.Contains(errBuf.String(), tc.wantSub) {
+				t.Errorf("stderr = %q, want substring %q", errBuf.String(), tc.wantSub)
+			}
+		})
+	}
+
+	// Antigravity PreToolUse fails closed with exit 0 + JSON decision="deny" on stdout.
+	agyCases := []struct {
+		name    string
+		stdin   string
+		wantSub string
+	}{
+		{name: "malformed json", stdin: "{bad", wantSub: "(json)"},
+		{name: "empty stdin", stdin: "", wantSub: "(empty stdin)"},
+		{name: "malformed toolCall.args", stdin: `{"toolCall":{"name":"run_command","args":"not-an-object"}}`, wantSub: "(toolCall.args)"},
+	}
+	for _, tc := range agyCases {
+		t.Run("antigravity "+tc.name, func(t *testing.T) {
+			t.Parallel()
+			var out, errBuf bytes.Buffer
+			code := hook.DispatchAgent(t.Context(), hook.AgentOptions{
+				Harness: "antigravity",
+				Event:   "pre-tool",
+				Config:  cfg,
+				Stdin:   strings.NewReader(tc.stdin),
+				Stdout:  &out,
+				Stderr:  &errBuf,
+			})
+			if code != 0 {
+				t.Fatalf("antigravity fail-closed exit = %d, want 0 (stderr=%q)", code, errBuf.String())
+			}
+			var reply struct {
+				Decision string `json:"decision"`
+				Reason   string `json:"reason"`
+			}
+			if err := json.Unmarshal(out.Bytes(), &reply); err != nil {
+				t.Fatalf("unmarshal deny reply: %v (raw=%q)", err, out.String())
+			}
+			if reply.Decision != "deny" || !strings.Contains(reply.Reason, tc.wantSub) {
+				t.Errorf("unexpected deny reply: %+v (want %q)", reply, tc.wantSub)
+			}
+		})
+	}
+}

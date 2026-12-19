@@ -312,3 +312,43 @@ func TestSaveWorkspacesAndPreservesConfigComments(t *testing.T) {
 		t.Error("round-tripped LocalRulesExplicit = true, want false")
 	}
 }
+
+func TestLoadPreToolOnFailure(t *testing.T) {
+	t.Parallel()
+
+	tmp := t.TempDir()
+	homeDir := filepath.Join(tmp, "userhome")
+	agentHome := filepath.Join(homeDir, ".agents")
+	if err := os.MkdirAll(agentHome, 0o755); err != nil {
+		t.Fatalf("mkdir agentHome: %v", err)
+	}
+
+	// Default is "open".
+	defCfg, err := config.Load(agentHome, homeDir)
+	if err != nil {
+		t.Fatalf("Load default: %v", err)
+	}
+	if defCfg.Hooks.PreToolOnFailure != "open" {
+		t.Fatalf("default PreToolOnFailure = %q, want open", defCfg.Hooks.PreToolOnFailure)
+	}
+
+	// Explicit "block" is accepted.
+	if err := os.WriteFile(config.ConfigPath(agentHome), []byte("version = 1\n[hooks]\npre_tool_on_failure = \"block\"\n"), 0o644); err != nil {
+		t.Fatalf("write block config: %v", err)
+	}
+	blockCfg, err := config.Load(agentHome, homeDir)
+	if err != nil {
+		t.Fatalf("Load block: %v", err)
+	}
+	if blockCfg.Hooks.PreToolOnFailure != "block" {
+		t.Fatalf("PreToolOnFailure = %q, want block", blockCfg.Hooks.PreToolOnFailure)
+	}
+
+	// Invalid value fails with ErrInvalidConfig.
+	if err := os.WriteFile(config.ConfigPath(agentHome), []byte("version = 1\n[hooks]\npre_tool_on_failure = \"crash\"\n"), 0o644); err != nil {
+		t.Fatalf("write invalid config: %v", err)
+	}
+	if _, err := config.Load(agentHome, homeDir); !errors.Is(err, config.ErrInvalidConfig) {
+		t.Fatalf("Load invalid err=%v, want ErrInvalidConfig", err)
+	}
+}
