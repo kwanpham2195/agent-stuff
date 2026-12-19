@@ -45,6 +45,7 @@ Split stacked work into small slices in dependency order. Leave existing stack b
    - When someone already has a PR for the same goal, build on it instead of racing it. Offer to base your branch on theirs, add a review or follow-up commit, or give them your changes. Open a competing PR only when the two approaches really differ. In that case, link to theirs and say how yours differs so reviewers can choose easily.
    - If the overlap is significant, tell the user what you found before you continue.
 3. Get the branch ready.
+   - Before changing code for a requested fix, check the unchanged code first; if the requirement is already met, make no code change, report the evidence, and propose any extra improvements separately.
    - If you are on the base branch, create a descriptively named branch, but only if changing branches is within what the user asked for.
    - Commit only the relevant changes the user scoped. Never commit secrets or private content. A request that is only about PR text does not allow new code commits.
    - Push only with the user's authorization. Never force push.

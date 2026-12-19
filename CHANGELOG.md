@@ -2,6 +2,22 @@
 
 ## Unreleased
 
+- Hardened review, security, and research skills: added fail-closed base-commit guideline fallback
+  and untrusted-evidence/no-secret-echo rules to [`code-review`](skills/code-review/SKILL.md),
+  [`defect-review`](skills/defect-review/SKILL.md), and
+  [`security-review`](skills/security-review/SKILL.md) (plus narrow third-party fetches); added
+  safe temp checkout flags, strict top-level JSON scorer validation, and shallow-clone merge-base
+  checks to [`pr-risk-assessment`](skills/pr-risk-assessment/SKILL.md) and
+  [`pull-request-layer-manifest`](skills/pull-request-layer-manifest/SKILL.md); added a
+  check-unchanged-code-first rule to [`pr`](skills/pr/SKILL.md); expanded secret redaction in
+  [`classify.py`](skills/learn-review-guidelines/scripts/classify.py) (PGP blocks, `.NET` XML
+  `<add>` tags, and additional secret keys) with unit tests; added non-string YAML frontmatter
+  tests in [`skills_test.go`](internal/check/skills_test.go); added anti-gaming baseline audits,
+  holdout splits, headroom analysis, two-tier fail-fast screening, plateau pivoting, budget
+  pre-flight checks, and ship-time default-branch confirmation to
+  [`autoresearch`](skills/autoresearch/SKILL.md); and added proof-of-concept exploit replay
+  verification to [`cve-remediation`](skills/cve-remediation/files/triage.md).
+
 - Folded the 5 mission-internal sub-skills (`mission-planning`, `define-mission-skills`,
   `mission-worker-base`, `scrutiny-validator`, `user-testing-validator`) into
   [`skills/missions/references/`](skills/missions/SKILL.md) (updating

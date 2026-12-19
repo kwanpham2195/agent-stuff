@@ -50,11 +50,11 @@ SECRET_PATTERNS = [
     re.compile(r"\beyJ[A-Za-z0-9_-]{8,}\.[A-Za-z0-9_-]{8,}\.[A-Za-z0-9_-]+"),  # JWTs
     re.compile(r"(?i)\bBearer\s+[A-Za-z0-9._~+/-]{16,}=*"),
     re.compile(
-        r"-----BEGIN [A-Z ]*PRIVATE KEY-----[\s\S]*?-----END [A-Z ]*PRIVATE KEY-----"
+        r"-----BEGIN [A-Z0-9 ]*PRIVATE KEY(?: BLOCK)?-----[\s\S]*?-----END [A-Z0-9 ]*PRIVATE KEY(?: BLOCK)?-----"
     ),
     # key = value, key: value and JSON "key": "value", including names like access_token or clientSecret
     re.compile(
-        r"(?i)(?:password|passwd|secret|token|api[_-]?key)['\"]?\s*[:=]\s*['\"]?[^\s'\",}]{8,}"
+        r"""(?i)(?:password|passwd|passphrase|pwd|secret|token|(?:api|signing|cert|account|shared[_-]?access)[_-]?key)['"]?\s*[:=]\s*(?:"[^"\r\n]{8,}"|'[^'\r\n]{8,}'|[^\s'",};<>]{8,}|[^\s'",}]{8,})"""
     ),
     re.compile(
         r"\b[a-z][a-z0-9+.-]*://[^\s/:@]+:[^\s/@]+@[^\s]+"
@@ -88,7 +88,32 @@ def _record_error(text: str) -> None:
         _last_error = text.strip()[-500:]
 
 
+# Match single <add ...> XML tags without crossing < or >, then inspect attributes in Python to avoid backtracking.
+_DOTNET_ADD_TAG_RE = re.compile(r"(?i)<add\b[^<>]+>")
+_XML_ATTR_RE = re.compile(r"""(?i)\b(key|value)\s*=\s*(?:"([^"]*)"|'([^']*)')""")
+_DOTNET_SECRET_KEY_RE = re.compile(
+    r"(?i)(?:password|passwd|passphrase|pwd|secret|token|(?:api|signing|cert|account|shared[_-]?access)[_-]?key|connectionstring)"
+)
+
+
+def _redact_dotnet_add(match: re.Match[str]) -> str:
+    tag = match.group(0)
+    attrs: dict[str, str] = {}
+    for attr in _XML_ATTR_RE.finditer(tag):
+        attrs[attr.group(1).lower()] = (
+            attr.group(2) if attr.group(2) is not None else attr.group(3)
+        )
+    if (
+        "key" in attrs
+        and attrs.get("value")
+        and _DOTNET_SECRET_KEY_RE.search(attrs["key"])
+    ):
+        return "[redacted]"
+    return tag
+
+
 def redact(text: str) -> str:
+    text = _DOTNET_ADD_TAG_RE.sub(_redact_dotnet_add, text)
     for pattern in SECRET_PATTERNS:
         text = pattern.sub("[redacted]", text)
     return text

@@ -139,3 +139,37 @@ func TestCheckSkillsWorkspaceConfinementPrefixShadowAndSnapshotTree(t *testing.T
 		}
 	}
 }
+
+func TestCheckSkillsRejectsNonStringFrontmatterScalars(t *testing.T) {
+	t.Parallel()
+
+	tmp := t.TempDir()
+	skillsDir := filepath.Join(tmp, "skills")
+
+	writeRepoFile(t, tmp, "skills/num-name/SKILL.md", "---\nname: 123\ndescription: Valid text.\n---\n")
+	writeRepoFile(t, tmp, "skills/bool-desc/SKILL.md", "---\nname: bool-desc\ndescription: true\n---\n")
+	writeRepoFile(t, tmp, "skills/seq-desc/SKILL.md", "---\nname: seq-desc\ndescription:\n  - a\n  - b\n---\n")
+
+	findings, err := check.CheckSkills(t.Context(), check.NewDirSkillTree(skillsDir), check.SkillsOptions{})
+	if err != nil {
+		t.Fatalf("CheckSkills: %v", err)
+	}
+
+	want := map[string]string{
+		"skills/num-name/SKILL.md":  "missing-name",
+		"skills/bool-desc/SKILL.md": "missing-description",
+		"skills/seq-desc/SKILL.md":  "missing-description",
+	}
+	for path, rule := range want {
+		found := false
+		for _, f := range findings {
+			if f.Path == path && f.Rule == rule {
+				found = true
+				break
+			}
+		}
+		if !found {
+			t.Errorf("expected rule %q for %s in %+v", rule, path, findings)
+		}
+	}
+}

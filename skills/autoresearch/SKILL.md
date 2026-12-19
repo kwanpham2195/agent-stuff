@@ -38,30 +38,38 @@ Each step says what must be true before the next one starts.
 
    The run's `run.md` records each answer, the budget, and `Continue: invoke /autoresearch.`
 
+   In both `autonomous` and `approval` modes, always ask the user before changing the goal, metrics,
+   guardrails, budget, or frozen files, or before merging, deploying, or writing to external systems
+   (other than branch pushes and pull requests the user pre-approved at start).
+
 2. **Baseline.** The user has agreed on the goal, each metric (its direction, its goal or limit,
    and which one ranks results, the ranking metric), how to measure it (the command, which number
    it prints and how many samples, at least 3), how to analyze results, and whether the baseline is
    measured on the unchanged code or imported from results they already have. Ask only what the
    playbook and the request leave open. Include a limit for each regression check that must stay
    green, and have the measurement report the completed work and the error count beside the
-   metric, so a gain from doing less work or from failing shows. The playbook holds what was
+   metric, so a gain from doing less work or from failing shows. Before proposing any experiment,
+   audit ways a change could improve the metric without doing the real work and record ruled-out
+   shortcuts and frozen files in `playbook.md`. When the measurement is a sample, such as an eval
+   set or benchmark, define a holdout split in `playbook.md`, record its baseline result in `E-00`
+   `notes` (or a linked log), and keep it untouched during tuning; once inspected for diagnosis,
+   those items become dev data. The playbook holds what was
    agreed, and `E-00` holds each metric's `value` and `noise`, with the samples, their source and
    the commit every experiment starts from in `notes`. The orchestrator writes `E-00` with status
    `queued` and no values, then starts the baseline agent as step 4 starts an experiment agent. The agent fills in the values, and the orchestrator sets the status to `baseline` once they are recorded and every required check passes, imported results included. A baseline that fails a required check, or has no evidence that it passed, stops the run before any experiment: report what is missing and ask the user.
 3. **Analyze and propose.** The ideas file lists ideas from analyzing the baseline as "Analysis"
-   says, each with its evidence and expected effect. Each proposal states the change, its testing
-   method (which tests or items and how many samples) and its bar, the result that would earn a
+   says, each with its evidence, headroom estimate, and expected effect. Each proposal states the change, its testing
+   method (which tests or items, any cheap fail-fast screen run before the full check, and how many samples) and its bar, the result that would earn a
    pull request: by default, the ranking metric better than the baseline by more than its noise, no
    goal metric worse, every limit held, completed work no lower and errors no higher than the
-   baseline, and evidence that every required check passed. Every experiment is measured the way `E-00` was,
-   because a result compares only with `E-00`, the run's only baseline. When the measurement must
-   change, such as a fix to a broken setup, start a new run with a fresh `E-00`. In approval mode,
+   baseline, holdout result holding up against `E-00`'s holdout baseline on sampled metrics, and evidence that every required check passed. A cheap screen may discard weak directions early, but only a full measurement run the same way as `E-00` (plus the holdout check on sampled metrics, recorded in `notes`) can be marked `kept`, because a kept result compares only with `E-00`, the run's only baseline. When the measurement must
+   change, such as a fix to a broken setup, start a new run with a fresh `E-00`. After 2 consecutive `discarded` or within-noise runs in the same direction, pivot to a different lever instead of chasing diminishing returns. In approval mode,
    ask as [decisions](../decisions/SKILL.md) says, 1 question per proposal; the user approves, edits or declines each,
    and a declined idea is marked `declined`. In autonomous mode, choose the proposals with the best
    expected effect for their cost. Each chosen proposal is a `queued` file with its testing method
    and bar in `notes`.
-4. **Run.** Before starting an agent, check that the budget allows one more experiment, counting
-   every experiment already `running` or finished except `E-00`. Then the orchestrator sets the experiment `running` and starts its agent. In T3 Code, first write a `launch` request ID, `<run-id>-<id>-<n>`, to the experiment file, pass it as `delegate_task`'s `clientRequestId`, and record the returned task ID in `agent`. In other harnesses, record the native agent ID in `agent` once the agent starts.
+4. **Run.** Before starting an agent, run a budget pre-flight check: confirm the remaining experiment count, time, and cost budget are enough for this experiment to finish, counting
+   every experiment already `running` or finished except `E-00`. Do not start an experiment that cannot finish within the remaining budget. Then the orchestrator sets the experiment `running` and starts its agent. In T3 Code, first write a `launch` request ID, `<run-id>-<id>-<n>`, to the experiment file, pass it as `delegate_task`'s `clientRequestId`, and record the returned task ID in `agent`. In other harnesses, record the native agent ID in `agent` once the agent starts.
    Each agent needs its
    own checkout, because agents that share a checkout change each other's code: in T3 Code, start
    it with `delegate_task` and `isolation: "worktree"`, as
@@ -86,7 +94,7 @@ Each step says what must be true before the next one starts.
    metric against the baseline and kept or discarded, or a chart with
    [show-me](../show-me/SKILL.md) when there is more than 1 point to compare, such as several
    experiments or metrics.
-6. **Pull request.** Each kept result has a pull request opened with [pr](../pr/SKILL.md) from
+6. **Pull request.** Before opening a pull request when combining kept changes or after the default branch has moved, apply the kept change on a clean branch off the current default branch, re-measure side-by-side against the current default branch, and run the required tests (and holdout check on sampled metrics); block the pull request if the gain disappears or a check fails. Each confirmed kept result has a pull request opened with [pr](../pr/SKILL.md) from
    its branch at the recorded `head`, or the user has declined one. `{ "pr_url": "<url>" }` is in
    the links of its file and in `run.md`, or `run.md` records the decline. A pull request is seen outside the run, so ask before pushing a
    branch or opening one, unless the run is autonomous and the user agreed at the start that kept
@@ -120,7 +128,8 @@ metric: a pass rate, a latency, a build time.
   names, such as task categories, benchmark stages or build steps, on the model policy's
   `exploration` role. They run in parallel within the concurrency caps, because they change no
   code. With a time budget, each brief gives the deadline and the same rule as step 4: stop all work when it passes and report what it has. Each reports where its part loses the metric, and the orchestrator merges the reports into the ideas file.
-- **What a finding needs.** Where the metric is lost, broken down by the parts that explain it, and
+- **What a finding needs.** Where the metric is lost, broken down by bottleneck or bucket with an
+  estimate of available headroom (favoring structural changes over minor tweaks), and
   the evidence an idea cites: recorded values, per-item results or log lines. Separate signal from
   noise: a loss that varies between samples, or comes from a flaky item or a broken setup, calls for
   more samples or a fix to the setup, not an experiment. Rank ideas by expected effect for their

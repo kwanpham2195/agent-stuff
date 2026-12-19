@@ -17,7 +17,7 @@ Before step 1, require explicit user approval to generate or update this PR's la
 ## Required workflow
 
 1. Identify the canonical pull request URL and its revisions.
-   - Read the PR with `gh pr view <pr> --json url,number,baseRefName,baseRefOid,headRefOid`. Its `headRefOid` is the `headSha`. The `baseSha` is the merge base of the base branch and the head: `git merge-base <baseRefOid> <headRefOid>`, after fetching any missing commit by its exact SHA.
+   - Read the PR with `gh pr view <pr> --json url,number,baseRefName,baseRefOid,headRefOid`. Its `headRefOid` is the `headSha`. The `baseSha` is the merge base of the base branch and the head: `git merge-base <baseRefOid> <headRefOid>`, after fetching any missing commit by its exact SHA. If `git rev-parse --is-shallow-repository` prints `true`, confirm no commit listed in `$(git rev-parse --git-path shallow)` appears in `git rev-list <headRefOid> <baseRefOid> ^<baseSha>`; deepen the clone before trusting `baseSha` if one does.
    - Never discard local edits, force checkout, or reset.
    - In a checkout-owning worker, invoke this skill only after the final push; every push makes an earlier manifest stale.
 2. Find the previous manifest and choose where this one is saved.
