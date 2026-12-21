@@ -156,7 +156,7 @@ func validateMarkdownFrontmatter(
 				Severity: SeverityError,
 				Path:     relPath,
 				Line:     otNode.Line + 1,
-				Message:  "owner_thread must be a t3-thread://v1/<id> or t3-thread://v2/<project>/<id> link",
+				Message:  "owner_thread must be a t3-thread://v1/<thread> or t3-thread://v2/<environment>/<thread> link",
 			})
 		}
 	}

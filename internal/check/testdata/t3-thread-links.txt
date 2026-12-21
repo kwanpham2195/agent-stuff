@@ -1,0 +1,20 @@
+# T3 thread links. One case per line: result<TAB>link<TAB>thread ID (valid lines only).
+# Every reader of owner_thread links must agree with this file.
+# v1: t3-thread://v1/<thread>. v2: t3-thread://v2/<environment>/<thread>.
+# Segments allow A-Z a-z 0-9 . _ ~ : - and %XX escapes.
+valid	t3-thread://v1/abc-123	abc-123
+valid	t3-thread://v1/mcp:launch:0540ba68	mcp:launch:0540ba68
+valid	t3-thread://v1/thread%3Adelegated-task	thread%3Adelegated-task
+valid	t3-thread://v2/7dece137-4634-4c8f-8aa3-2f6d37421ebb/mcp:launch:8d2b48cc	mcp:launch:8d2b48cc
+valid	t3-thread://v2/env-1/thread%3Adelegated-task%3Acommand	thread%3Adelegated-task%3Acommand
+invalid	t3-thread://v2/only-thread
+invalid	t3-thread://v2/env/thread/extra
+invalid	t3-thread://v2//thread
+invalid	t3-thread://v3/env/thread
+invalid	t3-thread://v1/
+invalid	t3-thread://v1/a/b
+invalid	t3-thread://v1/abc?x=1
+invalid	t3-thread://v1/abc#frag
+invalid	t3-thread://v1/has space
+invalid	t3-thread://v1/bad%zz
+invalid	https://example.com/thread

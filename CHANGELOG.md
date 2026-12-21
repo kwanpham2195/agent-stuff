@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+- Fixed the `owner_thread` diagnostic in `agentctl check`: a v2 link is
+  `t3-thread://v2/<environment>/<thread>`, not `<project>/<id>`. Added a shared fixture,
+  [`internal/check/testdata/t3-thread-links.txt`](internal/check/testdata/t3-thread-links.txt), that
+  every reader of thread links should agree with, and a test that runs the checker against it.
+
 - Added the explicit-only [`reload`](skills/reload/SKILL.md) skill (`disable-model-invocation: true`
   and `agents/openai.yaml`) to re-read global rules, `USER.md`, model policy, workspace rules, and
   named or active skills from disk in an open thread without running `recall`.
