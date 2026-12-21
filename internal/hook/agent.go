@@ -64,6 +64,7 @@ type AgentOptions struct {
 
 type agentHookPayload struct {
 	CWD            string          `json:"cwd"`
+	SessionID      string          `json:"session_id"`
 	WorkspacePaths []string        `json:"workspacePaths"`
 	Source         string          `json:"source"`
 	ToolName       string          `json:"tool_name"`
@@ -118,7 +119,7 @@ func DispatchAgent(ctx context.Context, opts AgentOptions) int {
 	}
 
 	if opts.ConfigErr != nil {
-		return handleHookFailure(opts, "config", opts.ConfigErr.Error())
+		return handleConfigError(opts)
 	}
 
 	raw, failKind, failDetail := readBoundedHookStdin(opts.Stdin)
@@ -174,6 +175,29 @@ func readBoundedHookStdin(r io.Reader) (data []byte, failKind, failDetail string
 		return nil, "stdin", "stdin exceeds 1 MiB limit"
 	}
 	return raw, "", ""
+}
+
+// handleConfigError fails open with a visible warning where the review check is
+// affected: a Claude session start, and a Claude review route. Other events keep
+// the configured failure behavior.
+func handleConfigError(opts AgentOptions) int {
+	detail := opts.ConfigErr.Error()
+	if opts.Harness != "claude" {
+		return handleHookFailure(opts, "config", detail)
+	}
+	if opts.Event == "session-start" {
+		if opts.Stderr != nil {
+			_, _ = fmt.Fprintf(opts.Stderr, "agentctl hook fail-open (config): %s\n", detail)
+		}
+		writeSystemMessage(opts, reviewConfigOffMsg)
+		return 0
+	}
+	raw, failKind, _ := readBoundedHookStdin(opts.Stdin)
+	var payload agentHookPayload
+	if failKind == "" && json.Unmarshal(raw, &payload) == nil && isReviewRoute(opts.Harness, payload.ToolName) {
+		return warnPreToolUse(opts, reviewConfigOffMsg)
+	}
+	return handleHookFailure(opts, "config", detail)
 }
 
 func preToolFailClosed(opts AgentOptions) bool {
@@ -448,6 +472,9 @@ func isLoadedAtCWD(harnessName, cwd, wsDir, wsID string) bool {
 func handlePreToolUse(ctx context.Context, opts AgentOptions, payload agentHookPayload, cwd string) int {
 	if opts.Harness == "antigravity" {
 		return handleAntigravityPreToolUse(ctx, opts, payload, cwd)
+	}
+	if isReviewRoute(opts.Harness, payload.ToolName) {
+		return handleReviewLaunch(ctx, opts, payload, cwd)
 	}
 	if !isShellToolName(opts.Harness, payload.ToolName) {
 		return 0

@@ -78,7 +78,7 @@ Code, Codex, Antigravity, Cursor or Pi). T3 Code works through Claude Code, Code
 
    `agentctl setup` creates `~/.agents/config.toml` when missing, clones the pinned source revision
    into a user cache outside `~/.agents`, syncs owned public files (`0444` and `0555`), links the
-   configured harnesses, and merges `SessionStart` and shell `PreToolUse` hooks for Claude Code,
+   configured harnesses, and merges `SessionStart` and `PreToolUse` hooks for Claude Code,
    Codex, and Antigravity (creating `.agentctl.bak` backups before updating existing JSON).
 
    If a destination has an unmanaged file or foreign symlink conflict, `setup` leaves it untouched
@@ -419,13 +419,34 @@ Check this list before you use these skills. It covers tools, accounts, limits a
 `agentctl apply` projects shared files under `~/.agents` (or `$AGENT_HOME`) into each enabled
 harness listed under `[harnesses].enabled` in `~/.agents/config.toml`:
 
-| Agent       | Key           | What `agentctl apply` manages                                                                                                                                                                                                                                                              |
-| ----------- | ------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| Claude Code | `claude`      | Writes managed `~/.claude/CLAUDE.md` (`@~/.agents/AGENTS.md` and `@~/.agents/USER.md`), links `~/.claude/skills` to `~/.agents/skills`, and merges `SessionStart` + shell `PreToolUse` into `settings.json`.                                                                               |
-| Codex       | `codex`       | Links `~/.codex/AGENTS.md` to `~/.agents/AGENTS.md` and merges `SessionStart` + shell `PreToolUse` into `~/.codex/hooks.json`.                                                                                                                                                             |
-| Antigravity | `antigravity` | Symlinks each skill folder with `SKILL.md` under `~/.agents/skills/` into `~/.gemini/config/skills/<name>` (and prunes stale managed links) and merges `SessionStart` + shell `PreToolUse` into `~/.gemini/config/hooks.json` (under named key `agentctl`) when `~/.gemini/config` exists. |
-| Cursor      | `cursor`      | Writes managed `~/.cursor/rules/agents.mdc` instructing Cursor to read `~/.agents/AGENTS.md`.                                                                                                                                                                                              |
-| Pi          | `pi`          | Links `~/.pi/agent/AGENTS.md` to `~/.agents/AGENTS.md` when `~/.pi/agent/` exists.                                                                                                                                                                                                         |
+| Agent       | Key           | What `agentctl apply` manages                                                                                                                                                                                                                                                                             |
+| ----------- | ------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Claude Code | `claude`      | Writes managed `~/.claude/CLAUDE.md` (`@~/.agents/AGENTS.md` and `@~/.agents/USER.md`), links `~/.claude/skills` to `~/.agents/skills`, and merges `SessionStart` + `PreToolUse` into `settings.json`. `PreToolUse` covers shell calls and the review limit on `Agent` and `mcp__t3-code__delegate_task`. |
+| Codex       | `codex`       | Links `~/.codex/AGENTS.md` to `~/.agents/AGENTS.md` and merges `SessionStart` + shell `PreToolUse` into `~/.codex/hooks.json`.                                                                                                                                                                            |
+| Antigravity | `antigravity` | Symlinks each skill folder with `SKILL.md` under `~/.agents/skills/` into `~/.gemini/config/skills/<name>` (and prunes stale managed links) and merges `SessionStart` + shell `PreToolUse` into `~/.gemini/config/hooks.json` (under named key `agentctl`) when `~/.gemini/config` exists.                |
+| Cursor      | `cursor`      | Writes managed `~/.cursor/rules/agents.mdc` instructing Cursor to read `~/.agents/AGENTS.md`.                                                                                                                                                                                                             |
+| Pi          | `pi`          | Links `~/.pi/agent/AGENTS.md` to `~/.agents/AGENTS.md` when `~/.pi/agent/` exists.                                                                                                                                                                                                                        |
+
+### Review round limit (Claude Code)
+
+The Claude Code `PreToolUse` hook counts review launches and stops them past a ceiling. A launch is a
+review when its `delegate_task` role is `review`, or when its prompt or task has the line
+`review-of: <work-id> target=<artifact> rev=<revision>`. `rev` is a commit hash. For an uncommitted
+file, use `agentctl review rev <file>`.
+
+- **Rounds.** One revision is one round. More launches on that revision, or a retry with the same
+  `clientRequestId`, join the round. A missing or non-hash `rev` opens a new round each time.
+- **Ceiling.** Three rounds per work item and artifact. The fourth is denied with the count.
+- **Grant.** When the user approves one more round, run
+  `agentctl review grant <work-id> <target> --quote "<their words>"`. An empty quote is refused.
+  `agentctl review status <work-id>` lists rounds and grants.
+- **Without `review-of:`.** A review counts against the current Claude Code session, with the same
+  ceiling and no grants.
+- **Store.** `$AGENT_HOME/local/<workspace-id>/reviews/`, one JSON file per work item or session.
+- **Failures.** A config, store or lock error lets the call through with a warning, even with
+  `hooks.pre_tool_on_failure = "block"`. A crash or a hook timeout lets it through silently.
+
+Codex and Antigravity delegation calls are not checked yet.
 
 Agents read [model-policy.yaml](model-policy.yaml), layered with optional
 `~/.agents/model-policy.local.yaml`, and confirm each model and option in the active harness catalog.

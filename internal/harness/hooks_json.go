@@ -21,8 +21,9 @@ const (
 
 	// SessionStartMatcher triggers SessionStart across startup, resume, clear, compact, and fork.
 	SessionStartMatcher = "startup|resume|clear|compact|fork"
-	// ClaudePreToolMatcher restricts Claude PreToolUse to shell tool calls.
-	ClaudePreToolMatcher = "Bash"
+	// ClaudePreToolMatcher restricts Claude PreToolUse to shell calls and the
+	// delegation tools the review check covers.
+	ClaudePreToolMatcher = "Bash|Agent|mcp__t3-code__delegate_task"
 	// CodexPreToolMatcher restricts Codex PreToolUse to shell-execution tools.
 	CodexPreToolMatcher = "Bash|shell|exec_command|local_shell"
 	// AntigravityHookKey is the top-level named hook key owned by agentctl in hooks.json.

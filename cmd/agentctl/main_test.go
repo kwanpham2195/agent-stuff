@@ -10,6 +10,7 @@ import (
 	"strings"
 	"testing"
 
+	"github.com/kwanpham2195/agent-stuff/internal/fsx"
 	"github.com/kwanpham2195/agent-stuff/internal/gitx"
 )
 
@@ -542,7 +543,8 @@ func TestAgentHookPreToolBlockSurvivesConfigLoadError(t *testing.T) {
 		t.Errorf("unexpected antigravity deny reply: %+v", reply)
 	}
 
-	// SessionStart must still fail open (exit 0, empty stdout) even with pre_tool_on_failure = "block".
+	// SessionStart must still fail open even with pre_tool_on_failure = "block", and warn
+	// that the review check is off.
 	ssCmd := exec.CommandContext(t.Context(), bin, "hook", "agent", "claude", "session-start")
 	ssCmd.Env = env
 	ssCmd.Stdin = strings.NewReader(`{"cwd":"."}`)
@@ -550,7 +552,84 @@ func TestAgentHookPreToolBlockSurvivesConfigLoadError(t *testing.T) {
 	if err != nil {
 		t.Fatalf("session-start should fail open on config error, got err=%v", err)
 	}
-	if strings.TrimSpace(string(ssOut)) != "" {
-		t.Errorf("expected empty stdout on session-start fail-open, got %q", ssOut)
+	var warn struct {
+		SystemMessage string `json:"systemMessage"`
+	}
+	if err := json.Unmarshal(ssOut, &warn); err != nil || !strings.Contains(warn.SystemMessage, "review check is off") {
+		t.Errorf("session-start stdout = %q, want a review-check-off systemMessage", ssOut)
+	}
+
+	// A review launch fails open with the same warning, even under block.
+	rvCmd := exec.CommandContext(t.Context(), bin, "hook", "agent", "claude", "pre-tool")
+	rvCmd.Env = env
+	rvCmd.Stdin = strings.NewReader(`{"cwd":".","tool_name":"Agent","tool_input":{"prompt":"review-of: w target=t rev=r"}}`)
+	rvOut, err := rvCmd.Output()
+	if err != nil || !strings.Contains(string(rvOut), "review check is off") {
+		t.Errorf("review pre-tool on config error: err=%v stdout=%q", err, rvOut)
+	}
+}
+
+func TestCLIReviewGrantStatusRevAndHook(t *testing.T) {
+	bin := buildCLI(t)
+	homeDir, err := fsx.CanonicalizePath(t.TempDir())
+	if err != nil {
+		t.Fatal(err)
+	}
+	agentHome := filepath.Join(homeDir, ".agents")
+	wsDir := filepath.Join(agentHome, "workspaces", "demo")
+	if err := os.MkdirAll(filepath.Join(wsDir, "work", "20261221-x"), 0o755); err != nil {
+		t.Fatal(err)
+	}
+	runGit(t, wsDir, "init", "--initial-branch=main")
+	if err := os.WriteFile(filepath.Join(agentHome, "config.toml"), []byte("version = 1\n"), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	wsTOML := "[workspaces.demo]\npath = \"" + wsDir + "\"\n"
+	if err := os.WriteFile(filepath.Join(agentHome, "workspaces.toml"), []byte(wsTOML), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	env := testCLIEnv(bin, homeDir, agentHome)
+
+	draft := filepath.Join(wsDir, "draft.md")
+	if err := os.WriteFile(draft, []byte("hello\n"), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	if code, out, stderr := runCLIInDir(t, bin, wsDir, env, "review", "rev", draft); code != 0 || strings.TrimSpace(out) != "5891b5b5" {
+		t.Fatalf("review rev: code=%d out=%q stderr=%q", code, out, stderr)
+	}
+
+	hookCall := func(rev string) int {
+		t.Helper()
+		payload := `{"cwd":"` + wsDir + `","session_id":"s1","tool_name":"Agent","tool_input":{"prompt":"review-of: 20261221-x target=draft rev=` + rev + `"}}`
+		code, _, _ := runCLIWithStdin(t, bin, wsDir, payload, env, "hook", "agent", "claude", "pre-tool")
+		return code
+	}
+	for _, rev := range []string{"abcdef1", "abcdef2", "abcdef3"} {
+		if code := hookCall(rev); code != 0 {
+			t.Fatalf("hook on %s exit=%d", rev, code)
+		}
+	}
+	if code := hookCall("abcdef4"); code != 2 {
+		t.Fatalf("fourth revision exit=%d, want 2", code)
+	}
+
+	if code, _, stderr := runCLIInDir(t, bin, wsDir, env, "review", "grant", "20261221-x", "draft", "--quote", " "); code == 0 || !strings.Contains(stderr, "quoted words") {
+		t.Fatalf("empty quote grant: code=%d stderr=%q", code, stderr)
+	}
+	if code, _, stderr := runCLIInDir(t, bin, wsDir, env, "review", "grant", "20261299-none", "draft", "--quote", "ok"); code == 0 {
+		t.Fatalf("grant for missing work item succeeded: stderr=%q", stderr)
+	}
+	if code, _, stderr := runCLIInDir(t, bin, wsDir, env, "review", "grant", "20261221-x", "draft", "--quote", "one more round"); code != 0 {
+		t.Fatalf("grant: code=%d stderr=%q", code, stderr)
+	}
+	if code := hookCall("abcdef4"); code != 0 {
+		t.Fatalf("after grant exit=%d, want 0", code)
+	}
+	if code := hookCall("abcdef5"); code != 2 {
+		t.Fatalf("second extra round exit=%d, want 2", code)
+	}
+	code, out, stderr := runCLIInDir(t, bin, wsDir, env, "review", "status", "20261221-x")
+	if code != 0 || !strings.Contains(out, "20261221-x draft: 4 of 4 rounds") || !strings.Contains(out, `"one more round"`) {
+		t.Fatalf("status: code=%d out=%q stderr=%q", code, out, stderr)
 	}
 }

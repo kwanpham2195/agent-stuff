@@ -2,6 +2,14 @@
 
 ## Unreleased
 
+- Added a review round limit to the Claude Code `PreToolUse` hook. The managed matcher is now
+  `Bash|Agent|mcp__t3-code__delegate_task`, and `agentctl apply` rewrites an installed entry with the
+  old matcher. Review launches (role `review`, or a `review-of:` line) count per work item and
+  artifact, or per session, with a ceiling of three rounds. Added `agentctl review grant`, `status`
+  and `rev`. Errors fail open with a `systemMessage` warning, and a config load error now warns at
+  Claude Code session start. See [Review round limit](README.md#review-round-limit-claude-code).
+  `evals/resumption/run.py` gained `--agentctl` to run with the hook installed.
+
 - Keep review limits through compaction. [Artifact review](skills/references/work-lifecycle.md#artifact-review)
   now records `review round N of M` in the work record before each review launch, starts each review
   brief with a `review-of: <work-id> target=<artifact> rev=<revision>` line, and stops at the limit to

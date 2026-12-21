@@ -78,6 +78,8 @@ func run(ctx context.Context, args []string, ioCfg cliIO) int {
 		return runHook(ctx, g, subArgs, ioCfg)
 	case "resolve":
 		return runResolve(ctx, g, subArgs, ioCfg)
+	case "review":
+		return runReview(ctx, g, subArgs, ioCfg)
 	default:
 		_, _ = fmt.Fprintf(ioCfg.stderr, "unknown subcommand %q\n", sub)
 		printRootUsage(ioCfg.stderr)
@@ -546,6 +548,7 @@ Commands:
   check [--staged|--push|--all|--skills]        Run safety, frontmatter, and skill checks
   resolve [dir] [--json]                        Resolve directory to owning workspace
   hook <git|agent> ...                          Dispatch Git shims or harness agent hooks
+  review <grant|status|rev> ...                 Grant, show or fingerprint review rounds
   version                                       Print agentctl version
 `)
 }
