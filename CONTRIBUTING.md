@@ -9,7 +9,7 @@
 - Go checks (`gofmt`, `go vet ./...`, `go test -race ./...`, `golangci-lint run ./...`) verify `agentctl` across every package. They run in CI.
 - Static checks in `scripts/check` cover skills (`agentctl check --skills`), links, formatting, lint, secrets, and Python script tests (`tests/`). They run in CI.
 - The load check in `scripts/eval` builds or locates `agentctl`, runs `agentctl apply` in a scratch home, and tests whether Claude Code and Codex load the installed guide.
-- No automated check covers agent behaviour yet. Behaviour scenarios will come in a later change. [`evals/README.md`](evals/README.md) sets the result format they must follow.
+- [`evals/resumption/`](evals/resumption/README.md) checks one agent behaviour: keeping a review limit after compaction. It runs live model calls, so it is manual, not part of CI. [`evals/README.md`](evals/README.md) sets the result format every behaviour check must follow.
 
 ## Run the load check
 

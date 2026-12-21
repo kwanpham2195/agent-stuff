@@ -2,6 +2,16 @@
 
 ## Unreleased
 
+- Keep review limits through compaction. [Artifact review](skills/references/work-lifecycle.md#artifact-review)
+  now records `review round N of M` in the work record before each review launch, starts each review
+  brief with a `review-of: <work-id> target=<artifact> rev=<revision>` line, and stops at the limit to
+  ask the user. [Checkpoint before context is lost](skills/references/work-lifecycle.md#checkpoint-before-context-is-lost)
+  keeps active limits in the work record, [`recall`](skills/recall/SKILL.md) copies them into the
+  working summary, and [review and fix](skills/delegated-execution/references/review-and-fix.md)
+  checks the count before launch. The `SessionStart` reminder after `resume` or `compact` now says to
+  reread active limits. Added [`evals/resumption/`](evals/resumption/README.md), a manual behaviour
+  check with a stub `delegate_task` server.
+
 - Fixed the `owner_thread` diagnostic in `agentctl check`: a v2 link is
   `t3-thread://v2/<environment>/<thread>`, not `<project>/<id>`. Added a shared fixture,
   [`internal/check/testdata/t3-thread-links.txt`](internal/check/testdata/t3-thread-links.txt), that

@@ -1,6 +1,7 @@
 # Evals
 
-`scripts/eval` is the only runner today. It is a load check, not a behaviour check. Fixtures live in
+`scripts/eval` is a load check, not a behaviour check. [`resumption/`](resumption/README.md) is the
+first behaviour check: whether an agent keeps a review limit after compaction. Fixtures live in
 `fixtures/`. Any behavioural eval added here follows the rules below, so that results from different
 evals and models compare.
 

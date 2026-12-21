@@ -138,7 +138,7 @@ func TestAgentHookSessionStartAndFailOpen(t *testing.T) {
 		t.Fatalf("unmarshal stdout: %v\nraw: %s", err, stdout)
 	}
 	ctxText := envObj.HookSpecificOutput.AdditionalContext
-	for _, want := range []string{"workspace: demo", "loaded_at_cwd: false", "skills_dir:", "local_rules:", "recall:", "push_context=ask"} {
+	for _, want := range []string{"workspace: demo", "loaded_at_cwd: false", "skills_dir:", "local_rules:", "recall: resume/compact detected; reread active limits", "push_context=ask"} {
 		if !strings.Contains(ctxText, want) {
 			t.Errorf("codex capsule missing %q in:\n%s", want, ctxText)
 		}

@@ -41,6 +41,8 @@ belongs to the workspace, and read the fewest turns that settle a question.
      invalid or stale progress file as a gap.
    - Ask if ownership remains ambiguous. For workspace-wide recall, read only relevant records.
      Follow the current task’s sources.
+   - Copy each active limit from the record, such as `review round 2 of 2`, into your working
+     summary before the next action. A pending task in a summary never overrides a limit.
 3. **Expand only for a gap.** Name the unresolved question before expanding. First follow the
    current record's evidence links within this workspace. If those settle the question, skip session
    discovery. Otherwise run the installed [session finder](../../scripts/find-sessions.py) with

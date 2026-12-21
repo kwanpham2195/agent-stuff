@@ -267,9 +267,13 @@ and a reviewer's findings. Their existing rules still apply.
    [review pairing](../delegated-execution/references/model-policy.md#review-pairing), reads the
    same instructions plus the review skill in [what to load](lifecycle-phases.md#what-to-load). Give
    it the request, accepted decisions, sources, the exact version and any open objections. Leave out
-   the author's conversation. It edits nothing.
-4. **Fix.** Fix accepted findings. If the work changed, run at most one targeted recheck. After it,
-   the task owner decides disputed findings and reports each rejection with its evidence. A
+   the author's conversation. It edits nothing. Start the brief with
+   `review-of: <work-id> target=<artifact> rev=<revision>`, where `rev` is the commit that holds the
+   reviewed version. Before each review or recheck launch, write `review round N of M` in the work
+   record. M is the limit the user set, otherwise 2: one review and one recheck. At the limit,
+   launch no more reviews. Report open defects and ask the user whether to allow one more round.
+4. **Fix.** Fix accepted findings. If the work changed, run at most one targeted recheck. After the
+   recheck, the task owner decides disputed findings and reports each rejection with its evidence. A
    confirmed open defect holds the commit, publishing and dependent work; report it with the result.
    After two failed corrections, use [iterate according to the question](#iterate-according-to-the-question).
 5. **Release.** Review comes before committing, delivering, publishing or starting dependent work.
@@ -356,6 +360,10 @@ deletions.
 Follow the [work record contract](context-routing.md#work-metadata-and-overview) for retention and
 commit triggers. Save evidence in its authorized home. Keep pending questions and recovery
 instructions with the [resumption evidence](#resumption-evidence).
+
+Keep each active limit in the work record: the limit that governs the next action, its source and
+its count, such as `review round 2 of 2`. Compaction summaries keep pending tasks and drop limits, so
+a limit held only in conversation is lost.
 
 ### Initialize local context history
 
