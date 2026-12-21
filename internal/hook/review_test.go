@@ -121,9 +121,24 @@ func TestReviewHookIgnoresResearchAndCountsSessionReviews(t *testing.T) {
 		t.Fatalf("non-review calls wrote a store: %v", err)
 	}
 	for i, req := range []string{"a", "b", "c", "b"} {
-		code, _, stderr := e.run(t, delegateCall("review", "Review the diff.", req, "sess-2"), nil)
+		code, stdout, stderr := e.run(t, delegateCall("review", "Review the diff.", req, "sess-2"), nil)
 		if code != 0 {
 			t.Fatalf("session review %d: exit=%d stderr=%q", i, code, stderr)
+		}
+		var out struct {
+			SystemMessage      string `json:"systemMessage"`
+			HookSpecificOutput struct {
+				HookEventName      string `json:"hookEventName"`
+				AdditionalContext  string `json:"additionalContext"`
+				PermissionDecision string `json:"permissionDecision"`
+			} `json:"hookSpecificOutput"`
+		}
+		if err := json.Unmarshal([]byte(stdout), &out); err != nil {
+			t.Fatalf("session review %d stdout %q: %v", i, stdout, err)
+		}
+		h := out.HookSpecificOutput
+		if !strings.Contains(h.AdditionalContext, "no `review-of:") || h.HookEventName != "PreToolUse" || h.PermissionDecision != "" || out.SystemMessage != h.AdditionalContext {
+			t.Fatalf("session review %d warning = %+v", i, out)
 		}
 	}
 	code, _, stderr := e.run(t, delegateCall("review", "Review the diff.", "d", "sess-2"), nil)

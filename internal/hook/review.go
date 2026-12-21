@@ -81,6 +81,9 @@ func handleReviewLaunch(ctx context.Context, opts AgentOptions, payload agentHoo
 
 	byWork := false
 	path, target, rev := "", review.SessionTarget, ""
+	if !hasRef {
+		warnings = append(warnings, missingRefWarning)
+	}
 	if hasRef {
 		rev = ref.Rev
 		if rev != "" && !revPattern.MatchString(rev) {
@@ -138,6 +141,8 @@ func handleReviewLaunch(ctx context.Context, opts AgentOptions, payload agentHoo
 
 var errDenied = errors.New("review denied")
 
+const missingRefWarning = "this review has no `review-of: <work-id> target=<artifact> rev=<commit>` line, so it counts against this session only. Start each review brief with that line. rev is the commit hash, or `agentctl review rev <file>` for an uncommitted file"
+
 func workExists(wsDir, workID string) bool {
 	if wsDir == "" || !review.ValidWorkID(workID) {
 		return false
@@ -150,9 +155,25 @@ func reviewWarning(warnings []string) string {
 	return "agentctl: " + strings.Join(warnings, "; ")
 }
 
-// warnPreToolUse lets the call through and shows msg to the user and the model.
+// warnPreToolUse lets the call through and shows msg to the user (systemMessage)
+// and to the model (additionalContext). It sets no permission decision, so the
+// usual permission checks still apply.
 func warnPreToolUse(opts AgentOptions, msg string) int {
-	writeSystemMessage(opts, msg)
+	if opts.Stdout == nil {
+		return 0
+	}
+	out := map[string]any{
+		"systemMessage": msg,
+		"hookSpecificOutput": map[string]string{
+			"hookEventName":     "PreToolUse",
+			"additionalContext": msg,
+		},
+	}
+	enc := json.NewEncoder(opts.Stdout)
+	enc.SetEscapeHTML(false)
+	if err := enc.Encode(out); err != nil && opts.Stderr != nil {
+		_, _ = fmt.Fprintf(opts.Stderr, "agentctl hook fail-open (encode warning): %v\n", err)
+	}
 	return 0
 }
 
