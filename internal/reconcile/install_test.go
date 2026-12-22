@@ -30,6 +30,8 @@ func installedHome(t *testing.T) (config.Config, reconcile.Options, string) {
 		t.Fatal(err)
 	}
 	runGit(t, repo, "init", "--initial-branch=main")
+	runGit(t, repo, "config", "user.name", "Test")
+	runGit(t, repo, "config", "user.email", "test@example.com")
 	write("AGENTS.md", "# Agents\n")
 	write("model-policy.yaml", "roles: {}\n")
 	write("skills/references/a.md", "a\n")
