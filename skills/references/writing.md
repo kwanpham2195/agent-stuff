@@ -2,6 +2,8 @@
 
 Make text a reviewer can act on quickly. Each step below names when it applies and what it owns.
 
+Write so a tired engineer understands on the first read.
+
 ## Which rules when
 
 - **Prose rules, always.** While drafting or reviewing any text a person reads (chat, pages, docs,
@@ -45,6 +47,8 @@ checks.
   description or appositive. Don't make up labels like "the switch-back note".
 - Avoid nonce terms, and avoid cataphors with unclear antecedents or referents.
 - Don't say "it", "that", and similar words unless the referent is obvious. Prefer precision.
+- Use the short, everyday word: "use", not "utilize".
+- Don't invent jargon. Use the words a developer would say out loud. Say what a named pattern means the first time.
 
 Orwell's rules, from "Politics and the English Language" (1946):
 
