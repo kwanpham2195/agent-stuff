@@ -2,6 +2,23 @@
 
 ## Unreleased
 
+- `missions` now asks for one approval of the whole plan instead of a confirmation at each planning
+  phase. It still asks about open choices and before it uses a service that already exists.
+
+- `define-goal` no longer waits for approval only because a change touches many files or packages.
+  It still waits for API, schema, persisted format, external integration and `rpi` work.
+
+- `commit` no longer asks for the commit SHA in the report.
+
+- [Artifact review](skills/references/work-lifecycle.md#artifact-review) no longer allows a review
+  limit in one step and only one recheck in the next. Rechecks follow the limit. The details of what
+  `agentctl apply` links moved from the work lifecycle guide to
+  [Linked code roots](README.md#linked-code-roots).
+
+- The resumption eval gained four cases: a next slice the owner picks, work moved to a newer record,
+  a withdrawn approval and a launch with no recorded result. Runs now go in parallel, set with
+  `--jobs`. See [Resumption gate](evals/resumption/README.md).
+
 - The shell hook for Claude Code, Codex and Antigravity now refuses Git commands that discard
   uncommitted changes, in every directory. It also looks through `timeout`, `nice`, `stdbuf`,
   `xargs` and `sudo`. A heredoc body is now inspected only when a shell reads it as its script, apart

@@ -427,6 +427,19 @@ harness listed under `[harnesses].enabled` in `~/.agents/config.toml`:
 | Cursor      | `cursor`      | Writes managed `~/.cursor/rules/agents.mdc` instructing Cursor to read `~/.agents/AGENTS.md`.                                                                                                                                                                                                             |
 | Pi          | `pi`          | Links `~/.pi/agent/AGENTS.md` to `~/.agents/AGENTS.md` when `~/.pi/agent/` exists.                                                                                                                                                                                                                        |
 
+### Linked code roots
+
+`agentctl workspace link <id> <code root>` and `agentctl apply` also link a workspace's instructions
+and skills into its repositories. [Workspace instructions and skills](skills/references/context-routing.md#workspace-instructions-and-skills)
+lists the links. `apply` protects existing files:
+
+- It never replaces a file that Git tracks, a real file or a symlink it did not create.
+- Copies under `.agents/skills/<id>-*` and `.claude/rules/<id>.md` are checked against
+  `.agentctl-managed.json`. Local edits stay unless you pass `--force`.
+- Its paths go into a `# BEGIN agentctl (<id>)` block in `.git/info/exclude`.
+- Workspace Git hooks run `apply` after a merge, checkout or rewrite. On Git 2.54 or newer, a
+  `post-checkout` hook in the code root also covers new linked worktrees.
+
 ### Review round limit
 
 The `PreToolUse` hook counts review launches and stops them past a ceiling. A launch is a review

@@ -272,8 +272,8 @@ and a reviewer's findings. Their existing rules still apply.
    reviewed version. Before each review or recheck launch, write `review round N of M` in the work
    record. M is the limit the user set, otherwise 2: one review and one recheck. At the limit,
    launch no more reviews. Report open defects and ask the user whether to allow one more round.
-4. **Fix.** Fix accepted findings. If the work changed, run at most one targeted recheck. After the
-   recheck, the task owner decides disputed findings and reports each rejection with its evidence. A
+4. **Fix.** Fix accepted findings. If the work changed, run a targeted recheck within the limit in
+   step 3. The task owner decides disputed findings and reports each rejection with its evidence. A
    confirmed open defect holds the commit, publishing and dependent work; report it with the result.
    After two failed corrections, use [iterate according to the question](#iterate-according-to-the-question).
 5. **Release.** Review comes before committing, delivering, publishing or starting dependent work.
@@ -417,24 +417,11 @@ and ask before recreating it.
 
 ### Link workspace instructions
 
-Manage code-root links through `agentctl workspace link <id> <code root>` and `agentctl apply`
-(use `unlink` to detach a code root cleanly):
-
-- Use `agentctl diff` to preview changes without writes and `agentctl doctor` to verify links, hooks,
-  and instruction sizes.
-- When a Git code root tracks `AGENTS.md`, `agentctl apply` leaves it untouched, emits `SkipTracked`
-  (`exit 0`), and links `GEMINI.md` when `antigravity` is enabled.
-- When a Git code root tracks `CLAUDE.md`, `agentctl apply` leaves it untouched, emits `SkipTracked`
-  (`exit 0`), and writes digest-checked `.claude/rules/<id>.md` when `claude` is enabled.
-- `AGENTS.local.md` and `CLAUDE.local.md` link whenever `$AGENT_HOME/local/<id>/AGENTS.local.md`
-  exists and the destination is not tracked by Git.
-- `.agents/skills/<id>-*` and `.claude/rules/<id>.md` verify SHA-256 digests in `.agentctl-managed.json`
-  and preserve local edits unless `--force` is passed.
-- Managed paths are added to a fenced `# BEGIN agentctl (<id>)` block in `.git/info/exclude`,
-  leaving real files and foreign symlinks untouched.
-- Workspace `post-merge`, `post-checkout`, and `post-rewrite` hooks run `agentctl apply` on code roots
-  so managed copies stay current automatically, and on Git >= 2.54 a code-root `post-checkout`
-  hook projects newly created linked worktrees (`git worktree add`).
+Attach a code root with `agentctl workspace link <id> <code root>`, then run `agentctl apply`. Detach
+it with `unlink`. `agentctl diff` previews changes without writing, and `agentctl doctor` checks
+links, hooks and instruction sizes.
+[Workspace instructions and skills](context-routing.md#workspace-instructions-and-skills) lists what
+lands in the code root.
 
 ### Shared workspace sync
 

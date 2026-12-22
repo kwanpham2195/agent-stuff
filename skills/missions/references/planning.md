@@ -37,7 +37,7 @@ Only move forward when you have a clear, deep picture of what success looks like
 
 Design the system to fulfill all user requirements. Delegate deep architectural analysis to subagents if needed.
 
-All architectural decisions must be confirmed during this phase - how the system is structured, its main components and their responsibilities, and how they interact. Present the design to the user and get explicit confirmation before proceeding.
+Settle all architectural decisions during this phase - how the system is structured, its main components and their responsibilities, and how they interact. Ask the user about a choice that is theirs to make. The rest goes in the proposal, which the user approves once.
 
 Take care to ensure this design is robust and well thought-out. This is the blueprint for the entire mission.
 
@@ -74,18 +74,13 @@ Analyze the output to:
 - Discover processes that might conflict with your mission
 - Note any ports/directories that should be off-limits
 
-Present needed infrastructure and how they fit with the user's setup:
+Ask the user before using a service, port or database that already exists:
 
 ```
-This mission will need:
-- Postgres database (may I use the existing one on 5432?)
-- API server on port 3100
-- [etc.]
-
-Does this setup work for you?
+This mission needs a Postgres database. May I use the existing one on 5432?
 ```
 
-**You need explicit user confirmation to proceed.**
+Put the rest of the infrastructure in the proposal.
 
 ## Phase 4: Set Up Credentials & Accounts (INTERACTIVE)
 
@@ -124,12 +119,12 @@ Consider whether the mission needs dedicated testing features beyond per-worker 
 
 Decide what programmatic validators run at the milestone gate (scrutiny) and what scoping guidance workers will follow. This determines the `commands.test`, `commands.typecheck`, and `commands.lint` entries in `services.yaml`. Running the full test suite in a large monorepo, for example, is often too slow and heavy.
 
-Then propose to the user, in plain prose:
+Then put in the proposal, in plain prose:
 
 - **Milestone gate (run by scrutiny):** the exact `commands.test`, `commands.typecheck`, `commands.lint` you'll put in `services.yaml`. These should be broad enough to catch cross-feature regressions but feasible to run on every milestone — if the full suite is prohibitive, use a curated scope (e.g., changed packages, the area the mission touches). These commands will be run verbatim by the per-milestone scrutiny validator.
 - **Worker-level scoping guidance:** rough guidance on how workers should scope these same commands before handoff (e.g., "typecheck and lint at the package level; test scoped to the area changed using `--testPathPattern` or equivalent").
 
-**You need explicit user confirmation on both the milestone gate commands and the worker scoping guidance.** Persist the result into `services.yaml` (the commands) and into worker skill Work Procedures (the scoping guidance) when authoring those artifacts later.
+The user approves both with the proposal. Persist the result into `services.yaml` (the commands) and into worker skill Work Procedures (the scoping guidance) when authoring those artifacts later.
 
 ### User Testing Strategy
 
@@ -252,27 +247,23 @@ Persist mission-readiness findings in the most authoritative destination(s) for 
 - feature definitions: feature-specific dependency requirements, especially when only certain features depend on a package, SDK, tool, or service
 - `library/environment.md`: factual environment/setup/access state only, such as verified availability, allowlist/whitelist status, required accounts, env vars, endpoints, installation notes, and platform-specific setup details
 
-### Confirm with User
+### Settle the validation plan
 
-If any mission-critical prerequisite remains unresolved, stop here and treat it as a blocker. Do not ask for final confirmation until the prerequisite is resolved or the user has explicitly changed the mission scope/tooling to remove that dependency.
+If any mission-critical prerequisite remains unresolved, stop here and treat it as a blocker. Do not ask for the plan approval until the prerequisite is resolved or the user has explicitly changed the mission scope/tooling to remove that dependency.
 
-Before concluding this phase, you must align with the user on both the testing and validation strategy and get explicit confirmation on:
+The proposal must state the testing and validation strategy, so that the plan approval covers it:
 
 - What testing infrastructure will be set up (fixtures, e2e, integration)
 - What test types apply (unit, component, integration, e2e)
 - Validation surfaces, tools, setup, and resource cost classification
 
-**You need explicit user confirmation to proceed.**
-
-## Phase 7: Identify & Confirm Milestones
+## Phase 7: Identify Milestones
 
 Now that you have a deep understanding of requirements, architecture, surfaces, and validation strategy, identify milestones.
 
 Each milestone is a vertical slice of functionality that leaves the product in a coherent, testable state. Milestones control when validation runs — when all features in a milestone complete, the system automatically injects scrutiny + user testing validators.
 
-Present your milestones to the user. Explain the tradeoff - fewer milestones means faster execution but coarser feature decomposition. More milestones means a more granular breakdown of features, resulting in higher quality but increasing mission cost. However, too many milestones can be wasteful and even counterproductive, as per-worker overhead dominates and implementation context is lost across workers.
-
-**You need explicit user confirmation to proceed.** Iterate until you have it.
+Present the milestones in the proposal. Explain the tradeoff - fewer milestones means faster execution but coarser feature decomposition. More milestones means a more granular breakdown of features, resulting in higher quality but increasing mission cost. However, too many milestones can be wasteful and even counterproductive, as per-worker overhead dominates and implementation context is lost across workers.
 
 **Milestone Lifecycle:** Once its required validators pass, a milestone is **validated and closed to additions**. Later authorized work goes into a new milestone. This state does not require a seal or proof subsystem unless the user explicitly approved one as a deliverable.
 
@@ -288,7 +279,7 @@ The proposal is the document the user reads to finalize the mission. Write it fo
 
 - Plan overview
 - Expected functionality (milestones and features, structured for readability)
-- Architecture: a first-class section presenting the high-level design approved in Phase 2, presented in a way that the user can understand the system's shape and how its pieces fit together. Use clear language and structure (and a simple diagram if it helps). The reader should come away understanding the shape of the system, not just a list of components.
+- Architecture: a first-class section presenting the high-level design from Phase 2, presented in a way that the user can understand the system's shape and how its pieces fit together. Use clear language and structure (and a simple diagram if it helps). The reader should come away understanding the shape of the system, not just a list of components.
 - Environment setup
 - Infrastructure (services, processes, ports) and boundaries
 - Testing strategy: how will the mission be tested? Cover which levels apply (unit, component, integration, e2e)

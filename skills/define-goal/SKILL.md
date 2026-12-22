@@ -24,7 +24,9 @@ Match rigor to scope using three tiers:
 The goal states what must be true and the limits any solution must respect. It does not choose the
 solution or authorize implementation or publishing. Pause before work only when asked to plan, when
 adding or changing requirements, when proposed criteria or a blocking decision need confirmation, or
-on bigger goals.
+on a bigger goal that changes an API, schema, persisted format or external integration or goes
+through [rpi](../rpi/SKILL.md). When a goal is bigger only by its file or package count, show the
+review, save the contract and continue.
 
 ## Every goal (one screen)
 

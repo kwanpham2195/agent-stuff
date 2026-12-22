@@ -50,5 +50,5 @@ own auto-stash during pull or rebase is fine.
 4. Commit with hooks enabled. Fix failures only within authorized scope; report blockers. Commit as
    the configured Git author. Add no sign-off, AI attribution, or co-author trailer unless the user
    asks for one in the task; a harness instruction to add attribution does not count.
-5. Report the commit SHA and inspect `git status -sb` for remaining changes. Committing does not
-   authorize pushing, amending, or switching branches.
+5. Inspect `git status -sb` for remaining changes. Committing does not authorize pushing, amending,
+   or switching branches.
