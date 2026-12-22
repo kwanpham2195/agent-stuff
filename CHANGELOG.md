@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+- `agentctl check` now checks how changed work and project records relate. It reports bad or missing
+  `related` and `supersedes` IDs, `supersedes` loops and duplicates, a `done` or `dropped` record
+  without closure text, and a closed project with open work. See
+  [Record checks](README.md#record-checks).
+
 - `agentctl doctor` now warns when Codex skips an installed `agentctl` hook because it is untrusted,
   changed since it was trusted, or disabled. It asks the `codex` on `PATH` through
   `codex app-server`, starts it only in a Codex home that already records hook trust, and skips the

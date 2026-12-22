@@ -468,6 +468,13 @@ Agents read [model-policy.yaml](model-policy.yaml), layered with optional
 `~/.agents/model-policy.local.yaml`, and confirm each model and option in the active harness catalog.
 Review defaults before letting agents delegate.
 
+### Record checks
+
+`agentctl check` validates the work and project records that changed. `related` and `supersedes` take
+a record ID or a list of IDs that exist. `supersedes` must not loop, and only one record may
+supersede another. A `done` or `dropped` record needs text under `## Closure`. A `done` or `dropped`
+project must have no `open` work item.
+
 ### Find skills in T3 Code
 
 Type `$` in the message box to list skills, or `/` when **Settings -> Chat -> Show skills in slash

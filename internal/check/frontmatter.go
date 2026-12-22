@@ -63,6 +63,7 @@ func (frontmatterChecker) Name() string {
 func (frontmatterChecker) Run(ctx context.Context, snap *gitx.Snapshot, req Request) ([]Finding, error) {
 	wsID := effectiveWorkspaceID(ctx, snap, req)
 	var findings []Finding
+	records := &recordSet{snap: snap}
 
 	for _, p := range snap.ChangedOrder {
 		entry := snap.Changed[p]
@@ -81,6 +82,12 @@ func (frontmatterChecker) Run(ctx context.Context, snap *gitx.Snapshot, req Requ
 		}
 
 		findings = append(findings, validateMarkdownFrontmatter(ctx, snap, entry.Path, entry.Data, req.WorkspaceID, wsID)...)
+
+		linked, err := records.check(ctx, entry.Path, entry.Data)
+		if err != nil {
+			return nil, err
+		}
+		findings = append(findings, linked...)
 	}
 
 	return findings, nil
