@@ -46,3 +46,40 @@ guide is loaded as project instructions:
   that an organization manages still applies.
 - Codex also loads a global `AGENTS.md` or `AGENTS.override.md` from its config directory. If one
   exists, the runner refuses to run Codex and reports `INFRA_ERROR`. Use `isolated` mode instead.
+
+## Run repository checks
+
+Run Go checks plus [`scripts/check`](scripts/check) from a clone:
+
+```bash
+gofmt -l .
+go vet ./...
+go test -race ./...
+golangci-lint run ./...
+./scripts/check
+```
+
+`scripts/check` builds `agentctl` when `AGENTCTL` is not set, runs `agentctl check --skills skills`,
+checks Markdown/YAML/JSON formatting (`oxfmt`) and Markdown links in both the checkout and a scratch
+stage, lints and formats Python (`ruff`) and `scripts/check` (`shellcheck`), scans for secrets
+(`gitleaks`) and absolute home paths, and runs `pytest`. GitHub Actions runs the same checks.
+
+Install Go, ShellCheck, and Gitleaks with your package manager, Oxfmt with
+`npm install --global oxfmt`, and Ruff (`ruff`), `pytest`, `markdown-it-py`, and `pyyaml` in an
+external Python environment or via `uv`.
+
+## Re-check the new user path
+
+When a change touches `agentctl`, the startup rules in `AGENTS.md`, or harness projections, run
+these checks before you merge:
+
+```bash
+go test -race ./...
+./scripts/check
+tmp="$(mktemp -d)"
+go build -o "$tmp/agentctl" ./cmd/agentctl
+HOME="$tmp/home" "$tmp/agentctl" apply
+```
+
+When an agent changes how it finds rules or skills, also run `./scripts/eval` or walk through
+the [README](README.md) steps in a clean profile with one provider signed in.

@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+- The [README](README.md) is now a short guide for a new user: install, first task, daily use. The
+  details moved to [skills](docs/skills.md), [agentctl](docs/agentctl.md) and
+  [workspaces](docs/workspaces.md). The repository checks moved to
+  [Contributing](CONTRIBUTING.md#run-repository-checks).
+
 - The two long shared guides are split by situation, so an agent loads only the part it needs. New
   guides: [artifact review](skills/references/artifact-review.md),
   [saving and resuming](skills/references/saving-and-resuming.md),
@@ -22,7 +27,7 @@
 - [Artifact review](skills/references/artifact-review.md#artifact-review) no longer allows a review
   limit in one step and only one recheck in the next. Rechecks follow the limit. The details of what
   `agentctl apply` links moved from the work lifecycle guide to
-  [Linked code roots](README.md#linked-code-roots).
+  [Linked code roots](docs/agentctl.md#linked-code-roots).
 
 - The resumption eval gained four cases: a next slice the owner picks, work moved to a newer record,
   a withdrawn approval and a launch with no recorded result. Runs now go in parallel, set with
@@ -33,12 +38,12 @@
   `xargs` and `sudo`. A heredoc body is now inspected only when a shell reads it as its script, apart
   from command substitutions in an unquoted one. For `checkout` with one argument, the hook asks Git
   whether it names a commit or a tracked path. This also applies to the existing Git hook bypass rules. See
-  [Discard guard](README.md#discard-guard).
+  [Discard guard](docs/agentctl.md#discard-guard).
 
 - `agentctl check` now checks how changed work and project records relate. It reports bad or missing
   `related` and `supersedes` IDs, `supersedes` loops and duplicates, a `done` or `dropped` record
   without closure text, and a closed project with open work. See
-  [Record checks](README.md#record-checks).
+  [Record checks](docs/agentctl.md#record-checks).
 
 - `agentctl doctor` now warns when Codex skips an installed `agentctl` hook because it is untrusted,
   changed since it was trusted, or disabled. It asks the `codex` on `PATH` through
@@ -54,14 +59,14 @@
   `hooks.pre_tool_on_failure = "block"` now fails closed only for shell calls. The 1 MiB input cap
   applies only to them and to input that does not parse. Stdin that does not end within 3 seconds
   gets the configured failure behavior. A workspace resolution error skips the review check instead
-  of counting against the session. See [Review round limit](README.md#review-round-limit).
+  of counting against the session. See [Review round limit](docs/agentctl.md#review-round-limit).
 
 - Added a review round limit to the Claude Code `PreToolUse` hook. The managed matcher is now
   `Bash|Agent|mcp__t3-code__delegate_task`, and `agentctl apply` rewrites an installed entry with the
   old matcher. Review launches (role `review`, or a `review-of:` line) count per work item and
   artifact, or per session, with a ceiling of three rounds. Added `agentctl review grant`, `status`
   and `rev`. Errors fail open with a `systemMessage` warning, and a config load error now warns at
-  Claude Code session start. See [Review round limit](README.md#review-round-limit).
+  Claude Code session start. See [Review round limit](docs/agentctl.md#review-round-limit).
   `evals/resumption/run.py` gained `--agentctl` to run with the hook installed.
 
 - Keep review limits through compaction. [Artifact review](skills/references/artifact-review.md#artifact-review)
@@ -255,11 +260,11 @@
 - Added light and dark SVG diagrams for Missions Lifecycle (`docs/assets/missions-lifecycle-light.svg`
   and `docs/assets/missions-lifecycle-dark.svg`) and Review and Security Gates
   (`docs/assets/review-security-gates-light.svg` and
-  `docs/assets/review-security-gates-dark.svg`), embedded under [Missions](README.md#missions) and
-  [Review](README.md#review) in `README.md`.
+  `docs/assets/review-security-gates-dark.svg`), embedded under [Missions](docs/skills.md#missions) and
+  [Review](docs/skills.md#review) in `README.md`.
 
 - Added light and dark Software Factory Flows SVG diagrams under `docs/assets/` and a new
-  [Software factory flows](README.md#software-factory-flows) section with a linked skill table in
+  [Software factory flows](docs/skills.md#software-factory-flows) section with a linked skill table in
   `README.md`.
 
 - Added Antigravity delegation and model-policy support: documented Antigravity Orchestrator
