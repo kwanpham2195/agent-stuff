@@ -1,11 +1,13 @@
 package reconcile
 
 import (
+	"context"
 	"errors"
 	"fmt"
 	"io/fs"
 	"os"
 	"path/filepath"
+	"slices"
 
 	"github.com/kwanpham2195/agent-stuff/internal/config"
 	"github.com/kwanpham2195/agent-stuff/internal/fsx"
@@ -203,6 +205,38 @@ func checkAgentHookConfigs(cfg config.Config) []DoctorFinding {
 				Message:  fmt.Sprintf("%s: %s", harnessName, problem),
 			})
 		}
+	}
+	return findings
+}
+
+// checkCodexHookTrust warns when Codex will skip an installed agentctl hook. Codex
+// runs a hook only after the user trusts its exact definition, so every change
+// agentctl makes to an entry turns it off until then.
+func checkCodexHookTrust(ctx context.Context, cfg config.Config, opts Options) []DoctorFinding {
+	if opts.ListCodexHooks == nil || !slices.Contains(cfg.Harnesses.Enabled, "codex") ||
+		!slices.Contains(cfg.Hooks.AgentHooks, "codex") || !agentHookDirReady(cfg, "codex") {
+		return nil
+	}
+	path, ok := harness.AgentHookTargetPath(cfg, "codex")
+	if !ok {
+		return nil
+	}
+	hooks, err := opts.ListCodexHooks(ctx, cfg.Harnesses.Paths.Codex)
+	if errors.Is(err, harness.ErrCodexNotInstalled) {
+		return nil
+	}
+	var problems []string
+	switch {
+	case errors.Is(err, harness.ErrNoCodexTrustState):
+		problems = []string{"Codex skips the agentctl hooks: it has not trusted any hook yet (review and trust them with /hooks in Codex)"}
+	case err != nil:
+		problems = []string{fmt.Sprintf("could not check Codex hook trust: %v", err)}
+	default:
+		problems = harness.CheckCodexHookTrust(hooks, path)
+	}
+	var findings []DoctorFinding
+	for _, p := range problems {
+		findings = append(findings, DoctorFinding{Severity: StatusWarn, Path: path, Message: p})
 	}
 	return findings
 }

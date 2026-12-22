@@ -485,6 +485,10 @@ also honors `CLAUDE_HOME`, `CLAUDE_CONFIG_DIR`, `CODEX_HOME`, `GEMINI_HOME`, `AN
 `agentctl apply` reports `Conflict` instead of clobbering existing unmanaged files or foreign symlinks.
 Inspect pending changes with `agentctl diff` and machine health with `agentctl doctor`.
 
+Codex runs a hook only after you trust its exact definition, so an `agentctl` update that changes a
+hook entry turns it off in Codex. `agentctl doctor` asks the installed Codex and warns when it skips
+an `agentctl` hook. Doctor itself writes nothing, but Codex may update its own state files when asked. Run `/hooks` in Codex to review and trust it.
+
 ## Update or add an agent
 
 Enable another harness under `[harnesses].enabled` in `~/.agents/config.toml` and run

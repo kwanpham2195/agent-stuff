@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+- `agentctl doctor` now warns when Codex skips an installed `agentctl` hook because it is untrusted,
+  changed since it was trusted, or disabled. It asks the `codex` on `PATH` through
+  `codex app-server`, starts it only in a Codex home that already records hook trust, and skips the
+  check when Codex is not installed.
+
 - Extended the review round limit to Codex and Antigravity. Codex checks T3 Code's `delegate_task`
   (`mcp__t3_code__delegate_task` and `mcp__t3_code_direct__delegate_task`). Antigravity checks
   `invoke_subagent` and T3 Code's `delegate_task` through `call_mcp_tool`, counting a subagent's

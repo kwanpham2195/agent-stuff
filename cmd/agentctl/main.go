@@ -15,6 +15,7 @@ import (
 	"github.com/kwanpham2195/agent-stuff/internal/check"
 	"github.com/kwanpham2195/agent-stuff/internal/config"
 	"github.com/kwanpham2195/agent-stuff/internal/fsx"
+	"github.com/kwanpham2195/agent-stuff/internal/harness"
 	"github.com/kwanpham2195/agent-stuff/internal/hook"
 	"github.com/kwanpham2195/agent-stuff/internal/reconcile"
 	"github.com/kwanpham2195/agent-stuff/internal/source"
@@ -380,7 +381,7 @@ func runDoctor(ctx context.Context, g globalOpts, args []string, ioCfg cliIO) in
 		return 2
 	}
 
-	rep, err := reconcile.RunDoctor(ctx, cfg, reconcile.Options{})
+	rep, err := reconcile.RunDoctor(ctx, cfg, reconcile.Options{ListCodexHooks: harness.ListCodexHooks})
 	if err != nil {
 		_, _ = fmt.Fprintf(ioCfg.stderr, "error: %v\n", err)
 		return 2

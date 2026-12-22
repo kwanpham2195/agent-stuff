@@ -448,6 +448,7 @@ func buildWorkspaceSkillsCheck(ctx context.Context, cfg config.Config) (DoctorCh
 
 func buildHooksCheck(ctx context.Context, cfg config.Config, opts Options) (DoctorCheck, error) {
 	findings := checkAgentHookConfigs(cfg)
+	findings = append(findings, checkCodexHookTrust(ctx, cfg, opts)...)
 	if cfg.Hooks.GitHooks {
 		useConfigHooks, gitSupports, err := resolveUseConfigHooks(ctx, opts.GitHookMode)
 		if err != nil {

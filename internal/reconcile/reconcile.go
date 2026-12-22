@@ -103,6 +103,8 @@ type Options struct {
 	ExecPath      string
 	GitHookMode   GitHookMode
 	AllWorkspaces map[config.WorkspaceID]config.WorkspaceConfig
+	// ListCodexHooks lets RunDoctor ask Codex which hooks it trusts. Nil skips the check.
+	ListCodexHooks func(ctx context.Context, codexHome string) ([]harness.CodexHook, error)
 }
 
 // Plan holds ordered Actions and their backing filesystem operations.
