@@ -448,71 +448,86 @@ func TestAgentHooksJSONPathDiagnosticsAndSafeRefusal(t *testing.T) {
 	}
 }
 
-// An entry installed with the old shell-only Claude matcher shows as drift, and
-// apply rewrites it to cover the review routes without touching user hooks.
-func TestClaudePreToolMatcherUpgrade(t *testing.T) {
-	cfg, _, _ := seedGlobalAndWorkspace(t, false)
-	cfg.Hooks.GitHooks = false
-	cfg.Hooks.AgentHooks = []string{"claude"}
-	settings := filepath.Join(cfg.Harnesses.Paths.Claude, "settings.json")
-	if err := os.MkdirAll(filepath.Dir(settings), 0o755); err != nil {
-		t.Fatal(err)
+// An entry installed with an old shell-only matcher shows as drift, and apply
+// rewrites it to cover the review routes without touching user hooks.
+func TestPreToolMatcherUpgrade(t *testing.T) {
+	cases := []struct {
+		harness, file, oldMatcher, user string
+	}{
+		{"claude", "settings.json", "Bash", `{"hooks":{"PreToolUse":[{"matcher":"Write","hooks":[{"type":"command","command":"echo keep-write"}]}]}}`},
+		{"codex", "hooks.json", "Bash|shell|exec_command|local_shell", `{"hooks":{"PreToolUse":[{"matcher":"Write","hooks":[{"type":"command","command":"echo keep-write"}]}]}}`},
+		{"antigravity", "hooks.json", "run_command", `{"mine":{"PreToolUse":[{"matcher":"write_file","hooks":[{"type":"command","command":"echo keep-write"}]}]}}`},
 	}
-	user := `{"hooks":{"PreToolUse":[{"matcher":"Write","hooks":[{"type":"command","command":"echo keep-write"}]}]}}`
-	if err := os.WriteFile(settings, []byte(user), 0o600); err != nil {
-		t.Fatal(err)
-	}
-	opts := reconcile.Options{ExecPath: "/opt/bin/agentctl"}
-	apply := func() {
-		t.Helper()
-		plan, err := reconcile.BuildPlan(t.Context(), cfg, opts)
-		if err != nil {
-			t.Fatalf("BuildPlan: %v", err)
-		}
-		if _, err := reconcile.Execute(t.Context(), plan, opts); err != nil {
-			t.Fatalf("Execute: %v", err)
-		}
-	}
-	apply()
+	for _, tc := range cases {
+		t.Run(tc.harness, func(t *testing.T) {
+			cfg, _, _ := seedGlobalAndWorkspace(t, false)
+			cfg.Hooks.GitHooks = false
+			cfg.Hooks.AgentHooks = []string{tc.harness}
+			dir := map[string]string{
+				"claude":      cfg.Harnesses.Paths.Claude,
+				"codex":       cfg.Harnesses.Paths.Codex,
+				"antigravity": cfg.Harnesses.Paths.Antigravity,
+			}[tc.harness]
+			path := filepath.Join(dir, tc.file)
+			if err := os.MkdirAll(dir, 0o755); err != nil {
+				t.Fatal(err)
+			}
+			if err := os.WriteFile(path, []byte(tc.user), 0o600); err != nil {
+				t.Fatal(err)
+			}
+			opts := reconcile.Options{ExecPath: "/opt/bin/agentctl"}
+			apply := func() {
+				t.Helper()
+				plan, err := reconcile.BuildPlan(t.Context(), cfg, opts)
+				if err != nil {
+					t.Fatalf("BuildPlan: %v", err)
+				}
+				if _, err := reconcile.Execute(t.Context(), plan, opts); err != nil {
+					t.Fatalf("Execute: %v", err)
+				}
+			}
+			apply()
 
-	data, err := os.ReadFile(settings)
-	if err != nil {
-		t.Fatal(err)
-	}
-	want := `"matcher": "` + harness.ClaudePreToolMatcher + `"`
-	if !strings.Contains(string(data), want) {
-		t.Fatalf("installed settings lack %s:\n%s", want, data)
-	}
-	old := strings.Replace(string(data), want, `"matcher": "Bash"`, 1)
-	if err := os.WriteFile(settings, []byte(old), 0o600); err != nil {
-		t.Fatal(err)
-	}
+			data, err := os.ReadFile(path)
+			if err != nil {
+				t.Fatal(err)
+			}
+			want := `"matcher": "` + harness.PreToolMatcher(tc.harness) + `"`
+			if !strings.Contains(string(data), want) {
+				t.Fatalf("installed hooks lack %s:\n%s", want, data)
+			}
+			oldEntry := `"matcher": "` + tc.oldMatcher + `"`
+			if err := os.WriteFile(path, []byte(strings.Replace(string(data), want, oldEntry, 1)), 0o600); err != nil {
+				t.Fatal(err)
+			}
 
-	rep, err := reconcile.RunDoctor(t.Context(), cfg, opts)
-	if err != nil {
-		t.Fatalf("RunDoctor: %v", err)
-	}
-	if c := hooksDoctorCheck(t, rep); c.Status != reconcile.StatusFail {
-		t.Fatalf("old matcher hooks status = %s, want fail (%+v)", c.Status, c.Findings)
-	}
+			rep, err := reconcile.RunDoctor(t.Context(), cfg, opts)
+			if err != nil {
+				t.Fatalf("RunDoctor: %v", err)
+			}
+			if c := hooksDoctorCheck(t, rep); c.Status != reconcile.StatusFail {
+				t.Fatalf("old matcher hooks status = %s, want fail (%+v)", c.Status, c.Findings)
+			}
 
-	apply()
-	data, err = os.ReadFile(settings)
-	if err != nil {
-		t.Fatal(err)
-	}
-	got := string(data)
-	if strings.Count(got, "hook agent claude pre-tool") != 1 || !strings.Contains(got, want) || strings.Contains(got, `"matcher": "Bash"`) {
-		t.Fatalf("apply did not rewrite the old matcher to one managed entry:\n%s", got)
-	}
-	if !strings.Contains(got, "echo keep-write") {
-		t.Fatalf("apply dropped the user hook:\n%s", got)
-	}
-	rep, err = reconcile.RunDoctor(t.Context(), cfg, opts)
-	if err != nil {
-		t.Fatalf("RunDoctor after apply: %v", err)
-	}
-	if c := hooksDoctorCheck(t, rep); c.Status != reconcile.StatusOK {
-		t.Fatalf("hooks status after apply = %s (%+v)", c.Status, c.Findings)
+			apply()
+			data, err = os.ReadFile(path)
+			if err != nil {
+				t.Fatal(err)
+			}
+			got := string(data)
+			if strings.Count(got, "hook agent "+tc.harness+" pre-tool") != 1 || !strings.Contains(got, want) || strings.Contains(got, oldEntry) {
+				t.Fatalf("apply did not rewrite the old matcher to one managed entry:\n%s", got)
+			}
+			if !strings.Contains(got, "echo keep-write") {
+				t.Fatalf("apply dropped the user hook:\n%s", got)
+			}
+			rep, err = reconcile.RunDoctor(t.Context(), cfg, opts)
+			if err != nil {
+				t.Fatalf("RunDoctor after apply: %v", err)
+			}
+			if c := hooksDoctorCheck(t, rep); c.Status != reconcile.StatusOK {
+				t.Fatalf("hooks status after apply = %s (%+v)", c.Status, c.Findings)
+			}
+		})
 	}
 }

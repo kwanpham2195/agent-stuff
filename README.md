@@ -427,10 +427,10 @@ harness listed under `[harnesses].enabled` in `~/.agents/config.toml`:
 | Cursor      | `cursor`      | Writes managed `~/.cursor/rules/agents.mdc` instructing Cursor to read `~/.agents/AGENTS.md`.                                                                                                                                                                                                             |
 | Pi          | `pi`          | Links `~/.pi/agent/AGENTS.md` to `~/.agents/AGENTS.md` when `~/.pi/agent/` exists.                                                                                                                                                                                                                        |
 
-### Review round limit (Claude Code)
+### Review round limit
 
-The Claude Code `PreToolUse` hook counts review launches and stops them past a ceiling. A launch is a
-review when its `delegate_task` role is `review`, or when its prompt or task has the line
+The `PreToolUse` hook counts review launches and stops them past a ceiling. A launch is a review
+when its role is `review`, or when its brief has the line
 `review-of: <work-id> target=<artifact> rev=<revision>`. `rev` is a commit hash. For an uncommitted
 file, use `agentctl review rev <file>`.
 
@@ -440,13 +440,29 @@ file, use `agentctl review rev <file>`.
 - **Grant.** When the user approves one more round, run
   `agentctl review grant <work-id> <target> --quote "<their words>"`. An empty quote is refused.
   `agentctl review status <work-id>` lists rounds and grants.
-- **Without `review-of:`.** A review counts against the current Claude Code session, with the same
-  ceiling and no grants.
+- **Without `review-of:`.** A review counts against the current session, with the same ceiling and
+  no grants.
 - **Store.** `$AGENT_HOME/local/<workspace-id>/reviews/`, one JSON file per work item or session.
-- **Failures.** A config, store or lock error lets the call through with a warning, even with
-  `hooks.pre_tool_on_failure = "block"`. A crash or a hook timeout lets it through silently.
+- **Failures.** A config, store, lock or workspace resolution error lets the call through with a
+  warning and counts nothing, even with `hooks.pre_tool_on_failure = "block"`. A crash or a hook
+  timeout lets it through silently. `block` applies only to shell calls: other calls never fail
+  closed, and only shell calls and input that does not parse are held to the 1 MiB input cap. Input
+  that does not end within 3 seconds also gets the configured failure behavior.
 
-Codex and Antigravity delegation calls are not checked yet.
+These delegation calls are checked:
+
+| Harness     | Checked calls                                                        |
+| ----------- | -------------------------------------------------------------------- |
+| Claude Code | `Agent`, T3 Code's `delegate_task`                                   |
+| Codex       | T3 Code's `delegate_task`                                            |
+| Antigravity | `invoke_subagent`, T3 Code's `delegate_task` through `call_mcp_tool` |
+
+Limits:
+
+- **Codex `spawn_agent`** is not checked. Its hook payload carries the brief encrypted, so the hook
+  cannot tell a review from other work.
+- **Antigravity warnings** go to the hook log only. Its `PreToolUse` output has no field that
+  reaches the agent on an allowed call. Denials do reach the agent.
 
 Agents read [model-policy.yaml](model-policy.yaml), layered with optional
 `~/.agents/model-policy.local.yaml`, and confirm each model and option in the active harness catalog.

@@ -15,9 +15,10 @@ import (
 )
 
 type reviewEnv struct {
-	cfg       config.Config
-	wsDir     string
-	agentHome string
+	cfg        config.Config
+	wsDir      string
+	agentHome  string
+	resolveErr error
 }
 
 func newReviewEnv(t *testing.T, onFailure string) reviewEnv {
@@ -37,13 +38,18 @@ func newReviewEnv(t *testing.T, onFailure string) reviewEnv {
 
 func (e reviewEnv) run(t *testing.T, payload map[string]any, cfgErr error) (int, string, string) {
 	t.Helper()
+	return e.runAs(t, "claude", payload, cfgErr)
+}
+
+func (e reviewEnv) runAs(t *testing.T, harnessName string, payload map[string]any, cfgErr error) (int, string, string) {
+	t.Helper()
 	raw, err := json.Marshal(payload)
 	if err != nil {
 		t.Fatal(err)
 	}
 	var out, errBuf bytes.Buffer
 	code := hook.DispatchAgent(t.Context(), hook.AgentOptions{
-		Harness:   "claude",
+		Harness:   harnessName,
 		Event:     "pre-tool",
 		Config:    e.cfg,
 		ConfigErr: cfgErr,
@@ -51,6 +57,9 @@ func (e reviewEnv) run(t *testing.T, payload map[string]any, cfgErr error) (int,
 		Stdout:    &out,
 		Stderr:    &errBuf,
 		ResolveWorkspace: func(context.Context, config.Config, string) (hook.ResolvedWorkspace, error) {
+			if e.resolveErr != nil {
+				return hook.ResolvedWorkspace{}, e.resolveErr
+			}
 			return hook.ResolvedWorkspace{WorkspaceID: "demo", WorkspaceDir: e.wsDir}, nil
 		},
 	})

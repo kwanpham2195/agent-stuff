@@ -2,12 +2,23 @@
 
 ## Unreleased
 
+- Extended the review round limit to Codex and Antigravity. Codex checks T3 Code's `delegate_task`
+  (`mcp__t3_code__delegate_task` and `mcp__t3_code_direct__delegate_task`). Antigravity checks
+  `invoke_subagent` and T3 Code's `delegate_task` through `call_mcp_tool`, counting a subagent's
+  calls against its root conversation. `agentctl apply` rewrites installed Codex and Antigravity
+  entries with the old shell-only matchers. Codex `spawn_agent` stays unchecked because its hook
+  payload carries the brief encrypted, and Antigravity warnings go to the hook log only.
+  `hooks.pre_tool_on_failure = "block"` now fails closed only for shell calls. The 1 MiB input cap
+  applies only to them and to input that does not parse. Stdin that does not end within 3 seconds
+  gets the configured failure behavior. A workspace resolution error skips the review check instead
+  of counting against the session. See [Review round limit](README.md#review-round-limit).
+
 - Added a review round limit to the Claude Code `PreToolUse` hook. The managed matcher is now
   `Bash|Agent|mcp__t3-code__delegate_task`, and `agentctl apply` rewrites an installed entry with the
   old matcher. Review launches (role `review`, or a `review-of:` line) count per work item and
   artifact, or per session, with a ceiling of three rounds. Added `agentctl review grant`, `status`
   and `rev`. Errors fail open with a `systemMessage` warning, and a config load error now warns at
-  Claude Code session start. See [Review round limit](README.md#review-round-limit-claude-code).
+  Claude Code session start. See [Review round limit](README.md#review-round-limit).
   `evals/resumption/run.py` gained `--agentctl` to run with the hook installed.
 
 - Keep review limits through compaction. [Artifact review](skills/references/work-lifecycle.md#artifact-review)

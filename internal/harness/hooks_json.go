@@ -24,12 +24,14 @@ const (
 	// ClaudePreToolMatcher restricts Claude PreToolUse to shell calls and the
 	// delegation tools the review check covers.
 	ClaudePreToolMatcher = "Bash|Agent|mcp__t3-code__delegate_task"
-	// CodexPreToolMatcher restricts Codex PreToolUse to shell-execution tools.
-	CodexPreToolMatcher = "Bash|shell|exec_command|local_shell"
+	// CodexPreToolMatcher restricts Codex PreToolUse to shell-execution tools and
+	// T3 Code's delegate_task, which the review check counts.
+	CodexPreToolMatcher = "Bash|shell|exec_command|local_shell|mcp__t3_code__delegate_task|mcp__t3_code_direct__delegate_task"
 	// AntigravityHookKey is the top-level named hook key owned by agentctl in hooks.json.
 	AntigravityHookKey = "agentctl"
-	// AntigravityPreToolMatcher restricts Antigravity PreToolUse to run_command calls.
-	AntigravityPreToolMatcher = "run_command"
+	// AntigravityPreToolMatcher restricts Antigravity PreToolUse to run_command calls,
+	// plus invoke_subagent and call_mcp_tool, which the review check counts.
+	AntigravityPreToolMatcher = "run_command|invoke_subagent|call_mcp_tool"
 )
 
 type agentHookSpec struct {

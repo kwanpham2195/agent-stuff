@@ -11,6 +11,7 @@ import (
 	"path/filepath"
 	"slices"
 	"strings"
+	"time"
 
 	"github.com/kwanpham2195/agent-stuff/internal/config"
 	"github.com/kwanpham2195/agent-stuff/internal/fsx"
@@ -25,6 +26,11 @@ var (
 )
 
 const (
+	// maxHookStdinBytes caps payloads the shell check inspects, and payloads that
+	// do not parse. Larger payloads for other tools, such as a long delegation
+	// brief, are read in full if they end within stdinReadTimeout: the harness
+	// already holds them in memory, and a cap that dropped them unread could not
+	// tell a shell call from another tool.
 	maxHookStdinBytes  = 1 << 20 // 1 MiB cap per F5
 	maxSessionJSONSize = 499     // strict < 500 B SessionStart capsule envelope
 )
@@ -70,6 +76,18 @@ type agentHookPayload struct {
 	ToolName       string          `json:"tool_name"`
 	ToolInput      json.RawMessage `json:"tool_input"`
 	ToolCall       *agyToolCall    `json:"toolCall"`
+	// Antigravity names the session by conversation. A subagent's calls carry
+	// its parent's ID in rootConversationId.
+	ConversationID     string `json:"conversationId"`
+	RootConversationID string `json:"rootConversationId"`
+}
+
+// agySession returns the Antigravity conversation that owns the call.
+func (p agentHookPayload) agySession() string {
+	if id := strings.TrimSpace(p.RootConversationID); id != "" {
+		return id
+	}
+	return strings.TrimSpace(p.ConversationID)
 }
 
 type agyToolCall struct {
@@ -122,9 +140,12 @@ func DispatchAgent(ctx context.Context, opts AgentOptions) int {
 		return handleConfigError(opts)
 	}
 
-	raw, failKind, failDetail := readBoundedHookStdin(opts.Stdin)
+	raw, failKind, failDetail := readHookStdin(opts.Stdin)
 	if failKind != "" {
 		return handleHookFailure(opts, failKind, failDetail)
+	}
+	if len(raw) > maxHookStdinBytes && !isParsedNonShellCall(opts.Harness, raw) {
+		return handleHookFailure(opts, "stdin", "stdin exceeds 1 MiB limit")
 	}
 	if len(bytes.TrimSpace(raw)) == 0 {
 		if preToolFailClosed(opts) {
@@ -163,39 +184,88 @@ func DispatchAgent(ctx context.Context, opts AgentOptions) int {
 	}
 }
 
-func readBoundedHookStdin(r io.Reader) (data []byte, failKind, failDetail string) {
+// stdinReadTimeout bounds the whole stdin read, from hook start. It sits inside
+// the harness hook timeout with room to decide, so input that arrives slowly or
+// never ends still gets the configured failure decision in time.
+var stdinReadTimeout = 3 * time.Second
+
+// readHookStdin reads stdin to EOF. If EOF does not arrive within
+// stdinReadTimeout, the read fails, so pre-tool can apply the configured failure
+// behavior before the harness gives up on the hook.
+func readHookStdin(r io.Reader) (data []byte, failKind, failDetail string) {
 	if r == nil {
 		return nil, "", ""
 	}
-	raw, err := io.ReadAll(io.LimitReader(r, maxHookStdinBytes+1))
-	if err != nil {
-		return nil, "io", err.Error()
+	type result struct {
+		raw []byte
+		err error
 	}
-	if len(raw) > maxHookStdinBytes {
-		return nil, "stdin", "stdin exceeds 1 MiB limit"
+	done := make(chan result, 1)
+	go func() {
+		raw, err := io.ReadAll(r)
+		done <- result{raw, err}
+	}()
+	timer := time.NewTimer(stdinReadTimeout)
+	defer timer.Stop()
+	select {
+	case res := <-done:
+		if res.err != nil {
+			return nil, "io", res.err.Error()
+		}
+		return res.raw, "", ""
+	case <-timer.C:
+		// The reader goroutine stays blocked until the process exits.
+		return nil, "stdin", fmt.Sprintf("stdin did not end within %s", stdinReadTimeout)
 	}
-	return raw, "", ""
+}
+
+// hookToolName returns the tool a pre-tool payload names, in the harness's field.
+func hookToolName(harnessName string, payload agentHookPayload) string {
+	if harnessName == "antigravity" {
+		if payload.ToolCall == nil {
+			return ""
+		}
+		return payload.ToolCall.Name
+	}
+	return payload.ToolName
+}
+
+// isParsedNonShellCall reports whether raw parses as a pre-tool payload for a tool
+// the shell check does not inspect. Failure handling exists for the shell check,
+// so such calls never fail closed.
+func isParsedNonShellCall(harnessName string, raw []byte) bool {
+	var payload agentHookPayload
+	if json.Unmarshal(raw, &payload) != nil {
+		return false
+	}
+	return !isShellToolName(harnessName, hookToolName(harnessName, payload))
 }
 
 // handleConfigError fails open with a visible warning where the review check is
-// affected: a Claude session start, and a Claude review route. Other events keep
-// the configured failure behavior.
+// affected: a Claude session start, and a review route in any harness. Other
+// calls to tools the shell check does not inspect pass silently. Shell calls and
+// other events keep the configured failure behavior.
 func handleConfigError(opts AgentOptions) int {
 	detail := opts.ConfigErr.Error()
-	if opts.Harness != "claude" {
-		return handleHookFailure(opts, "config", detail)
-	}
 	if opts.Event == "session-start" {
+		if opts.Harness != "claude" {
+			return handleHookFailure(opts, "config", detail)
+		}
 		if opts.Stderr != nil {
 			_, _ = fmt.Fprintf(opts.Stderr, "agentctl hook fail-open (config): %s\n", detail)
 		}
 		writeSystemMessage(opts, reviewConfigOffMsg)
 		return 0
 	}
-	raw, failKind, _ := readBoundedHookStdin(opts.Stdin)
+	raw, failKind, _ := readHookStdin(opts.Stdin)
 	var payload agentHookPayload
-	if failKind == "" && json.Unmarshal(raw, &payload) == nil && isReviewRoute(opts.Harness, payload.ToolName) {
-		return warnPreToolUse(opts, reviewConfigOffMsg)
+	if failKind == "" && json.Unmarshal(raw, &payload) == nil {
+		if isCoveredReviewCall(opts.Harness, payload) {
+			return warnPreToolUse(opts, reviewConfigOffMsg)
+		}
+		if !isShellToolName(opts.Harness, hookToolName(opts.Harness, payload)) {
+			return 0
+		}
 	}
 	return handleHookFailure(opts, "config", detail)
 }
@@ -470,11 +540,11 @@ func isLoadedAtCWD(harnessName, cwd, wsDir, wsID string) bool {
 }
 
 func handlePreToolUse(ctx context.Context, opts AgentOptions, payload agentHookPayload, cwd string) int {
+	if code, handled := handleReviewLaunch(ctx, opts, payload, cwd); handled {
+		return code
+	}
 	if opts.Harness == "antigravity" {
 		return handleAntigravityPreToolUse(ctx, opts, payload, cwd)
-	}
-	if isReviewRoute(opts.Harness, payload.ToolName) {
-		return handleReviewLaunch(ctx, opts, payload, cwd)
 	}
 	if !isShellToolName(opts.Harness, payload.ToolName) {
 		return 0
