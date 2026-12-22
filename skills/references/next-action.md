@@ -19,8 +19,8 @@ their own write rules.
    has no active work and the user asks what to do next across the workspace. Stay within one
    workspace under [context routing](context-routing.md#context-and-artifact-routing).
 3. When widening, inspect the workspace `AGENTS.md`, `decisions.md`, and open `work/*/index.md`
-   records read-only. For shared work, use [resumption evidence](work-lifecycle.md#resumption-evidence)
-   and [check freshness](work-lifecycle.md#shared-workspace-sync). Do not invoke
+   records read-only. For shared work, use [resumption evidence](saving-and-resuming.md#resumption-evidence)
+   and [check freshness](saving-and-resuming.md#shared-workspace-sync). Do not invoke
    [recall](../recall/SKILL.md) or
    [triage-work](../triage-work/SKILL.md) automatically inside this route because both skills can
    write back. If full session reconciliation or backlog updates are needed, suggest `recall` or

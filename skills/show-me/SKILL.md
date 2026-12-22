@@ -182,12 +182,12 @@ When designing or evaluating code in any language, apply [coding-standards](../c
 
 ## Developer review and discussion
 
-- When this artifact is for human review before further work, follow [the review pause](../references/work-lifecycle.md#pause-for-human-review): present the ready view and decision needed, then end the turn. Do not advance dependent implementation or revise the review target while awaiting the answer.
+- When this artifact is for human review before further work, follow [the review pause](../references/artifact-review.md#pause-for-human-review): present the ready view and decision needed, then end the turn. Do not advance dependent implementation or revise the review target while awaiting the answer.
 - Show or link the acceptance contract. If the intended outcome is unclear, read [define-goal](../define-goal/SKILL.md). Distinguish required visual/behavior details from illustrative ones; tie review questions to unresolved criteria and identify required human decisions.
 
 When iterating, show the current proposal, the meaningful change from the previous version, and the specific feedback or decision needed. Label experiments and accepted decisions separately. Retain a brief reason for rejected alternatives when it informs the discussion; avoid reproducing every prior version.
 
-For work needing shared review, show the decision being discussed and choose the smallest useful format: an inline block, existing PR/document, or a focused artifact in the repository's `docs/` convention. Use Markdown with editable diagrams by default; use HTML when interaction or layout earns it. For local workspace review artifacts, use [shared audience placement](../references/context-routing.md#place-context-and-artifacts). Keep internal dispatch, commands, and recovery detail in linked agent notes; include consequential safety and rollback constraints in the human review. Publishing or attaching requires authorization; a local file path is not a shared URL.
+For work needing shared review, show the decision being discussed and choose the smallest useful format: an inline block, existing PR/document, or a focused artifact in the repository's `docs/` convention. Use Markdown with editable diagrams by default; use HTML when interaction or layout earns it. For local workspace review artifacts, use [shared audience placement](../references/work-records.md#place-context-and-artifacts). Keep internal dispatch, commands, and recovery detail in linked agent notes; include consequential safety and rollback constraints in the human review. Publishing or attaching requires authorization; a local file path is not a shared URL.
 
 Include only what the decision needs:
 
@@ -201,7 +201,7 @@ Label pseudocode as pseudocode; do not imply it compiles. Link implementation so
 
 Parse complete JSON examples without rewriting significant numeric tokens. Check that presentation edits preserve rule IDs, allowed values, verification limits, and unresolved questions. Check affected links and anchors.
 
-For ongoing discussion, read [work-lifecycle](../references/work-lifecycle.md). Record accepted decisions and unresolved disagreements, then update visuals and affected plans after feedback. Preserve rationale needed by a fresh reviewer; avoid duplicating execution progress in the review artifact.
+For ongoing discussion, read [route feedback](../references/work-lifecycle.md#route-feedback). Record accepted decisions and unresolved disagreements, then update visuals and affected plans after feedback. Preserve rationale needed by a fresh reviewer; avoid duplicating execution progress in the review artifact.
 
 ## Diagram images
 

@@ -46,9 +46,9 @@ Pick the first row in [Situation table](#situation-table) that fits, read its ow
 
 Naming `guide-me` with an explicit task counts as asking for that row's skill, including an explicit-only one. Each skill keeps its own rules and permissions. If a required tool is unavailable or fails, report the missing evidence and stop dependent work. Do not substitute another agent runner.
 
-When the work item records a `workflow` (`oneshot`, `rpi`, `prd`, or `freeform`), `rpi` owns stage order and artifacts, and the playbooks guide work inside an implementation stage. For larger work, read [work lifecycle](../references/work-lifecycle.md) for scope, planning, acceptance, and pauses. When the harness has a task list, track the task's outcomes, real gates, and acceptance evidence in it. The playbook's steps guide the work and need not be copied.
+When the work item records a `workflow` (`oneshot`, `rpi`, `prd`, or `freeform`), `rpi` owns stage order and artifacts, and the playbooks guide work inside an implementation stage. For larger work, read [work lifecycle](../references/work-lifecycle.md) for scope, planning and acceptance, and [pause for human review](../references/artifact-review.md#pause-for-human-review) for pauses. When the harness has a task list, track the task's outcomes, real gates, and acceptance evidence in it. The playbook's steps guide the work and need not be copied.
 
-Naming `guide-me` with an explicit task also allows saving investigation and discussion notes to the workspace context record, under [context routing](../references/context-routing.md), when the lifecycle's durability triggers apply. `"Chat only, save nothing"` or `"no writes"` turns that off. Reaching a playbook through `rpi` adds no such permission.
+Naming `guide-me` with an explicit task also allows saving investigation and discussion notes to the workspace context record, under [work records](../references/work-records.md), when it is time to [save](../references/saving-and-resuming.md#recognize-when-to-save). `"Chat only, save nothing"` or `"no writes"` turns that off. Reaching a playbook through `rpi` adds no such permission.
 
 Finish with the result, changed paths, acceptance evidence, and remaining blockers.
 

@@ -64,10 +64,11 @@ Name a dated file or folder you create `YYYYMMDD-<slug>`. Follow a repository's 
 
 ## Work and permissions
 
-When work needs planning, review, handoff, costly-to-reconstruct findings or two failed corrections
-of one issue, read `skills/references/work-lifecycle.md`. Read it too before a substantial handback
-or consequential recommendation. Save findings worth keeping to the workspace context record without
-asking, including during read-only requests. Follow [artifact placement](skills/references/context-routing.md#place-context-and-artifacts)
+When work needs planning or had two failed corrections of one issue, and before a substantial
+handback or consequential recommendation, read `skills/references/work-lifecycle.md`. For handoffs or
+findings costly to reconstruct, read `skills/references/saving-and-resuming.md`. Review follows
+[artifact review](skills/references/artifact-review.md). Save findings worth keeping to the workspace context record without
+asking, including during read-only requests. Follow [artifact placement](skills/references/work-records.md#place-context-and-artifacts)
 for private findings. Do not write agent memory during read-only requests.
 Other writes during read-only requests need permission. Record the user’s lasting decisions in the
 workspace [decision log](skills/references/context-routing.md#accepted-decisions) when the user makes
@@ -103,7 +104,7 @@ Preserve unrecognized changes as another agent's work, and stop and ask before d
 unexpected files. `commit` covers multi-agent checks.
 
 Automatically commit completed, verified slices of authorized work using `skills/commit/SKILL.md`,
-after [artifact review](skills/references/work-lifecycle.md#artifact-review) passes. "Do it
+after [artifact review](skills/references/artifact-review.md#artifact-review) passes. "Do it
 yourself" and "do not delegate" decide who writes the work. A reviewer is not a delegate, so these
 requests still get the review. Of the user's requests, only a ban on helpers or subagents stops it.
 When no independent reviewer can run, label the result "not independently reviewed" and hold the
@@ -133,7 +134,7 @@ delegation bypass permission.
 
 A top-level thread is the task owner and the user's only contact. It works inline when the user
 asks and otherwise chooses inline work or delegation under `delegated-execution`. Follow
-[artifact review](skills/references/work-lifecycle.md#artifact-review):
+[artifact review](skills/references/artifact-review.md#artifact-review):
 the author loads the governing instructions first, and an agent on a different model reviews the
 result before it is committed, delivered, published or relied on. The task owner arranges that
 review. Subagents follow their brief, return questions to their parent and delegate further only

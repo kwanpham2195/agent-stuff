@@ -23,7 +23,7 @@ Done when: <observable criteria>
 
 - <work item link>
 
-<!-- On explicit request, uncomment and fill in Handoff. See Resume and hand off in work-lifecycle.
+<!-- On explicit request, uncomment and fill in Handoff. See Resume and hand off in saving-and-resuming.
 
 ## Handoff
 

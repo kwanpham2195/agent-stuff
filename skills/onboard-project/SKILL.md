@@ -16,10 +16,10 @@ Complete these steps first on both paths:
 1. **Workspace mapping.** Resolve or register the workspace under
    [context routing](../references/context-routing.md#context-and-artifact-routing). Ask before
    creating or attaching a workspace. If the user approves a new workspace with Git history, follow
-   [initialize local context history](../references/work-lifecycle.md#initialize-local-context-history).
+   [initialize local context history](../references/workspace-setup.md#initialize-local-context-history).
    If the user continues session-only, skip every step that writes workspace records. Give the
    baseline in the [report](#report) in chat instead.
-2. **Issue tracking.** Follow [workspace issue tracker setup](../references/context-routing.md#workspace-issue-tracker-setup).
+2. **Issue tracking.** Follow [workspace issue tracker setup](../references/workspace-setup.md#workspace-issue-tracker-setup).
 3. **Choose the path.**
    - Use [New project](#new-project) when the folder has no working product code yet, or holds only
      an empty repository or starter scaffold.
@@ -103,11 +103,11 @@ and do not edit a repository without authorization.
 - **Workspace memory**, when reusable project knowledge should carry across sessions: agree the read and write scope with the user, then create `memory/MEMORY.md` and record that scope under
   [workspace memory registration](../references/context-routing.md#workspace-memory-registration).
 - **Sharing**, when other people will use the workspace: follow
-  [share a workspace](../references/work-lifecycle.md#share-a-workspace), which sets `shared: true`
+  [share a workspace](../references/workspace-setup.md#share-a-workspace), which sets `shared: true`
   and `## People`.
 - **Workspace instructions link**, when the workspace has `AGENTS.md` or `skills/`: link them and
   optional local rules into the code root under
-  [link workspace instructions](../references/work-lifecycle.md#link-workspace-instructions).
+  [link workspace instructions](../references/workspace-setup.md#link-workspace-instructions).
 
 ## Report
 

@@ -27,7 +27,7 @@ code. [Context routing](../references/context-routing.md) owns the rules for the
 
 When you find a repository rule in a workspace index, report it. Move it only when the user
 explicitly asks for that move, as the migration rule in
-[record authority and promotion](../references/context-routing.md#record-authority-and-promotion)
+[record authority and promotion](../references/work-records.md#record-authority-and-promotion)
 requires. Then move the rule to the repository's `AGENTS.md` and leave identity, routing, approvals
 and links in the index. Apply the
 [local path rule](../../AGENTS.md#code-quality) to everything you move.
@@ -99,7 +99,7 @@ moves. Write "Keymaps: search `vim.keymap.set` under `lua/`" instead.
    to act without your context.
 4. List every removed or changed rule in the PR description, or in the handback when there is no
    PR, as [Write rules for agents](../references/agent-instructions.md) requires.
-5. Follow the [artifact review](../references/work-lifecycle.md#artifact-review) gate, including its
+5. Follow the [artifact review](../references/artifact-review.md#artifact-review) gate, including its
    fallback when no independent reviewer can run. Use [docs-review](../docs-review/SKILL.md) with
    this skill as the standard.
 

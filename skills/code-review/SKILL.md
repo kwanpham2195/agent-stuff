@@ -133,7 +133,7 @@ with the reviewer. Follow the concurrency caps in
 descendants, and serialize the axes if a lower limit allows only one reviewer. Without permitted
 dispatch, the task owner performs the available axes one after the other inline, keeping each axis's
 evidence and findings separate. Label that result "not independently reviewed"; it does not satisfy
-[artifact review](../references/work-lifecycle.md#artifact-review). The prompts and evidence stay the same in either mode.
+[artifact review](../references/artifact-review.md#artifact-review). The prompts and evidence stay the same in either mode.
 
 **Standards sub-agent prompt** — include:
 

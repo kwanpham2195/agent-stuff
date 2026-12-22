@@ -19,7 +19,7 @@ Done when: <observable criteria>
 
 - <link> · <role, such as "governing spec" or "API contract">
 
-<!-- On explicit request, uncomment and fill in Handoff. See Resume and hand off in work-lifecycle.
+<!-- On explicit request, uncomment and fill in Handoff. See Resume and hand off in saving-and-resuming.
 
 ## Handoff
 

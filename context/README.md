@@ -1,7 +1,7 @@
 # Local and shared context
 
 Keep private context outside public repositories. See
-[local history setup](../skills/references/work-lifecycle.md#initialize-local-context-history).
+[local history setup](../skills/references/workspace-setup.md#initialize-local-context-history).
 
 ```text
 <agent home>/
@@ -27,7 +27,8 @@ workspaces/<id>/
 └── work/          # one folder per bounded outcome
 ```
 
-- [Register a local workspace](../skills/references/work-lifecycle.md#initialize-local-context-history)
-- [Share a workspace](../skills/references/work-lifecycle.md#share-a-workspace)
-- [Join a shared workspace](../skills/references/work-lifecycle.md#join-a-shared-workspace)
-- [Route context and place records](../skills/references/context-routing.md)
+- [Register a local workspace](../skills/references/workspace-setup.md#initialize-local-context-history)
+- [Share a workspace](../skills/references/workspace-setup.md#share-a-workspace)
+- [Join a shared workspace](../skills/references/workspace-setup.md#join-a-shared-workspace)
+- [Route context](../skills/references/context-routing.md)
+- [Place records](../skills/references/work-records.md)

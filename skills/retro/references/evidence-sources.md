@@ -4,7 +4,7 @@ Read only the named task and authorized workspace. Canonical work records own sc
 
 ## Orchestrator threads
 
-Confirm the active session and supported tools through the harness routing contract (for example, T3 Code in delegated-execution) before runtime access. Start with [resumption evidence](../../references/work-lifecycle.md#resumption-evidence). For shared work, search the harness by work ID or title if session evidence is needed. For unshared work with an owner thread, start there. Follow [artifact placement](../../references/context-routing.md#place-context-and-artifacts) for transcript findings.
+Confirm the active session and supported tools through the harness routing contract (for example, T3 Code in delegated-execution) before runtime access. Start with [resumption evidence](../../references/saving-and-resuming.md#resumption-evidence). For shared work, search the harness by work ID or title if session evidence is needed. For unshared work with an owner thread, start there. Follow [artifact placement](../../references/work-records.md#place-context-and-artifacts) for transcript findings.
 
 Review the whole thread by default. Start at `afterPosition=-1` and cover every run. Narrow the range only when the user names one. Use child results in the parent and open a child thread only if its result is missing or disputed. Read public messages and selected tool results with the harness thread-read tool. In T3, use `t3_thread_read`. Preserve threadId, runId, itemId, item position and text range for each cited event.
 

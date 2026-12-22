@@ -16,7 +16,7 @@ A triage automation runs on a schedule, scans a set of Slack channels for messag
 
 ## Where to scaffold
 
-Ask the user for an automation name and derive a kebab-case slug. The automation lives at `automations/<slug>/` in the owning workspace's private context folder (see [artifact placement](../references/context-routing.md#place-context-and-artifacts)), never inside a project repository: its database and reports hold Slack messages and ticket data.
+Ask the user for an automation name and derive a kebab-case slug. The automation lives at `automations/<slug>/` in the owning workspace's private context folder (see [artifact placement](../references/work-records.md#place-context-and-artifacts)), never inside a project repository: its database and reports hold Slack messages and ticket data.
 
 All paths below are **relative to the automation root**.
 

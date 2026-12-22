@@ -8,7 +8,8 @@ disable-model-invocation: true
 
 The top-level thread owns the workstream. Use the ledger to record the outcome, plan, progress and
 evidence. Work inline or delegate under [delegated execution](../delegated-execution/SKILL.md).
-Read [work lifecycle](../references/work-lifecycle.md) before planning. Those files still own
+Read [work lifecycle](../references/work-lifecycle.md) before planning and
+[artifact review](../references/artifact-review.md) before a review. Those files still own
 planning, delegation, review and permissions, except where this skill sets its own rule for pending
 decisions and pilots.
 
@@ -35,12 +36,12 @@ existing work record, decisions, reviews and completed evidence, and take comple
 account. Unrelated work need not stop unless it would commit the workstream to an unapproved
 choice. A milestone runner can use the same ledger in the owning work item. To take over from one,
 stop the runner, confirm its workers' threads have stopped, then follow
-[resume and hand off](../references/work-lifecycle.md#resume-and-hand-off).
+[resume and hand off](../references/saving-and-resuming.md#resume-and-hand-off).
 
 ## Records
 
 Keep the ledger in the work item that owns the outcome, under
-[context routing](../references/context-routing.md#work-metadata-and-overview):
+[work records](../references/work-records.md#work-metadata-and-overview):
 
 ```text
 work/<yyyymmdd>-<slug>/
@@ -69,7 +70,7 @@ Before writing a timestamp, read the UTC clock in a separate, earlier tool call 
 `date -u +%Y-%m-%dT%H:%M:%SZ` or the harness clock. Record the event time if it happened earlier.
 Use a timestamp at or before the clock reading.
 
-Apply [artifact review](../references/work-lifecycle.md#artifact-review) to the promise, the plan
+Apply [artifact review](../references/artifact-review.md#artifact-review) to the promise, the plan
 and each artifact before it is committed, delivered, published or used for dependent work. Follow
 the [commit skill](../commit/SKILL.md) for verified slices.
 
@@ -177,7 +178,7 @@ rules when adding a decision, review artifact, receipt, source or closure.
   Stop only when the user asks or no work can proceed without them.
 - Reply to every user message as it arrives, before other work.
 - At a reserved decision or a required human review, pause dependent work under
-  [pause for human review](../references/work-lifecycle.md#pause-for-human-review). Bring affected
+  [pause for human review](../references/artifact-review.md#pause-for-human-review). Bring affected
   workers to a safe checkpoint. Unrelated work need not stop unless it would commit the workstream
   to an unapproved choice.
 - Brief each delegated agent with what it needs, since it does not see the conversation.
@@ -188,7 +189,7 @@ rules when adding a decision, review artifact, receipt, source or closure.
 - Refresh `progress.json` after a consequential decision or blocker, and before a review request,
   handoff or turn end. Follow the [progress format](references/progress.md). Record pending gates
   and recovery details under
-  [checkpoint before context is lost](../references/work-lifecycle.md#checkpoint-before-context-is-lost).
+  [checkpoint before context is lost](../references/saving-and-resuming.md#checkpoint-before-context-is-lost).
 
 ## 4. Build the evidence argument
 

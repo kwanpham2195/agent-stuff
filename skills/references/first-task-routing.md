@@ -21,13 +21,13 @@ within the task. Read linked sections when their trigger applies.
 
 - Load the [work lifecycle](work-lifecycle.md) when its triggers apply.
 - When editing agent instructions, read [Write rules for agents](agent-instructions.md).
-- Before creating a record, [check for related work](context-routing.md#check-for-related-work). Use
-  [artifact placement](context-routing.md#place-context-and-artifacts),
+- Before creating a record, [check for related work](work-records.md#check-for-related-work). Use
+  [artifact placement](work-records.md#place-context-and-artifacts),
   [accepted decisions](context-routing.md#accepted-decisions) and
-  [work metadata](context-routing.md#work-metadata-and-overview) when saving. Re-read the owning
+  [work metadata](work-records.md#work-metadata-and-overview) when saving. Re-read the owning
   record immediately before updating the fields assigned to you.
 - If issue routing is missing, follow
-  [workspace issue tracker setup](context-routing.md#workspace-issue-tracker-setup).
+  [workspace issue tracker setup](workspace-setup.md#workspace-issue-tracker-setup).
 - When the user asks to set up or onboard a project, use
   [onboard-project](../onboard-project/SKILL.md). A missing onboarding baseline alone does not start
   onboarding.

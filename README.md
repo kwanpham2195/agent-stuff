@@ -430,7 +430,7 @@ harness listed under `[harnesses].enabled` in `~/.agents/config.toml`:
 ### Linked code roots
 
 `agentctl workspace link <id> <code root>` and `agentctl apply` also link a workspace's instructions
-and skills into its repositories. [Workspace instructions and skills](skills/references/context-routing.md#workspace-instructions-and-skills)
+and skills into its repositories. [Workspace instructions and skills](skills/references/workspace-setup.md#workspace-instructions-and-skills)
 lists the links. `apply` protects existing files:
 
 - It never replaces a file that Git tracks, a real file or a symlink it did not create.
@@ -568,9 +568,14 @@ already hold. Small tasks stay inline.
 These references define how context works:
 
 - [Context routing](skills/references/context-routing.md) explains workspace resolution
-  (`agentctl resolve`), grants, and artifact placement.
-- [Work lifecycle](skills/references/work-lifecycle.md) covers initialization, sharing, code-root
-  linking, checkpoints, and resuming.
+  (`agentctl resolve`), grants, memory and decisions.
+- [Work records](skills/references/work-records.md) covers artifact placement and work items.
+- [Workspace setup](skills/references/workspace-setup.md) covers initialization, sharing and
+  code-root linking.
+- [Work lifecycle](skills/references/work-lifecycle.md) covers how to plan, act, verify and accept.
+- [Artifact review](skills/references/artifact-review.md) covers review and human approval.
+- [Saving and resuming](skills/references/saving-and-resuming.md) covers checkpoints, context
+  commits, handoffs and resuming.
 - [Lifecycle phases](skills/references/lifecycle-phases.md) maps delivery phases, owners and handoffs
   after a merge.
 - [Workspace verification](skills/references/workspace-verification.md) covers checks across
@@ -587,7 +592,7 @@ verify links, expanded rule sizes, workspace skill prefixes, and hook configurat
 
 ### Share a workspace
 
-[Share a reviewed snapshot](skills/references/work-lifecycle.md#share-a-workspace) through a private
+[Share a reviewed snapshot](skills/references/workspace-setup.md#share-a-workspace) through a private
 remote. Team members then join with `agentctl workspace join <id> <remote>` and link checkouts with
 `agentctl workspace link <id> <path>`.
 

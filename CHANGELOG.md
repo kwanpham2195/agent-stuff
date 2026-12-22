@@ -2,6 +2,15 @@
 
 ## Unreleased
 
+- The two long shared guides are split by situation, so an agent loads only the part it needs. New
+  guides: [artifact review](skills/references/artifact-review.md),
+  [saving and resuming](skills/references/saving-and-resuming.md),
+  [work records](skills/references/work-records.md) and
+  [workspace setup](skills/references/workspace-setup.md). The rules did not change, and links to the
+  moved sections now use the new files.
+
+- `docs-review` and `wiki` follow the review round limit instead of allowing only one recheck.
+
 - `missions` now asks for one approval of the whole plan instead of a confirmation at each planning
   phase. It still asks about open choices and before it uses a service that already exists.
 
@@ -10,7 +19,7 @@
 
 - `commit` no longer asks for the commit SHA in the report.
 
-- [Artifact review](skills/references/work-lifecycle.md#artifact-review) no longer allows a review
+- [Artifact review](skills/references/artifact-review.md#artifact-review) no longer allows a review
   limit in one step and only one recheck in the next. Rechecks follow the limit. The details of what
   `agentctl apply` links moved from the work lifecycle guide to
   [Linked code roots](README.md#linked-code-roots).
@@ -55,10 +64,10 @@
   Claude Code session start. See [Review round limit](README.md#review-round-limit).
   `evals/resumption/run.py` gained `--agentctl` to run with the hook installed.
 
-- Keep review limits through compaction. [Artifact review](skills/references/work-lifecycle.md#artifact-review)
+- Keep review limits through compaction. [Artifact review](skills/references/artifact-review.md#artifact-review)
   now records `review round N of M` in the work record before each review launch, starts each review
   brief with a `review-of: <work-id> target=<artifact> rev=<revision>` line, and stops at the limit to
-  ask the user. [Checkpoint before context is lost](skills/references/work-lifecycle.md#checkpoint-before-context-is-lost)
+  ask the user. [Checkpoint before context is lost](skills/references/saving-and-resuming.md#checkpoint-before-context-is-lost)
   keeps active limits in the work record, [`recall`](skills/recall/SKILL.md) copies them into the
   working summary, and [review and fix](skills/delegated-execution/references/review-and-fix.md)
   checks the count before launch. The `SessionStart` reminder after `resume` or `compact` now says to

@@ -79,7 +79,7 @@ Facts are your job: if a question can be answered by reading the codebase or the
 
 ## Output
 
-Follow [context routing](../references/context-routing.md) for artifact ownership, local drafts, promotion, and accepted decisions. Reuse an authoritative design and honor repository conventions. Local drafts may remain local; publishing or promotion requires authorization.
+Follow [work records](../references/work-records.md) for artifact ownership, local drafts and promotion, and [accepted decisions](../references/context-routing.md#accepted-decisions) for decisions. Reuse an authoritative design and honor repository conventions. Local drafts may remain local; publishing or promotion requires authorization.
 
 For a shared or repository-required design doc, save it where the repo already keeps design docs. Common locations to check: `docs/design/`, `docs/designs/`, `docs/technical-designs/`, `docs/adr/`. If the repo has no convention, use `docs/design/<slug>.md` and say where you put it. Commit a completed, verified draft as a proposal under [commit](../commit/SKILL.md). Document approval does not authorize publication or implementation beyond the requested scope.
 

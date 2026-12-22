@@ -8,7 +8,7 @@ updated: YYYY-MM-DD
 
 # Research question
 
-Follow the `context-routing` reference (Place context and artifacts) in the installed skills
+Follow the `work-records` reference (Place context and artifacts) in the installed skills
 references directory and keep the sections below. RPI work uses RPI's research template instead.
 Questions about why existing behavior was introduced use the `why` skill. Internal findings belong under the work item's `agent/`. A report prepared for human
 review belongs under `review/`. Put raw output under `evidence/` or its required runtime home and

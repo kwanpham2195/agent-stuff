@@ -87,7 +87,7 @@ repository:
 - **Not tested:** one line naming what passing checks do not prove (untested surfaces, profiles, or
   data).
 - **Saved file:** write the contract from [the contract template](references/contract-template.md)
-  in the owning work item's `review/` folder (see [context routing](../references/context-routing.md))
+  in the owning work item's `review/` folder (see [work records](../references/work-records.md))
   and link it from plans, PRDs, and issues so downstream docs reference approved numbers
   (`Done when 1`) instead of duplicating or renumbering them.
 

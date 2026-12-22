@@ -26,13 +26,13 @@ belongs to the workspace, and read the fewest turns that settle a question.
    directories via `agentctl resolve` and `$AGENT_HOME/workspaces.toml`
    ([context routing](../references/context-routing.md#context-and-artifact-routing)).
 2. **Read the current task.** Use the named record and
-   [resumption evidence](../references/work-lifecycle.md#resumption-evidence).
-   - For shared work, [check freshness](../references/work-lifecycle.md#shared-workspace-sync).
+   [resumption evidence](../references/saving-and-resuming.md#resumption-evidence).
+   - For shared work, [check freshness](../references/saving-and-resuming.md#shared-workspace-sync).
      Search the harness by work ID or title if a question remains.
    - For unshared work without a named record, match the current task thread to an open
      `work/*/index.md` whose `owner_thread` names it. In a workspace or project main thread,
      list open records, including those without `owner_thread`. A named thread remains the owner
-     until [resumption or handoff](../references/work-lifecycle.md#resume-and-hand-off) resolves ownership.
+     until [resumption or handoff](../references/saving-and-resuming.md#resume-and-hand-off) resolves ownership.
      For legacy records, read relevant history.
    - If the record has a `ledger/` folder, start from `ledger/progress.json` and
      `ledger/promise.md`, under
@@ -73,7 +73,7 @@ belongs to the workspace, and read the fewest turns that settle a question.
    and session if known. Report unanswered questions found in the owner thread.
    When the user asks what to do next across the workspace, end with one recommended work item and
    next action, using the [next action reply format](../references/next-action.md#reply-format).
-   Follow [artifact placement](../references/context-routing.md#place-context-and-artifacts)
+   Follow [artifact placement](../references/work-records.md#place-context-and-artifacts)
    for transcript findings. Continue authorized work. Ask only about gaps the records cannot settle.
    Update `owner_thread` only for authorized, owned unshared work that moved to its own thread.
    A read-only status request leaves the record intact.

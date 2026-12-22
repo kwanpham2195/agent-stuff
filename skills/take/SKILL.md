@@ -7,7 +7,7 @@ description: "Pick up a GitHub issue end to end: locate it, assign yourself, bui
 
 Take an issue from first read to an open pull request.
 
-The [work-lifecycle](../references/work-lifecycle.md) reference covers how to bound context, what authority you hold, when to checkpoint, review, and how to resume. Before you search for or create local records, find the right workspace with [context-routing](../references/context-routing.md). If an owning issue or plan already exists, reuse it and the decisions already accepted in it. Keep small work inline.
+The [work-lifecycle](../references/work-lifecycle.md) reference covers how to bound context and what authority you hold, and names the guides for review, checkpoints and resuming. Before you search for or create local records, find the right workspace with [context-routing](../references/context-routing.md). If an owning issue or plan already exists, reuse it and the decisions already accepted in it. Keep small work inline.
 
 ## Workflow
 
@@ -108,7 +108,7 @@ Finish with:
 - Steps for testing by hand, where useful.
 - Acceptance criteria you could not meet, and why.
 
-For durable work, record completion or handoff in the owning checkpoint, following [work-lifecycle](../references/work-lifecycle.md#checkpoint-before-context-is-lost). For small work, the report is the checkpoint. If the work is partial, include open reviews, blockers, and the next action. Publishing local context or editing remote records needs separate authority.
+For durable work, record completion or handoff in the owning checkpoint, following [saving and resuming](../references/saving-and-resuming.md#checkpoint-before-context-is-lost). For small work, the report is the checkpoint. If the work is partial, include open reviews, blockers, and the next action. Publishing local context or editing remote records needs separate authority.
 
 ## Rules
 

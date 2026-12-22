@@ -42,7 +42,7 @@ Load the upstream as [wrapped skills](../references/wrapped-skills.md) says. Cal
 - Instead of `.agents/artifacts/<name>`, use the work item's `review/` folder in its owning
   workspace: `workspaces/<workspace>/work/<id>/review/` under the context root. Resolve the
   workspace through [first-task routing](../references/first-task-routing.md), then run the
-  [related-work check](../references/context-routing.md#check-for-related-work) to decide whether to reuse an
+  [related-work check](../references/work-records.md#check-for-related-work) to decide whether to reuse an
   existing work entry or create one. A directory the user names still wins.
 - If no workspace owns the directory, ask whether to register it, associate it with an existing
   workspace, or keep the documents session-only in chat.
@@ -54,7 +54,7 @@ Load the upstream as [wrapped skills](../references/wrapped-skills.md) says. Cal
 ### Work state
 
 Use `index.md` for the workflow and `review/` for artifacts. Check
-[resumption evidence](../references/work-lifecycle.md#resumption-evidence) for pending questions.
+[resumption evidence](../references/saving-and-resuming.md#resumption-evidence) for pending questions.
 
 | RPI flow                               | `workflow` |
 | -------------------------------------- | ---------- |
@@ -66,7 +66,7 @@ Use `index.md` for the workflow and `review/` for artifacts. Check
 ### Subagents and models
 
 Choose execution under [delegated execution](../delegated-execution/SKILL.md). Reviews of
-research, designs, outlines and implementations follow [artifact review](../references/work-lifecycle.md#artifact-review).
+research, designs, outlines and implementations follow [artifact review](../references/artifact-review.md#artifact-review).
 
 Keep RPI's stage order, artifacts and verification requirements for inline work.
 

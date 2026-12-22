@@ -23,7 +23,7 @@ For shared workspaces, use GitHub logins or the short handles agreed by the team
 
 ## Sync
 
-For sharing and frontmatter changes, follow Share a workspace in the work-lifecycle reference.
+For sharing and frontmatter changes, follow Share a workspace in the workspace-setup reference.
 Record team sync policy here.
 
 ## Decisions
@@ -40,7 +40,7 @@ Follow Workspace memory registration in the context-routing reference. If unset,
 
 ## Issue tracking
 
-Follow Workspace issue tracker setup in the context-routing reference. If unset, write “Not set. Ask at the first issue.”
+Follow Workspace issue tracker setup in the workspace-setup reference. If unset, write “Not set. Ask at the first issue.”
 
 - Destination: local, a remote tracker, or decide per request.
 - Scope:

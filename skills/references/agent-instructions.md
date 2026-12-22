@@ -15,7 +15,7 @@ Write instructions an agent can act on at a glance.
   its `AGENTS.md`, task rules in the owning skill or reference. Link the exact section where the
   decision arises. Remove an overlap only when each runner still gets the rule.
 - **Point to changing facts.** Link the source for facts that change. For agent work records,
-  follow [context routing](context-routing.md#place-context-and-artifacts).
+  follow [work records](work-records.md#place-context-and-artifacts).
 - **Prose for explanations only.** Keep connected paragraphs for why something works, not for rules.
 
 Good:

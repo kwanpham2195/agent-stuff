@@ -11,9 +11,9 @@ description: "Capture a user request or hand off scoped implementation work to a
 - **Implementation handoff:** queue, split, or transfer agreed work. Follow [implementation-handoff](implementation-handoff.md); its technical body replaces the intake body.
 - **Destination:** use local workspace storage, GitHub, or another configured tracker. User phrases such as `/issue local`, `/issue github`, `split plan into local issues`, and `promote local issues` select skill behavior; they are not commands to parse or execute.
 
-First check the outcome boundary under [projects and bounded work](../references/context-routing.md#projects-and-bounded-work). A long-lived goal with several independently verifiable outcomes belongs in `projects/<project-id>/`, with bounded issues/work linked beneath it. Reuse an existing project and tracker authority. Do not turn the umbrella goal into one oversized local issue or merge its child outcomes. Creating a project still requires authorized destination and scope; a project record grants no implementation or dispatch permission.
+First check the outcome boundary under [projects and bounded work](../references/work-records.md#projects-and-bounded-work). A long-lived goal with several independently verifiable outcomes belongs in `projects/<project-id>/`, with bounded issues/work linked beneath it. Reuse an existing project and tracker authority. Do not turn the umbrella goal into one oversized local issue or merge its child outcomes. Creating a project still requires authorized destination and scope; a project record grants no implementation or dispatch permission.
 
-Before creating an issue, follow [workspace issue tracker setup](../references/context-routing.md#workspace-issue-tracker-setup)
+Before creating an issue, follow [workspace issue tracker setup](../references/workspace-setup.md#workspace-issue-tracker-setup)
 for destination, scope and draft review. Once authorized, intake may create before follow-up
 questions.
 
@@ -46,7 +46,7 @@ external_url: <set after successful promotion>
 
 ## Issue lifecycle
 
-A local issue is backlog: work that has not started. When work starts, create the work item under [context routing](../references/context-routing.md), set the issue to `started` and link its `index.md` in `work`. From then on the work record owns progress, blockers and acceptance; the issue holds no `active` or `blocked` status of its own. When the work item completes, set the issue to `done`. An issue the user decides not to do becomes `dropped` with a one-line reason in the body. `promoted` marks an issue moved to a remote tracker under [implementation handoff](implementation-handoff.md).
+A local issue is backlog: work that has not started. When work starts, create the work item under [work records](../references/work-records.md), set the issue to `started` and link its `index.md` in `work`. From then on the work record owns progress, blockers and acceptance; the issue holds no `active` or `blocked` status of its own. When the work item completes, set the issue to `done`. An issue the user decides not to do becomes `dropped` with a one-line reason in the body. `promoted` marks an issue moved to a remote tracker under [implementation handoff](implementation-handoff.md).
 
 Create a local issue only where no tracker owns the work. When a remote tracker owns it, the work item links the tracker key instead of a local copy.
 

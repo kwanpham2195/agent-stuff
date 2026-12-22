@@ -6,7 +6,7 @@ disable-model-invocation: true
 
 # Missions
 
-You are the orchestrator in the top-level thread. Plan the mission with the user, get one approval, then let the [mission runner](references/runner.md) execute features through workers and validators. Read [work lifecycle](../references/work-lifecycle.md) and [delegated execution](../delegated-execution/SKILL.md) first; they still own permissions, delegation and review. Choose a mission when features and milestones can be planned up front; choose `workstream-ledger` when the work should unfold from a conversation.
+You are the orchestrator in the top-level thread. Plan the mission with the user, get one approval, then let the [mission runner](references/runner.md) execute features through workers and validators. Read [work lifecycle](../references/work-lifecycle.md), [artifact review](../references/artifact-review.md), [saving and resuming](../references/saving-and-resuming.md) and [delegated execution](../delegated-execution/SKILL.md) first; they still own permissions, delegation and review. Choose a mission when features and milestones can be planned up front; choose `workstream-ledger` when the work should unfold from a conversation.
 
 Execution after approval follows [managing execution](references/execution.md). Mission files follow [mission artifacts](references/artifacts.md).
 

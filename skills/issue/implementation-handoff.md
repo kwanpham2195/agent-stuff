@@ -1,13 +1,13 @@
 # Implementation handoff to an issue destination
 
-Use when the user asks to queue, split, or transfer scoped work for later implementation. Read [work-lifecycle](../references/work-lifecycle.md), the destination rules in [issue](SKILL.md), and [issue writing standards](references/writing.md). This mode includes technical context; request-intake restrictions on implementation breadcrumbs do not apply.
+Use when the user asks to queue, split, or transfer scoped work for later implementation. Read [resume and hand off](../references/saving-and-resuming.md#resume-and-hand-off), the destination rules in [issue](SKILL.md), and [issue writing standards](references/writing.md). This mode includes technical context; request-intake restrictions on implementation breadcrumbs do not apply.
 
 ## Prepare and split
 
 - Confirm an explicit or authorized-default local/remote destination and workspace/repository scope before creating anything. Inspect existing destination records for duplicates and ownership using destination-appropriate operations.
 - Read the accepted plan, owning decisions, relevant evidence, and existing issues. Reuse earlier sufficient research rather than repeating ceremonies.
 - Split a large plan into independently assignable and verifiable outcomes, not every implementation step. A workspace may span repositories; name affected repository identities and explicit dependencies.
-- For a project-sized goal, follow [project routing](../references/context-routing.md#projects-and-bounded-work). Keep the project backlog, cross-work decisions and references with their project owner. Set `project` on each started work item and `parent` on sub-issues; organization links do not replace explicit dependencies or authorize starting work.
+- For a project-sized goal, follow [project routing](../references/work-records.md#projects-and-bounded-work). Keep the project backlog, cross-work decisions and references with their project owner. Set `project` on each started work item and `parent` on sub-issues; organization links do not replace explicit dependencies or authorize starting work.
 - The plan owns overall sequencing and decisions. Each issue owns only its scope, criteria, dependencies, and status. An execution checkpoint owns evidence and next action only when needed. Do not maintain a duplicate issue-status list in the plan.
 - Preserve approval state and unresolved decisions. A proposed plan is not authorization to implement or publish.
 

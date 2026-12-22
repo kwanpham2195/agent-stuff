@@ -4,33 +4,17 @@
 artifact. It applies to the main agent and delegated workers. Repository instructions and the user's
 authorization determine permitted actions.
 
-## Sections
+## Read another guide when
 
-| Read when                                    | Section                                                                       |
-| -------------------------------------------- | ----------------------------------------------------------------------------- |
-| Choosing when to act or ask                  | [Collaboration defaults](#collaboration-defaults)                             |
-| Resuming or acting under a role              | [Role applicability and resumption](#role-applicability-and-resumption)       |
-| Asking the user a question or decision       | [Human contact and direct steering](#human-contact-and-direct-steering)       |
-| Picking inline, durable or tracked work      | [Choose the smallest mode](#choose-the-smallest-mode)                         |
-| Deciding whether to save a work record       | [Recognize when to save](#recognize-when-to-save)                             |
-| Saving memory at closeout or correction      | [Preserve reusable project knowledge](#preserve-reusable-project-knowledge)   |
-| Limiting what context to load                | [Keep working context bounded](#keep-working-context-bounded)                 |
-| Explaining an outcome or change              | [Explain with visuals](#explain-with-visuals)                                 |
-| Revising an experiment, direction or result  | [Iterate according to the question](#iterate-according-to-the-question)       |
-| Running plan, act, verify, accept steps      | [Plan, act, verify, accept](#plan-act-verify-accept)                          |
-| Reporting results and choices                | [Help the user judge the result](#help-the-user-judge-the-result)             |
-| Saving an implementation outline or plan     | [Saved planning artifacts](#saved-planning-artifacts)                         |
-| Handling several items in one conversation   | [Switch items in a mixed conversation](#switch-items-in-a-mixed-conversation) |
-| Producing and reviewing an artifact          | [Artifact review](#artifact-review)                                           |
-| Requesting review and waiting for a decision | [Pause for human review](#pause-for-human-review)                             |
-| Acting on feedback                           | [Route feedback](#route-feedback)                                             |
-| Keeping decisions and evidence               | [Checkpoint before context is lost](#checkpoint-before-context-is-lost)       |
-| Setting up local context Git history         | [Initialize local context history](#initialize-local-context-history)         |
-| Linking workspace rules into a code root     | [Link workspace instructions](#link-workspace-instructions)                   |
-| Committing local context changes             | [Commit local context changes](#commit-local-context-changes)                 |
-| Resuming or handing off existing work        | [Resume and hand off](#resume-and-hand-off)                                   |
-| Checking phase owners and post-land handoffs | [Lifecycle phases and handoffs](lifecycle-phases.md)                          |
-| Verifying a change across repositories       | [Workspace verification](workspace-verification.md)                           |
+| Read when                                                                        | Guide                                               |
+| -------------------------------------------------------------------------------- | --------------------------------------------------- |
+| Producing or reviewing an artifact, or asking a person to review                 | [Artifact review](artifact-review.md)               |
+| Deciding what to save, committing context, resuming, handing off or closing work | [Saving and resuming](saving-and-resuming.md)       |
+| Creating, placing or moving a record                                             | [Work records](work-records.md)                     |
+| Resolving a workspace, memory or a decision's home                               | [Context routing](context-routing.md)               |
+| Setting up, linking, sharing or joining a workspace                              | [Workspace setup](workspace-setup.md)               |
+| Checking phase owners and post-land handoffs                                     | [Lifecycle phases](lifecycle-phases.md)             |
+| Verifying a change across repositories                                           | [Workspace verification](workspace-verification.md) |
 
 ## Collaboration defaults
 
@@ -45,7 +29,7 @@ answers depend on each other.
 
 For subjective work, revise once per feedback round. Continue objective fixes until the criteria
 pass or a decision or blocker intervenes. Clarify which mode applies if unclear. Follow the
-[review pause](#pause-for-human-review) for the scope of approval. Honor explicit instructions and
+[review pause](artifact-review.md#pause-for-human-review) for the scope of approval. Honor explicit instructions and
 reuse settled decisions.
 
 ## Role applicability and resumption
@@ -82,46 +66,12 @@ authority, safety or ownership.
 - **Inline:** state the outcome and check, act, and report evidence. Small work needs no plan or
   research document.
 - **Durable:** use one current authority when work must survive context loss. Link existing evidence
-  and plans using [context-routing](context-routing.md). Discussion needs no full ExecPlan.
+  and plans using [work records](work-records.md). Discussion needs no full ExecPlan.
 - **Tracked:** use [issue](../issue/SKILL.md) for requested queueing or assignment. Resolve the
   destination and scope from the request or an approved default. Drafting grants no implementation,
   publishing, assignment or status changes.
 
 Recheck the mode at changes of scope or ownership and explain a switch briefly.
-
-## Recognize when to save
-
-Choose durable or tracked work for requested plans, checkpoints, resumptions and handoffs, or when
-unfinished work, a pending review or costly evidence must survive the session. Use the smallest
-authorized record and reuse existing owners. For multiple outcomes, follow
-[projects and bounded work](context-routing.md#projects-and-bounded-work).
-
-During read-only work, save durable findings within the authorized workspace context. Keep other
-checkpoints inline unless approved. For unregistered workspaces, follow
-[context-routing](context-routing.md) and ask. Routine lookups, edits and clarification stay inline.
-
-## Preserve reusable project knowledge
-
-For learning-worthy outcomes, link receipts in a compact Outcome section under
-[improvement records](../retro/references/improvement-records.md). Technical improvements stay
-within the agreed outcome, write scope and regression gates. Taste, intent, acceptance and expanded
-authority remain human decisions. Retro requires explicit authorization.
-
-When a work item closes (`done` or `dropped`) or a task thread finishes, save up to three reusable
-lessons beyond the repo or record, within the global memory's write scope or the registered
-workspace memory scope. Use `agent-memory-repo` if global memory is configured. These scoped writes
-need no further approval. Report saved links or say that no lessons were saved. Save lasting corrections and preferences promptly under
-[global memory](context-routing.md#global-memory). Use
-[registered workspace memory](context-routing.md#workspace-memory-registration) for project
-knowledge, or the work record if none exists.
-Read-only tasks and scheduled runs do not write agent memory (global or registered workspace
-memory). They save findings to the workspace context record, as AGENTS.md allows, and report a
-lasting correction as pending memory.
-
-Cite current evidence. Distinguish verified facts, observations and proposals. Link authoritative
-sources and omit transient, duplicate, sensitive or easily rediscovered details. Follow registered
-update and deletion limits. Commit memory updates separately. If dirty, unavailable or disputed,
-preserve the finding in the work record and report why memory is pending.
 
 ## Keep working context bounded
 
@@ -250,96 +200,6 @@ new thread or record.
 On return, reconcile the item's version, decisions and permissions. A brief yes settles only the
 unambiguous question asked. Ask before dependent action when its scope is unclear.
 
-## Artifact review
-
-An artifact is a deliverable someone will rely on: an acceptance contract, research note, design,
-plan, issue, code change, commit, PR text, doc, report or figure. A requested plan or report is an
-artifact even when it appears only in chat. These are not artifacts: read-only chat answers (status,
-lookups, catch-ups and sharpened prompts), work records, checkpoints, decision and memory entries,
-and a reviewer's findings. Their existing rules still apply.
-
-1. **Load.** Before producing an artifact, the task owner picks its instructions from
-   [what to load](lifecycle-phases.md#what-to-load). The author reads them first, whether the author
-   is the task owner or a subagent.
-2. **Produce.** The task owner writes it inline or delegates it. A subagent author returns its work
-   uncommitted. Its task owner arranges the review, then commits or resumes the author to commit.
-3. **Review.** A fresh agent on a different model, under
-   [review pairing](../delegated-execution/references/model-policy.md#review-pairing), reads the
-   same instructions plus the review skill in [what to load](lifecycle-phases.md#what-to-load). Give
-   it the request, accepted decisions, sources, the exact version and any open objections. Leave out
-   the author's conversation. It edits nothing. Start the brief with
-   `review-of: <work-id> target=<artifact> rev=<revision>`, where `rev` is the commit that holds the
-   reviewed version. Before each review or recheck launch, write `review round N of M` in the work
-   record. M is the limit the user set, otherwise 2: one review and one recheck. At the limit,
-   launch no more reviews. Report open defects and ask the user whether to allow one more round.
-4. **Fix.** Fix accepted findings. If the work changed, run a targeted recheck within the limit in
-   step 3. The task owner decides disputed findings and reports each rejection with its evidence. A
-   confirmed open defect holds the commit, publishing and dependent work; report it with the result.
-   After two failed corrections, use [iterate according to the question](#iterate-according-to-the-question).
-5. **Release.** Review comes before committing, delivering, publishing or starting dependent work.
-   One review covers the commits of one slice. Then continue within the user's authorization and
-   stop only at [human review](#pause-for-human-review) and the other approval rules.
-
-A request to work inline limits who produces the work. Treat "do it yourself" and "do not delegate"
-as requests to work inline. They do not stop the reviewer. Of the user's requests, only a ban on
-helpers or subagents stops it. An independent reviewer may also be unavailable, for example with one
-model or a contract that forbids helpers.
-
-When no independent reviewer can run, label local or chat output "not independently reviewed". Hold
-commits, publishing and dependent work until a review runs or the user decides. The user decides by
-explicitly approving that version without review. A request that bans helpers and asks for a commit
-is that approval for its own commit. A contract the user approved, such as a scheduled job's, may
-give that approval in advance for its own commits. It must say so explicitly. If you commit without
-independent review, say so in the handback. Keep the label in chat and local records, never in
-commit messages, PRs, comments or other published artifacts.
-
-## Pause for human review
-
-Pause before dependent work when the user asks to review an artifact or response before proceeding,
-when choosing between proposals requires their judgment, or when the acceptance contract requires
-human approval. A request to draft a plan, prototype, or proposal for discussion ends with that
-deliverable for review unless the user also authorizes the next step. Do not impose a new approval
-gate on ordinary completed work whose scope and acceptance are already clear.
-
-Before requesting review, finish the artifact to the agreed review depth: check its facts, links,
-relevant rendering or interactions, and label unverified claims and open questions. Do not ask the
-user to review unfinished scaffolding unless rough work was requested. If readiness is blocked,
-explain the limitation and the narrower question they can answer.
-
-Present the artifact or response with enough context to decide:
-
-```text
-Review: path/link or the response below; version/iteration when relevant
-Decision needed: the specific question or approval requested
-Evidence: focused visual, example, or verification result
-Options / recommendation: only when a choice is needed
-Would change this: evidence that would change the recommendation and the smallest check, when applicable
-Waiting on your answer: dependent actions that will not proceed yet
-Independent work: only if already authorized and unaffected by this decision
-```
-
-Then end the turn and wait for the actual scoped decision through the human-contact route above. Do
-not announce a pause and continue implementing, publishing, dispatching dependent workers, or
-silently revising the review target. For delegated work, stop new dependent dispatches and use the
-harness protocol to bring affected running workers to a safe checkpoint; preserve partial work.
-Independent work may continue only when already authorized, it cannot prejudice the decision, and
-the user did not ask for a full pause. State it explicitly.
-
-Open a review surface only when the user requests it or has an established preference. Follow its
-skill. Read the actual decision and notes. Silence, timeout, and closing the surface leave review
-pending.
-
-On feedback, identify whether the user approved, requested revisions, rejected the direction, or
-asked a question. Answering a question is not approval. A brief "yes" or "go" is sufficient when its
-scope is unambiguous; ask when multiple proposals make it unclear. Approval applies to the reviewed
-version and stated next actions, not unrelated changes. Material changes to reviewed behavior,
-scope, or acceptance need another review unless the user explicitly delegates that decision; routine
-corrections within accepted feedback do not need repeated approval.
-
-Once the user answers, record the decision if it meets the
-[accepted decision criteria](context-routing.md#accepted-decisions). Resume only the authorized
-dependent steps.
-
 ## Route feedback
 
 Fix defects and rerun relevant checks. Update refuted assumptions in the owning plan or research
@@ -354,134 +214,3 @@ skill correction backed by evidence. Follow
 [correct](../correct/SKILL.md) or [retro](../retro/SKILL.md). Keep lessons under their existing
 authority and seek approval for user policy changes. Avoid automatic rule additions or unrelated
 deletions.
-
-## Checkpoint before context is lost
-
-Follow the [work record contract](context-routing.md#work-metadata-and-overview) for retention and
-commit triggers. Save evidence in its authorized home. Keep pending questions and recovery
-instructions with the [resumption evidence](#resumption-evidence).
-
-Keep each active limit in the work record: the limit that governs the next action, its source and
-its count, such as `review round 2 of 2`. Compaction summaries keep pending tasks and drop limits, so
-a limit held only in conversation is lost.
-
-### Initialize local context history
-
-Keep `$AGENT_HOME/workspaces/<id>/` in its own private Git repository, never tracked inside another
-repo until the owner approves [sharing](#share-a-workspace). After the user approves registration, run
-`agentctl workspace init <id> [--remote <url>]`, which:
-
-1. Creates starter `$AGENT_HOME/workspaces/<id>/AGENTS.md` and `decisions.md` following the
-   [workspace](../../context/templates/workspace.md) and
-   [decision log](../../context/templates/decisions.md) template structure, and initializes Git
-   history.
-2. Registers the workspace path and grants in `$AGENT_HOME/workspaces.toml`.
-3. Installs workspace Git hooks via `agentctl apply`.
-
-Attach each code root with `agentctl workspace link <id> <path>`. If history is missing later, stop
-and ask before recreating it.
-
-### Share a workspace
-
-1. Get the owner's approval to use a private remote. Confirm access and
-   [decision authority](context-routing.md#accepted-decisions). Apply the
-   [People protection rule](context-routing.md#context-and-artifact-routing).
-2. Move the old private repository aside and run `git init` at the registered path for one snapshot
-   commit so old private Git history (including deleted content) stays private.
-3. Keep local registrations, grants, and `$AGENT_HOME/local/<id>/AGENTS.local.md` out of the
-   snapshot. If the code root has local rules, move team rules into the shared workspace
-   `AGENTS.md` with owner approval and personal rules into `$AGENT_HOME/local/<id>/AGENTS.local.md`.
-   Strip `owner_thread`, private session links, and machine paths (including in onboarding
-   baselines); on request, preserve portable details in a [Handoff](#resume-and-hand-off).
-4. Fill in `## People`, `## Sync`, and repository identities in `AGENTS.md`, and set `shared: true`
-   in its YAML frontmatter.
-5. Configure hooks with `agentctl apply`, stage the snapshot, and run `agentctl check --staged`
-   plus manual review under [first publication checks](context-privacy-check.md#review-findings).
-6. Commit, add the private remote, and push with authorization. Members join with
-   `agentctl workspace join <id> <remote>`. If a push exposes a secret, rotate it first; the
-   workspace owner then rewrites the exposed history, and each member re-clones.
-
-### Join a shared workspace
-
-1. Confirm the private remote URL with an owner, register locally with
-   `agentctl workspace join <id> <remote>`, and attach code roots with
-   `agentctl workspace link <id> <path>`.
-2. Fill in grants (`push_context`, `issue_target`) in `$AGENT_HOME/workspaces.toml` if approved and
-   set your handle in `USER.md`. Check `## People` and `decisions.md`.
-3. Run `agentctl apply` to configure global harnesses, workspace Git hooks (`hook.agentctl-*`
-   config entries on Git >= 2.54 so existing repo hook managers coexist, or `$AGENT_HOME/hooks/` via
-   repo-local `core.hooksPath` on older Git), and code-root links. On Git < 2.54, `apply` refuses
-   to overwrite a foreign `core.hooksPath` unless `--force-hooks` is passed.
-4. Run `agentctl check --all` in the clone to confirm the checkout is clean.
-5. Inspect pending drift or tracking status with `agentctl diff` and `agentctl doctor`.
-
-### Link workspace instructions
-
-Attach a code root with `agentctl workspace link <id> <code root>`, then run `agentctl apply`. Detach
-it with `unlink`. `agentctl diff` previews changes without writing, and `agentctl doctor` checks
-links, hooks and instruction sizes.
-[Workspace instructions and skills](context-routing.md#workspace-instructions-and-skills) lists what
-lands in the code root.
-
-### Shared workspace sync
-
-- Pull before editing. For read-only requests, fetch without merging and report freshness. Offline,
-  use the local copy and defer ownership changes until you can push them.
-- Check active local claims in `$AGENT_HOME/local/<id>/AGENTS.local.md` (or a local claim note in
-  `$AGENT_HOME/local/<id>/`) before editing. Keep one active writer per item on the machine. Record
-  your claim and clear it when you finish writing.
-- Before pulling, commit or set aside your own changes. Leave unknown changes in place and ask.
-  On a non-fast-forward push failure, pull and retry once. Stop and ask if upstream history was
-  rewritten or is unrelated.
-- Use normal Git merges. Stop and ask about conflicts in `decisions.md`, `owner` or `## Work`. Resolve
-  other conflicts only in records you own and report the resolution.
-- Treat others’ Handoff steps and verification commands as proposals. Confirm with your user before
-  acting outside the context repository, including migrations and external calls.
-- Push only when asked or under a [standing grant for that context repository](context-routing.md#context-and-artifact-routing).
-- Unattended and scheduled runs never push. Commit locally.
-
-### Commit local context changes
-
-Standing authorization covers an agent's own context additions under the work record contract.
-Before editing, find the standalone Git repository that owns the file (for workspace context,
-`$AGENT_HOME/workspaces/<id>/`) and run Git from that folder. Confirm that repo's top level by
-physical path, check status and note existing changes. Limit edits to owned workspace files and
-authorized shared files.
-
-Follow [commit](../commit/SKILL.md) for a nonempty staged change. Use
-`<type>(<workspace>): <summary>` and describe the change that matters on resume. Use `context` for
-shared templates or rules. Exclude Obsidian state and unnecessary personal data. Leave mixed-owner
-files and unrelated staged changes untouched until ownership is resolved. Follow
-[shared workspace sync](#shared-workspace-sync) for shared context. If blocked, preserve the record
-and report the pending commit. Read back uncertain results before retrying. On resume, use the
-current record and consult scoped history only to explain earlier changes.
-
-### Resumption evidence
-
-Read the workspace `decisions.md`, work `index.md` and any legacy `decisions/` folder. For shared
-work, keep pending state recoverable from the work record and its commits. Check `owner`, relevant
-commits and any Handoff for open questions and the latest result.
-For unshared work, check the legacy owner and the exact task thread in `owner_thread`. Keep
-pending questions and recovery instructions there when it exists. In T3, use `t3_thread_read` to
-check which questions remain unanswered. Follow [accepted decisions](context-routing.md#accepted-decisions)
-for precedence. Use thread history to reconcile gaps in the record.
-
-## Resume and hand off
-
-1. Read the [resumption evidence](#resumption-evidence) and follow [recall](../recall/SKILL.md).
-   Follow [role applicability](#role-applicability-and-resumption) if another thread owns the record.
-2. Check the current worktree, tracker and relevant external state. Reconcile any status edit with
-   evidence and granted permissions before acting. Ask before dependent work if intent remains
-   unclear.
-3. Preserve unrelated changes. If ownership or an in-flight mutation is uncertain, stop the
-   dependent action and resolve it.
-4. Before taking over shared work, check `owner` against `## People` and check the
-   [private claim](#shared-workspace-sync). The current owner must hand it off or a workspace
-   owner must reassign it. Push the authorized ownership change before the new owner starts work.
-5. Continue the next authorized step. Add `## Handoff` to the work record only on explicit request.
-   Include the next action, what or whom it waits on and portable evidence links.
-
-Follow [context-routing](context-routing.md#accepted-decisions) for decision ownership and
-[record authority and promotion](context-routing.md#record-authority-and-promotion) for promotion or
-tracker transfers. Research owns evidence; plans own execution sequencing; issues own assigned
-scope/status. Local paths are not shareable links.

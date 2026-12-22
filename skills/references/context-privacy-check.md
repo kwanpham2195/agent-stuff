@@ -13,7 +13,7 @@ rule and excerpt, with secrets redacted.
 ## Configure hooks
 
 For shared workspaces, set `shared: true` in the workspace `AGENTS.md` frontmatter and run
-`agentctl apply`. Follow [hook setup](work-lifecycle.md#join-a-shared-workspace). Pre-commit checks
+`agentctl apply`. Follow [hook setup](workspace-setup.md#join-a-shared-workspace). Pre-commit checks
 staged files (including privacy checks when `HEAD` or staged `AGENTS.md` sets `shared: true` or an
 invalid `shared` value). Pre-push checks outgoing commits regardless of `shared`.
 

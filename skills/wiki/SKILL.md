@@ -18,7 +18,7 @@ Set `REPO_ROOT` to the repository root and `<repo>` to the repository name. Run 
 **Resolve or choose the wiki destination (`WIKI_DIR`).** Check in order:
 
 1. Use the destination path the user already named, if any.
-2. Otherwise check for an existing wiki in the owning workspace's `knowledge/wiki/<repo>/` (resolve the workspace via [context routing](../references/context-routing.md#place-context-and-artifacts)) or in-repo `docs/wiki/`.
+2. Otherwise check for an existing wiki in the owning workspace's `knowledge/wiki/<repo>/` (resolve the workspace via [work records](../references/work-records.md#place-context-and-artifacts)) or in-repo `docs/wiki/`.
 3. If an existing wiki exists in one location, reuse it when refreshing (or confirm reuse with the user). If wikis exist in multiple locations, ask which one is authoritative before writing.
 4. On a first run (when no prior wiki exists and the user has not named a destination):
    - **Interactive runs:** Ask the user with the harness's question tool or [decisions](../decisions/SKILL.md), offering three choices:
@@ -881,7 +881,7 @@ The example above is abbreviated. In practice, set `pageCount` to the exact leng
 
 ### Independent docs-review
 
-Run [docs-review](../docs-review/SKILL.md) before committing generated or updated wiki pages. Use a read-only reviewer on a different model from the page authors, fix accepted findings, re-verify affected links and `source_paths`, and run at most one targeted recheck when findings required substantive edits.
+Run [docs-review](../docs-review/SKILL.md) before committing generated or updated wiki pages. Use a read-only reviewer on a different model from the page authors, fix accepted findings, re-verify affected links and `source_paths`, and recheck substantive edits within the round limit in [artifact review](../references/artifact-review.md#artifact-review).
 
 ### Commit and publication rules
 

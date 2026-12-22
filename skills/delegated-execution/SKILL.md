@@ -82,8 +82,8 @@ Give each worker an exact checkout and write scope. Keep one active writer per c
 create Git worktrees yourself. For parallel writers who would share a checkout, follow
 [worktree routing](references/tools.md).
 
-Use the [work lifecycle](../references/work-lifecycle.md) for durable work, checkpoints and
-acceptance. Pass the owning record, accepted decisions and relevant sources. Say which artifacts the
+Use the [work lifecycle](../references/work-lifecycle.md) for acceptance and
+[saving and resuming](../references/saving-and-resuming.md) for durable work and checkpoints. Pass the owning record, accepted decisions and relevant sources. Say which artifacts the
 child owns. Keep exploration and review read-only unless the brief expressly authorizes changes.
 
 ## Select skills for the assigned work
@@ -159,8 +159,8 @@ criterion, including failure handling and effects outside the edited paths. For 
 show the test catches the original bug when feasible.
 
 Return unmet criteria for correction. Review every artifact under
-[artifact review](../references/work-lifecycle.md#artifact-review), whoever wrote it. Follow the
-[human review pause](../references/work-lifecycle.md#pause-for-human-review) when the user owns
+[artifact review](../references/artifact-review.md#artifact-review), whoever wrote it. Follow the
+[human review pause](../references/artifact-review.md#pause-for-human-review) when the user owns
 acceptance.
 
 When fixing review findings before re-review, treat each finding as a rule rather than a single

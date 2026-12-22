@@ -52,7 +52,7 @@ Then offer these settings in one question tool call. Apply the stated defaults w
 
 ## Step 3: Write the automation
 
-The automation lives at `automations/<slug>/` in the owning workspace's private context folder (see [artifact placement](../references/context-routing.md#place-context-and-artifacts)), never inside the project repository: its state names pull requests and review findings. Use `code-review-<repo>` as the slug unless the user names one.
+The automation lives at `automations/<slug>/` in the owning workspace's private context folder (see [artifact placement](../references/work-records.md#place-context-and-artifacts)), never inside the project repository: its state names pull requests and review findings. Use `code-review-<repo>` as the slug unless the user names one.
 
 1. Copy [templates/HEARTBEAT.md](templates/HEARTBEAT.md) to `HEARTBEAT.md` at the automation root.
 2. Write `memory/config.json`:

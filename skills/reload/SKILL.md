@@ -37,7 +37,7 @@ Resolve `$AGENT_HOME` as `~/.agents` when unset. Skip optional files that do not
    project-local `.agents/skills/`, then `$AGENT_HOME/skills/`.
 
 Follow the layer precedence in
-[workspace instructions and skills](../references/context-routing.md#workspace-instructions-and-skills).
+[instruction precedence](../references/context-routing.md#instruction-precedence-and-approval).
 
 ## Reply
 

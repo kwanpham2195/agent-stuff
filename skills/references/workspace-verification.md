@@ -21,7 +21,7 @@ Keep each piece in one home:
   cross-repository end-to-end verification, link that repository from the workspace index instead of
   duplicating the procedure.
 - **The revision receipt lives with the work item.** Save each run's pinned revisions and results
-  under `work/<id>/evidence/<yyyymmdd>-<slug>/` following [evidence](context-routing.md#evidence).
+  under `work/<id>/evidence/<yyyymmdd>-<slug>/` following [evidence](work-records.md#evidence).
 
 Never write local workspace paths, sibling checkout paths, or private verification procedures into a
 public repository. See the local-path rule in [AGENTS.md](../../AGENTS.md#code-quality).

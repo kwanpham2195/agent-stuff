@@ -86,7 +86,7 @@ Each step says what must be true before the next one starts.
    retries add no evidence. The orchestrator reads the diff, then compares the result with its
    bar and adds the reason in 1 sentence and the findings to `notes`. A result that misses its bar
    is `discarded`. A result that clears it is `reviewing` while it gets
-   [artifact review](../references/work-lifecycle.md#artifact-review); after the review passes and
+   [artifact review](../references/artifact-review.md#artifact-review); after the review passes and
    the change is committed on its branch, following [commit](../commit/SKILL.md), the orchestrator
    records the commit in `head`, sets `kept` and ranks the kept experiments, 1 for the best on the
    ranking metric. A change that fails review is `discarded`. Then it updates the ideas file.
@@ -143,7 +143,7 @@ metric: a pass rate, a latency, a build time.
 
 Keep the files in an `autoresearch/` folder in the owning work item, never in the project
 repository. When the work already has a work item, use it and link the folder from its record;
-otherwise create one as [artifact placement](../references/context-routing.md#place-context-and-artifacts)
+otherwise create one as [artifact placement](../references/work-records.md#place-context-and-artifacts)
 describes. Name each run `<YYYYMMDD>-<slug>`. Only the orchestrator writes `run.md`, every
 experiment's `status` and `rank`, and the ideas file, so they stay consistent while agents work;
 agents fill in values, deltas and `notes`.

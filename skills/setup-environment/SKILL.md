@@ -149,7 +149,7 @@ compile the packages and tests the check will exercise; `go mod download` only f
 ## Review, then ask for approval
 
 Passing checks are not approval. After a successful rehearsal, get
-[artifact review](../references/work-lifecycle.md#artifact-review) of the exact script, checks,
+[artifact review](../references/artifact-review.md#artifact-review) of the exact script, checks,
 action settings and any `AGENTS.md` edit, with the rehearsal output as evidence. This applies to both
 routes. Fix the findings, and rehearse again when a fix changes what runs.
 

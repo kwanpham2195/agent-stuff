@@ -9,13 +9,13 @@ description:
 
 Global policy authorizes local commits for completed, verified slices of the current task. Commit
 each coherent slice after its required checks, acceptance criteria and
-[artifact review](../references/work-lifecycle.md#artifact-review) pass; do not wait for a separate
+[artifact review](../references/artifact-review.md#artifact-review) pass; do not wait for a separate
 commit request or accumulate a large finished task. This includes code, documentation, skills, and
 configuration. Explicit task restrictions and repository-specific rules take
 precedence.
 
 A request to work inline still gets the review. When no independent reviewer can run, follow the
-[artifact review](../references/work-lifecycle.md#artifact-review) fallback. If none of its
+[artifact review](../references/artifact-review.md#artifact-review) fallback. If none of its
 approvals applies, leave the changes uncommitted, say "not independently reviewed" in the handback
 and ask whether to commit. A confirmed open defect still holds the commit.
 
@@ -23,7 +23,7 @@ Ask before committing when a file you must commit also holds changes you did not
 required verification is blocked. Leave unfinished work uncommitted and record its state in the work
 record when one exists; make a WIP commit only when explicitly requested. You may commit a completed
 proposal as a proposal while implementation approval is pending. Commits to a context record follow
-[work-lifecycle](../references/work-lifecycle.md#commit-local-context-changes), even when the work
+[commit local context changes](../references/saving-and-resuming.md#commit-local-context-changes), even when the work
 it describes is unfinished.
 
 ## Multi-agent checkouts
