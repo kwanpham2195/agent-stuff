@@ -69,7 +69,7 @@ Open one of your repositories, start a new session, and send this message:
 > Register this folder as a workspace with local issues, then inspect README.md and report any broken
 > links. Do not edit the files that Git tracks.
 
-The agent asks before it registers the folder. Registering adds a few links that Git ignores, such as
+The agent may ask you to confirm the folder first. Registering adds a few links that Git ignores, such as
 one to the workspace notes, and a Git hook that keeps them in place. Then the agent reports the broken
 links. The files in your repository stay as they are.
 
