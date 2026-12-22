@@ -158,8 +158,8 @@ Inspect the diff or cited sources and the actual verification output. Check each
 criterion, including failure handling and effects outside the edited paths. For regression tests,
 show the test catches the original bug when feasible.
 
-Return unmet criteria for correction. Review every artifact under
-[artifact review](../references/artifact-review.md#artifact-review), whoever wrote it. Follow the
+Return unmet criteria for correction. Get the review that
+[artifact review](../references/artifact-review.md#what-gets-a-review) asks for, whoever wrote the work. Follow the
 [human review pause](../references/artifact-review.md#pause-for-human-review) when the user owns
 acceptance.
 

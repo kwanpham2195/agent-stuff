@@ -84,6 +84,15 @@ describe shared memory in the workspace `AGENTS.md`. Date, cite and commit autho
 separately. Leave `knowledge/` entries until the user approves migration.
 Registration grants no additional write or sync permission.
 
+## Read the decision log
+
+Do not read a long log from start to end. List its entry titles, for example with
+`grep -nE '^#{2,3} ' decisions.md`. Read each entry whose title could govern
+the task or its actions, such as commit, push or publish. Search the log for those actions and for the
+repository, tool or feature name. The latest applicable entry
+wins, so check for a newer one before relying on an entry. Before a step that is hard to undo, search
+again for that step.
+
 ## Accepted decisions
 
 Record the user’s decision in the workspace’s `decisions.md` when the user makes it, without

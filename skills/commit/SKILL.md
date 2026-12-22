@@ -8,13 +8,13 @@ description:
 ## Automatic local commits
 
 Global policy authorizes local commits for completed, verified slices of the current task. Commit
-each coherent slice after its required checks, acceptance criteria and
-[artifact review](../references/artifact-review.md#artifact-review) pass; do not wait for a separate
+each coherent slice after its required checks, its acceptance criteria and any review that
+[artifact review](../references/artifact-review.md#what-gets-a-review) asks for pass; do not wait for a separate
 commit request or accumulate a large finished task. This includes code, documentation, skills, and
 configuration. Explicit task restrictions and repository-specific rules take
 precedence.
 
-A request to work inline still gets the review. When no independent reviewer can run, follow the
+A request to work inline still gets a required review. When that review cannot run, follow the
 [artifact review](../references/artifact-review.md#artifact-review) fallback. If none of its
 approvals applies, leave the changes uncommitted, say "not independently reviewed" in the handback
 and ask whether to commit. A confirmed open defect still holds the commit.

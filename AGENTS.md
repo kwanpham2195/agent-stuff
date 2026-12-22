@@ -1,14 +1,15 @@
 The agent home is `$AGENT_HOME` if set, otherwise `~/.agents`. Resolve `USER.md` and this guide's
-relative links from it. Read `USER.md` for the user's facts and preferences. Follow its
+relative links from it. Read `USER.md`, when it exists, for the user's facts and preferences. Follow its
 `## Private instructions` section, if present, as standing user instructions that override this guide
 where they conflict. Explicit current instructions still win. Follow any additional user profile
-instructions from the host. When the user says "make
-a note", add it to that section if it exists, otherwise edit this guide, then continue the task.
+instructions from the host. When the user says "make a note", add it to that
+section, creating the file or section when missing, then continue the task.
 
 Top-level threads run startup before their first read or write in any workspace and when scope
 changes. Read [global memory](skills/references/context-routing.md#global-memory)
 (the `MEMORY.md` in an optional global memory repository), then [first-task routing](skills/references/first-task-routing.md),
-then the workspace index and its `decisions.md`. Skip startup for answers from general knowledge or
+then the workspace index and the
+[decisions that affect the task](skills/references/context-routing.md#read-the-decision-log). Skip startup for answers from general knowledge or
 this conversation.
 
 Subagents use the workspace and sources in their brief. Scheduled jobs use their job contract. Run
@@ -104,17 +105,18 @@ Preserve unrecognized changes as another agent's work, and stop and ask before d
 unexpected files. `commit` covers multi-agent checks.
 
 Automatically commit completed, verified slices of authorized work using `skills/commit/SKILL.md`,
-after [artifact review](skills/references/artifact-review.md#artifact-review) passes. "Do it
+after the review that [artifact review](skills/references/artifact-review.md#what-gets-a-review) asks
+for passes. "Do it
 yourself" and "do not delegate" decide who writes the work. A reviewer is not a delegate, so these
-requests still get the review. Of the user's requests, only a ban on helpers or subagents stops it.
-When no independent reviewer can run, label the result "not independently reviewed" and hold the
+requests still get a required review. Only a ban on helpers or subagents stops it.
+When a required review cannot run, label the result "not independently reviewed" and hold the
 commit. Commit it anyway only with one of these approvals:
 
 - The user explicitly approves committing that version without independent review.
 - A request bans helpers and asks for a commit.
 - A contract the user approved explicitly allows it.
 
-If you commit without independent review, say so in the handback. Keep the "not independently
+If you commit without a required review, say so in the handback. Keep the "not independently
 reviewed" label in chat and local records, never in commit messages, PRs, comments or other
 published artifacts. Explicit task restrictions and repository rules take precedence. This grants
 no push, amend, or branch-change permission.
@@ -135,7 +137,6 @@ delegation bypass permission.
 A top-level thread is the task owner and the user's only contact. It works inline when the user
 asks and otherwise chooses inline work or delegation under `delegated-execution`. Follow
 [artifact review](skills/references/artifact-review.md#artifact-review):
-the author loads the governing instructions first, and an agent on a different model reviews the
-result before it is committed, delivered, published or relied on. The task owner arranges that
-review. Subagents follow their brief, return questions to their parent and delegate further only
+the author loads the governing instructions first, and the task owner arranges the review that the
+kind of work needs. Subagents follow their brief, return questions to their parent and delegate further only
 when it permits them to.

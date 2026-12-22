@@ -59,7 +59,7 @@ current record and consult scoped history only to explain earlier changes.
 
 ## Resumption evidence
 
-Read the workspace `decisions.md`, work `index.md` and any legacy `decisions/` folder. For shared
+Read the [decisions that affect the task](context-routing.md#read-the-decision-log), work `index.md` and any legacy `decisions/` folder. For shared
 work, keep pending state recoverable from the work record and its commits. Check `owner`, relevant
 commits and any Handoff for open questions and the latest result.
 For unshared work, check the legacy owner and the exact task thread in `owner_thread`. Keep

@@ -2,6 +2,15 @@
 
 ## Unreleased
 
+- The kind of work now decides [what gets a review](skills/references/artifact-review.md#what-gets-a-review).
+  Plans, research, reports and chat answers get none unless you ask, or a step that is hard to undo
+  depends on them. Code and published text still get a review before the commit.
+
+- Agents no longer read the whole decision log when they start. They read the entry titles and
+  [the decisions that affect the task](skills/references/context-routing.md#read-the-decision-log).
+
+- `USER.md` is optional. "Make a note" creates it when it is missing.
+
 - The [README](README.md) is now a short guide for a new user: install, first task, daily use. The
   details moved to [skills](docs/skills.md), [agentctl](docs/agentctl.md) and
   [workspaces](docs/workspaces.md). The repository checks moved to

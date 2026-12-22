@@ -70,8 +70,8 @@ Before writing a timestamp, read the UTC clock in a separate, earlier tool call 
 `date -u +%Y-%m-%dT%H:%M:%SZ` or the harness clock. Record the event time if it happened earlier.
 Use a timestamp at or before the clock reading.
 
-Apply [artifact review](../references/artifact-review.md#artifact-review) to the promise, the plan
-and each artifact before it is committed, delivered, published or used for dependent work. Follow
+Get the review that [artifact review](../references/artifact-review.md#what-gets-a-review) asks for
+before a commit. The user approves the promise and the plan. Follow
 the [commit skill](../commit/SKILL.md) for verified slices.
 
 ## 1. Agree the promise
