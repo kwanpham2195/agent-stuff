@@ -468,6 +468,24 @@ Agents read [model-policy.yaml](model-policy.yaml), layered with optional
 `~/.agents/model-policy.local.yaml`, and confirm each model and option in the active harness catalog.
 Review defaults before letting agents delegate.
 
+### Discard guard
+
+The shell `PreToolUse` hook for Claude Code, Codex and Antigravity refuses Git commands that discard
+uncommitted changes, in every directory:
+
+- `checkout` of paths, `checkout --force` or `--patch`, and `switch --force` or `--discard-changes`.
+- `restore`, except `--staged` without `--worktree`.
+- `reset --hard` and `reset --merge`.
+- `clean` with force or interactive and without `--dry-run`.
+- `stash drop` and `stash clear`.
+
+Conflict forms such as `checkout --ours` and `--merge` are allowed. For `checkout` with one argument,
+the hook asks Git: a commit is allowed and a tracked path is refused.
+
+Save the changes with `git stash push` or a commit, or run the command yourself. The guard does not
+see Git aliases, scripts and other programs that call Git, or commands sent to `ssh`. It reads a
+heredoc body as commands only when a shell reads it as its script.
+
 ### Record checks
 
 `agentctl check` validates the work and project records that changed. `related` and `supersedes` take

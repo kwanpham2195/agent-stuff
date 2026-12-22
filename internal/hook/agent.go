@@ -581,7 +581,7 @@ func handlePreToolUse(ctx context.Context, opts AgentOptions, payload agentHookP
 	}
 
 	if reason != "" {
-		return denyPreToolUse(opts, "agentctl: blocked git hook bypass: "+reason)
+		return denyPreToolUse(opts, blockMessage(reason))
 	}
 	return 0
 }
@@ -609,7 +609,7 @@ func handleAntigravityPreToolUse(ctx context.Context, opts AgentOptions, payload
 		return 0
 	}
 
-	return denyPreToolUse(opts, "agentctl: blocked git hook bypass: "+reason)
+	return denyPreToolUse(opts, blockMessage(reason))
 }
 
 func buildShellOptions(opts AgentOptions, baseCWD, workdir, cwdOverride string) ShellOptions {

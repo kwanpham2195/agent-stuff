@@ -17,6 +17,7 @@ import (
 	"slices"
 	"strconv"
 	"strings"
+	"time"
 
 	"github.com/kwanpham2195/agent-stuff/internal/fsx"
 )
@@ -56,13 +57,23 @@ type TreeEntry struct {
 	Path string
 }
 
-type cleanRepoEnvKey struct{}
+type (
+	cleanRepoEnvKey struct{}
+	localOnlyKey    struct{}
+)
 
 // WithCleanRepoEnv returns a context under which gitx commands strip Git's
 // repository-local environment variables (such as GIT_DIR, GIT_WORK_TREE, and
 // GIT_INDEX_FILE) so cross-repo inspections inside hooks remain isolated.
 func WithCleanRepoEnv(ctx context.Context) context.Context {
 	return context.WithValue(ctx, cleanRepoEnvKey{}, true)
+}
+
+// WithLocalOnly returns a context under which gitx commands do not fetch missing
+// objects from a promisor remote, and return soon after the context ends even if
+// a child process still holds their output open.
+func WithLocalOnly(ctx context.Context) context.Context {
+	return context.WithValue(ctx, localOnlyKey{}, true)
 }
 
 var gitLocalEnvVars = map[string]bool{
@@ -108,6 +119,10 @@ func gitCommand(ctx context.Context, dir string, args ...string) *exec.Cmd {
 		env = stripGitLocalEnv(env)
 	}
 	cmd.Env = append(env, "GIT_TERMINAL_PROMPT=0")
+	if local, _ := ctx.Value(localOnlyKey{}).(bool); local {
+		cmd.Env = append(cmd.Env, "GIT_NO_LAZY_FETCH=1")
+		cmd.WaitDelay = 200 * time.Millisecond
+	}
 	return cmd
 }
 

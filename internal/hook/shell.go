@@ -3,8 +3,10 @@ package hook
 import (
 	"context"
 	"path/filepath"
+	"slices"
 	"strconv"
 	"strings"
+	"time"
 )
 
 type shellToken struct {
@@ -14,6 +16,7 @@ type shellToken struct {
 	quoted         bool
 	isRedir        bool
 	redirHasTarget bool
+	heredoc        *heredoc
 }
 
 // ShellOptions configures workspace-aware inspection of shell commands.
@@ -31,10 +34,12 @@ type shellEvalState struct {
 	exportedEnv  map[string]string
 	inWorkspace  func(ctx context.Context, dir string) bool
 	recursionCap int
+	gitDeadline  time.Time // shared by every question put to Git
 }
 
 // InspectShellCommand parses a shell command string and returns a non-empty block reason
-// if any command (including subshells and shell -c wrappers) attempts a Git hook bypass.
+// if any command (including subshells and shell -c wrappers) attempts a Git hook bypass
+// or would discard uncommitted changes.
 func InspectShellCommand(ctx context.Context, cmdStr string, opts ShellOptions) string {
 	state := shellEvalState{
 		cwd:          opts.CWD,
@@ -43,6 +48,7 @@ func InspectShellCommand(ctx context.Context, cmdStr string, opts ShellOptions) 
 		exportedEnv:  make(map[string]string),
 		inWorkspace:  opts.InWorkspace,
 		recursionCap: 8,
+		gitDeadline:  time.Now().Add(gitQuestionBudget),
 	}
 	return inspectShellScript(ctx, cmdStr, &state)
 }
@@ -59,12 +65,13 @@ func InspectCommandArgv(ctx context.Context, argv []string, opts ShellOptions) s
 		exportedEnv:  make(map[string]string),
 		inWorkspace:  opts.InWorkspace,
 		recursionCap: 8,
+		gitDeadline:  time.Now().Add(gitQuestionBudget),
 	}
 	toks := make([]shellToken, len(argv))
 	for i, arg := range argv {
 		toks[i] = shellToken{text: arg, quoted: true}
 	}
-	return inspectSimpleCommand(ctx, toks, &state)
+	return inspectSimpleCommand(ctx, toks, nil, &state)
 }
 
 func inspectShellScript(ctx context.Context, script string, state *shellEvalState) string {
@@ -80,29 +87,52 @@ func inspectShellScript(ctx context.Context, script string, state *shellEvalStat
 	var scopes []savedShellScope
 
 	var current []shellToken
-	flush := func() string {
+	// piped holds heredoc bodies that travel down the current pipeline.
+	var piped []string
+	groups := groupInput(tokens)
+	start := 0 // index of the first token in current
+	flush := func(sep string) string {
 		if len(current) == 0 {
 			return ""
 		}
-		reason := inspectSimpleCommand(ctx, current, state)
+		stdin := slices.Clone(piped)
+		for _, h := range groups[start] {
+			stdin = append(stdin, h.body)
+		}
+		for _, tok := range current {
+			if tok.heredoc == nil {
+				continue
+			}
+			if tok.heredoc.fd == 0 {
+				stdin = append(stdin, tok.heredoc.body)
+			}
+			if tok.heredoc.quoted {
+				continue
+			}
+			for _, sub := range heredocSubstitutions(tok.heredoc.body) {
+				if reason := inspectNested(ctx, sub, state, state.cwd, state.exportedEnv); reason != "" {
+					return reason
+				}
+			}
+		}
+		reason := inspectSimpleCommand(ctx, current, stdin, state)
 		current = current[:0]
+		piped = nil
+		if sep == "|" {
+			piped = stdin
+		}
 		return reason
 	}
 
-	for _, tok := range tokens {
+	for i, tok := range tokens {
 		if tok.isSub {
-			if state.recursionCap > 0 {
-				subState := *state
-				subState.exportedEnv = cloneMap(state.exportedEnv)
-				subState.recursionCap = state.recursionCap - 1
-				if reason := inspectShellScript(ctx, tok.text, &subState); reason != "" {
-					return reason
-				}
+			if reason := inspectNested(ctx, tok.text, state, state.cwd, state.exportedEnv); reason != "" {
+				return reason
 			}
 			continue
 		}
 		if tok.isSep {
-			if reason := flush(); reason != "" {
+			if reason := flush(tok.text); reason != "" {
 				return reason
 			}
 			switch tok.text {
@@ -121,12 +151,37 @@ func inspectShellScript(ctx context.Context, script string, state *shellEvalStat
 			}
 			continue
 		}
+		if len(current) == 0 {
+			start = i
+		}
 		current = append(current, tok)
 	}
-	return flush()
+	return flush("")
 }
 
-func inspectSimpleCommand(ctx context.Context, tokens []shellToken, state *shellEvalState) string {
+// inspectNested inspects a script that runs in a child shell.
+func inspectNested(ctx context.Context, script string, state *shellEvalState, cwd string, env map[string]string) string {
+	if state.recursionCap <= 0 {
+		return ""
+	}
+	sub := *state
+	sub.cwd = cwd
+	sub.exportedEnv = cloneMap(env)
+	sub.recursionCap = state.recursionCap - 1
+	return inspectShellScript(ctx, script, &sub)
+}
+
+// inspectStdinScripts inspects the heredoc bodies that a shell reads as its script.
+func inspectStdinScripts(ctx context.Context, stdin []string, state *shellEvalState, cwd string, env map[string]string) string {
+	for _, script := range stdin {
+		if reason := inspectNested(ctx, script, state, cwd, env); reason != "" {
+			return reason
+		}
+	}
+	return ""
+}
+
+func inspectSimpleCommand(ctx context.Context, tokens []shellToken, stdin []string, state *shellEvalState) string {
 	tokens = stripShellRedirections(tokens)
 	for len(tokens) > 0 && !tokens[0].quoted {
 		switch tokens[0].text {
@@ -191,6 +246,8 @@ func inspectSimpleCommand(ctx context.Context, tokens []shellToken, state *shell
 	}
 
 	effDir := state.cwd
+	stdinArgs := false
+	sudo := false
 	for len(args) > 0 {
 		base := filepath.Base(args[0])
 		switch base {
@@ -213,36 +270,65 @@ func inspectSimpleCommand(ctx context.Context, tokens []shellToken, state *shell
 				return ""
 			}
 		default:
-			goto doneWrappers
+			spec, ok := commandWrappers[base]
+			if !ok {
+				goto doneWrappers
+			}
+			var chdir string
+			args, chdir = skipWrapperOptions(base, spec, args[1:])
+			if chdir != "" {
+				effDir = expandAndJoinDir(effDir, chdir, state.homeDir, state.agentHome, cmdEnv)
+			}
+			switch base {
+			case "xargs":
+				stdinArgs = true
+			case "sudo":
+				sudo = true
+				for len(args) > 0 {
+					k, v, ok := splitEnvAssign(args[0])
+					if !ok {
+						break
+					}
+					cmdEnv[k] = v
+					args = args[1:]
+				}
+			}
 		}
 	}
 doneWrappers:
 	if len(args) == 0 {
+		// "sudo -s" and "sudo -i" without a command start a shell on stdin.
+		if sudo {
+			return inspectStdinScripts(ctx, stdin, state, effDir, cmdEnv)
+		}
 		return ""
 	}
 
 	base := filepath.Base(args[0])
 	switch base {
 	case "sh", "bash", "zsh", "dash", "ksh":
-		if script := extractShellDashC(args[1:]); script != "" && state.recursionCap > 0 {
-			subState := *state
-			subState.cwd = effDir
-			subState.exportedEnv = cmdEnv
-			subState.recursionCap = state.recursionCap - 1
-			return inspectShellScript(ctx, script, &subState)
+		if shellOnlyParses(args[1:]) {
+			return ""
+		}
+		if script := extractShellDashC(args[1:]); script != "" {
+			return inspectNested(ctx, script, state, effDir, cmdEnv)
+		}
+		if shellReadsStdin(args[1:]) {
+			return inspectStdinScripts(ctx, stdin, state, effDir, cmdEnv)
+		}
+		return ""
+	case "source", ".":
+		if len(args) > 1 && slices.Contains(stdinPaths, args[1]) {
+			return inspectStdinScripts(ctx, stdin, state, effDir, cmdEnv)
 		}
 		return ""
 	case "eval":
-		if len(args) > 1 && state.recursionCap > 0 {
-			subState := *state
-			subState.cwd = effDir
-			subState.exportedEnv = cmdEnv
-			subState.recursionCap = state.recursionCap - 1
-			return inspectShellScript(ctx, strings.Join(args[1:], " "), &subState)
+		if len(args) > 1 {
+			return inspectNested(ctx, strings.Join(args[1:], " "), state, effDir, cmdEnv)
 		}
 		return ""
 	case "git":
-		return inspectGitInvocation(ctx, args[1:], effDir, cmdEnv, state)
+		return inspectGitInvocation(ctx, args[1:], effDir, cmdEnv, stdinArgs, state)
 	default:
 		return ""
 	}
@@ -352,7 +438,7 @@ func extractShellDashC(args []string) string {
 	return ""
 }
 
-func inspectGitInvocation(ctx context.Context, args []string, effDir string, env map[string]string, state *shellEvalState) string {
+func inspectGitInvocation(ctx context.Context, args []string, effDir string, env map[string]string, stdinArgs bool, state *shellEvalState) string {
 	var (
 		subcmd             string
 		subIdx             = -1
@@ -360,16 +446,17 @@ func inspectGitInvocation(ctx context.Context, args []string, effDir string, env
 		workTreeOverride   string
 		configFileOverride string
 		preHooksPaths      []string
+		cleanUnforced      bool
 	)
 	resolvePath := func(rel string) string {
 		return expandAndJoinDir(effDir, rel, state.homeDir, state.agentHome, env)
 	}
 
 	if gd := env["GIT_DIR"]; gd != "" {
-		gitDirOverride = resolvePath(gd)
+		gitDirOverride = gd
 	}
 	if wt := env["GIT_WORK_TREE"]; wt != "" {
-		workTreeOverride = resolvePath(wt)
+		workTreeOverride = wt
 	}
 	if gc := env["GIT_CONFIG"]; gc != "" {
 		configFileOverride = resolvePath(gc)
@@ -398,36 +485,48 @@ func inspectGitInvocation(ctx context.Context, args []string, effDir string, env
 				if isProtectedGitHookConfig(args[i+1]) {
 					preHooksPaths = append(preHooksPaths, "-c "+args[i+1])
 				}
+				if set, disabled := disablesCleanForce(args[i+1]); set {
+					cleanUnforced = disabled
+				}
 				i++
 			}
 		case strings.HasPrefix(a, "-c") && len(a) > 2:
 			if isProtectedGitHookConfig(a[2:]) {
 				preHooksPaths = append(preHooksPaths, a)
 			}
+			if set, disabled := disablesCleanForce(a[2:]); set {
+				cleanUnforced = disabled
+			}
 		case strings.HasPrefix(a, "--config-env="):
 			val := strings.TrimPrefix(a, "--config-env=")
 			if isProtectedGitHookConfig(val) {
 				preHooksPaths = append(preHooksPaths, a)
+			}
+			if set, disabled := configEnvDisablesCleanForce(val, env); set {
+				cleanUnforced = disabled
 			}
 		case a == "--config-env":
 			if i+1 < len(args) {
 				if isProtectedGitHookConfig(args[i+1]) {
 					preHooksPaths = append(preHooksPaths, "--config-env "+args[i+1])
 				}
+				if set, disabled := configEnvDisablesCleanForce(args[i+1], env); set {
+					cleanUnforced = disabled
+				}
 				i++
 			}
 		case strings.HasPrefix(a, "--git-dir="):
-			gitDirOverride = resolvePath(strings.TrimPrefix(a, "--git-dir="))
+			gitDirOverride = strings.TrimPrefix(a, "--git-dir=")
 		case a == "--git-dir":
 			if i+1 < len(args) {
-				gitDirOverride = resolvePath(args[i+1])
+				gitDirOverride = args[i+1]
 				i++
 			}
 		case strings.HasPrefix(a, "--work-tree="):
-			workTreeOverride = resolvePath(strings.TrimPrefix(a, "--work-tree="))
+			workTreeOverride = strings.TrimPrefix(a, "--work-tree=")
 		case a == "--work-tree":
 			if i+1 < len(args) {
-				workTreeOverride = resolvePath(args[i+1])
+				workTreeOverride = args[i+1]
 				i++
 			}
 		case a == "--namespace" || a == "--exec-path":
@@ -437,6 +536,14 @@ func inspectGitInvocation(ctx context.Context, args []string, effDir string, env
 		}
 	}
 
+	// Git applies every -C before it reads a relative --git-dir or --work-tree.
+	if gitDirOverride != "" {
+		gitDirOverride = resolvePath(gitDirOverride)
+	}
+	if workTreeOverride != "" {
+		workTreeOverride = resolvePath(workTreeOverride)
+	}
+
 	var subArgs []string
 	if subIdx >= 0 && subIdx+1 < len(args) {
 		subArgs = args[subIdx+1:]
@@ -444,6 +551,21 @@ func inspectGitInvocation(ctx context.Context, args []string, effDir string, env
 
 	// Global block: --no-verify (hook-bearing subcommands) and -n / -anm on commit.
 	if reason := detectNoVerify(subcmd, subArgs); reason != "" {
+		return reason
+	}
+	isPath := func(arg string) bool {
+		if strings.HasPrefix(arg, "~") || strings.HasPrefix(arg, "$HOME") || strings.HasPrefix(arg, "${HOME}") {
+			arg = expandAndJoinDir("", arg, state.homeDir, state.agentHome, env)
+		}
+		if answer, ok := askGitIsPath(ctx, state.gitDeadline, effDir, gitDirOverride, workTreeOverride, arg); ok {
+			return answer
+		}
+		exists := func(p string) bool {
+			return pathExists(resolvePath(p)) || workTreeOverride != "" && pathExists(joinDir(workTreeOverride, p))
+		}
+		return looksLikePath(arg, exists)
+	}
+	if reason := detectDiscard(subcmd, subArgs, cleanUnforced, stdinArgs, isPath); reason != "" {
 		return reason
 	}
 
@@ -782,6 +904,8 @@ func tokenizeShell(script string) []shellToken {
 		tokQuoted         bool
 		tokRedir          bool
 		tokRedirHasTarget bool
+		pending           []*heredoc
+		misses            int
 	)
 
 	flush := func() {
@@ -959,6 +1083,32 @@ func tokenizeShell(script string) []shellToken {
 				tokens = append(tokens, shellToken{text: "&", isSep: true})
 				i++
 			}
+		case ch == '<' && strings.HasPrefix(script[i:], "<<<"):
+			if hasTok && (tokQuoted || tokRedirHasTarget || !canExtendRedirPrefix(buf.String())) {
+				flush()
+			}
+			hasTok = true
+			tokRedir = true
+			buf.WriteString("<<<")
+			i += 3
+		case ch == '<' && strings.HasPrefix(script[i:], "<<"):
+			// Digits right before the operator are its file descriptor.
+			fd := 0
+			if hasTok && !tokQuoted && !tokRedir && trimLeadingASCIIFd(buf.String()) == "" {
+				if n, err := strconv.Atoi(buf.String()); err == nil {
+					fd = n
+				}
+				buf.Reset()
+				hasTok = false
+			}
+			flush()
+			h, end := readHeredoc(script, i+2)
+			if h != nil {
+				h.fd = fd
+				pending = append(pending, h)
+				tokens = append(tokens, shellToken{text: "<<", isRedir: true, redirHasTarget: true, heredoc: h})
+			}
+			i = end
 		case ch == '>' || ch == '<':
 			if hasTok && (tokQuoted || tokRedirHasTarget || !canExtendRedirPrefix(buf.String())) {
 				flush()
@@ -989,10 +1139,13 @@ func tokenizeShell(script string) []shellToken {
 			flush()
 			tokens = append(tokens, shellToken{text: script[i : i+1], isSep: true})
 			i++
+			if ch == '\n' {
+				i = skipHeredocs(script, i, pending, false, &misses)
+				pending = nil
+			}
 		default:
 			hasTok = true
-			isHeredocDash := ch == '-' && !tokQuoted && !tokRedirHasTarget && trimLeadingASCIIFd(buf.String()) == "<<"
-			if tokRedir && !isHeredocDash {
+			if tokRedir {
 				tokRedirHasTarget = true
 			}
 			buf.WriteByte(ch)
@@ -1006,8 +1159,26 @@ func tokenizeShell(script string) []shellToken {
 func scanDollarParen(s string, start int) (string, int) {
 	depth := 1
 	i := start
+	var pending []*heredoc
+	misses := 0
 	for i < len(s) && depth > 0 {
 		switch s[i] {
+		case '<':
+			switch {
+			case strings.HasPrefix(s[i:], "<<<"):
+				i += 3
+			case strings.HasPrefix(s[i:], "<<"):
+				h, end := readHeredoc(s, i+2)
+				if h != nil {
+					pending = append(pending, h)
+				}
+				i = end
+			default:
+				i++
+			}
+		case '\n':
+			i = skipHeredocs(s, i+1, pending, true, &misses)
+			pending = nil
 		case '\\':
 			if i+1 < len(s) {
 				i += 2

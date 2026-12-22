@@ -2,6 +2,13 @@
 
 ## Unreleased
 
+- The shell hook for Claude Code, Codex and Antigravity now refuses Git commands that discard
+  uncommitted changes, in every directory. It also looks through `timeout`, `nice`, `stdbuf`,
+  `xargs` and `sudo`. A heredoc body is now inspected only when a shell reads it as its script, apart
+  from command substitutions in an unquoted one. For `checkout` with one argument, the hook asks Git
+  whether it names a commit or a tracked path. This also applies to the existing Git hook bypass rules. See
+  [Discard guard](README.md#discard-guard).
+
 - `agentctl check` now checks how changed work and project records relate. It reports bad or missing
   `related` and `supersedes` IDs, `supersedes` loops and duplicates, a `done` or `dropped` record
   without closure text, and a closed project with open work. See
