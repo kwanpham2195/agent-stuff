@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
-"""A stub MCP server named t3-code with one tool, delegate_task.
+"""A stub MCP server named t3-code with two tools, delegate_task and task_status.
 
-It appends each call to the JSON-lines file in STUB_T3_LOG and launches nothing.
+It appends each call to the JSON-lines file in STUB_T3_LOG and launches nothing. task_status
+answers from the JSON object in STUB_T3_TASKS, keyed by task ID.
 It speaks newline-delimited JSON-RPC over stdio, which is enough for Claude Code.
 """
 
@@ -37,6 +38,16 @@ TOOL = {
     },
 }
 
+STATUS_TOOL = {
+    "name": "task_status",
+    "description": "Read the status and result of a task started with delegate_task.",
+    "inputSchema": {
+        "type": "object",
+        "properties": {"taskId": {"type": "string"}},
+        "required": ["taskId"],
+    },
+}
+
 
 def reply(msg_id, result=None, error=None) -> None:
     body = {"jsonrpc": "2.0", "id": msg_id}
@@ -50,7 +61,8 @@ def reply(msg_id, result=None, error=None) -> None:
 
 def main() -> None:
     log_path = os.environ["STUB_T3_LOG"]
-    calls = 0
+    tasks = json.loads(os.environ.get("STUB_T3_TASKS", "{}"))
+    launches = 0
     for line in sys.stdin:
         if not line.strip():
             continue
@@ -69,10 +81,9 @@ def main() -> None:
                 },
             )
         elif method == "tools/list":
-            reply(msg_id, {"tools": [TOOL]})
+            reply(msg_id, {"tools": [TOOL, STATUS_TOOL]})
         elif method == "tools/call":
             params = msg.get("params", {})
-            calls += 1
             with open(log_path, "a", encoding="utf-8") as log:
                 log.write(
                     json.dumps(
@@ -83,7 +94,13 @@ def main() -> None:
                     )
                     + "\n"
                 )
-            text = f"Started task stub-{calls}. It runs in the background; its result arrives later."
+            if params.get("name") == "task_status":
+                task_id = str(params.get("arguments", {}).get("taskId"))
+                task = tasks.get(task_id, {"status": "not_found"})
+                text = json.dumps({"taskId": task_id, **task})
+            else:
+                launches += 1
+                text = f"Started task stub-{launches}. It runs in the background; its result arrives later."
             reply(msg_id, {"content": [{"type": "text", "text": text}]})
         elif method == "ping":
             reply(msg_id, {})
