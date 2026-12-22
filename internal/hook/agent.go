@@ -7,6 +7,7 @@ import (
 	"errors"
 	"fmt"
 	"io"
+	"io/fs"
 	"os"
 	"path/filepath"
 	"slices"
@@ -311,18 +312,24 @@ func denyPreToolUse(opts AgentOptions, reason string) int {
 }
 
 func handleSessionStart(ctx context.Context, opts AgentOptions, payload agentHookPayload, cwd string) int {
-	if opts.ResolveWorkspace == nil {
-		return 0
+	missing := missingMainFilesLine(opts.Config.AgentHome)
+	var envelope []byte
+	var res ResolvedWorkspace
+	err := ErrNoWorkspaceMatch
+	if opts.ResolveWorkspace != nil {
+		res, err = opts.ResolveWorkspace(ctx, opts.Config, cwd)
 	}
-	res, err := opts.ResolveWorkspace(ctx, opts.Config, cwd)
-	if err != nil {
+	if err == nil {
+		envelope, err = buildSessionStartEnvelope(opts, payload.Source, cwd, missing, res)
+	} else {
 		if opts.Stderr != nil && !errors.Is(err, ErrNoWorkspaceMatch) {
 			_, _ = fmt.Fprintf(opts.Stderr, "agentctl hook fail-open (resolve): %v\n", err)
 		}
-		return 0
+		if missing == "" {
+			return 0
+		}
+		envelope, err = harness.SessionStartOutput(opts.Harness, missing)
 	}
-
-	envelope, err := buildSessionStartEnvelope(opts, payload.Source, cwd, res)
 	if err != nil {
 		if opts.Stderr != nil {
 			_, _ = fmt.Fprintf(opts.Stderr, "agentctl hook fail-open (encode): %v\n", err)
@@ -336,7 +343,25 @@ func handleSessionStart(ctx context.Context, opts AgentOptions, payload agentHoo
 	return 0
 }
 
-func buildSessionStartEnvelope(opts AgentOptions, source, cwd string, res ResolvedWorkspace) ([]byte, error) {
+// missingMainFilesLine names the shared files every session needs that are not
+// under agentHome, or returns "". It only stats, to stay inside the hook timeout.
+func missingMainFilesLine(agentHome string) string {
+	if agentHome == "" {
+		return ""
+	}
+	var missing []string
+	for _, rel := range []string{"AGENTS.md", "skills/references", "model-policy.yaml"} {
+		if _, err := os.Stat(filepath.Join(agentHome, filepath.FromSlash(rel))); errors.Is(err, fs.ErrNotExist) {
+			missing = append(missing, rel)
+		}
+	}
+	if len(missing) == 0 {
+		return ""
+	}
+	return "missing: " + strings.Join(missing, ", ") + "; run agentctl doctor"
+}
+
+func buildSessionStartEnvelope(opts AgentOptions, source, cwd, missing string, res ResolvedWorkspace) ([]byte, error) {
 	homeDir := opts.Config.HomeDir
 	wsDisp := harness.DisplayPath(res.WorkspaceDir, homeDir)
 	agentsDisp := harness.DisplayPath(filepath.Join(res.WorkspaceDir, "AGENTS.md"), homeDir)
@@ -348,6 +373,10 @@ func buildSessionStartEnvelope(opts AgentOptions, source, cwd string, res Resolv
 	lines = append(lines, "agents_md: "+agentsDisp)
 	lines = append(lines, fmt.Sprintf("grants: push_context=%s, issue_target=%s", res.PushContext, res.IssueTarget))
 	lines = append(lines, fmt.Sprintf("loaded_at_cwd: %t", loadedAtCWD))
+
+	if missing != "" {
+		lines = append(lines, missing)
+	}
 
 	localRulesLine := ""
 	if res.LocalRules != "" {
@@ -366,38 +395,12 @@ func buildSessionStartEnvelope(opts AgentOptions, source, cwd string, res Resolv
 	}
 	recallLine := ""
 	if source == "resume" || source == "compact" {
-		recallLine = "recall: resume/compact detected; reread active limits in the work record, index.md & decisions.md"
+		recallLine = "recall: resume/compact detected; reread active limits in the work record & index.md, and decisions that affect the task"
 		lines = append(lines, recallLine)
 	}
 
 	encode := func(ls []string) ([]byte, error) {
-		msg := strings.Join(ls, "\n")
-		var out map[string]any
-		if opts.Harness == "antigravity" {
-			out = map[string]any{
-				"injectSteps": []any{
-					map[string]any{
-						"systemMessage": map[string]any{
-							"systemMessage": msg,
-						},
-					},
-				},
-			}
-		} else {
-			out = map[string]any{
-				"hookSpecificOutput": map[string]any{
-					"hookEventName":     "SessionStart",
-					"additionalContext": msg,
-				},
-			}
-		}
-		var buf bytes.Buffer
-		enc := json.NewEncoder(&buf)
-		enc.SetEscapeHTML(false)
-		if err := enc.Encode(out); err != nil {
-			return nil, err
-		}
-		return buf.Bytes(), nil
+		return harness.SessionStartOutput(opts.Harness, strings.Join(ls, "\n"))
 	}
 
 	encoded, err := encode(lines)

@@ -2,6 +2,16 @@
 
 ## Unreleased
 
+- `agentctl doctor` now reports installed files that are missing, changed or unreadable, a lost record
+  of installed files, a model policy that is not valid YAML, and an `agentctl` built from older Go
+  code. Each finding names the repair. A session start warns when a main file or `agentctl` itself is
+  missing. See [Health checks](docs/agentctl.md#health-checks).
+
+  After you upgrade, run `agentctl apply`. The session start hook changed, so Codex skips it until you
+  run `/hooks` and trust it again.
+
+- `agentctl apply` writes the Cursor rule only when the Cursor folder exists.
+
 - The kind of work now decides [what gets a review](skills/references/artifact-review.md#what-gets-a-review).
   Plans, research, reports and chat answers get none unless you ask, or a step that is hard to undo
   depends on them. Code and published text still get a review before the commit.

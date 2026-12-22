@@ -77,16 +77,50 @@ func PreToolMatcher(harnessName string) string {
 	}
 }
 
+// missingBinaryMessage is what a session start prints when agentctl is gone.
+const missingBinaryMessage = "agentctl is missing: the Git and review guards are off. Tell the user to reinstall agentctl."
+
+// SessionStartOutput encodes msg as the session start context harnessName reads.
+func SessionStartOutput(harnessName, msg string) ([]byte, error) {
+	out := map[string]any{
+		"hookSpecificOutput": map[string]any{
+			"hookEventName":     "SessionStart",
+			"additionalContext": msg,
+		},
+	}
+	if harnessName == "antigravity" {
+		out = map[string]any{
+			"injectSteps": []any{
+				map[string]any{
+					"systemMessage": map[string]any{
+						"systemMessage": msg,
+					},
+				},
+			},
+		}
+	}
+	return encodeJSON(out, "")
+}
+
 // BuildAgentHookCommand returns a POSIX shell command string that prefers PATH agentctl
 // with an executable fallback path and fails open (exit 0) if the binary is absent.
+// A session start then says so. Keep the pre-tool string stable: Codex skips a
+// changed hook until the user trusts it again.
 func BuildAgentHookCommand(execPath, harnessName, cliEvent string) string {
 	args := fmt.Sprintf("hook agent %s %s", harnessName, cliEvent)
+	absent := "exit 0"
+	if cliEvent == "session-start" {
+		// Encoding a map of strings cannot fail.
+		out, _ := SessionStartOutput(harnessName, missingBinaryMessage)
+		absent = fmt.Sprintf("{ printf '%%s\\n' %s; exit 0; }", shellSingleQuote(strings.TrimSuffix(string(out), "\n")))
+	}
 	if execPath == "" {
-		return fmt.Sprintf("b=$(command -v agentctl 2>/dev/null || true); [ -n \"$b\" ] || exit 0; exec \"$b\" %s", args)
+		return fmt.Sprintf("b=$(command -v agentctl 2>/dev/null || true); [ -n \"$b\" ] || %s; exec \"$b\" %s", absent, args)
 	}
 	return fmt.Sprintf(
-		"b=$(command -v agentctl 2>/dev/null || true); [ -n \"$b\" ] || b=%s; [ -x \"$b\" ] || exit 0; exec \"$b\" %s",
+		"b=$(command -v agentctl 2>/dev/null || true); [ -n \"$b\" ] || b=%s; [ -x \"$b\" ] || %s; exec \"$b\" %s",
 		shellSingleQuote(execPath),
+		absent,
 		args,
 	)
 }
@@ -699,10 +733,14 @@ func countManagedHandlers(entries []any, harnessName, cliEvent, actualMatcher, w
 }
 
 func encodeJSONObject(root map[string]any) ([]byte, error) {
+	return encodeJSON(root, "  ")
+}
+
+func encodeJSON(root map[string]any, indent string) ([]byte, error) {
 	var buf bytes.Buffer
 	enc := json.NewEncoder(&buf)
 	enc.SetEscapeHTML(false)
-	enc.SetIndent("", "  ")
+	enc.SetIndent("", indent)
 	if err := enc.Encode(root); err != nil {
 		return nil, fmt.Errorf("encode JSON: %w", err)
 	}

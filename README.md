@@ -67,10 +67,11 @@ You need macOS or Linux, Git, Go 1.25 or newer, and one of the agents above.
 Open one of your repositories, start a new session, and send this message:
 
 > Register this folder as a workspace with local issues, then inspect README.md and report any broken
-> links. Do not edit files.
+> links. Do not edit the files that Git tracks.
 
-The agent asks before it registers the folder. Then it reports the links and leaves your files as they
-are.
+The agent asks before it registers the folder. Registering adds a few links that Git ignores, such as
+one to the workspace notes, and a Git hook that keeps them in place. Then the agent reports the broken
+links. The files in your repository stay as they are.
 
 If the agent does not know what a workspace is, check that `~/.agents/AGENTS.md` exists. If the file is
 missing, run `agentctl setup` again and read its errors. If the file is there, start a new session.
@@ -118,16 +119,21 @@ Everything here is optional. agent-stuff works without it.
 
 ## Update
 
+Update `agentctl` first, then the shared files. In your copy of this repository, run:
+
 ```bash
+git pull
+go build -o "$HOME/.local/bin/agentctl" ./cmd/agentctl
 agentctl update
+agentctl doctor
 ```
+
+If you use Codex, run `/hooks` in Codex when `doctor` warns about an untrusted hook. Codex skips a
+changed hook until you trust it again.
 
 The update replaces the shared rules and skills. It keeps your `USER.md`, settings, private skills, and
 notes. Put your own rules in `~/.agents/USER.md`, because an update overwrites changes to
 `~/.agents/AGENTS.md`. The [changelog](CHANGELOG.md) lists what changed.
-
-`agentctl update` does not update `agentctl` itself. To do that, pull this repository and repeat the
-build command from step 1.
 
 ## Find out more
 

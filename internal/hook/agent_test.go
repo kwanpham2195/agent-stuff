@@ -50,6 +50,8 @@ func TestAgentHookSessionStartAndFailOpen(t *testing.T) {
 		t.Fatalf("write local rules: %v", err)
 	}
 
+	seedMainFiles(t, agentHome)
+
 	cfg := config.Config{
 		HomeDir:   homeDir,
 		AgentHome: agentHome,

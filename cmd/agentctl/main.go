@@ -10,6 +10,8 @@ import (
 	"io"
 	"os"
 	"os/signal"
+	"regexp"
+	"runtime/debug"
 	"strings"
 
 	"github.com/kwanpham2195/agent-stuff/internal/check"
@@ -381,7 +383,7 @@ func runDoctor(ctx context.Context, g globalOpts, args []string, ioCfg cliIO) in
 		return 2
 	}
 
-	rep, err := reconcile.RunDoctor(ctx, cfg, reconcile.Options{ListCodexHooks: harness.ListCodexHooks})
+	rep, err := reconcile.RunDoctor(ctx, cfg, reconcile.Options{ListCodexHooks: harness.ListCodexHooks, BuildRevision: buildRevision()})
 	if err != nil {
 		_, _ = fmt.Fprintf(ioCfg.stderr, "error: %v\n", err)
 		return 2
@@ -400,6 +402,29 @@ func runDoctor(ctx context.Context, g globalOpts, args []string, ioCfg cliIO) in
 		return 1
 	}
 	return 0
+}
+
+var pseudoVersionRevision = regexp.MustCompile(`[-.]\d{14}-([0-9a-f]{12})(\+.*)?$`)
+
+// buildRevision returns the commit this binary was built from, or "".
+func buildRevision() string {
+	info, ok := debug.ReadBuildInfo()
+	if !ok {
+		return ""
+	}
+	return revisionOf(info)
+}
+
+func revisionOf(info *debug.BuildInfo) string {
+	for _, s := range info.Settings {
+		if s.Key == "vcs.revision" {
+			return s.Value
+		}
+	}
+	if m := pseudoVersionRevision.FindStringSubmatch(info.Main.Version); m != nil {
+		return m[1]
+	}
+	return ""
 }
 
 func runHook(ctx context.Context, g globalOpts, args []string, ioCfg cliIO) int {

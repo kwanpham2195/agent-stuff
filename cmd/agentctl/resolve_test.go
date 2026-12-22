@@ -3,6 +3,7 @@ package main_test
 import (
 	"bytes"
 	"encoding/json"
+	"fmt"
 	"os"
 	"os/exec"
 	"path/filepath"
@@ -98,6 +99,11 @@ func TestCLISlice3ResolveApplyDoctorAndAgentHooksE2E(t *testing.T) {
 	// Pre-seed global $AGENT_HOME files + Claude/Codex user JSON settings (K3).
 	if err := os.WriteFile(filepath.Join(agentHome, "AGENTS.md"), []byte("# Global\n"), 0o444); err != nil {
 		t.Fatalf("write global AGENTS.md: %v", err)
+	}
+	// Doctor requires an ownership state that matches the installed files.
+	state := fmt.Sprintf(`{"version":1,"owned":{"AGENTS.md":{"mode":"0444","sha256":"%s"}}}`, fsx.BytesSHA256([]byte("# Global\n")))
+	if err := os.WriteFile(filepath.Join(agentHome, ".agentctl-state.json"), []byte(state), 0o644); err != nil {
+		t.Fatalf("write state: %v", err)
 	}
 	if err := os.WriteFile(filepath.Join(homeDir, ".claude", "settings.json"), []byte(`{"userKey":true,"hooks":{"Stop":[]}}`+"\n"), 0o600); err != nil {
 		t.Fatalf("seed claude settings: %v", err)

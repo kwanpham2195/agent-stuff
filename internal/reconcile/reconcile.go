@@ -103,6 +103,11 @@ type Options struct {
 	ExecPath      string
 	GitHookMode   GitHookMode
 	AllWorkspaces map[config.WorkspaceID]config.WorkspaceConfig
+	// BuildRevision is the commit this binary was built from. RunDoctor compares it
+	// with the installed commit; empty skips that.
+	BuildRevision string
+	// CacheDir overrides source.DefaultCacheDir for that comparison.
+	CacheDir string
 	// ListCodexHooks lets RunDoctor ask Codex which hooks it trusts. Nil skips the check.
 	ListCodexHooks func(ctx context.Context, codexHome string) ([]harness.CodexHook, error)
 }
@@ -394,7 +399,7 @@ func (b *planBuilder) planGlobalHarnesses() error {
 		}
 	}
 
-	if enabled["cursor"] {
+	if enabled["cursor"] && dirExists(b.cfg.Harnesses.Paths.Cursor) {
 		rulesFile := filepath.Join(b.cfg.Harnesses.Paths.Cursor, "rules", "agents.mdc")
 		b.planGeneratedFile(rulesFile, harness.CursorGlobalContent(b.cfg.AgentHome, b.cfg.HomeDir), 0o644, harness.HasManagedMarker)
 	}

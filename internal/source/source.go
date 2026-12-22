@@ -91,6 +91,12 @@ func DefaultCacheDir() (string, error) {
 	return filepath.Join(base, "agentctl"), nil
 }
 
+// RepoCacheDir returns the bare clone of sourceRepo under cacheBase.
+func RepoCacheDir(cacheBase, sourceRepo string) string {
+	sum := sha256.Sum256([]byte(sourceRepo))
+	return filepath.Join(cacheBase, "repos", hex.EncodeToString(sum[:8]))
+}
+
 // LoadState loads .agentctl-state.json under agentHome when present.
 func LoadState(agentHome string) (State, bool, error) {
 	path := StatePath(agentHome)
@@ -125,8 +131,7 @@ func Sync(ctx context.Context, opts SyncOptions) (SyncResult, error) {
 			return SyncResult{}, err
 		}
 	}
-	repoSum := sha256.Sum256([]byte(opts.SourceRepo))
-	repoCache := filepath.Join(cacheBase, "repos", hex.EncodeToString(repoSum[:8]))
+	repoCache := RepoCacheDir(cacheBase, opts.SourceRepo)
 
 	commitSHA, err := gitx.EnsureBareCache(ctx, opts.SourceRepo, repoCache, opts.PinnedRef)
 	if err != nil {

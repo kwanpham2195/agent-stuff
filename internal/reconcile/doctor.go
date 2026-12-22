@@ -77,6 +77,8 @@ func RunDoctor(ctx context.Context, cfg config.Config, opts Options) (DoctorRepo
 		buildReconcileCheck(plan),
 	}
 
+	checks = append(checks, buildInstalledCheck(ctx, cfg, opts), buildModelPolicyCheck(cfg))
+
 	cfgCheck, err := buildConfigReachabilityCheck(cfg)
 	if err != nil {
 		return DoctorReport{}, err

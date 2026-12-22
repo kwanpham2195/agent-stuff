@@ -40,8 +40,8 @@ Load the instructions for every artifact. Run steps 3 to 5 when the table above 
    reviewed version. Before each review or recheck launch, write `review round N of M` in the work
    record. M is the limit the user set, otherwise 2: one review and one recheck. At the limit,
    launch no more reviews. Report open defects and ask the user whether to allow one more round.
-4. **Fix.** Fix accepted findings. If the work changed, run a targeted recheck within the limit in
-   step 3. The task owner decides disputed findings and reports each rejection with its evidence. A
+4. **Fix.** Fix accepted findings. When the table asks for a recheck, run a targeted one
+   within the limit in step 3. Otherwise verify the fix yourself. The task owner decides disputed findings and reports each rejection with its evidence. A
    confirmed open defect holds the commit, publishing and dependent work; report it with the result.
    After two failed corrections, use [iterate according to the question](work-lifecycle.md#iterate-according-to-the-question).
 5. **Release.** One review covers the commits of one slice. Then continue within the user's authorization and

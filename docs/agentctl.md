@@ -13,7 +13,7 @@ harness listed under `[harnesses].enabled` in `~/.agents/config.toml`:
 | Claude Code | `claude`      | Writes managed `~/.claude/CLAUDE.md` (`@~/.agents/AGENTS.md` and `@~/.agents/USER.md`), links `~/.claude/skills` to `~/.agents/skills`, and merges `SessionStart` + `PreToolUse` into `settings.json`. `PreToolUse` covers shell calls and the review limit on `Agent` and `mcp__t3-code__delegate_task`. |
 | Codex       | `codex`       | Links `~/.codex/AGENTS.md` to `~/.agents/AGENTS.md` and merges `SessionStart` + shell `PreToolUse` into `~/.codex/hooks.json`.                                                                                                                                                                            |
 | Antigravity | `antigravity` | Symlinks each skill folder with `SKILL.md` under `~/.agents/skills/` into `~/.gemini/config/skills/<name>` (and prunes stale managed links) and merges `SessionStart` + shell `PreToolUse` into `~/.gemini/config/hooks.json` (under named key `agentctl`) when `~/.gemini/config` exists.                |
-| Cursor      | `cursor`      | Writes managed `~/.cursor/rules/agents.mdc` instructing Cursor to read `~/.agents/AGENTS.md`.                                                                                                                                                                                                             |
+| Cursor      | `cursor`      | Writes managed `~/.cursor/rules/agents.mdc` instructing Cursor to read `~/.agents/AGENTS.md`, when the Cursor folder exists.                                                                                                                                                                              |
 | Pi          | `pi`          | Links `~/.pi/agent/AGENTS.md` to `~/.agents/AGENTS.md` when `~/.pi/agent/` exists.                                                                                                                                                                                                                        |
 
 ## Linked code roots
@@ -115,6 +115,22 @@ Inspect pending changes with `agentctl diff` and machine health with `agentctl d
 Codex runs a hook only after you trust its exact definition, so an `agentctl` update that changes a
 hook entry turns it off in Codex. `agentctl doctor` asks the installed Codex and warns when it skips
 an `agentctl` hook. Doctor itself writes nothing, but Codex may update its own state files when asked. Run `/hooks` in Codex to review and trust it.
+
+## Health checks
+
+`agentctl doctor` changes nothing. It compares the installed files with the record in
+`.agentctl-state.json` and names the repair for each problem:
+
+| Problem                               | Repair                                                               |
+| ------------------------------------- | -------------------------------------------------------------------- |
+| A file is missing                     | Run `agentctl update`                                                |
+| You changed a file                    | Save your edits first. `agentctl update` replaces the file           |
+| A file cannot be read                 | Restore read access                                                  |
+| The record is missing, the files stay | Restore the record from a backup, or move the files and set up again |
+| `agentctl` has older Go code          | Build `agentctl` again                                               |
+
+A session start also warns the agent when `AGENTS.md`, `skills/references`, `model-policy.yaml` or
+`agentctl` itself is missing. Without `agentctl`, the Git and review guards are off.
 
 ## Update or add an agent
 
