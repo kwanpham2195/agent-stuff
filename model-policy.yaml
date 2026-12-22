@@ -1,6 +1,5 @@
 # Format for t3.roles: ordered list of "provider/model[:level]" entries.
 # Entry 1 is primary; remaining entries are authorized fallbacks in order.
-# For review pairing, pick the first entry whose model differs from the author.
 # Omit :level to use the provider's catalog default.
 # Option keys by provider: codex -> reasoningEffort, claudeAgent -> effort, antigravity -> thought_level.
 t3:

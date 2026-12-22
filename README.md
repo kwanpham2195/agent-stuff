@@ -98,7 +98,7 @@ You do not need to know the skill names. These requests are a good start:
 By default, the agent:
 
 - waits for your approval before it implements a proposal
-- has a different model review code and published text before it commits them
+- has a fresh agent review code and published text before it commits them
 - commits finished work locally
 - pushes only when you ask
 - saves useful findings to your private notes, even when you ask it not to edit files

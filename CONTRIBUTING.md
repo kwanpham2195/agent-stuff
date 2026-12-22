@@ -1,7 +1,7 @@
 # Contributing
 
 - Use a skill creator to add or change skills. Follow the [skill rules](skills/references/agent-instructions.md#skills) when choosing one.
-- Have a model different from the author review the change. Use [docs-review](skills/docs-review/SKILL.md) for instructions and docs, with [Write rules for agents](skills/references/agent-instructions.md) as the standard. Use [code-review](skills/code-review/SKILL.md) for scripts.
+- Have a fresh agent that did not write the change review it. Use [docs-review](skills/docs-review/SKILL.md) for instructions and docs, with [Write rules for agents](skills/references/agent-instructions.md) as the standard. Use [code-review](skills/code-review/SKILL.md) for scripts.
 - Run `gofmt -l .`, `go vet ./...`, `go test -count=1 -race ./...`, `golangci-lint run ./...`, and `scripts/check` before pushing. Keep changes generic so contributors can use them with their own setup.
 
 ## Test ladder

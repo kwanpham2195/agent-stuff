@@ -11,7 +11,7 @@ Review a draft against its sources, the previous version and the writing standar
 
 The agent that wrote or briefed the draft does not review it: it reads what it meant, not what it wrote, and trusts its own claims. Run passes 1–3 in a read-only child with fresh context when [artifact review](../references/artifact-review.md#what-gets-a-review) asks for a review or the user does.
 
-- **Brief.** Give the child this skill, [reviewable writing](../references/writing.md) and the writing skills it names, the draft, the current version, the sources and the maintenance guide. Leave out the conversation that produced the draft. Take the child's model from the model policy's `docs-review` role, or `review` where it is missing. When that model wrote the draft, choose a different model under [review pairing](../delegated-execution/references/model-policy.md#review-pairing).
+- **Brief.** Give the child this skill, [reviewable writing](../references/writing.md) and the writing skills it names, the draft, the current version, the sources and the maintenance guide. Leave out the conversation that produced the draft. Take the child's model from the model policy's `docs-review` role, or `review` where it is missing.
 - **Findings.** The child edits nothing. Each finding names the line, the pass and rule, the quoted text and a suggested fix. When a source is too heavy to hand over, such as a live build, the child marks those claims "not traced".
 - **Answer every finding.** Fix it or reject it with a reason, and list rejected findings in the report. Check claims marked "not traced" yourself.
 - **Rechecks.** Recheck only the changed text, within the round limit in [artifact review](../references/artifact-review.md#artifact-review).

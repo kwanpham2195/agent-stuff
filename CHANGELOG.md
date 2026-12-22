@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+- A reviewer no longer needs a different model from the author. It is still a fresh agent that did not
+  do the work. `missions` accepts one model for the worker, the validator and the helpers. See
+  [Reviewer model](skills/delegated-execution/references/model-policy.md#reviewer-model).
+
 - `agentctl doctor` now reports installed files that are missing, changed or unreadable, a lost record
   of installed files, a model policy that is not valid YAML, and an `agentctl` built from older Go
   code. Each finding names the repair. A session start warns when a main file or `agentctl` itself is

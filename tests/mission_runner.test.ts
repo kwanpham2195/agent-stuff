@@ -181,14 +181,8 @@ test("defaults fill the optional input fields", () => {
   assert.deepEqual(inputProblems(filled), []);
 });
 
-test("a validator model equal to the worker model is rejected at start", () => {
-  const problems = inputProblems(config({ validatorModel: { instanceId: "other", model: sonnet.model } }));
-  assert.match(problems.join(), /validatorModel must differ from workerModel/);
-});
-
-test("a helper model equal to the worker model is rejected at start", () => {
-  const problems = inputProblems(config({ helperModel: { instanceId: "other", model: sonnet.model } }));
-  assert.match(problems.join(), /helperModel must differ from workerModel/);
+test("one model may be the worker, the validator and the helper", () => {
+  assert.deepEqual(inputProblems(config({ validatorModel: sonnet, helperModel: sonnet })), []);
 });
 
 test("reviewers and testers per milestone must be whole numbers of at least 1", () => {
@@ -1064,15 +1058,15 @@ test("the workflow body runs a mission end to end: prepare, work, validators, ha
   }
 });
 
-test("the workflow body stops at once when the validator model is the worker model", async () => {
+test("the workflow body stops at once on invalid input", async () => {
   const fake: Fake = { steps: [], agents: [], agent: () => assert.fail("no agent may run"), signal: () => assert.fail("no wait") };
   const wf = await loadWorkflow(fake);
   await assert.rejects(
     wf.body(
-      { missionDir: "/m/mission", repository: "/r", baseRef: "main", orchestratorThread: "t", workerModel: sonnet, validatorModel: sonnet, helperModel: gpt },
+      { missionDir: "/m/mission", repository: "/r", baseRef: "", orchestratorThread: "t", workerModel: sonnet, validatorModel: gpt, helperModel: gpt },
       { id: "run-2" },
     ),
-    (error: Error) => error instanceof Stopped && /validatorModel must differ/.test(error.message),
+    (error: Error) => error instanceof Stopped && /baseRef is empty/.test(error.message),
   );
   assert.deepEqual(fake.steps, []);
   assert.ok(!existsSync("/m/mission/runner-state.json"));

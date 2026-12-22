@@ -31,8 +31,8 @@ Load the instructions for every artifact. Run steps 3 to 5 when the table above 
    is the task owner or a subagent.
 2. **Produce.** The task owner writes it inline or delegates it. A subagent author returns its work
    uncommitted. Its task owner arranges any review, then commits or resumes the author to commit.
-3. **Review.** A fresh agent on a different model, under
-   [review pairing](../delegated-execution/references/model-policy.md#review-pairing), reads the
+3. **Review.** A fresh agent that did not do the work, on the
+   [reviewer model](../delegated-execution/references/model-policy.md#reviewer-model), reads the
    same instructions plus the review skill in [what to load](lifecycle-phases.md#what-to-load). Give
    it the request, accepted decisions, sources, the exact version and any open objections. Leave out
    the author's conversation. It edits nothing. Start the brief with
@@ -49,8 +49,8 @@ Load the instructions for every artifact. Run steps 3 to 5 when the table above 
 
 A request to work inline limits who produces the work. Treat "do it yourself" and "do not delegate"
 as requests to work inline. They do not stop the reviewer. Of the user's requests, only a ban on
-helpers or subagents stops it. An independent reviewer may also be unavailable, for example with one
-model or a contract that forbids helpers.
+helpers or subagents stops it. An independent reviewer may also be unavailable, for example when
+the harness cannot start another agent or a contract forbids helpers.
 
 When a required review cannot run, label the result "not independently reviewed" in chat and local
 records. Hold the commit, publishing and dependent work until a review runs or the user accepts that

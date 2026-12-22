@@ -73,7 +73,7 @@
   <rect x="340" y="270" width="268" height="64" rx="6" fill="#fbe6dc" stroke="#efb297" stroke-width="0.8"/>
   <text x="350" y="288" font-family="ui-monospace, SFMono-Regular, 'SF Mono', Menlo, Consolas, monospace" font-size="8.5" font-weight="600" letter-spacing="0.08em" fill="#8f2e0f">PASS 1 · FIND BROADLY</text>
   <text x="350" y="306" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="11" font-weight="600" fill="#1f2430">Defects first, plus Standards</text>
-  <text x="350" y="322" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="11" fill="#4f5d75">and Spec axes on distinct models</text>
+  <text x="350" y="322" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="11" fill="#4f5d75">and Spec axes, reviewed apart</text>
   <rect x="340" y="344" width="268" height="64" rx="6" fill="#fbe6dc" stroke="#efb297" stroke-width="0.8"/>
   <text x="350" y="362" font-family="ui-monospace, SFMono-Regular, 'SF Mono', Menlo, Consolas, monospace" font-size="8.5" font-weight="600" letter-spacing="0.08em" fill="#8f2e0f">PASS 2 · VERIFY IN CODE</text>
   <text x="350" y="380" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="11" font-weight="600" fill="#1f2430">Confirm each candidate in code</text>

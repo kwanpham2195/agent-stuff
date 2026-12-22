@@ -220,7 +220,7 @@ stayed hidden.
 
 1. Get an independent delivery review from a fresh reviewer that did not build or validate the
    work, on the model that
-   [model policy](../delegated-execution/references/model-policy.md#review-pairing) picks. Give it
+   [model policy](../delegated-execution/references/model-policy.md#reviewer-model) picks. Give it
    the user's original request and decisions, the approved promise and its governing sources, the
    governing instructions, the exact deliverable and evidence revisions, and the instruments that
    produced the evidence. Ask whether the deliverables and evidence

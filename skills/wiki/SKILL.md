@@ -881,7 +881,7 @@ The example above is abbreviated. In practice, set `pageCount` to the exact leng
 
 ### Independent docs-review
 
-Run [docs-review](../docs-review/SKILL.md) before committing generated or updated wiki pages. Use a read-only reviewer on a different model from the page authors, fix accepted findings, re-verify affected links and `source_paths`, and recheck substantive edits within the round limit in [artifact review](../references/artifact-review.md#artifact-review).
+Run [docs-review](../docs-review/SKILL.md) before committing generated or updated wiki pages. Use a fresh read-only reviewer that did not write the pages, fix accepted findings, re-verify affected links and `source_paths`, and recheck substantive edits within the round limit in [artifact review](../references/artifact-review.md#artifact-review).
 
 ### Commit and publication rules
 

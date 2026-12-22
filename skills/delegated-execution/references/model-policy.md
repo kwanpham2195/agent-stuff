@@ -21,9 +21,9 @@ If the selected provider or model is unavailable or out of quota, report it. In 
 
 When fallback is authorized, walk that role's remaining entries in order. Skip the failed entry and any entry the active harness cannot run. Use each entry's configured `:level` (or `options: {}` when omitted so the provider default applies). Report which fallback ran and why.
 
-## Review pairing
+## Reviewer model
 
-A reviewer always uses a different model from the work it reviews. When the review role's primary model matches the author's, walk that role's remaining entries in order and take the first model that differs, using that entry's `:level` (or `options: {}` when omitted). This substitution is not an outage fallback and needs no separate authorization. When an author runs on an Antigravity Orchestrator model (`gemini-pro-orchestrator-neon`, `gemini-pro-orchestrator`, or `gemini-pro-orchestrator-argon`), treat its underlying planner model (Neon, Carbon, or Argon) as matching the author. Skip matching entries so review pairing picks a different model. In a direct harness, such as plain Codex or direct Antigravity where one model or tier both implements and reviews, pick a different supported reviewer model or tier from the active harness's own catalog.
+A reviewer is a fresh agent that did not do the work. It may use the author's model. Take the primary entry of the review's role, which is `review` unless the skill names its own. A model the user names wins.
 
 ## Concurrent subagents
 

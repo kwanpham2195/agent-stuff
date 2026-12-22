@@ -32,7 +32,7 @@ Before launching reviewers, inventory:
 
 ## Phase 2: Launch Three Review Agents in Parallel
 
-Launch three read-only subagents so they run in parallel, on the [model policy](../delegated-execution/references/model-policy.md)'s `simplify-review` role, or `review` where it is missing. Follow its [review pairing](../delegated-execution/references/model-policy.md#review-pairing): each reviewer uses a model different from the author of the change. Dispatch through the [tool routing](../delegated-execution/references/tools.md) rules. The [simplify exception](../delegated-execution/references/model-policy.md#simplify-exception) allows the three at once; under a lower runtime limit, run them one after another. Wait for all three.
+Launch three read-only subagents so they run in parallel, on the [model policy](../delegated-execution/references/model-policy.md)'s `simplify-review` role, or `review` where it is missing. Dispatch through the [tool routing](../delegated-execution/references/tools.md) rules. The [simplify exception](../delegated-execution/references/model-policy.md#simplify-exception) allows the three at once; under a lower runtime limit, run them one after another. Wait for all three.
 
 Pass every agent the exact comparison range, full changed-file manifest and inventory, and the complete diff. Each brief must be self-contained, because a subagent sees nothing of this skill: paste the agent's section below into its brief. Tell agents to inspect relevant cross-file context directly from the repository and to report findings without editing files. Each reviewer is responsible for the entire change; do not pre-partition the change into isolated file groups that could hide simplification opportunities across files.
 

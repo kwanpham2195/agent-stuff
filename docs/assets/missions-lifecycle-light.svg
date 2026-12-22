@@ -108,7 +108,7 @@
   <text x="969" y="154" font-family="ui-monospace, SFMono-Regular, 'SF Mono', Menlo, Consolas, monospace" font-size="10.5" font-weight="600" text-anchor="middle" fill="#2d3142">04</text>
   <text x="956" y="184" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="14.5" font-weight="600" fill="#1f2430">Dual Milestone Validators</text>
   <text x="956" y="204" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="11.5" fill="#4f5d75">Auto-injected milestone gates</text>
-  <text x="956" y="220" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="11.5" fill="#4f5d75">on distinct reviewer models</text>
+  <text x="956" y="220" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="11.5" fill="#4f5d75">by fresh reviewers</text>
   <rect x="956" y="232" width="288" height="82" rx="6" fill="#f8f9fb" stroke="#cfd5df" stroke-width="0.8"/>
   <rect x="966" y="242" width="176" height="22" rx="4" fill="#f0f2f6" stroke="#d8dee8" stroke-width="0.8"/>
   <text x="976" y="257" font-family="ui-monospace, SFMono-Regular, 'SF Mono', Menlo, Consolas, monospace" font-size="10.5" font-weight="600" fill="#2d3142">scrutiny-validator</text>

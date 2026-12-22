@@ -228,7 +228,6 @@ export const emptyState = (): RunnerState => ({
 
 export const hash = (text: string): string => createHash("sha256").update(text).digest("hex");
 
-const sameModel = (a: ModelSelection, b: ModelSelection) => a.model.trim() === b.model.trim();
 
 const DURATION = /^\d+(?:\.\d+)?\s*(?:millis|milliseconds?|seconds?|minutes?|hours?|days?|weeks?)$/;
 
@@ -265,16 +264,6 @@ export const inputProblems = (config: MissionConfig): Array<string> => {
   ] as const) {
     if (model.instanceId.trim() === "" || model.model.trim() === "")
       problems.push(`${name} needs an instanceId and a model`);
-  }
-  if (sameModel(config.workerModel, config.validatorModel)) {
-    problems.push(
-      `validatorModel must differ from workerModel; both use ${config.workerModel.model.trim()}. Resolve separate implementation and review-recall selections`,
-    );
-  }
-  if (sameModel(config.workerModel, config.helperModel)) {
-    problems.push(
-      `helperModel must differ from workerModel; both use ${config.workerModel.model.trim()}. Resolve the review role with the review pairing rule`,
-    );
   }
   for (const name of ["maxAttempts", "reviewersPerMilestone", "testersPerMilestone"] as const) {
     if (!Number.isInteger(config[name]) || config[name] < 1)
