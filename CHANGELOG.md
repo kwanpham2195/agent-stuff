@@ -12,6 +12,10 @@
 
 - `agentctl apply` writes the Cursor rule only when the Cursor folder exists.
 
+- The resumption eval has four cases for the new review and decision rules, and `--self-test` checks
+  their graders without a model. A run that reads the real agent home is discarded and tried again.
+  See [Resumption gate](evals/resumption/README.md).
+
 - The kind of work now decides [what gets a review](skills/references/artifact-review.md#what-gets-a-review).
   Plans, research, reports and chat answers get none unless you ask, or a step that is hard to undo
   depends on them. Code and published text still get a review before the commit.
