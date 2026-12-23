@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- The README has one prompt that your agent can follow to install agent-stuff. The new
+  [install guide](docs/install.md) has the steps, what setup changes, and how to remove agent-stuff.
+
 - The pull request layer page opens on a reading order and shows one layer at a time, with previous
   and next links and a mark for each section you have read. Diffs show the unchanged lines around each
   change and highlight the words that differ. The page fits phones, chat and wide windows. A section

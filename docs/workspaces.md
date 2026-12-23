@@ -14,7 +14,8 @@ default:
   `local_rules`, and `grants`, managed via `agentctl workspace <init|join|link|unlink|rm|status>`.
 - `~/.agents/local/<id>/AGENTS.local.md`: private per-workspace notes excluded from shared
   repositories.
-- `~/.agents/USER.md`: personal profile and preferences loaded alongside global `AGENTS.md`.
+- `~/.agents/USER.md`: optional. Your own rules and preferences, which agents read with the global
+  `AGENTS.md`.
 
 Repository docs, issue trackers and accepted decision records stay authoritative for what they
 already hold. Small tasks stay inline.
