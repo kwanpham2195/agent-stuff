@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- The model policy uses Claude Opus 5.6 and Sonnet 5.6 instead of 5.5. Sonnet roles that relied on the
+  default effort now name `high`, because Sonnet 5.6 starts at medium in T3 Code.
+
 - A reviewer no longer needs a different model from the author. It is still a fresh agent that did not
   do the work. `missions` accepts one model for the worker, the validator and the helpers. See
   [Reviewer model](skills/delegated-execution/references/model-policy.md#reviewer-model).

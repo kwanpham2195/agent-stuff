@@ -7,24 +7,24 @@ t3:
   roles:
     exploration:
       - codex/gpt-6.1-terra:medium
-      - claudeAgent/claude-sonnet-5-5:low
+      - claudeAgent/claude-sonnet-5-6:low
     implementation:
       - codex/gpt-6.2-sol:medium
-      - claudeAgent/claude-sonnet-5-5
+      - claudeAgent/claude-sonnet-5-6:high
     review:
       - codex/gpt-6.2-sol:high
-      - claudeAgent/claude-sonnet-5-5
+      - claudeAgent/claude-sonnet-5-6:high
     review-recall:
       - codex/gpt-6.1-terra:high
-      - claudeAgent/claude-sonnet-5-5
+      - claudeAgent/claude-sonnet-5-6:high
     advisor:
-      - claudeAgent/claude-opus-5-5:high
+      - claudeAgent/claude-opus-5-6:high
       - codex/gpt-6.2-sol:high
     goldfish:
-      - claudeAgent/claude-sonnet-5-5
+      - claudeAgent/claude-sonnet-5-6:high
       - codex/gpt-6.2-sol:high
     docs-review:
-      - claudeAgent/claude-sonnet-5-5
+      - claudeAgent/claude-sonnet-5-6:high
       - codex/gpt-6.1-terra:high
 direct:
   codex:
