@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+- The pull request layer page opens on a reading order and shows one layer at a time, with previous
+  and next links and a mark for each section you have read. Diffs show the unchanged lines around each
+  change and highlight the words that differ. The page fits phones, chat and wide windows. A section
+  shows up to 300 changed lines instead of 80.
+
 - The model policy uses Claude Opus 5.6 and Sonnet 5.6 instead of 5.5. Sonnet roles that relied on the
   default effort now name `high`, because Sonnet 5.6 starts at medium in T3 Code.
 

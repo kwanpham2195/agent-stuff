@@ -107,10 +107,7 @@ def section(page, section_id):
     ).group(1)
     rows = [
         html.unescape(re.sub(r"<[^>]+>", "", r))
-        for r in re.findall(
-            r'<span class="d-(?:new|old)">(.*?)</span>(?=<span class="d-(?:new|old|file|hunk|note)"|</pre>)',
-            body,
-        )
+        for r in re.findall(r'<div class="d-(?:new|old)">(.*?)</div>', body, re.S)
     ]
     counts = re.search(r'<span class="l-n">([^<]*)</span>', body).group(1)
     links = [html.unescape(h) for h in re.findall(r'href="([^"]*)"', body)]
@@ -233,6 +230,112 @@ def test_unclaimed_lines_are_listed(pr, tmp_path):
     unassigned = page[page.index("Changed lines no section explains") :]
     for name in ("my notes.md", "gone.py", "latin.txt"):
         assert name in unassigned
+
+
+def test_unchanged_lines_surround_a_change(tmp_path):
+    lines = [f"line {n}" for n in range(1, 31)]
+    edited = [*lines]
+    edited[9] = "line ten"
+    del edited[19]
+    path, base, head = small_repo(
+        tmp_path,
+        "context",
+        {"a.txt": "\n".join([*lines, ""]).encode()},
+        {"a.txt": "\n".join([*edited, ""]).encode()},
+    )
+    body = section(render(path, one_layer(base, head, ["a.txt"]), tmp_path), "all")[3]
+    shown = [
+        html.unescape(re.sub(r"<[^>]+>", "", r)).strip()
+        for r in re.findall(r'<div class="d-(?:ctx|new|old|hunk)">(.*?)</div>', body)
+    ]
+    assert [re.sub(r"\s+", " ", r) for r in shown] == [
+        "Line 7",
+        "7 line 7",
+        "8 line 8",
+        "9 line 9",
+        "10- line 10",
+        "10+ line ten",
+        "11 line 11",
+        "12 line 12",
+        "13 line 13",
+        "Line 17",
+        "17 line 17",
+        "18 line 18",
+        "19 line 19",
+        "20- line 20",
+        "20 line 21",
+        "21 line 22",
+        "22 line 23",
+    ]
+    assert "line <mark>10</mark>" in body and "line <mark>ten</mark>" in body
+
+
+def test_lines_of_another_section_are_not_shown_as_context(tmp_path):
+    path, base, head = small_repo(
+        tmp_path, "split", {"a.txt": b"top\n"}, {"a.txt": b"top\none\ntwo\nthree\n"}
+    )
+    data = one_layer(base, head, ["a.txt"])
+    data["primaryLayers"] = [
+        {
+            "id": f"part{n}",
+            "name": "Part",
+            "summary": "Part.",
+            "segments": [
+                {"path": "a.txt", "side": "new", "startLine": a, "endLine": b}
+                for a, b in spans
+            ],
+        }
+        for n, spans in enumerate([[(2, 2), (4, 4)], [(3, 3)]])
+    ]
+    rows, _, _, body = section(render(path, data, tmp_path), "part0")
+    assert rows == ["2+ one", "4+ three"]
+    assert "Lines here belong to another section." in body and "two" not in body
+
+
+def test_a_large_page_stays_within_the_line_budget(tmp_path):
+    names = [f"f{n}.txt" for n in range(8)]
+    text = "".join(f"{n}\n" for n in range(250)).encode()
+    path, base, head = small_repo(
+        tmp_path, "large", {"a": b"a\n"}, {"a": b"a\n", **{n: text for n in names}}
+    )
+    data = one_layer(base, head, names)
+    data["primaryLayers"] = [
+        {"id": n, "name": n, "summary": n, "segments": [{"path": n}]} for n in names
+    ]
+    page = render(path, data, tmp_path)
+    assert 1400 < page.count('<div class="d-new">') <= 1500
+    assert "more changed lines not shown." in page
+
+
+def test_a_change_links_to_the_layer_with_the_closest_line(pr, tmp_path):
+    path, base, head = pr
+    data = manifest(base, head)
+    segment = {"path": "app.py", "side": "new"}
+    data["primaryLayers"][0].pop("sublayers", None)
+    data["primaryLayers"][0]["segments"] = [
+        {"path": "app.py", "side": "old"},
+        {**segment, "startLine": 5, "endLine": 5},
+    ]
+    data["primaryLayers"].append(
+        {
+            "id": "body",
+            "name": "Body",
+            "summary": "Body.",
+            "segments": [{**segment, "startLine": 6, "endLine": 6}],
+        }
+    )
+    data["internalChanges"] = [
+        {
+            "impact": "minor",
+            "title": "T",
+            "summary": "S",
+            "whyItMatters": "W",
+            "refs": [{"path": "app.py", "line": 6}],
+        }
+    ]
+    last = len(data["primaryLayers"])
+    page = render(path, data, tmp_path)
+    assert re.findall(r'class="jump" href="#layer-(\d+)"', page) == [str(last)]
 
 
 def test_long_sections_are_capped(pr, tmp_path):
@@ -531,7 +634,7 @@ def test_files_follow_the_manifest_order(pr, tmp_path):
     body = section(render(path, data, tmp_path), "all")[3]
     files = [
         html.unescape(f)
-        for f in re.findall(r'<span class="d-file">([^<]*)</span>', body)
+        for f in re.findall(r'<span class="d-file"><b>([^<]*)</b></span>', body)
     ]
     assert files == ["my notes.md", "latin.txt", "app.py", "gone.py"]
 
@@ -621,7 +724,7 @@ def test_a_mode_change_is_shown(home, tmp_path):
     git(path, "commit", "-qam", "chmod")
     head = git(path, "rev-parse", "HEAD")
     body = section(render(path, one_layer(base, head, ["run.sh"]), tmp_path), "all")[3]
-    assert '<span class="d-note">old mode 100644<br>new mode 100755</span>' in body
+    assert '<div class="d-note">old mode 100644<br>new mode 100755</div>' in body
 
 
 def test_a_bare_carriage_return_at_the_end_is_shown(home, tmp_path):
@@ -641,7 +744,10 @@ def test_old_side_refs_say_so(pr, tmp_path):
     data = manifest(base, head, prUrl="https://gitlab.example/o/r/merge_requests/1")
     data["internalChanges"] = [change]
     page = render(path, data, tmp_path)
-    assert "<code>app.py:5</code> (before)<br><code>app.py:5</code></td>" in page
+    assert (
+        '<span><code title="app.py">app.py:5</code> (before)</span>'
+        ' <span><code title="app.py">app.py:5</code></span>'
+    ) in page
 
 
 def test_a_mode_change_shows_beside_text_edits(home, tmp_path):
@@ -654,7 +760,7 @@ def test_a_mode_change_shows_beside_text_edits(home, tmp_path):
     rows, _, _, body = section(
         render(path, one_layer(base, head, ["run.sh"]), tmp_path), "all"
     )
-    assert '<span class="d-note">old mode 100644<br>new mode 100755</span>' in body
+    assert '<div class="d-note">old mode 100644<br>new mode 100755</div>' in body
     assert rows == ["1- echo", "1+ echo hi"]
 
 
@@ -733,20 +839,20 @@ def test_long_diff_lines_and_where_paths_preserve_markup_contract(home, tmp_path
     page = render(path, data, tmp_path)
     rows, _, _, body = section(page, "all")
     assert rows == [f"1- {old_line}", f"1+ {new_first}", "2+ ", f"3+ {new_second}"]
-    assert '<pre class="diff" style="--d-nw:5ch">' in body
+    assert '<div class="diff" style="--d-nw:5ch">' in body
     assert (
-        '<span class="d-old"><span class="d-n">1</span><span class="d-m">- </span>'
+        '<div class="d-old"><span class="d-n">1</span><span class="d-m">- </span>'
         in body
     )
     assert (
-        '<span class="d-new"><span class="d-n">2</span><span class="d-m">+ </span></span>'
+        '<div class="d-new"><span class="d-n">2</span><span class="d-m">+ </span></div>'
         in body
     )
     assert "user-select: none" not in page
-    assert '<table class="t-product">' in page
-    assert '<table class="t-internal">' in page
-    assert '<th class="refs">Where</th>' in page
-    assert '<td class="refs" data-label="Where">' in page
+    assert (
+        f'<code title="{long_path}">sessions/{long_path.rpartition("/")[2]}:1</code>'
+        in page
+    )
     if shutil.which("node"):
         built = kit(page, tmp_path)
         chat_main_rules = re.findall(
