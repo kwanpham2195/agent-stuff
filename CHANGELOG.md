@@ -2,6 +2,12 @@
 
 ## Unreleased
 
+- Agents now prefer a background subagent when you want to keep talking while a longer, well defined
+  task runs. See [`delegated-execution`](skills/delegated-execution/SKILL.md).
+
+- `show-me` loads its review and walkthrough rules only when it needs them, so a quick figure loads
+  less text.
+
 - The README has one prompt that your agent can follow to install agent-stuff. The new
   [install guide](docs/install.md) has the steps, what setup changes, and how to remove agent-stuff.
 

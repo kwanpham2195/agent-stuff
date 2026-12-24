@@ -14,6 +14,12 @@ tightly coupled work in one place, inline or with one worker. When the harness c
 start a child with the parent's context, decide whether it inherits that context or starts fresh
 from a brief.
 
+When the harness can run a subagent without blocking the thread, prefer a background subagent if all
+three hold: the user wants to keep talking while the work runs, the work is settled enough to brief,
+and it would hold the thread for more than a few minutes. Do not wait on it while the user is talking.
+Keep work inline while the discussion can still change it. If the discussion changes running work,
+update or cancel the subagent.
+
 Scheduled runs delegate only when their contract allows it; a run and its children share the run's
 cap.
 
