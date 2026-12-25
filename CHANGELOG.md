@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Vendor PDFs, API specs and other outside documents have a set place: the project's `reference/sources/`, with a short page beside it. [`compound`](skills/compound/SKILL.md) saves them too.
+
 - Added [`compound`](skills/compound/SKILL.md), which runs only by name or from `retro`. It turns what a chat learned into lasting workspace docs.
 
 - Agents check workspace docs, past decisions and current code before answering questions about your systems.
