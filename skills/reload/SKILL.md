@@ -27,7 +27,7 @@ Resolve `$AGENT_HOME` as `~/.agents` when unset. Skip optional files that do not
 2. **Model policy.** Read `$AGENT_HOME/model-policy.yaml` and `$AGENT_HOME/model-policy.local.yaml`.
 3. **Workspace and repository rules.** When inside a workspace, resolve it through
    [context routing](../references/context-routing.md#context-and-artifact-routing), then read its
-   `AGENTS.md`, the [decisions that affect the task](../references/context-routing.md#read-the-decision-log),
+   `AGENTS.md`, any [logged decisions that affect the task](../references/context-routing.md#read-the-decision-log),
    and `$AGENT_HOME/local/<id>/AGENTS.local.md`. Also read the active
    repository's `AGENTS.md` or `CLAUDE.md` (including nested ones for the files in play) when they
    are separate files.

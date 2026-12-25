@@ -20,7 +20,7 @@ require a work record.
    `$AGENT_HOME/local/<workspace-id>/`.
    Private sources include transcripts, global memory, `USER.md` and other workspaces. Save shared
    project knowledge in workspace `memory/` within the user's grant.
-   The workspace `decisions.md` holds [accepted decisions](context-routing.md#accepted-decisions).
+   Lasting decisions go where [accepted decisions](context-routing.md#accepted-decisions) says.
    Group related outcomes under the project layout below; within `work/<work-id>/`, use the work
    record layout. Route reusable knowledge beyond project references through workspace memory
    registration; use `knowledge/` when no memory repo is registered. `$AGENT_HOME/context/templates/`
@@ -73,10 +73,11 @@ work/<yyyymmdd>-<slug>/
   index.md     # properties, intent, sources and closure
   ledger/      # optional workstream records, under workstream-ledger
   review/      # artifacts for the user
-  evidence/    # receipts and ignored raw captures
+  evidence/    # only what cannot be looked up or run again
 ```
 
-Create folders as needed. An optional board can read the canonical index.
+Create folders as needed. Save a file in `review/` only when the skill in use names one or the user
+asks for one. Otherwise answer in chat. An optional board can read the canonical index.
 
 | Property                                     | Value                                                                                              |
 | -------------------------------------------- | -------------------------------------------------------------------------------------------------- |
@@ -105,17 +106,20 @@ when evidence is missing.
 
 #### Evidence
 
-Save a small Markdown or JSON receipt per claim in `evidence/<yyyymmdd>-<slug>/`. Include the check,
-input revision or digest, result and time. When verification spans two or more repositories, record
-the pinned revision bundle under [workspace verification](workspace-verification.md). Put logs and other raw captures in the Git-ignored `raw/`
-below that folder. At closure, prune raw captures unless an open review or recovery still needs
-them.
+Put each check and its result in the commit message or work record. Save a file in
+`evidence/<yyyymmdd>-<slug>/` only for what cannot be looked up or run again, such as outside system
+behavior: what was checked, version, result and date. No patches, copies, routine logs or uncited
+screenshots.
 
-Commit when adding a decision, review artifact, receipt, source or closure. Legacy owners in
+Missions, workstream-ledger, egm, [workspace verification](workspace-verification.md) and shared
+receipts that others rely on keep their own files. Put raw captures in the ignored `raw/` folder and
+prune them at closure unless a review or recovery needs them.
+
+Commit when adding a decision, review artifact, evidence, source or closure. Legacy owners in
 `agent/state.md` or indexes with progress fields remain valid and keep their old fields until
 converted. Use the new contract for new records. Convert a legacy record the next time its owner
-edits it: move intent, done-when and sources to `index.md`, add qualifying decisions to the
-workspace `decisions.md`, and delete `agent/state.md`.
+edits it: move intent, done-when and sources to `index.md`, save lasting decisions under
+[accepted decisions](context-routing.md#accepted-decisions), and delete `agent/state.md`.
 
 ## Record authority and promotion
 

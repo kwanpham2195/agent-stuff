@@ -86,28 +86,35 @@ Registration grants no additional write or sync permission.
 
 ## Read the decision log
 
+A shared workspace (`shared: true`) keeps `decisions.md`. An unshared workspace does not. If it
+still has one from before, read the entries that affect the task, add nothing and leave removal to
+the user. There, a current rule file wins over an old entry.
+
 Do not read a long log from start to end. List its entry titles, for example with
 `grep -nE '^#{2,3} ' decisions.md`. Read each entry whose title could govern
 the task or its actions, such as commit, push or publish. Search the log for those actions and for the
-repository, tool or feature name. The latest applicable entry
-wins, so check for a newer one before relying on an entry. Before a step that is hard to undo, search
-again for that step.
+repository, tool or feature name. Read relevant legacy `decisions/` files too. The latest applicable
+entry wins, so check for a newer one before relying on an entry. Before a step that is hard to undo,
+search again for that step.
 
 ## Accepted decisions
 
-Record the user’s decision in the workspace’s `decisions.md` when the user makes it, without
-asking, if all three conditions hold:
+- **Lasting rule.** Put it in the file that owns it: `USER.md`, a skill, or the repository's or
+  workspace's `AGENTS.md`. Add a line only when a new agent would get something wrong without it.
+  This includes "we decided not to".
+- **Choice carried out by a commit.** The message says why, under [commit](../commit/SKILL.md).
+- **Before changing a rule or a design choice,** check `git log` for that file.
 
-1. The decision will still apply after the task ends.
-2. A future reader would otherwise question, revisit or undo it.
-3. The user chose between real alternatives.
+The parent records decisions. Subagents propose them.
 
-Use the workspace log for new entries. Read relevant legacy `decisions/` files when they exist.
-Record decisions that future repository maintainers need in the repository’s design records.
-Keep the private approval and a link in the workspace log. Record preferences that apply to every
-workspace in [global memory](#global-memory). Promotion to a shared authority requires permission.
+### Shared decision log
 
-The parent records decisions. Subagents propose them. Use this entry format:
+A shared workspace also records in `decisions.md` each choice between real alternatives that affects
+the team and that a later reader would question or undo. Record it when the user makes it, without
+asking. Create the file from the [decision log template](../../context/templates/decisions.md) and
+link it from the workspace `AGENTS.md` if it is missing. Record decisions that future repository
+maintainers need in the repository's design records, and keep the private approval and a link in
+the log. Promotion to a shared authority requires permission. Use this entry format:
 
 ```text
 ### <yyyy-mm-dd>: <short title>
@@ -122,17 +129,13 @@ The parent records decisions. Subagents propose them. Use this entry format:
 - Evidence: <commit, work record or public URL>
 ```
 
-Set `Status` on every new shared decision and use People handles without `@`. Members set `Status:
+Set `Status` on every new decision and use People handles without `@`. Members set `Status:
 proposed`. To accept a proposal, an owner appends an entry with `Status: accepted`, their handle
 under `Approved by` and the proposal under `Accepts`. The proposal stays open until an owner accepts
 or supersedes it. Flag a mismatch between the approver handle and commit author. Verify the author
-against a known identity before relying on the decision.
-
-Entries without `Status` count as accepted only if they predate sharing or belong to an unshared
-workspace. In unshared workspaces, name the approver or use “delegated by the user” when applicable.
+against a known identity before relying on the decision. Entries without `Status` count as accepted
+only if they predate sharing.
 
 Append entries in order and preserve earlier text. Leave what changed to the commit message.
 Use the latest applicable accepted decision. Follow `Replaces` or legacy `supersedes` to identify the
 current decision. Treat replaced entries as history.
-In an unshared workspace, once the log exceeds about 150 entries, move replaced entries to
-`decisions-archive.md`.

@@ -48,7 +48,7 @@ func TestSessionStartNamesMissingMainFiles(t *testing.T) {
 		t.Errorf("healthy, no workspace: %q", got)
 	}
 	got := run("claude", true)
-	if strings.Contains(got, "missing:") || !strings.Contains(got, "decisions that affect the task") {
+	if strings.Contains(got, "missing:") || !strings.Contains(got, "logged decisions that affect the task") {
 		t.Errorf("healthy, workspace: %q", got)
 	}
 }

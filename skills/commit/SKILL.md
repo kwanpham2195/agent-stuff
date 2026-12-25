@@ -43,7 +43,9 @@ own auto-stash during pull or rebase is fine.
    `<type>(<scope>): <summary>` or `<type>: <summary>` without a scope. For example:
    `fix(parser): reject empty input`. Use `feat`, `fix`, `docs`, `refactor`, `chore`, `test`, or
    `perf`; imperative summary, at most 72 characters, no trailing period. Add a body or
-   breaking-change marker only when needed.
+   breaking-change marker only when needed. When the commit carries out a choice the user made,
+   say why and what was rejected in one to three body lines. Keep private reasons out of public
+   repositories.
 3. Stage explicit intended paths only. Review `git diff --cached` for scope, secrets, and unintended
    generated files before committing; if pre-staged changes are outside scope, stop and ask rather
    than including or unstaging them. Never include another owner's changes without permission.

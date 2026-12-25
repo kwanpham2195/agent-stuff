@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+- Agents keep fewer records. A new unshared workspace has no `decisions.md`. Lasting rules go in the
+  file that owns them, commit messages say why, and a chat decision gets a `Decided:` line. Shared
+  workspaces keep the log, and existing logs are kept. Agents save review and evidence files only
+  when needed, and [`recall`](skills/recall/SKILL.md) can answer "what did we decide about X".
+
 - The skills built on Cursor's pstack use version 0.15.51. `/statechart` can also draw Lean 4 proofs,
   and the eval playbook in `/pstack` has stricter rules for comparing two versions of a skill or
   prompt.

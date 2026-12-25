@@ -17,9 +17,8 @@ Keep `$AGENT_HOME/workspaces/<id>/` in its own private Git repository, never tra
 repo until the owner approves [sharing](#share-a-workspace). After the user approves registration, run
 `agentctl workspace init <id> [--remote <url>]`, which:
 
-1. Creates starter `$AGENT_HOME/workspaces/<id>/AGENTS.md` and `decisions.md` following the
-   [workspace](../../context/templates/workspace.md) and
-   [decision log](../../context/templates/decisions.md) template structure, and initializes Git
+1. Creates a starter `$AGENT_HOME/workspaces/<id>/AGENTS.md` following the
+   [workspace](../../context/templates/workspace.md) template structure, and initializes Git
    history.
 2. Registers the workspace path and grants in `$AGENT_HOME/workspaces.toml`.
 3. Installs workspace Git hooks via `agentctl apply`.
@@ -92,7 +91,8 @@ into a code root:
    Strip `owner_thread`, private session links, and machine paths (including in onboarding
    baselines); on request, preserve portable details in a [Handoff](saving-and-resuming.md#resume-and-hand-off).
 4. Fill in `## People`, `## Sync`, and repository identities in `AGENTS.md`, and set `shared: true`
-   in its YAML frontmatter.
+   in its YAML frontmatter. If `decisions.md` is missing, create it and its link under
+   [shared decision log](context-routing.md#shared-decision-log).
 5. Configure hooks with `agentctl apply`, stage the snapshot, and run `agentctl check --staged`
    plus manual review under [first publication checks](context-privacy-check.md#review-findings).
 6. Commit, add the private remote, and push with authorization. Members join with
@@ -105,7 +105,7 @@ into a code root:
    `agentctl workspace join <id> <remote>`, and attach code roots with
    `agentctl workspace link <id> <path>`.
 2. Fill in grants (`push_context`, `issue_target`) in `$AGENT_HOME/workspaces.toml` if approved and
-   set your handle in `USER.md`. Check `## People` and `decisions.md`.
+   set your handle in `USER.md`. Check `## People` and any `decisions.md`.
 3. Run `agentctl apply` to configure global harnesses, workspace Git hooks (`hook.agentctl-*`
    config entries on Git >= 2.54 so existing repo hook managers coexist, or `$AGENT_HOME/hooks/` via
    repo-local `core.hooksPath` on older Git), and code-root links. On Git < 2.54, `apply` refuses

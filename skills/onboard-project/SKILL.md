@@ -47,7 +47,7 @@ Reach one agreed first user outcome and one runnable check before writing produc
    [workspace verification](../references/workspace-verification.md).
 3. **Record the starting point.** Save the workspace mapping, tracker choice, and planned first
    outcome check in the workspace `AGENTS.md` under `Onboarding baseline`. Record lasting stack or
-   architecture choices in the workspace `decisions.md` under
+   architecture choices under
    [accepted decisions](../references/context-routing.md#accepted-decisions).
 4. **Pause or hand off.** [Offer optional setup](#offer-optional-setup) first. Onboarding alone
    does not authorize implementing the application. If the user did not authorize building yet,

@@ -589,19 +589,12 @@ func seedWorkspaceSkeleton(wsPath string, id config.WorkspaceID, repoIDs []strin
 				fmt.Fprintf(&b, "- Repository identity: `%s`\n", repoID)
 			}
 		}
-		b.WriteString("\n## Decisions\n\n[Workspace decision log](.agents/workspace/decisions.md).\n\n")
-		b.WriteString("## Local rules\n\nIf `AGENTS.local.md` sits beside this file, read it; it holds this member's own instructions.\n\n@[local rules](AGENTS.local.md)\n")
+		b.WriteString("\n## Local rules\n\nIf `AGENTS.local.md` sits beside this file, read it; it holds this member's own instructions.\n\n@[local rules](AGENTS.local.md)\n")
 		if err := fsx.WriteFileAtomic(agentsPath, []byte(b.String()), 0o644); err != nil {
 			return err
 		}
 	}
 
-	decisionsPath := filepath.Join(wsPath, "decisions.md")
-	if _, err := os.Lstat(decisionsPath); errors.Is(err, fs.ErrNotExist) {
-		if err := fsx.WriteFileAtomic(decisionsPath, []byte("# Decisions\n\n"), 0o644); err != nil {
-			return err
-		}
-	}
 	return nil
 }
 

@@ -16,7 +16,7 @@ The upstream skill combines these sources:
 
 ## Changes in this copy
 
-- Decisions go to the workspace `decisions.md`, not to ADR files. Domain terms go to a repository
+- Decisions follow the local accepted decisions rules, not ADR files. Domain terms go to a repository
   glossary only when one exists, and no `CONTEXT.md` is created.
 - Session ledger, implementation notes and launch packet templates are dropped. The work record and
   the delegated brief hold that content.

@@ -4,9 +4,7 @@ Use this checklist for workspace startup under [AGENTS.md](../../AGENTS.md). Reu
 within the task. Read linked sections when their trigger applies.
 
 1. Resolve the owner through [workspace routing](context-routing.md#context-and-artifact-routing),
-   then read its index and the [decisions that affect the task](context-routing.md#read-the-decision-log). For legacy workspaces without `decisions.md`, use
-   [context sources](context-routing.md#context-sources) to resolve authority and report missing
-   evidence. Load
+   then read its index and any [logged decisions that affect the task](context-routing.md#read-the-decision-log). Load
    [registered workspace memory](context-routing.md#workspace-memory-registration) within its
    approved scope.
 2. When resuming after compaction, a harness or model change, or a handoff, run

@@ -395,7 +395,7 @@ func buildSessionStartEnvelope(opts AgentOptions, source, cwd, missing string, r
 	}
 	recallLine := ""
 	if source == "resume" || source == "compact" {
-		recallLine = "recall: resume/compact detected; reread active limits in the work record & index.md, and decisions that affect the task"
+		recallLine = "recall: resume/compact detected; reread active limits in the work record & index.md, and any logged decisions that affect the task"
 		lines = append(lines, recallLine)
 	}
 

@@ -102,6 +102,6 @@ version and stated next actions, not unrelated changes. Material changes to revi
 scope, or acceptance need another review unless the user explicitly delegates that decision; routine
 corrections within accepted feedback do not need repeated approval.
 
-Once the user answers, record the decision if it meets the
-[accepted decision criteria](context-routing.md#accepted-decisions). Resume only the authorized
+Once the user answers, save any lasting choice under
+[accepted decisions](context-routing.md#accepted-decisions). Resume only the authorized
 dependent steps.

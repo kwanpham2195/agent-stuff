@@ -44,7 +44,7 @@ Each `SKILL.md` has the full trigger and rules. In Claude Code, `simplify` repla
 | [`catch-up`](../skills/catch-up/SKILL.md)       | Gives a short status summary grouped by theme, for "catch me up" or "where are we".  |
 | [`how`](../skills/how/SKILL.md)                 | Explains how code works, using pstack's `how` at a pinned revision.                  |
 | [`ketchup`](../skills/ketchup/SKILL.md)         | Catches you up since your last message, then takes waiting decisions one at a time.  |
-| [`recall`](../skills/recall/SKILL.md)           | Rebuilds the state of a workspace after compaction, a model change or a new thread.  |
+| [`recall`](../skills/recall/SKILL.md)           | Rebuilds workspace state after compaction or a new thread, and finds past decisions. |
 | [`reload`](../skills/reload/SKILL.md)           | Re-reads global, model-policy, workspace and named skill instructions from disk.     |
 | [`retro`](../skills/retro/SKILL.md)             | Runs a retrospective on a coding session.                                            |
 | [`show-me`](../skills/show-me/SKILL.md)         | Explains technical work with diagrams, structural diffs and short code.              |

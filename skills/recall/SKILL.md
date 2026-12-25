@@ -3,7 +3,7 @@ name: recall
 description:
   "Rebuild the state of a workspace's work after compaction, a model change, a harness change or a
   new thread. Use when resuming, when a summary or handoff is the only context, or when the user asks
-  what happened in a workspace."
+  what happened in a workspace or what was decided about something."
 ---
 
 # Recall
@@ -19,6 +19,20 @@ One workspace. Resolve it with
 or sessions from another workspace. Reading another workspace's sessions needs the user's explicit
 say-so. Session transcripts hold unrelated material and secrets: open only sessions whose directory
 belongs to the workspace, and read the fewest turns that settle a question.
+
+## What did we decide about X
+
+Use this instead of the steps below. Try up to three wordings and stop at the first source that
+settles it.
+
+1. The files that [accepted decisions](../references/context-routing.md#accepted-decisions) names,
+   their `git log`, and any decision log.
+2. `t3_thread_search` when available, including `Decided:` lines.
+3. The session finder in step 3.
+
+Read the matching message and the one before it, which gives a short "yes" its meaning. Do not read
+whole threads. Agents' briefs can be stored as user messages, so confirm the words are the user's.
+Answer with the decision, the user's words, the date and a link. Otherwise say "not found" and ask.
 
 ## Steps
 
@@ -46,15 +60,15 @@ belongs to the workspace, and read the fewest turns that settle a question.
 3. **Expand only for a gap.** Name the unresolved question before expanding.
    - **Follow the record first.** Use the current record's evidence links within this workspace. If
      those settle the question, skip session discovery.
-   - **Then find sessions.** Run the installed [session finder](../../scripts/find-sessions.py) with
+   - **Then search T3 Code threads** with `t3_thread_search` when available, before any session
+     file: named threads first.
+   - **Then find other sessions.** Run the installed [session finder](../../scripts/find-sessions.py) with
      `python3`, `--workspace <ws>` and `--since <date>`. Choose the date from the gap's evidence
      window. Pass `--agent-home <path>` if you keep `$AGENT_HOME` outside the default location. Add
      `--dir <path>` only for a checkout verified to belong to this workspace.
    - **Know what it lists.** It shows Claude Code, Codex, Antigravity, Pi and OpenCode metadata and
      prints no transcript bodies. It hides Codex and Antigravity subagents unless `--subagents` is
      set.
-   - **Search T3 Code threads separately,** because the finder does not cover them. Use
-     `t3_thread_search`, named threads first, and recent project threads only if the gap remains.
 4. **Select.** Choose sessions that the task record names, that ran during the relevant evidence
    window, or whose title matches the unresolved question. A recent timestamp alone is insufficient.
    Skip the rest.
@@ -65,8 +79,9 @@ belongs to the workspace, and read the fewest turns that settle a question.
 6. **Verify.** Check the claims you will act on against the repository (`git status`, `git log`,
    branch and checkout). Check live thread activity in T3. Verify thread links, issue IDs and paths
    against their owning sources.
-   - **Current decision.** Use [accepted decisions](../references/context-routing.md#accepted-decisions)
-     to resolve replaced decisions.
+   - **Current decision.** In an unshared workspace, a current rule file wins over an
+     old log entry. In a shared log, follow
+     [accepted decisions](../references/context-routing.md#accepted-decisions) to resolve replaced ones.
    - **Citations.** For each decision or rule you rely on, open the cited line or section and
      confirm it states the claim. Existence of the file is not enough. Move an unconfirmed claim to
      "unverified".
