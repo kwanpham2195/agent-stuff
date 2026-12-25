@@ -55,6 +55,15 @@ This check reads one workspace and grants no cross-workspace access, takeover or
 A project is a long-lived goal delivered through multiple bounded work items, corresponding to a
 Linear project or Jira epic. A work item owns one outcome, roughly one PR, decision or report. Small independent work needs no project.
 
+Keep an outside document the project relies on, such as a vendor PDF or API spec, in
+`projects/<project-id>/reference/sources/<yyyymmdd>-<slug>.<ext>`, dated by the document. Next to
+`sources/`, write a short Markdown page with what matters, where in the document it is and where the
+document came from, and link it from the project index. A document the whole workspace uses goes in
+`knowledge/sources/`, with its page in `knowledge/`, linked from the workspace index. Change nothing
+in the original except to remove secrets. If you cannot remove them fully, keep the original out of
+Git and save only the page. In a shared workspace, a document from a private source stays in
+`$AGENT_HOME/local/<workspace-id>/`. For public pages that stay available, save only the link.
+
 Each project follows the work record contract below with `type: project` in
 `projects/<project-id>/index.md`. A project is distinct from a T3 project, which identifies a launch
 checkout.

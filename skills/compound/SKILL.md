@@ -10,7 +10,8 @@ Save hard-won answers from this chat, or a thread the user names, where a later 
 
 1. **Pick.** Keep an answer only if someone will need it in three months and would have to repeat
    real work to get it: how something works, how to do it, or why it is that way. Skip plans,
-   progress, audits and anything code or docs already say. If nothing passes, say so and stop.
+   progress, audits and anything code or docs already say. Outside documents the chat relied on,
+   such as a vendor PDF, count too. If nothing passes, say so and stop.
 2. **Check it is still true.** Compare each answer with the current code or source, and with later
    messages that may have changed it. For a fact that changes often, such as a count, point to its
    source instead of copying it.
