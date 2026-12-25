@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+- The skills built on Cursor's pstack use version 0.15.51. `/statechart` can also draw Lean 4 proofs,
+  and the eval playbook in `/pstack` has stricter rules for comparing two versions of a skill or
+  prompt.
+
 - The hook that protects uncommitted changes now also refuses `git worktree remove --force`,
   `git rm --force`, `git checkout-index --force` and `git read-tree --reset -u`. It also checks Git
   commands that `find` runs through `-exec` and similar options.

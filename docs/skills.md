@@ -67,7 +67,7 @@ Each `SKILL.md` has the full trigger and rules. In Claude Code, `simplify` repla
 | [`autoresearch`](../skills/autoresearch/SKILL.md)                               | Improves a measured number by testing changes against a baseline, one experiment per agent.        |
 | [`create-verification-skill`](../skills/create-verification-skill/SKILL.md)     | Generates a project skill that launches the app, drives a real user path and saves evidence.       |
 | [`maintain-verification-skill`](../skills/maintain-verification-skill/SKILL.md) | Keeps that verification skill and its feature map current.                                         |
-| [`statechart`](../skills/statechart/SKILL.md)                                   | Checks a TLA+ model of a system and draws a Mermaid statechart, using pstack's `statechart`.       |
+| [`statechart`](../skills/statechart/SKILL.md)                                   | Checks a TLA+ model or a Lean 4 proof and draws it as Mermaid, using pstack's `statechart`.        |
 
 ### Review
 
@@ -232,6 +232,9 @@ Check this list before you use these skills. It covers tools, accounts, limits a
   requests, run `gh extension install github/gh-stack`.
 - `statechart` needs Node.js 22.18 to 22.x or 23.6+, Bun 1.1.5+, or Deno 2.0+, plus `mise` and
   network access on first run to install TLC and Java. Chart rendering uses Pele.
+  Lean 4 mode supports only Lean `v4.34.1`. It uses `LEAN_SYSROOT`, then `lean` and `lake` on `PATH`,
+  or installs that version with `mise`, which needs network access. It runs code from the proof's
+  package, so use it only on packages you trust.
 
 ## External skills
 
