@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Agents check workspace docs, past decisions and current code before answering questions about your systems.
+
 - Agents keep fewer records. A new unshared workspace has no `decisions.md`. Lasting rules go in the
   file that owns them, and commit messages say why. Shared
   workspaces keep the log, and existing logs are kept. Agents save review and evidence files only

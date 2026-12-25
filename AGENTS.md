@@ -10,7 +10,8 @@ changes. Read [global memory](skills/references/context-routing.md#global-memory
 (the `MEMORY.md` in an optional global memory repository), then [first-task routing](skills/references/first-task-routing.md),
 then the workspace index and any
 [logged decisions that affect the task](skills/references/context-routing.md#read-the-decision-log). Skip startup for answers from general knowledge or
-this conversation.
+this conversation. Before answering about the user's systems or choices, check the workspace docs, past
+decisions and current code.
 
 Subagents use the workspace and sources in their brief. Scheduled jobs use their job contract. Run
 workspace startup for either only if the assignment requires it. Only an explicit assignment or
@@ -27,7 +28,7 @@ Before changing files, name the check that proves the work is done. If the reque
 accepted contract states that check, or the work is exploration or a trivial edit, do the authorized
 work directly. Otherwise use [define-goal](skills/define-goal/SKILL.md) first. For a small change
 it is an inline objective and one check, confirmed only when it adds a requirement or a
-consequential decision. Also use it when the user wants to plan work or define a goal.
+consequential decision.
 Use [grill-for-unknowns](skills/grill-for-unknowns/SKILL.md) to test assumptions when work depends
 on unfamiliar docs, APIs or code, when a prior attempt failed on assumptions, or before a long
 delegated run. Use
