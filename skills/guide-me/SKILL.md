@@ -46,9 +46,10 @@ Pick the first row in [Situation table](#situation-table) that fits, read its ow
 
 Naming `guide-me` with an explicit task counts as asking for that row's skill, including an explicit-only one. Each skill keeps its own rules and permissions. If a required tool is unavailable or fails, report the missing evidence and stop dependent work. Do not substitute another agent runner.
 
-When the work item records a `workflow` (`oneshot`, `rpi`, `prd`, or `freeform`), `rpi` owns stage order and artifacts, and the playbooks guide work inside an implementation stage. For larger work, read [work lifecycle](../references/work-lifecycle.md) for scope, planning and acceptance, and [pause for human review](../references/artifact-review.md#pause-for-human-review) for pauses. When the harness has a task list, track the task's outcomes, real gates, and acceptance evidence in it. The playbook's steps guide the work and need not be copied.
-
-Naming `guide-me` with an explicit task also allows saving investigation and discussion notes to the workspace context record, under [work records](../references/work-records.md), when it is time to [save](../references/saving-and-resuming.md#recognize-when-to-save). `"Chat only, save nothing"` or `"no writes"` turns that off. Reaching a playbook through `rpi` adds no such permission.
+- **Work with a recorded `workflow`** (`oneshot`, `rpi`, `prd`, or `freeform`). `rpi` owns stage order and artifacts, and the playbooks guide work inside an implementation stage.
+- **Larger work.** Read [work lifecycle](../references/work-lifecycle.md) for scope, planning and acceptance, and [pause for human review](../references/artifact-review.md#pause-for-human-review) for pauses.
+- **Task list.** When the harness has one, track the task's outcomes, real gates, and acceptance evidence in it. The playbook's steps guide the work and need not be copied.
+- **Notes.** Naming `guide-me` with an explicit task also allows saving investigation and discussion notes to the workspace context record, under [work records](../references/work-records.md), when it is time to [save](../references/saving-and-resuming.md#recognize-when-to-save). `"Chat only, save nothing"` or `"no writes"` turns that off. Reaching a playbook through `rpi` adds no such permission.
 
 Finish with the result, changed paths, acceptance evidence, and remaining blockers.
 
@@ -108,6 +109,11 @@ Finish with the result, changed paths, acceptance evidence, and remaining blocke
 
 ## Suggesting a skill
 
-In a direct conversation, an agent may suggest one explicit-only skill from the table, such as `sharpen`, `bro`, `ketchup`, `correct`, or `retro`, after finishing the authorized work or at an existing decision point. Omit suggestions after routine work with no open uncertainty, and when the skill is unavailable. State the reason, the result, and the complete text to send, for example: `Use the sharpen skill on this task prompt. Leave the task unstarted.` For `correct`, say that it changes the repository and name the mistake class. Do not repeat a declined or unanswered suggestion without a new reason.
+In a direct conversation, an agent may suggest one explicit-only skill from the table, such as `sharpen`, `bro`, `ketchup`, `correct`, or `retro`.
 
-A suggestion is not a question: it creates no wait, status change, or pending ask, and grants no execution, thread, installation, or external action. Clarify an unclear goal directly, and rewrite an unclear answer directly. Never hand either to the user as a suggestion. Helpers, unattended lanes, and scheduled runs make no suggestions. Advisor offers follow [advisor consent](../delegated-execution/advisor.md) and count as the one suggestion.
+- **When.** Suggest after finishing the authorized work or at an existing decision point. Omit it after routine work with no open uncertainty, and when the skill is unavailable.
+- **What to say.** State the reason, the result, and the complete text to send, for example: `Use the sharpen skill on this task prompt. Leave the task unstarted.` For `correct`, say that it changes the repository and name the mistake class.
+- **Once.** Do not repeat a declined or unanswered suggestion without a new reason.
+- **A suggestion is not a question.** It creates no wait, status change, or pending ask. It grants no execution, thread, installation, or external action.
+- **Do it yourself.** Clarify an unclear goal directly, and rewrite an unclear answer directly. Never hand either to the user as a suggestion.
+- **Who may suggest.** Helpers, unattended lanes, and scheduled runs make no suggestions. Advisor offers follow [advisor consent](../delegated-execution/advisor.md) and count as the one suggestion.

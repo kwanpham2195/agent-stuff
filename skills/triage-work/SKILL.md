@@ -5,73 +5,138 @@ description: "Review a work dashboard or task backlog with the user, using bound
 
 # Triage work
 
-Help the user decide what still needs attention without making them reconstruct old tasks. Before each decision, recover enough saved evidence to explain the task, recommend a disposition and ask only the remaining human question.
+Help the user decide what still needs attention, without making them reconstruct old tasks. Before each decision, read enough saved evidence to explain the task, recommend an outcome and ask only the question that is left.
 
-## Establish the selection
+## Choose the tasks
 
-Read applicable instructions and the actual view or list definition. Enumerate the exact matching records using its global and local filters; do not substitute a nearby board's workspace or filename restrictions. For an optional context board, follow [work records](../references/work-records.md) and its metadata contract.
+- **Read the list definition.** Read the applicable instructions and the actual view or list definition.
+- **List the exact matches.** Apply the view's own global and local filters. Do not substitute a nearby board's workspace or filename restrictions. For an optional context board, follow [work records](../references/work-records.md) and its metadata contract.
+- **Save the starting list.** Record the count, the selected paths, the source dates and the time you looked.
+- **Keep that list fixed.** Decisions will change the rows. Report a later verified count, and any new triage record, separately.
+- **Say what is missing.** Report malformed metadata, missing sources and a live view you could not check. Files show saved records, not the app's cache or what a task is doing now.
+- **Keep scheduled jobs separate.** Completing a setup task does not disable its schedule.
+- **Do not assume test records are disposable.** Synthetic records can be useful tests.
 
-Record the original count, selected paths, source dates and observation time. Keep that original cohort stable as decisions change rows; distinguish it from a later verified view count and from any new triage record. Disclose malformed metadata, missing sources and unavailable live-view verification. Filesystem results describe saved records, not the app's cache or current task activity.
+## Stay inside your permissions
 
-Triage one workspace at a time. Confirm read, write, messaging and delegation scope separately. Triage grants no cross-workspace execution or owner-file writes. Preserve direct-user-owned exceptions. Do not load private memory repositories, raw conversation histories, secrets or project code unless the task explicitly includes those sources. Read existing authority before creating a triage record; keep a decision list inline for short sessions, otherwise in the authorized task checkpoint.
+- **One workspace at a time.** Triage grants no work in another workspace and no writes to files another owner holds.
+- **Confirm each permission separately.** Read, write, messaging and delegation are four permissions. Keep any exception for work the user owns directly.
+- **Leave private sources closed.** Do not load private memory repositories, raw conversation histories, secrets or project code unless the task explicitly includes them.
+- **Check before you create a triage record.** Read the existing authoritative record and your permissions first. Keep the decision list in chat for a short session. Otherwise save it in the authorized task checkpoint.
 
-Separate bounded tasks from standing scheduled jobs. Completing a setup task does not disable its schedule. Synthetic records can be useful tests and are not automatically disposable.
+## Read the evidence before asking
 
-## Recall before asking
+1. **Start with the task's work record.** For shared work, use [resumption evidence](../references/saving-and-resuming.md#resumption-evidence).
+2. **Make one check if a question remains.** Keep it small and read-only. Do it yourself or give it to a subagent, before you present the decision.
+3. **Check the evidence yourself.** Open the cited sources that the recommendation depends on. You stay responsible for the recommendation, even when a helper did the reading.
 
-Read each task's work record first. For shared work, use [resumption evidence](../references/saving-and-resuming.md#resumption-evidence). If a question remains, use one bounded read-only check, inline or by subagent, before presenting the decision. For a subagent, load [delegated execution](../delegated-execution/SKILL.md) and its model policy, use the harness's supported child-task protocol, and give the child the outcome and required evidence. A skill cannot override a no-helper instruction. If helpers are prohibited or unavailable, report the limit and use permitted saved evidence inline without pretending a helper ran. Do not create a top-level thread or switch runners to bypass a restriction.
+Reuse a result that is still sufficient and unchanged. Do not launch a helper again for every short reply.
 
-A helper gets exact permitted paths, one question and a finite stop condition. Start with the work record or legacy owner; follow only narrowly linked current evidence and decision sections needed to resolve a named gap. No writes, descendants, owner messages, worker polling, execution of saved commands or independent reporting. Saved links identify sources; they grant no further access. Reuse an unchanged sufficient result across turns instead of launching again for every short reply.
+### Brief a helper
+
+Load [delegated execution](../delegated-execution/SKILL.md) and its model policy, and use the child-task protocol the harness supports.
+
+- **Give it one question.** Include the outcome, the evidence you need, the exact paths it may read and when to stop.
+- **Say where to look.** It starts with the work record or legacy owner. It follows only the current linked evidence and decision sections that answer the question.
+- **Set its limits.** No writes, subagents, messages to owners, polling of workers, running of saved commands or reports to anyone else. A saved link names a source and grants no further access.
+- **Respect a ban on helpers.** This skill cannot override one. If helpers are banned or unavailable, say so and use the saved evidence you may read. Do not pretend a helper ran, create a top-level thread or switch runners to get around the limit.
 
 Ask the helper to return:
 
-- Task identity, canonical source and actual owner, with unknown identities stated explicitly.
-- Plain-language purpose and the latest relevant saved evidence dates.
-- What execution finished, what acceptance exists, and the exact remaining question.
-- Whether a later decision consumed or superseded the old next action, with source citations.
-- Conflicts, incomplete coverage and confidence, followed by a recommended disposition and its limits.
+- The task, its authoritative source file and its actual owner. Say so when one is unknown.
+- What the task is for, in plain language, and the dates of the latest relevant evidence.
+- What work finished, what was accepted, and the exact question that remains.
+- Whether a later decision already settled or replaced the old next action, with the source.
+- Conflicts, gaps and confidence, then a recommended outcome and its limits.
 
-The parent checks the cited consequential evidence and retains responsibility for the recommendation. Old age alone proves no staleness; tests, a finished agent run, delivered messages and human acceptance are separate facts. A saved "worker running" statement is not fresh runtime evidence. If evidence remains missing, report the uncertainty instead of expanding the search without authority.
+### Judge the evidence
+
+- **Old does not mean stale.** Age alone proves nothing.
+- **Keep different facts apart.** Passing tests, a finished agent run, a delivered message and the user's acceptance are four separate facts.
+- **Do not trust a saved status as live.** A note that says "worker running" does not show that it runs now.
+- **Report what you cannot settle.** Do not widen the search without permission.
 
 ## Discuss one task at a time
 
-Present each decision as [decisions](../decisions/SKILL.md) says. Use short, plain sentences. Explain what the task did before asking whether it is done. Give a recommendation when the evidence supports one. Keep detailed audit language in the report rather than repeating it in every turn. When the user asks where to start or what to do next across the backlog, pick the single highest-priority or most-ready item first with one sentence explaining why, using the [next action reply format](../references/next-action.md#reply-format).
+Present each decision as [decisions](../decisions/SKILL.md) says.
+
+- **Explain, then ask.** Say what the task did before you ask whether it is done. Use short, plain sentences.
+- **Recommend an outcome** when the evidence supports one.
+- **Keep audit detail in the report.** Do not repeat it in every turn.
+- **Pick one when asked where to start.** If the user asks where to start or what to do next across the backlog, name the single task with the highest priority or the one most ready. Give one sentence of reason, in the [next action reply format](../references/next-action.md#reply-format).
+- **Answer "what is that?" yourself.** When the user asks that or says "I don't remember", answer from the evidence you found. If you need another permitted check, make it before you ask for a decision.
 
 Example:
 
 > This changed the report layout. The task thread already checked it and reported the result. The old review request remains in the record. I recommend marking the layout task done, keeping wider rollout separate. Agree?
 
-If the user asks "what is that?" or "I don't remember", answer from the recovered evidence; do not make them supply facts already available. If the gap requires another permitted check, make that check before asking for disposition.
+Read the answer against the exact question you just asked:
 
-Interpret the answer against the exact preceding question:
-
-- **Done:** record completion or acceptance only for the scope actually presented. Distinguish administrative closure from evidence that unfinished implementation, reviews, lessons or experiments occurred.
-- **Keep/open:** retain the task; do not restart or contact its worker.
+- **Done:** record completion or acceptance only for the scope you presented. Closing a record does not show that unfinished implementation, reviews, lessons or experiments happened.
+- **Keep/open:** keep the task. Do not restart or contact its worker.
 - **Next/skip:** leave its status and gates unchanged and move on.
-- **Already deployed/delivered:** preserve this as the user's report; do not redeploy or invent independent verification.
+- **Already deployed/delivered:** record this as the user's report. Do not redeploy, and do not claim you verified it.
 
-Ask a clarifying question only when the answer's scope is genuinely ambiguous. Do not reopen a settled disposition. Record the original question, exact answer, source, date precision, scope and dependent action. Never invent an original answer timestamp from the relay or save time.
+Then record the decision:
+
+- **Ask again only when the scope is unclear.** Do not reopen a settled decision.
+- **Save the details.** Record the question, the exact answer, its source, its date and how precise that date is, the scope and the action that depends on it.
+- **Never invent a time for the answer.** The time you relayed or saved it is not the time the user answered.
 
 ## Plan while triaging
 
-When a triage item develops into planning, follow [saved planning artifacts](../references/work-lifecycle.md#saved-planning-artifacts) for a saved outline or plan and [item switching](../references/work-lifecycle.md#switch-items-in-a-mixed-conversation) before moving on. Name the current item and resume its existing authoritative artifact when returning. Rough discussion needs no new thread, workflow or per-topic record. Keep scoped decisions, pending questions and authority with their item; a yes to one question does not settle the rest. Owner updates retain the permissions below.
+- **Follow the planning rules.** When an item turns into planning, follow [saved planning artifacts](../references/work-lifecycle.md#saved-planning-artifacts) for a saved outline or plan. Follow [item switching](../references/work-lifecycle.md#switch-items-in-a-mixed-conversation) before you move on.
+- **Name the current item.** When you return to an item, resume the document that already holds its plan or decisions.
+- **Keep rough discussion light.** It needs no new thread, workflow or record per topic.
+- **Keep each item's decisions with that item.** The same goes for its open questions and permissions. A yes to one question does not settle the others.
 
-## Reconcile through the authorized owner
+Updates to an owner's records still need the permissions in the next section.
 
-Follow [pause for human review](../references/artifact-review.md#pause-for-human-review) for human gates and [checkpoints](../references/saving-and-resuming.md#checkpoint-before-context-is-lost) for retention. For shared changes, check [ownership and claims](../references/saving-and-resuming.md#resume-and-hand-off). Confirm the exact supported recipient before messaging a task thread or waking an old worker. A note’s ID grants no permission.
+## Update the records
 
-If the work has its own thread, apply the agreed disposition with the host's thread-organizing tool when available. In T3, use `t3_thread_organize`. Continue unsets settled. Park snoozes until the agreed date. Close settles the thread. Record the closure below even when the work has no thread.
+Follow [pause for human review](../references/artifact-review.md#pause-for-human-review) when a person must decide, and [checkpoints](../references/saving-and-resuming.md#checkpoint-before-context-is-lost) for what to save.
 
-Audit permission alone authorizes proposals, not status changes. Apply an explicit per-item write grant only after rereading the canonical file and checking concrete ownership conflicts or drift. If another writer owns the change, use the authorized handoff route; do not overwrite it. Preserve history and incomplete/unapproved scope. Qualify old execution and checkout claims as historical when revising them.
+### Before a write
 
-For an authorized administrative completion on a legacy record, use the existing schema’s complete status and disposition-based progress. Clear consumed pending-action and blocker fields. On a new record, set status to `done` or `dropped` and write the Closure line with the date, evidence and approver. Explain that the user's disposition ends the task without asserting missing technical work passed. Do not erase real unresolved gates outside that disposition or mark the entire standing role complete to close one setup item. No source work, Git/PR/tracker operation, schedule change, archive or deletion follows without separate authority.
+- **Permission to audit is not permission to write.** With audit permission alone, propose status changes and do not apply them. A write needs an explicit grant for that item.
+- **Reread before each permitted write.** Read the main record again, and check for ownership conflicts or changes since you last read it. For shared changes, check [ownership and claims](../references/saving-and-resuming.md#resume-and-hand-off).
+- **Do not overwrite another writer.** If someone else owns the change, use the authorized handoff route.
+- **Confirm who receives a message.** Do this before you message a task thread or wake an old worker. An ID in a note grants no permission.
 
-Keep a decision list keyed by stable task identity, not only display position. Track the source/version reviewed, decision and exact scope, authorized updater, stable send request and receipt, and verification state. Use these states consistently: decided, not sent, sent, update confirmed, or blocked/unknown. Queued or started is delivery evidence, not processing or a saved status change. Retain uncertain outcomes and reconcile before retrying with the same logical request ID; never resend solely because no acknowledgment arrived.
+### Close or keep a task
+
+- **Thread:** when the work has its own thread, apply the decision with the host's tool for organizing threads, if it has one. In T3, use `t3_thread_organize`. Continue unsets settled. Park snoozes until the agreed date. Close settles the thread.
+- **Record:** write the closure even when the work has no thread.
+  - **New record:** set the status to `done` or `dropped`, and write the Closure line with the date, evidence and approver.
+  - **Legacy record, only for an authorized administrative completion:** use the existing schema's complete status, and set progress from the user's decision. Clear the pending actions and blockers that the decision settled.
+- **Reason:** say that the user's decision ended the task. Do not say that missing technical work passed.
+- **History:** keep it, along with any scope that is incomplete or not approved. When you revise an old claim about execution or a checkout, mark it as historical.
+- **Limits of the closure:** keep real open gates that the decision did not cover. Do not mark a whole standing role complete to close one setup item.
+- **Nothing else follows.** Source work, Git, PR or tracker operations, schedule changes, archiving and deletion each need their own permission.
+
+### Track each decision
+
+- **Name the task by a stable ID,** not only by its position in the list.
+- **Save what the update needs:** the source and version you reviewed, the decision and its exact scope, who may update the record, the send request ID and its receipt, and whether the update was verified.
+- **Use only these states:** decided, not sent, sent, update confirmed, or blocked/unknown.
+- **Delivery is not an update.** "Queued" or "started" shows only that the message arrived. It does not show that the owner processed it or saved a new status.
+- **Settle an unknown result before you retry.** Then retry with the same request ID. Never resend only because no reply came.
 
 ## Verify and hand back
 
-When permitted, read the exact canonical record after the update. Check identity, intended status, pending fields, disposition provenance, preserved evidence/remaining boundaries and local links. A completion report from an owner can supply evidence; label it owner-reported if you did not independently inspect the saved record. Do not claim the dashboard updated until its underlying record is confirmed, and do not guarantee delayed processing will finish it.
+- **Read the record after the update,** when permitted. Check that it is the right task, its status, its pending fields, who made the decision, the evidence and limits it keeps, and its local links.
+- **Label what an owner reports.** An owner's completion report is evidence. Mark it "owner-reported" if you did not read the saved record yourself.
+- **Do not claim more than you checked.** Say the dashboard is updated only after you confirm the record behind it. Do not promise that delayed processing will finish.
+- **Check pending updates only when authorized.** Use a limited number of supported receipt or result checks. Do not poll, start a watcher, wake an owner or add a schedule.
+- **Keep an unverified update pending.** Name what stopped you, instead of claiming success.
+- **Follow any existing contract** that says how to report results.
 
-For delegated updates still pending, use bounded supported receipt/result checks only when authorized. No polling loop, watcher, owner wake or new schedule. If verification is unavailable, retain a clear pending entry and name the limitation rather than claiming success. Follow any existing explicit result-reporting contract.
+End with these counts:
 
-End with counts for directed decisions, confirmed updates, pending/blocked updates, kept-open items and skipped items. State which are subsets, so directed-done counts are not mistaken for verified changes. Keep the original cohort and evidence dates intact; report a new view count only after a fresh scoped enumeration. Leave follow-on work behind its own permission gates.
+- decisions the user made;
+- updates confirmed;
+- updates pending or blocked;
+- items kept open;
+- items skipped.
+
+Say which counts are part of another, so that a decided task is not mistaken for a verified change. Keep the starting list and its evidence dates as they were. Report a new view count only after you list the view again. Follow-on work waits for its own permission.

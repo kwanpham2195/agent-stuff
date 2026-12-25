@@ -6,36 +6,34 @@ description:
   recovery requirements."
 ---
 
-Work inline when the user asks, as AGENTS.md (Tools and delegation) says. Otherwise the task owner
-chooses the approach likely to complete and verify the task efficiently. Direct work, tool batching
-or code mode when supported by the harness, and subagents are all options. Consider expected elapsed
-time, context and token cost, coordination overhead, and the value of independent evidence. Keep
-tightly coupled work in one place, inline or with one worker. When the harness can
-start a child with the parent's context, decide whether it inherits that context or starts fresh
-from a brief.
+Choose how to get a task done and verified efficiently: inline, with subagents, or with advice first.
 
-When the harness can run a subagent without blocking the thread, prefer a background subagent if all
-three hold: the user wants to keep talking while the work runs, the work is settled enough to brief,
-and it would hold the thread for more than a few minutes. Do not wait on it while the user is talking.
-Keep work inline while the discussion can still change it. If the discussion changes running work,
-update or cancel the subagent.
+## Choose inline or delegated work
 
-Scheduled runs delegate only when their contract allows it; a run and its children share the run's
-cap.
+- **Inline on request.** Work inline when the user asks, as AGENTS.md (Tools and delegation) says.
+- **Otherwise the task owner chooses.** Direct work, tool batching or code mode when the harness supports it, and subagents are all options. Consider elapsed time, context and token cost, coordination overhead, and the value of independent evidence.
+- **Keep tightly coupled work in one place,** inline or with one worker.
+- **Inherited context.** When the harness can start a child with the parent's context, decide whether it inherits that context or starts fresh from a brief.
+- **Batching is not a shortcut.** Tool batching and code mode keep permission and verification gates. They do not count as an independent review.
 
-Tool batching and code mode keep permission and verification gates, and they do not count as an
-independent review.
+When the harness can run a subagent without blocking the thread, prefer a background subagent if all three hold:
 
-Execution task owners may delegate exploration, independent review, or implementation assistance
-without separate per-launch approval, within the authorized outcome, and source scope. The parent
-keeps responsibility for scope, synthesis, integration, verification, and acceptance.
+- the user wants to keep talking while the work runs;
+- the work is settled enough to brief;
+- it would hold the thread for more than a few minutes.
 
-Explicit task restrictions and human gates take precedence. Advisors keep their separate consent
-policy. The active harness owns launch, permission, resume, and failure protocols.
+Do not wait on it while the user is talking. Keep work inline while the discussion can still change it. If the discussion changes running work, update or cancel the subagent.
 
-Read [model policy](references/model-policy.md) and [tool routing](references/tools.md) before
-dispatch. Existing runs and schedules keep their contracts. For unattended work, check
-[readiness and stop conditions](references/autonomous-runs.md).
+## What you may delegate
+
+- **No approval per launch.** Execution task owners may delegate exploration, independent review, or implementation assistance, within the authorized outcome and source scope.
+- **The parent stays responsible** for scope, synthesis, integration, verification, and acceptance.
+- **Limits come first.** Explicit task restrictions and human gates take precedence. Advisors keep their separate consent policy.
+- **The harness owns its protocols** for launch, permission, resume, and failure.
+- **Scheduled runs** delegate only when their contract allows it. A run and its children share the run's cap.
+- **Existing runs and schedules** keep their contracts.
+
+Before dispatch, read [model policy](references/model-policy.md) and [tool routing](references/tools.md). For unattended work, check [readiness and stop conditions](references/autonomous-runs.md).
 
 ## Outcome and delegation authority
 

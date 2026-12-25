@@ -43,16 +43,18 @@ belongs to the workspace, and read the fewest turns that settle a question.
      Follow the current task’s sources.
    - Copy each active limit from the record, such as `review round 2 of 2`, into your working
      summary before the next action. A pending task in a summary never overrides a limit.
-3. **Expand only for a gap.** Name the unresolved question before expanding. First follow the
-   current record's evidence links within this workspace. If those settle the question, skip session
-   discovery. Otherwise run the installed [session finder](../../scripts/find-sessions.py) with
-   `python3`, `--workspace <ws>` and `--since <date>`, choosing the date from the gap's evidence
-   window. Pass `--agent-home <path>` if you keep `$AGENT_HOME` outside the default location.
-   It lists Claude Code, Codex, Antigravity, Pi and OpenCode metadata, hides Codex and Antigravity
-   subagents unless `--subagents` is set, and prints no transcript bodies. Add `--dir <path>` only
-   for a checkout
-   verified to belong to this workspace. The finder does not cover T3 Code threads; search them with
-   `t3_thread_search`, named threads first, and recent project threads only if the gap remains.
+3. **Expand only for a gap.** Name the unresolved question before expanding.
+   - **Follow the record first.** Use the current record's evidence links within this workspace. If
+     those settle the question, skip session discovery.
+   - **Then find sessions.** Run the installed [session finder](../../scripts/find-sessions.py) with
+     `python3`, `--workspace <ws>` and `--since <date>`. Choose the date from the gap's evidence
+     window. Pass `--agent-home <path>` if you keep `$AGENT_HOME` outside the default location. Add
+     `--dir <path>` only for a checkout verified to belong to this workspace.
+   - **Know what it lists.** It shows Claude Code, Codex, Antigravity, Pi and OpenCode metadata and
+     prints no transcript bodies. It hides Codex and Antigravity subagents unless `--subagents` is
+     set.
+   - **Search T3 Code threads separately,** because the finder does not cover them. Use
+     `t3_thread_search`, named threads first, and recent project threads only if the gap remains.
 4. **Select.** Choose sessions that the task record names, that ran during the relevant evidence
    window, or whose title matches the unresolved question. A recent timestamp alone is insufficient.
    Skip the rest.
@@ -68,15 +70,18 @@ belongs to the workspace, and read the fewest turns that settle a question.
    - **Citations.** For each decision or rule you rely on, open the cited line or section and
      confirm it states the claim. Existence of the file is not enough. Move an unconfirmed claim to
      "unverified".
-7. **Brief and write back.** Following [catch-up](../catch-up/SKILL.md), report each item’s state, last decision, open questions,
-   next action and verification gaps. Name omissions. For unshared items, include the last harness
-   and session if known. Report unanswered questions found in the owner thread.
-   When the user asks what to do next across the workspace, end with one recommended work item and
-   next action, using the [next action reply format](../references/next-action.md#reply-format).
-   Follow [artifact placement](../references/work-records.md#place-context-and-artifacts)
-   for transcript findings. Continue authorized work. Ask only about gaps the records cannot settle.
-   Update `owner_thread` only for authorized, owned unshared work that moved to its own thread.
-   A read-only status request leaves the record intact.
+7. **Brief and write back.**
+   - **Report each item** as [catch-up](../catch-up/SKILL.md) says: state, last decision, open
+     questions, next action and verification gaps. Name omissions. For unshared items, include the
+     last harness and session if known.
+   - **Report unanswered questions** found in the owner thread.
+   - **Recommend one item when asked what to do next** across the workspace. End with that work item
+     and its next action, in the [next action reply format](../references/next-action.md#reply-format).
+   - **Save transcript findings** under
+     [artifact placement](../references/work-records.md#place-context-and-artifacts).
+   - **Update `owner_thread`** only for authorized, owned unshared work that moved to its own thread.
+   - **Leave the record intact** on a read-only status request.
+   - **Continue authorized work.** Ask only about gaps the records cannot settle.
 
 ## What the user may have missed
 
