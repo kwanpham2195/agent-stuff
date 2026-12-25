@@ -8,7 +8,16 @@ import (
 	"time"
 )
 
-var refPattern = regexp.MustCompile(`(?m)^review-of: (\S+) target=(\S+)(?: rev=(\S+))?[ \t]*\r?$`)
+// refMarkup is the bold or code markup that may surround any part of the line.
+const refMarkup = "(?:\\*\\*|`)*"
+
+// refPattern matches a whole review-of line, optionally indented, in a list or a
+// quote. Text may follow a rev that is a commit hash.
+var refPattern = regexp.MustCompile(`(?m)^[ \t]*(?:(?:>|(?:[-*+]|\d+[.)])[ \t])[ \t]*)*` + refMarkup +
+	`review-of:` + refMarkup + `[ \t]+` + refMarkup + `(\S+?)` + refMarkup +
+	`[ \t]+` + refMarkup + `target=` + refMarkup + `(\S+?)` + refMarkup +
+	`(?:[ \t]+` + refMarkup + `rev=` + refMarkup +
+	`(?:([0-9a-f]{7,64})` + refMarkup + `(?:[.,;:)]*(?:[ \t].*)?)?|(\S+?)` + refMarkup + `))?[ \t]*\r?$`)
 
 // ErrEmptyQuote is returned when a grant has no quoted user words.
 var ErrEmptyQuote = errors.New("a grant needs the user's quoted words")
@@ -20,13 +29,16 @@ type Ref struct {
 	Rev    string
 }
 
-// ParseRef returns the first review reference line in text.
+// ParseRef returns the first review reference line in text. It skips the
+// template line with the <work-id> placeholder, which briefs quote.
 func ParseRef(text string) (Ref, bool) {
-	m := refPattern.FindStringSubmatch(text)
-	if m == nil {
-		return Ref{}, false
+	for _, m := range refPattern.FindAllStringSubmatch(text, -1) {
+		if m[1] != "<work-id>" {
+			// At most one of the two rev groups matches.
+			return Ref{Work: m[1], Target: m[2], Rev: m[3] + m[4]}, true
+		}
 	}
-	return Ref{Work: m[1], Target: m[2], Rev: m[3]}, true
+	return Ref{}, false
 }
 
 // Decision is the outcome of checking one review launch.

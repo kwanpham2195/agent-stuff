@@ -14,6 +14,7 @@ import (
 
 	"github.com/kwanpham2195/agent-stuff/internal/harness"
 	"github.com/kwanpham2195/agent-stuff/internal/hook"
+	"github.com/kwanpham2195/agent-stuff/internal/review"
 )
 
 func codexDelegateCall(tool, task, session string) map[string]any {
@@ -147,6 +148,62 @@ func TestReviewHookAntigravitySessionFromRootConversation(t *testing.T) {
 	if decision, _ := agyDecision(t, out); code != 0 || decision != "deny" {
 		t.Fatalf("4th session review: code=%d out=%q", code, out)
 	}
+}
+
+// agySubagents is one invoke_subagent call in the Subagents array form, one
+// entry per prompt.
+func agySubagents(role string, prompts ...string) map[string]any {
+	var entries []map[string]any
+	for _, prompt := range prompts {
+		entries = append(entries, map[string]any{"Prompt": prompt, "Role": role, "TypeName": "research"})
+	}
+	return agyCall("invoke_subagent", map[string]any{"Subagents": entries}, "conv-1", "")
+}
+
+// Every entry of a Subagents call counts, and one refused entry refuses the whole
+// call without consuming rounds for the others.
+func TestReviewHookAntigravitySubagentsArray(t *testing.T) {
+	env := newReviewEnv(t, "")
+	other := "review-of: 20261221-x target=other rev=abcdef1"
+	allow := func(c map[string]any) {
+		t.Helper()
+		if code, out, stderr := env.runAs(t, "antigravity", c, nil); code != 0 || out != "" {
+			t.Fatalf("code=%d out=%q stderr=%q", code, out, stderr)
+		}
+	}
+	deny := func(c map[string]any, want string) {
+		t.Helper()
+		code, out, _ := env.runAs(t, "antigravity", c, nil)
+		if decision, reason := agyDecision(t, out); code != 0 || decision != "deny" || !strings.Contains(reason, want) {
+			t.Fatalf("code=%d out=%q, want denial with %q", code, out, want)
+		}
+	}
+	allow(agySubagents("Researcher", ref("abcdef1"), ref("abcdef2"), "Look around."))
+	// Entry 1 would open a third round on "other"; entry 3 is past the design ceiling.
+	deny(agySubagents("Researcher", other, ref("abcdef3"), ref("abcdef4")), "3 of 3 rounds for design.md")
+	store, err := review.Read(filepath.Join(env.agentHome, "local", "demo", "reviews", "20261221-x.json"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	if got := len(store.Targets["design.md"].Rounds); got != 2 || store.Targets["other"] != nil {
+		t.Fatalf("refused call consumed rounds: design.md=%d other=%v", got, store.Targets["other"])
+	}
+	// Two entries on one revision share its round as two launches.
+	allow(agySubagents("Researcher", ref("abcdef3"), ref("abcdef3")))
+	store, err = review.Read(filepath.Join(env.agentHome, "local", "demo", "reviews", "20261221-x.json"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	if got := store.Targets["design.md"].Rounds; len(got) != 3 || len(got[2].Launches) != 2 {
+		t.Fatalf("rounds = %+v, want 3 with two launches in the last", got)
+	}
+	// Entries without a ref count against the session, and a full work item
+	// must not let them consume session rounds.
+	sessionReview := agySubagents("review", "Review A.", "Review B.")
+	deny(agySubagents("review", "Review A.", ref("abcdef4")), "3 of 3 rounds for design.md")
+	allow(sessionReview)
+	deny(sessionReview, "3 of 3 rounds for session")
+	allow(agySubagents("review", "Review C."))
 }
 
 // MCP calls to other servers pass through untouched.

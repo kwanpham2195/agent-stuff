@@ -9,6 +9,7 @@ import (
 	"os"
 	"path/filepath"
 	"regexp"
+	"slices"
 	"strings"
 	"time"
 
@@ -39,9 +40,16 @@ type reviewToolInput struct {
 	ClientRequestID string `json:"clientRequestId"`
 }
 
-type agySubagentArgs struct {
+type agySubagent struct {
 	Prompt string `json:"Prompt"`
 	Role   string `json:"Role"`
+}
+
+// agySubagentArgs holds either a Subagents array, which launches every entry, or
+// one subagent's fields at the top level.
+type agySubagentArgs struct {
+	agySubagent
+	Subagents []agySubagent `json:"Subagents"`
 }
 
 type agyMCPArgs struct {
@@ -53,10 +61,14 @@ type agyMCPArgs struct {
 // reviewCall is one delegation call, normalized across harnesses.
 type reviewCall struct {
 	Tool      string
-	Text      string
-	Role      string
+	Briefs    []reviewBrief // one for each agent the call launches
 	RequestID string
 	Session   string
+}
+
+type reviewBrief struct {
+	Text string
+	Role string
 }
 
 // reviewRouteTool returns the delegation tool name in payload when the review check
@@ -81,7 +93,7 @@ func reviewRouteTool(harnessName string, payload agentHookPayload) string {
 	return ""
 }
 
-// parseReviewCall reads the brief, role and request ID from a covered delegation call.
+// parseReviewCall reads the briefs, roles and request ID from a covered delegation call.
 // ok is false when the call is not a delegation the check covers, such as an
 // Antigravity MCP call to another server.
 func parseReviewCall(harnessName string, payload agentHookPayload) (call reviewCall, ok bool, err error) {
@@ -98,7 +110,13 @@ func parseReviewCall(harnessName string, payload agentHookPayload) (call reviewC
 		if err := unmarshalArgs(payload.ToolCall.Args, &args); err != nil {
 			return call, true, err
 		}
-		call.Text, call.Role = args.Prompt, args.Role
+		entries := args.Subagents
+		if len(entries) == 0 {
+			entries = []agySubagent{args.agySubagent}
+		}
+		for _, e := range entries {
+			call.Briefs = append(call.Briefs, reviewBrief{Text: e.Prompt, Role: e.Role})
+		}
 		return call, true, nil
 	case agyMCPTool:
 		call.Session = payload.agySession()
@@ -118,10 +136,11 @@ func parseReviewCall(harnessName string, payload agentHookPayload) (call reviewC
 	if err := unmarshalArgs(raw, &in); err != nil {
 		return call, true, err
 	}
-	call.Text, call.Role, call.RequestID = in.Task, in.Role, in.ClientRequestID
+	brief := reviewBrief{Text: in.Task, Role: in.Role}
 	if tool == claudeAgentTool {
-		call.Text = in.Prompt
+		brief.Text = in.Prompt
 	}
+	call.Briefs, call.RequestID = []reviewBrief{brief}, in.ClientRequestID
 	return call, true, nil
 }
 
@@ -154,9 +173,22 @@ func handleReviewLaunch(ctx context.Context, opts AgentOptions, payload agentHoo
 	return countReviewLaunch(ctx, opts, call, cwd), true
 }
 
+// plannedLaunch is one review brief resolved to the store it counts against.
+type plannedLaunch struct {
+	path, target, rev string
+	work              string // empty when it counts against the session
+}
+
+// countReviewLaunch counts every review brief of one call, or none of them when
+// any would be refused.
 func countReviewLaunch(ctx context.Context, opts AgentOptions, call reviewCall, cwd string) int {
-	ref, hasRef := review.ParseRef(call.Text)
-	if !hasRef && !strings.EqualFold(strings.TrimSpace(call.Role), "review") {
+	var briefs []reviewBrief
+	for _, b := range call.Briefs {
+		if _, hasRef := review.ParseRef(b.Text); hasRef || strings.EqualFold(strings.TrimSpace(b.Role), "review") {
+			briefs = append(briefs, b)
+		}
+	}
+	if len(briefs) == 0 {
 		return 0
 	}
 	if opts.Config.AgentHome == "" {
@@ -164,6 +196,11 @@ func countReviewLaunch(ctx context.Context, opts AgentOptions, call reviewCall, 
 	}
 
 	var warnings []string
+	warn := func(msg string) {
+		if !slices.Contains(warnings, msg) {
+			warnings = append(warnings, msg)
+		}
+	}
 	wsID, wsDir := "", ""
 	if opts.ResolveWorkspace != nil {
 		res, err := opts.ResolveWorkspace(ctx, opts.Config, cwd)
@@ -177,31 +214,36 @@ func countReviewLaunch(ctx context.Context, opts AgentOptions, call reviewCall, 
 	}
 	dir := review.Dir(opts.Config.AgentHome, wsID)
 
-	byWork := false
-	path, target, rev := "", review.SessionTarget, ""
-	if !hasRef {
-		warnings = append(warnings, missingRefWarning)
-	}
-	if hasRef {
-		rev = ref.Rev
-		if rev != "" && !revPattern.MatchString(rev) {
-			warnings = append(warnings, fmt.Sprintf("rev %q is not a commit hash; each launch opens its own round. Use the commit hash, or `agentctl review rev <file>` for an uncommitted file", rev))
-			rev = ""
-		}
-		if workExists(wsDir, ref.Work) {
-			byWork = true
-			path, target = review.WorkPath(dir, ref.Work), ref.Target
-		} else {
-			warnings = append(warnings, fmt.Sprintf("work item %q not found in this workspace; counting against the session", ref.Work))
-		}
-	}
 	session := call.Session
-	if !byWork {
-		if session == "" {
-			warnings = append(warnings, "no session id; this review was not counted")
-			return warnPreToolUse(opts, reviewWarning(warnings))
+	var plans []plannedLaunch
+	var paths []string
+	for _, b := range briefs {
+		plan := plannedLaunch{target: review.SessionTarget}
+		ref, hasRef := review.ParseRef(b.Text)
+		if !hasRef {
+			warn(missingRefWarning)
+		} else {
+			plan.rev = ref.Rev
+			if plan.rev != "" && !revPattern.MatchString(plan.rev) {
+				warn(fmt.Sprintf("rev %q is not a commit hash; each launch opens its own round. Use the commit hash, or `agentctl review rev <file>` for an uncommitted file", plan.rev))
+				plan.rev = ""
+			}
+			if workExists(wsDir, ref.Work) {
+				plan.work, plan.target = ref.Work, ref.Target
+				plan.path = review.WorkPath(dir, ref.Work)
+			} else {
+				warn(fmt.Sprintf("work item %q not found in this workspace; counting against the session", ref.Work))
+			}
 		}
-		path = review.SessionPath(dir, session)
+		if plan.work == "" {
+			if session == "" {
+				warn("no session id; this review was not counted")
+				continue
+			}
+			plan.path = review.SessionPath(dir, session)
+		}
+		plans = append(plans, plan)
+		paths = append(paths, plan.path)
 	}
 
 	launch := review.Launch{Tool: call.Tool, Session: session, At: time.Now().UTC()}
@@ -210,18 +252,21 @@ func countReviewLaunch(ctx context.Context, opts AgentOptions, call reviewCall, 
 		launch.Request = &id
 	}
 	var decision review.Decision
-	err := review.Update(ctx, path, func(f *review.File) error {
-		if f.Workspace == "" {
-			f.Workspace = wsID
-		}
-		if byWork {
-			f.Work = ref.Work
-		} else {
-			f.Session = session
-		}
-		decision = review.Check(f, target, rev, launch, byWork)
-		if !decision.Allowed {
-			return errDenied
+	err := review.UpdateAll(ctx, paths, func(files map[string]*review.File) error {
+		for _, plan := range plans {
+			f := files[plan.path]
+			if f.Workspace == "" {
+				f.Workspace = wsID
+			}
+			if plan.work != "" {
+				f.Work = plan.work
+			} else {
+				f.Session = session
+			}
+			decision = review.Check(f, plan.target, plan.rev, launch, plan.work != "")
+			if !decision.Allowed {
+				return errDenied
+			}
 		}
 		return nil
 	})

@@ -35,6 +35,8 @@ type shellEvalState struct {
 	inWorkspace  func(ctx context.Context, dir string) bool
 	recursionCap int
 	gitDeadline  time.Time // shared by every question put to Git
+	// findExec means find runs the command and replaces "{}" with file names.
+	findExec bool
 }
 
 // InspectShellCommand parses a shell command string and returns a non-empty block reason
@@ -168,6 +170,7 @@ func inspectNested(ctx context.Context, script string, state *shellEvalState, cw
 	sub.cwd = cwd
 	sub.exportedEnv = cloneMap(env)
 	sub.recursionCap = state.recursionCap - 1
+	sub.findExec = false
 	return inspectShellScript(ctx, script, &sub)
 }
 
@@ -329,9 +332,41 @@ doneWrappers:
 		return ""
 	case "git":
 		return inspectGitInvocation(ctx, args[1:], effDir, cmdEnv, stdinArgs, state)
+	case "find":
+		return inspectFindExec(ctx, args[1:], effDir, cmdEnv, state)
 	default:
 		return ""
 	}
+}
+
+// inspectFindExec inspects each command that find runs through -exec, -execdir,
+// -ok or -okdir. A command ends at ";", or at "+" after "{}".
+func inspectFindExec(ctx context.Context, args []string, effDir string, env map[string]string, state *shellEvalState) string {
+	if state.recursionCap <= 0 {
+		return ""
+	}
+	for i := 0; i < len(args); i++ {
+		if !slices.Contains([]string{"-exec", "-execdir", "-ok", "-okdir"}, args[i]) {
+			continue
+		}
+		var command []shellToken
+		for i++; i < len(args); i++ {
+			a := args[i]
+			if a == ";" || a == "+" && i > 0 && args[i-1] == "{}" {
+				break
+			}
+			command = append(command, shellToken{text: a, quoted: true})
+		}
+		sub := *state
+		sub.cwd = effDir
+		sub.exportedEnv = cloneMap(env)
+		sub.recursionCap = state.recursionCap - 1
+		sub.findExec = true
+		if reason := inspectSimpleCommand(ctx, command, nil, &sub); reason != "" {
+			return reason
+		}
+	}
+	return ""
 }
 
 func parseEnvWrapper(args *[]string, cmdEnv map[string]string) (chdir string, stop bool) {
@@ -564,6 +599,10 @@ func inspectGitInvocation(ctx context.Context, args []string, effDir string, env
 			return pathExists(resolvePath(p)) || workTreeOverride != "" && pathExists(joinDir(workTreeOverride, p))
 		}
 		return looksLikePath(arg, exists)
+	}
+	// "{}" outside the subcommand's own arguments, as in "git -C {}", adds no paths.
+	if state.findExec && slices.ContainsFunc(subArgs, func(a string) bool { return strings.Contains(a, "{}") }) {
+		stdinArgs = true
 	}
 	if reason := detectDiscard(subcmd, subArgs, cleanUnforced, stdinArgs, isPath); reason != "" {
 		return reason

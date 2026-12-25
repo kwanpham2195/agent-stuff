@@ -36,8 +36,13 @@ when its role is `review`, or when its brief has the line
 `review-of: <work-id> target=<artifact> rev=<revision>`. `rev` is a commit hash. For an uncommitted
 file, use `agentctl review rev <file>`.
 
+The `review-of:` line may be indented, a list item or a quote, and in bold or backticks. Text may
+follow a `rev` that is a commit hash.
+
 - **Rounds.** One revision is one round. More launches on that revision, or a retry with the same
   `clientRequestId`, join the round. A missing or non-hash `rev` opens a new round each time.
+- **Several reviews in one call.** Antigravity's `invoke_subagent` can launch several. Each one
+  counts as a launch. If any would be refused, the whole call is denied and none is counted.
 - **Ceiling.** Three rounds per work item and artifact. The fourth is denied with the count.
 - **Grant.** When the user approves one more round, run
   `agentctl review grant <work-id> <target> --quote "<their words>"`. An empty quote is refused.
@@ -80,6 +85,12 @@ uncommitted changes, in every directory:
 - `reset --hard` and `reset --merge`.
 - `clean` with force or interactive and without `--dry-run`.
 - `stash drop` and `stash clear`.
+- `worktree remove --force`.
+- `rm --force` without `--cached` or `--dry-run`.
+- `checkout-index --force` without `--prefix` or `--temp`.
+- `read-tree --reset -u` without `--dry-run`.
+
+The same commands are refused when `find` runs them through `-exec`, `-execdir`, `-ok` or `-okdir`.
 
 Conflict forms such as `checkout --ours` and `--merge` are allowed. For `checkout` with one argument,
 the hook asks Git: a commit is allowed and a tracked path is refused.

@@ -78,6 +78,38 @@ var discardSpecs = map[string]gitSpec{
 		short:    map[byte]string{'f': "force", 'i': "interactive", 'n': "dry-run", 'h': "help"},
 		shortArg: "e",
 	},
+	// "worktree" lists the options of "git worktree remove".
+	"worktree": {
+		long:  []string{"force", "help"},
+		short: map[byte]string{'f': "force", 'h': "help"},
+	},
+	"rm": {
+		long: []string{
+			"dry-run", "quiet", "cached", "force", "ignore-unmatch", "sparse", "pathspec-from-file",
+			"pathspec-file-nul", "help",
+		},
+		longArg: []string{"pathspec-from-file"},
+		short:   map[byte]string{'f': "force", 'n': "dry-run", 'q': "quiet", 'h': "help"},
+	},
+	// "-n" is --no-create here, not a dry run: -f still overwrites existing files.
+	"checkout-index": {
+		long: []string{
+			"all", "ignore-skip-worktree-bits", "force", "quiet", "create", "index", "stdin", "temp", "prefix",
+			"stage", "help",
+		},
+		longArg: []string{"prefix", "stage"},
+		short:   map[byte]string{'a': "all", 'f': "force", 'h': "help"},
+	},
+	// "update" stands for "-u", which has no long name.
+	"read-tree": {
+		long: []string{
+			"index-output", "empty", "verbose", "trivial", "aggressive", "reset", "prefix", "update",
+			"exclude-per-directory", "dry-run", "sparse-checkout", "debug-unpack", "recurse-submodules", "quiet",
+			"help",
+		},
+		longArg: []string{"index-output", "prefix", "exclude-per-directory"},
+		short:   map[byte]string{'u': "update", 'n': "dry-run", 'v': "verbose", 'q': "quiet", 'h': "help"},
+	},
 }
 
 // resolveLong maps a long option, possibly negated or abbreviated to a unique
@@ -197,6 +229,12 @@ func detectDiscard(subcmd string, args []string, cleanUnforced, stdinArgs bool, 
 		}
 		return ""
 	}
+	if subcmd == "worktree" {
+		if len(args) == 0 || args[0] != "remove" {
+			return ""
+		}
+		args = args[1:]
+	}
 	spec, ok := discardSpecs[subcmd]
 	if !ok {
 		return ""
@@ -229,6 +267,24 @@ func detectDiscard(subcmd string, args []string, cleanUnforced, stdinArgs bool, 
 	case "clean":
 		if !on("dry-run") && (on("force") || on("interactive") || cleanUnforced) {
 			form = "git clean without --dry-run"
+		}
+	case "worktree":
+		// Without --force, Git itself refuses to remove a worktree with changes.
+		if on("force") {
+			form = "git worktree remove --force"
+		}
+	case "rm":
+		if on("force") && !on("cached") && !on("dry-run") {
+			form = "git rm --force"
+		}
+	case "checkout-index":
+		// --prefix and --temp write somewhere other than the working tree.
+		if on("force") && !on("prefix") && !on("temp") {
+			form = "git checkout-index --force"
+		}
+	case "read-tree":
+		if on("reset") && on("update") && !on("dry-run") {
+			form = "git read-tree --reset -u"
 		}
 	}
 	if form == "" {

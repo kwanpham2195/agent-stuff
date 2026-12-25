@@ -2,6 +2,16 @@
 
 ## Unreleased
 
+- The hook that protects uncommitted changes now also refuses `git worktree remove --force`,
+  `git rm --force`, `git checkout-index --force` and `git read-tree --reset -u`. It also checks Git
+  commands that `find` runs through `-exec` and similar options.
+
+- The review limit counts every subagent when Antigravity starts several in one call. If one is over
+  the limit, none of them start.
+
+- The `review-of:` line in a review brief is read when it is indented, in a list or quote, bold or in
+  backticks.
+
 - `missions`, `first-principles` and `api-design` no longer send every investigation to subagents.
   They do so when the reading is large and splits well. Required subagents in a mission, such as the
   validators and readiness checks, still run.

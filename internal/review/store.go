@@ -13,6 +13,7 @@ import (
 	"os"
 	"path/filepath"
 	"regexp"
+	"slices"
 	"time"
 
 	"github.com/kwanpham2195/agent-stuff/internal/fsx"
@@ -128,26 +129,46 @@ func Read(path string) (*File, error) {
 // at mode 0600. The lock wait is bounded by LockTimeout. When fn returns an
 // error the store is left unchanged. A corrupt store is never overwritten.
 func Update(ctx context.Context, path string, fn func(*File) error) error {
+	return UpdateAll(ctx, []string{path}, func(files map[string]*File) error {
+		return fn(files[path])
+	})
+}
+
+// UpdateAll is Update for several stores at once, passed to fn by path. All stay
+// locked while fn runs, and an error from fn leaves all of them unchanged. Each
+// store is written atomically, but a failed write can leave earlier ones written.
+func UpdateAll(ctx context.Context, paths []string, fn func(map[string]*File) error) error {
+	// Every caller locks in path order, so two callers cannot deadlock.
+	paths = slices.Compact(slices.Sorted(slices.Values(paths)))
 	lockCtx, cancel := context.WithTimeout(ctx, LockTimeout)
 	defer cancel()
-	unlock, err := fsx.AcquireLock(lockCtx, path+".lock")
-	if err != nil {
-		return err
-	}
-	defer func() { _ = unlock() }()
+	files := make(map[string]*File, len(paths))
+	for _, path := range paths {
+		unlock, err := fsx.AcquireLock(lockCtx, path+".lock")
+		if err != nil {
+			return err
+		}
+		defer func() { _ = unlock() }()
 
-	f, err := Read(path)
-	if err != nil {
+		f, err := Read(path)
+		if err != nil {
+			return err
+		}
+		files[path] = f
+	}
+	if err := fn(files); err != nil {
 		return err
 	}
-	if err := fn(f); err != nil {
-		return err
+	for _, path := range paths {
+		data, err := json.MarshalIndent(files[path], "", "  ")
+		if err != nil {
+			return fmt.Errorf("encode review store: %w", err)
+		}
+		if err := fsx.WriteFileAtomic(path, append(data, '\n'), 0o600); err != nil {
+			return err
+		}
 	}
-	data, err := json.MarshalIndent(f, "", "  ")
-	if err != nil {
-		return fmt.Errorf("encode review store: %w", err)
-	}
-	return fsx.WriteFileAtomic(path, append(data, '\n'), 0o600)
+	return nil
 }
 
 // FileRev returns the first 8 hex characters of the SHA-256 of the file at path.
