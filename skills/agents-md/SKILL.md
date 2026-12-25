@@ -19,11 +19,11 @@ Both files orient an agent before work starts. They answer different questions. 
 says which workspace owns a folder and what work is open there. `AGENTS.md` says how to work on the
 code. [Context routing](../references/context-routing.md) owns the rules for the index.
 
-| Question about a line                                              | Home                              |
-| :----------------------------------------------------------------- | :-------------------------------- |
-| Would someone with only the repository need it to work correctly?  | `AGENTS.md`                       |
-| Does it depend on one machine, a user's approvals or current work? | Workspace index or `decisions.md` |
-| Is it a finding or task state from one session?                    | The work record                   |
+| Question about a line                                              | Home                                      |
+| :----------------------------------------------------------------- | :---------------------------------------- |
+| Would someone with only the repository need it to work correctly?  | `AGENTS.md`                               |
+| Does it depend on one machine, a user's approvals or current work? | Workspace index, or a shared decision log |
+| Is it a finding or task state from one session?                    | The work record                           |
 
 When you find a repository rule in a workspace index, report it. Move it only when the user
 explicitly asks for that move, as the migration rule in

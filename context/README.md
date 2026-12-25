@@ -18,7 +18,7 @@ Run Git from the repository that owns the file.
 ```text
 workspaces/<id>/
 ├── AGENTS.md      # repository identities, people, team policy and links
-├── decisions.md   # lasting workspace decisions
+├── decisions.md   # shared workspaces only: the team's decisions
 ├── issues/        # local tracker, when selected
 ├── memory/        # optional project knowledge, with a MEMORY.md index
 ├── projects/      # optional goals that group work

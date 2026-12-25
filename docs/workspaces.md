@@ -1,6 +1,6 @@
 # Workspaces
 
-A workspace is a private folder where your agent keeps decisions, work records, and notes for one or
+A workspace is a private folder where your agent keeps work records and notes for one or
 more repositories. The agent offers to create one when you start work in a new folder.
 
 ## Context folder
@@ -8,8 +8,8 @@ more repositories. The agent offers to create one when you start work in a new f
 Private workspaces and machine registrations live outside this repository, under `~/.agents` by
 default:
 
-- `~/.agents/workspaces/<id>/`: one Git repository per workspace (`AGENTS.md`, `decisions.md`,
-  `issues/`, `work/`, optional `memory/`, `projects/`, `skills/`, `verification/`).
+- `~/.agents/workspaces/<id>/`: one Git repository per workspace (`AGENTS.md`,
+  `issues/`, `work/`, optional `memory/`, `projects/`, `skills/`, `verification/`, and `decisions.md` when shared).
 - `~/.agents/workspaces.toml` (`0600`): workspace paths, `repo_ids`, `code_roots`, `extra_dirs`,
   `local_rules`, and `grants`, managed via `agentctl workspace <init|join|link|unlink|rm|status>`.
 - `~/.agents/local/<id>/AGENTS.local.md`: private per-workspace notes excluded from shared
@@ -38,8 +38,8 @@ These references define how context works:
 
 ### Set up the folder
 
-Run `agentctl workspace init <id>` to create a new local workspace repository with starter `AGENTS.md`
-and `decisions.md`, register it in `workspaces.toml`, and install Git hooks (`pre-commit`, `pre-push`,
+Run `agentctl workspace init <id>` to create a new local workspace repository with a starter
+`AGENTS.md`, register it in `workspaces.toml`, and install Git hooks (`pre-commit`, `pre-push`,
 and sync hooks via Git >= 2.54 `hook.agentctl-*` config entries or legacy `core.hooksPath` shims).
 Attach each code root with `agentctl workspace link <id> <path>` (which reconciles links, excludes,
 and `post-checkout` auto-projection on Git >= 2.54 via `agentctl apply`). Run `agentctl doctor` to

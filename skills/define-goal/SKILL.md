@@ -16,8 +16,8 @@ Match rigor to scope using three tiers:
   `Must not happen`) and report them at handback.
 - **Standard** (everything else that is not tiny or bigger): present the one-screen goal review
   inline before work; confirm proposed criteria or an open choice when anything is unconfirmed.
-- **Bigger** (touches more than 3 files, touches 2 or more packages or apps, changes an API, schema,
-  persisted format, or external integration, or goes through [rpi](../rpi/SKILL.md)): add the
+- **Bigger** (has several phases, changes an API, schema, persisted format, or external
+  integration, or goes through [rpi](../rpi/SKILL.md)): add the
   bigger-goal fields below and save the contract in the owning work item's `review/` folder (never
   in a project repository).
 
@@ -25,7 +25,7 @@ The goal states what must be true and the limits any solution must respect. It d
 solution or authorize implementation or publishing. Pause before work only when asked to plan, when
 adding or changing requirements, when proposed criteria or a blocking decision need confirmation, or
 on a bigger goal that changes an API, schema, persisted format or external integration or goes
-through [rpi](../rpi/SKILL.md). When a goal is bigger only by its file or package count, show the
+through [rpi](../rpi/SKILL.md). When a goal is bigger only because it has several phases, show the
 review, save the contract and continue.
 
 ## Every goal (one screen)

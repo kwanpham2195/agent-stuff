@@ -32,7 +32,6 @@ SYNCED_ROOTS = (
     "skills",
 )
 TEMPLATE_LINKS = {
-    (Path("context/templates/workspace.md"), ".agents/workspace/decisions.md"),
     (Path("context/templates/workspace.md"), "AGENTS.local.md"),
     (Path("skills/product-description/references/README-template.md"), "glossary.md"),
     (

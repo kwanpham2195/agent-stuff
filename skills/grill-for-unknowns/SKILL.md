@@ -78,9 +78,8 @@ This skill supplies the questions and the unknowns pass. It does not add a stage
    Resolve decisions that other questions depend on first.
 6. **Default the low-risk unknowns.** Pick a sensible default and label it an assumption instead of
    blocking.
-7. **Record the outcome.** Save what the work needs in its work record. Record a lasting choice
-   between real alternatives in the workspace `decisions.md`. See
-   [Accepted decisions](../references/context-routing.md#accepted-decisions). Only the parent
+7. **Record the outcome.** Save what the work needs in its work record. Save a lasting choice
+   under [Accepted decisions](../references/context-routing.md#accepted-decisions). Only the parent
    records it. Subagents propose.
 8. **Write the plan** with the [plan requirements](#plan-requirements).
 9. **Confirm** the open assumptions and proposed criteria, if any, before building.

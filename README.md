@@ -8,7 +8,7 @@ With it, your agent can:
 
 - **Pick the right method for a task.** A skill is a set of instructions for one kind of work, such as
   a code review or a pull request. You describe the task, and the agent picks the skill.
-- **Continue where you stopped.** Decisions and progress go into private notes on your machine, so a
+- **Continue where you stopped.** Progress and lasting rules go into private notes on your machine, so a
   new session can read them.
 - **Avoid common accidents.** In Claude Code, Codex, and Antigravity, a hook refuses Git commands that
   throw away uncommitted work.
@@ -55,13 +55,14 @@ To do it yourself, follow the same [install guide](docs/install.md). It also exp
 
 ## Try a first task
 
-A workspace is a private folder where your agent keeps decisions and notes about a project. This task
+A workspace is a private folder where your agent keeps rules and notes about a project. This task
 creates one and shows that a new session remembers what you decided.
 
-1. Open one of your repositories, start a new session, and send a real decision of yours, such as:
+1. Open one of your repositories, start a new session, and send a real rule of yours, such as:
 
-   > Register this folder as a workspace with local issues. Then record this decision: we support only
-   > PostgreSQL, because testing two databases doubled our CI time.
+   > Register this folder as a workspace with local issues. Then save this rule and its reason
+   > in the workspace notes: we support only PostgreSQL, because testing two databases doubled our CI
+   > time.
 
    The agent may ask you to confirm the folder first.
 
@@ -69,7 +70,7 @@ creates one and shows that a new session remembers what you decided.
 
    > Which database do we support, and why?
 
-   The agent answers from the recorded decision.
+   The agent answers from the saved rule.
 
 Your files stay as they are. The agent adds a few links that Git ignores, and a Git hook that keeps
 them in place.

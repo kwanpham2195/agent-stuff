@@ -28,7 +28,7 @@ Record team sync policy here.
 
 ## Decisions
 
-[Workspace decision log](.agents/workspace/decisions.md). Create `decisions.md` in the workspace folder from the `decisions.md` template.
+Shared workspaces only. Follow Shared decision log in the context-routing reference. Unshared workspaces delete this section.
 
 ## Project memory
 
