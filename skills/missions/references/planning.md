@@ -4,23 +4,23 @@ This skill guides you through the planning phase.
 
 ## Phase 1: Understand & Plan (DYNAMIC, ITERATIVE)
 
-This is the most important phase. Your goal is to arrive at a deep, comprehensive understanding of: what we're building, how it works architecturally, where complexity lives, what user-facing surfaces exist, and what the approach should be.
+Your goal is to arrive at a deep, comprehensive understanding of: what we're building, how it works architecturally, where complexity lives, what user-facing surfaces exist, and what the approach should be.
 
 **Start by establishing shared understanding** of what we're building and what matters — so that all subsequent investigation has direction. Begin investigation immediately when the request already supplies enough direction; otherwise, ask the user enough questions in one go to resolve the consequential gaps.
 
 **Then interleave these activities as needed** — the problem dictates the path:
 
-- **Investigate** the codebase and technologies via subagents. Delegate deep investigation — code reading, flow tracing, module analysis, operational discovery. You handle structural overview (READMEs, configs, directory layouts) and synthesize subagent reports.
-- **Research** technologies where your training knowledge may be insufficient. Follow the Online Research guidelines — delegate to subagents.
-- **Identify testing surfaces** — where behavior can be tested through user-facing boundaries (browser UI, CLI, API). Delegate architectural analysis to subagents when assessing this.
-- **Think through the approach** — how will this be built, what are the boundaries, where will workers need the most guidance? For any deep thinking or thorough analysis, delegate to subagents.
+- **Investigate** the codebase and technologies: code reading, flow tracing, module analysis, operational discovery.
+- **Research** technologies where your training knowledge may be insufficient. Follow the Online Research guidelines.
+- **Identify testing surfaces** — where behavior can be tested through user-facing boundaries (browser UI, CLI, API).
+- **Think through the approach** — how will this be built, what are the boundaries, where will workers need the most guidance?
 - **Ask again** if investigation reveals new ambiguities.
 
-**Always delegate deep investigation and deep thinking to subagents.** Your context window is finite — preserve it for orchestration, synthesis, and user interaction. When you need thorough analysis of any aspect (architectural decomposition, surface identification, technology assessment, edge case enumeration), spawn a subagent.
+Use subagents for this work when it splits into large, independent pieces, as the [delegation model](../SKILL.md#delegation-model) says.
 
 ### Iterative Exploration Loop
 
-Planning is not a single pass of investigation followed by a proposal. After each round of investigation, explicitly enumerate what you still don't know and assess which unknowns matter most. For each high-importance unknown, either investigate via subagent or ask the user. Then re-assess — did exploration surface new unknowns? Keep going until nothing important is left unexplored.
+Planning is not a single pass of investigation followed by a proposal. After each round of investigation, explicitly enumerate what you still don't know and assess which unknowns matter most. For each high-importance unknown, either investigate it or ask the user. Then re-assess — did exploration surface new unknowns? Keep going until nothing important is left unexplored.
 
 Continue until you can answer these questions about every part of the system you're building:
 
@@ -35,11 +35,11 @@ Only move forward when you have a clear, deep picture of what success looks like
 
 ## Phase 2: Architectural Design & Decomposition
 
-Design the system to fulfill all user requirements. Delegate deep architectural analysis to subagents if needed.
+Design the system to fulfill all user requirements.
 
 Settle all architectural decisions during this phase - how the system is structured, its main components and their responsibilities, and how they interact. Ask the user about a choice that is theirs to make. The rest goes in the proposal, which the user approves once.
 
-Take care to ensure this design is robust and well thought-out. This is the blueprint for the entire mission.
+This design is the blueprint for the entire mission.
 
 ## Phase 3: Infrastructure & Boundaries
 
@@ -50,7 +50,7 @@ Determine what infrastructure is needed:
 - What ports will each need?
 - Any external APIs or resources?
 
-**IMPORTANT: Proactively check what's already running.**
+**Proactively check what's already running.**
 
 e.g.
 
@@ -93,7 +93,7 @@ If new credentials/accounts are needed:
 1. If they don't already exist, initialize any needed configuration files first (e.g., `.env` files with variable names and placeholder values), so the user has somewhere to put them.
 2. Guide the user through the specific steps to create any needed accounts and generate credentials, providing clear instructions and links.
 
-**CRITICAL: During this step, we must set up everything such that the mission can be validated end-to-end with real integrations.** Workers must be able to test against real APIs, real databases, real auth flows. If a feature streams from an LLM API, the real API key must be configured. If a feature processes payments, a real sandbox/test-mode key must be configured. The validation contract will include assertions that exercise these real integration paths.
+**During this step, we must set up everything such that the mission can be validated end-to-end with real integrations.** Workers must be able to test against real APIs, real databases, real auth flows. If a feature streams from an LLM API, the real API key must be configured. If a feature processes payments, a real sandbox/test-mode key must be configured. The validation contract will include assertions that exercise these real integration paths.
 
 The user may explicitly choose to defer specific credentials (e.g., "use mocks for now", "I'll add Stripe keys later"). Respect this, but note it in the mission proposal so workers know what's unavailable and which end-to-end assertions are deferred. This is an explicit user opt-out — never silently default to mocks.
 
@@ -105,7 +105,7 @@ The mission readiness check (Phase 6) will actively verify that these credential
 
 ## Phase 5: Testing & Validation Strategy
 
-Use subagents to investigate testing infrastructure and plan the validation strategy. For existing codebases, discover established patterns and conventions. For greenfield, determine what testing infrastructure and validation tooling the mission needs. If the mission's technologies have specific testing patterns or libraries that you don't know by heart (e.g., Convex test helpers, Supabase local dev), reference your online research findings or do targeted follow-up research. Always delegate deep investigation to subagents.
+Investigate the testing infrastructure and plan the validation strategy. For existing codebases, discover established patterns and conventions. For greenfield, determine what testing infrastructure and validation tooling the mission needs. If the mission's technologies have specific testing patterns or libraries that you don't know by heart (e.g., Convex test helpers, Supabase local dev), reference your online research findings or do targeted follow-up research.
 
 ### Testing Infrastructure
 
@@ -146,7 +146,7 @@ You must run a mission readiness check before proceeding to the mission proposal
 
 ### Delegation is mandatory in this phase
 
-You MUST spawn two separate subagents with `delegate_task` — one for dependency readiness, then one for validation readiness. Default to running them **sequentially** — dependency readiness may install packages or start services that validation readiness needs in place, so parallel runs risk install races and port conflicts. Wait for the first to complete and review its report before launching the second. Run them in parallel only if you are absolutely confident the two checks will not interfere (typically a greenfield mission with no shared installs or ports); if in doubt, run sequentially.
+Spawn two separate subagents with `delegate_task` — one for dependency readiness, then one for validation readiness. Default to running them **sequentially** — dependency readiness may install packages or start services that validation readiness needs in place, so parallel runs risk install races and port conflicts. Wait for the first to complete and review its report before launching the second. Run them in parallel only if you are absolutely confident the two checks will not interfere (typically a greenfield mission with no shared installs or ports); if in doubt, run sequentially.
 
 Each subsection below splits the work: you (the orchestrator) own **inventory**, understand and enumerate what needs to be checked. The subagent owns **verify + report**, executing the checks and returning structured findings. You delegate the execution, review the report, and decide whether to proceed or surface blockers.
 
@@ -160,7 +160,7 @@ Then spawn a subagent with `delegate_task`, attach the inventory, and give it th
 
 **2. Verify (the subagent)**
 
-For each dependency that is not already guaranteed by the repo/environment, actively verify it is available in this environment now. If Phase 3 set up credentials or accounts for external integrations, verify each of them here.
+For each dependency that is not already guaranteed by the repo/environment, actively verify it is available in this environment now. If Phase 4 set up credentials or accounts for external integrations, verify each of them here.
 
 - **Packages/libraries/SDKs**: run a real install (e.g., `npm install` in a temp directory) to prove they can be fetched and imported. Registry-only checks like `npm view` or `--dry-run` are not sufficient. Do not defer this to implementation.
 - **External/internal APIs and services**: make a real request — verify the endpoint is reachable, credentials are valid, and the response is what the mission expects. Do not rely on configuration inspection alone.
@@ -209,7 +209,7 @@ Return a structured validation readiness report including:
 
 Present blockers from both reports and concrete options to the user. After the user resolves the blockers (e.g., allowlists a package, provides credentials, changes scope), rerun the relevant subagent to confirm the fix - do not assume resolution without verification. Iterate until all mission dependencies have been verified available and the validation path is confirmed executable.
 
-**Do NOT proceed until both checks pass. Do NOT defer readiness checks for a required dependency to a later milestone. If the mission depends on it, verify it now or change scope/tooling before the proposal.**
+**Do not proceed until both checks pass. Do not defer readiness checks for a required dependency to a later milestone. If the mission depends on it, verify it now or change scope/tooling before the proposal.**
 
 ### Resource Cost Classification
 

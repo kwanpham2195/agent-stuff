@@ -2,6 +2,13 @@
 
 ## Unreleased
 
+- `missions`, `first-principles` and `api-design` no longer send every investigation to subagents.
+  They do so when the reading is large and splits well. Required subagents in a mission, such as the
+  validators and readiness checks, still run.
+
+- `catch-up`, `workstream-ledger`, `autoresearch` and the pull request layer page describe how short a
+  summary should be instead of setting fixed word limits.
+
 - `automation-memory`, `onboard-project`, `product-description`, `setup-environment` and `wiki` no
   longer load by themselves. Call them by name, such as `/wiki`. Guides that link to them still work.
   [Skills](docs/skills.md#when-a-skill-runs) now lists every skill that you must call by name.

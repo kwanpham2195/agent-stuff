@@ -14,7 +14,7 @@ Once the user wants to make calls on open items, switch to `decisions` (strictly
 - **Theme-grouped, never worker-by-worker.** If 4+ workers, PRs, or lanes are running, group them into **2–3 plain-English goals** with counts (`Speed (3)`, `In-process backend (2)`, `Fixes (3)`). Never list every active machine or worker one by one.
 - **Zero internal exhaust by default.** Leave out machine names (`box-07`), branch or ticket codes (`BACKEND-PR-A1-...`), commit hashes, model labels, heartbeat timers (`9s ago`), `file:line` paths, and internal symbol or function names. Keep those in your head and share them only if the user asks to drill in.
 - **0–1 inline code tokens per bullet (prefer zero).** Every backticked token slows down reading. If a bullet has 3+ code tokens, rewrite it in English. Never double-wrap backticks.
-- **60–120 word budget.** Lead with one bold headline and a short italic window or count joined by `·`, highlight the single biggest win or blocker in 1–2 plain sentences, then at most 3–5 short bullets (one line each, no stacked parentheticals).
+- **One phone screen.** Lead with one bold headline and a short italic window or count joined by `·`, highlight the single biggest win or blocker in 1–2 plain sentences, then a few short bullets grouped by theme (one line each, no stacked parentheticals).
 - **Checkboxes only for real tracking items.** Use `- [x]` / `- [ ]` for open threads, milestones, or items the user is tracking. For a healthy background fleet with nothing needing the user, plain bullets or a compact table read cleaner than 8 unchecked boxes.
 - **Use compact tables and rendered diagrams when they beat prose.**
   - **Tables:** great for benchmarks, before/after metrics, or side-by-side status. Keep to 2–3 columns with short cells so they stay scannable on a phone.
@@ -49,7 +49,7 @@ Nothing needs you right now. Want to drill into any of those?
 
 ## Other shapes
 
-**Multi-bucket open threads (at most 3 sections, 5 bullets per section):**
+**Multi-bucket open threads:**
 
 ```markdown
 **Open threads** · *Saturday night*

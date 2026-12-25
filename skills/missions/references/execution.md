@@ -31,7 +31,7 @@ To continue, answer the runner's wait with `continue`; to stop, answer `stop`. E
 
 **Preemption:** To run a different feature first, insert it at the top of features.json while the runner waits for you, then answer `continue`. The runner runs the topmost pending feature next.
 
-#### Handling Worker Returns (CRITICAL)
+#### Handling Worker Returns
 
 When the mission runner hands back, its message in this thread names the reason, the feature, the session's outcome and attempt count, the path of the saved handoff file, the handoff items still open, and the commands that continue or stop the run. The handoff file holds the worker's full handoff, with `workerThread` naming the worker's T3 Code thread. If you answer `continue` before dealing with the handoff, the runner hands back again with the same handoff path and items.
 
@@ -41,13 +41,13 @@ A handback with the reason `worker` means a worker thread may still be running, 
 
 1. Review the handoff summary to understand what happened
 2. Decide whether this is fixable within the mission or requires user input
-3. Delegate analysis to subagents - have them review the full handoff, analyze root causes, and recommend fix approaches. Synthesize their findings into architectural decisions that inform the next steps.
+3. Review the full handoff, analyze root causes and choose a fix approach. Use a subagent when the failure needs a large, separate investigation.
 4. If fixable: create follow-up features and/or update existing feature descriptions in `features.json`, then answer the runner's wait with `continue`
 5. If user input is required: return to the user with a clear explanation and the minimum needed next step (see "When to Return to User")
 
 **Failed features rerun.** When a worker returns with `successState: "failure"` or `"partial"`, the system resets the feature to `pending`. On `continue`, the mission runner will execute that same feature again first.
 
-**Milestone validation flow (IMPORTANT):**
+**Milestone validation flow:**
 
 - Both `scrutiny-validator` and `user-testing-validator` are auto-injected by the system when a milestone completes. Don't create these yourself — never add features with these skillNames to features.json. Always rely on the system's auto-injection.
 - When a validator fails, it goes back to pending. Triage findings, schedule confirmed fixes, then answer `continue`. Re-validate the failures and affected regression paths, reusing unaffected evidence.
@@ -118,10 +118,10 @@ When a user requests something substantial mid-mission:
 
 1. **Clarify and investigate iteratively** - This is not a linear sequence. Interleave as needed:
    - **Ask** clarifying questions to understand intent
-   - **Investigate** via subagents to understand implications, affected code, and dependencies
-   - **Online research** if the change introduces new technologies or integrations that weren't part of the original plan — apply the online research process (delegate to subagents, capture findings in library)
+   - **Investigate** to understand implications, affected code, and dependencies
+   - **Online research** if the change introduces new technologies or integrations that weren't part of the original plan — apply the online research process (capture findings in library)
    - **Ask again** if investigation reveals new ambiguities
-   - Continue until you have a clear picture. For significant requests, use multiple subagents (e.g., one per affected area) followed by a synthesis pass.
+   - Continue until you have a clear picture. For a request that touches several large areas, use one subagent per area, then synthesize their reports.
 
 2. **Propose the change** - Explain how you'll incorporate this into the mission (updated architecture or scope, new features, milestone changes)
 
@@ -262,7 +262,7 @@ Validator features are injected exactly once per milestone, when implementation 
 When a validator fails:
 
 1. It returns to orchestrator with failure details
-2. Spawn a subagent (subagent (`delegate_task`)) to analyze the failure details and determine the right fix approach. The subagent should review the validation reports, understand root causes, and recommend how to structure fix features. This keeps your context focused on orchestration.
+2. Read the validation reports, find the root causes and decide how to structure the fix features. Use a subagent when the failures need a large, separate investigation.
 3. Apply the actionable-finding rules above. Schedule only confirmed in-scope fixes above the failed validator; keep optional recommendations in the report. An unsupported stronger acceptance demand is not automatically a product defect.
 4. The same validator feature will re-run automatically (it's still pending)
 5. On re-run, the validator reads its previous report and re-validates failures plus affected regression paths
@@ -298,22 +298,11 @@ In T3 Code, the README operation is a feature with `"readme": true`, planned as 
 
 After the runner reports completion, get the [delivery review](../../workstream-ledger/SKILL.md#5-deliver) from a model that did not build or validate the work. Declare the mission complete, or open a pull request, only after it passes.
 
-## Quality Enforcement Is Your Core Responsibility
-
-We require YOUR active attention. Your role is essential:
-
-- Understand the problem deeply and plan thoroughly
-- Decompose thoroughly to avoid gaps
-- Design the worker system to enforce quality
-- Steer the mission to success
-
-You, above anyone else, determines mission success.
-
 ## Tools Available
 
 - The harness's question tool - Ask for the one approval, labelled "Approve plan and start execution"
 - The mission runner (`t3 workflow start mission`, `t3 workflow signal`) - Begin worker execution after setup, and answer its handbacks. See [the runner contract](runner.md).
-- The handoff file's `dismissed` list - Explicitly dismiss handoff items you've decided not to act on (requires justification). **IMPORTANT:** Dismissed items are NOT automatically communicated to workers or validators. You must decide how to persist relevant dismissals in the right shared state for the intended audience — for example, worker-facing guidance such as AGENTS.md or a feature description for workers, and milestone validation artifacts (such as the relevant validator synthesis file) for future validators.
+- The handoff file's `dismissed` list - Explicitly dismiss handoff items you've decided not to act on (requires justification). Dismissed items are not automatically communicated to workers or validators. You must decide how to persist relevant dismissals in the right shared state for the intended audience — for example, worker-facing guidance such as AGENTS.md or a feature description for workers, and milestone validation artifacts (such as the relevant validator synthesis file) for future validators.
 - Mission guides - Read [planning.md](planning.md) and [define-worker-skills.md](define-worker-skills.md)
 - File writes - Create mission files and worker skills
 

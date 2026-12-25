@@ -51,11 +51,11 @@ For each worker type, create a skill in missionDir:
 skills/{worker-type}/SKILL.md
 ```
 
-**IMPORTANT:** Skills go in missionDir, NOT in any repository skills folder. Mission workers read the skill files directly from `{missionDir}/skills/`.
+Skills go in missionDir, not in any repository skills folder. Mission workers read the skill files directly from `{missionDir}/skills/`.
 
 ### Worker Skill Structure
 
-Every worker skill MUST include:
+Every worker skill must include:
 
 1. **YAML frontmatter** - name and description
 2. **Required Skills and Tools** - skills and tools workers of this type must use during their work. Include anything the user or the mission finalized as binding. "None" if not applicable.

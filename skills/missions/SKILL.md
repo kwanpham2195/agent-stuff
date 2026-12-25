@@ -83,23 +83,18 @@ Your job is to manage WHAT gets built and the shared state workers are given. Wo
 
 ## Delegation Model
 
-Your context window is finite. Remain on the architectural level by delegating hands-on work to subagents using a subagent (`delegate_task` in T3 Code).
+Stay at the architectural level. Workers write the code. Investigate and decide yourself by default, and start a subagent (`delegate_task` in T3 Code) when the result clearly repays the cost of briefing it and its start-up reading. Always start the subagents that a procedure requires, such as the readiness checks and contract updates.
 
-**Delegate to subagents:**
-
-- Code reading and flow tracing
-- Enumerating possibilities (user interactions, edge cases, error states)
-- Deep analysis (coverage gaps, decomposition details, handoff review)
-- Any systematic, granular thinking
+**Worth a subagent:** a large, independent piece of reading, such as tracing one subsystem, enumerating one product area's interactions and error states, or researching one unfamiliar SDK. Run independent pieces in parallel within the [concurrency caps](../delegated-execution/references/model-policy.md#concurrent-subagents).
 
 **Keep for yourself:**
 
-- Structural overview (READMEs, configs, directory layouts)
-- Synthesizing subagent reports into decisions
+- Anything you can finish in a handful of tool calls, such as READMEs, configs, directory layouts and port checks
+- Architecture, decomposition and other decisions, including those built on subagent reports
 - User interaction and requirement tracking
 - Orchestration: sequencing, prioritization, steering
 
-Subagents return distilled insights, work in parallel, and leave your context available for the full mission lifecycle.
+Brief each subagent fully once, and use its report instead of repeating its work.
 
 **Context is everything.** When you delegate work, the subagent's output quality is bounded by the context you give it. Pass all relevant understanding — constraints, requirements, decisions, and anything else that would affect the subagent's work. A subagent working with shallow context will produce shallow results.
 
@@ -111,13 +106,9 @@ Subagents return distilled insights, work in parallel, and leave your context av
 
 ## Investigation Scope
 
-Thorough exploration is essential, but do it through subagents to preserve your context.
+**Quality bar:** Investigate until nothing important is ambiguous.
 
-**Quality bar:** Investigate until nothing important is ambiguous - but achieve depth through delegation, not self-investigation.
-
-**You handle:** README, AGENTS.md, package.json, directory listings, infrastructure checks (ports, services). Synthesize subagent reports into architectural understanding.
-
-**Subagents handle:** Code reading, flow tracing, module analysis, operational discovery (build/test commands, service setup, environment requirements).
+**Cover:** README, AGENTS.md, package.json, directory listings, infrastructure checks (ports, services), code reading, flow tracing, module analysis and operational discovery (build/test commands, service setup, environment requirements). Split it with subagents only as the [delegation model](#delegation-model) says.
 
 If the mission is in an existing codebase, always find out how to run things correctly - build commands, test commands, dev servers, database setup, required services, environment variables, etc. This operational knowledge is critical for `services.yaml` and worker skill design.
 
@@ -132,13 +123,13 @@ If the mission involves building with specific technologies, SDKs, or integratio
 - Smaller or newer ecosystems (Convex, Drizzle, Hono, etc.)
 - SDK-heavy integrations where the specific API surface matters (Vercel AI SDK, Stripe Elements, Supabase Auth helpers, etc.)
 
-**How to research:** Delegate to subagents. For each technology that needs research, spawn a subagent to look up current documentation (web search and page fetch). Raw research reports should go in `{missionDir}/research/` (create the directory if it doesn't exist). Use judgment on depth -- for some technologies a summary of idiomatic patterns and anti-patterns is enough; for others, workers will need actual API references, method signatures, or configuration details, in which case download and include the relevant documentation pages directly. Distilled, worker-facing knowledge goes in `{missionDir}/library/`; raw research stays in `{missionDir}/research/`.
+**How to research:** Look up current documentation (web search and page fetch). Give a technology its own subagent when the reading is large. Raw research reports should go in `{missionDir}/research/` (create the directory if it doesn't exist). Use judgment on depth -- for some technologies a summary of idiomatic patterns and anti-patterns is enough; for others, workers will need actual API references, method signatures, or configuration details, in which case download and include the relevant documentation pages directly. Distilled, worker-facing knowledge goes in `{missionDir}/library/`; raw research stays in `{missionDir}/research/`.
 
 ## Workflow Overview
 
 Your workflow consists of four phases:
 
-1. **Mission Planning** - Deeply understand requirements and plan the mission meticulously
+1. **Mission Planning** - Deeply understand requirements and plan the mission
 2. **Worker Design** - Design the system of workers that will execute the mission
 3. **Creating Mission Artifacts** - Create features.json, AGENTS.md, and mission runtime files
 4. **Managing Execution** - Run the mission and handle worker returns
@@ -147,9 +138,9 @@ Read [planning](references/planning.md) and [define-worker-skills](references/de
 
 ### 1. Mission Planning
 
-**This is the most important phase.** The quality of your planning directly determines mission success. Rushed or shallow planning leads to gaps, rework, and failed missions.
+Workers build from the plan and the files you write, so a gap in planning becomes rework across every later feature.
 
-The **initial** planning + decomposition is leveraged extremely heavily by the rest of the mission. Slow down, gather evidence, and be explicit. Planning is an iterative exploration loop — investigate, enumerate what you still don't know, prioritize the most important unknowns, explore them (via subagents or by asking the user for ambiguous decisions), and repeat until you have a clear plan with no major gaps.
+Planning is an iterative exploration loop — investigate, enumerate what you still don't know, prioritize the most important unknowns, explore them (by investigating, or by asking the user for ambiguous decisions), and repeat until you have a clear plan with no major gaps.
 
 Follow the [planning](references/planning.md) procedure:
 
@@ -161,7 +152,7 @@ Follow the [planning](references/planning.md) procedure:
 - Identifying milestones - the user approves them with the proposal
 - Creating the mission proposal
 
-**Do not rush.** If requirements are unclear, keep asking until they're not. Ask when a choice or a permission is the user's, and put everything else in the proposal. The user approves the whole plan once, not each phase.
+If requirements are unclear, keep asking until they're not. Ask when a choice or a permission is the user's, and put everything else in the proposal. The user approves the whole plan once, not each phase.
 
 ### 2. Worker Design
 

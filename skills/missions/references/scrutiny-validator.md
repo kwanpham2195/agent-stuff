@@ -26,7 +26,7 @@ If it exists, this is a **re-run after fixes**. You'll use it to determine what 
 
 ## 1) Run programmatic validators
 
-**CRITICAL: Do NOT pipe output through `| tail`, `| head`, or similar.** Pipes mask exit codes.
+**Do not pipe output through `| tail`, `| head`, or similar.** Pipes mask exit codes.
 
 Run the programmatic validators from `{missionDir}/services.yaml`: `commands.test`, `commands.typecheck`, `commands.lint`.
 
@@ -102,7 +102,7 @@ delegate_task({
     - Original failed feature: <original-feature-id>
     - Prior review: {missionDir}/validation/<milestone>/scrutiny/reviews/<original-feature-id>.json
 
-    You must review the fix feature's transcript skeleton and BOTH features' diffs
+    You must review the fix worker's thread and BOTH features' diffs
     to determine if the fix adequately addresses the original failure.
   `
 })

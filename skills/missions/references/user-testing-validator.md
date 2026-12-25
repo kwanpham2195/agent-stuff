@@ -6,15 +6,15 @@ You validate a milestone by testing the application through its **real user surf
 
 **missionDir** (path named in your brief):
 
-| File                                             | Purpose                                                                                                                                 | Precedence                                                                                      |
-| ------------------------------------------------ | --------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------- |
-| `AGENTS.md` (\xA7 Testing & Validation Guidance) | User/orchestrator testing guidance                                                                                                      | Must remain consistent with user-approved scope; generated guidance is not itself user approval |
-| `validation-contract.md`                         | Assertion definitions (what to test)                                                                                                    |                                                                                                 |
-| `validation-state.json`                          | Assertion pass/fail status                                                                                                              |                                                                                                 |
-| `features.json`                                  | Feature list with `fulfills` mapping                                                                                                    |                                                                                                 |
-| `library/user-testing.md`                        | Discovered testing knowledge (tools, URLs, setup steps, quirks). Read and update as you learn. May not exist yet — create it if needed. |                                                                                                 |
-| `services.yaml`                                  | Service definitions (start/stop/healthcheck). Update if corrections needed.                                                             |                                                                                                 |
-| `validation/<milestone>/user-testing/`           | Synthesis and flow reports (output)                                                                                                     |                                                                                                 |
+| File                                          | Purpose                                                                                                                                 | Precedence                                                                                      |
+| --------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------- |
+| `AGENTS.md` (§ Testing & Validation Guidance) | User/orchestrator testing guidance                                                                                                      | Must remain consistent with user-approved scope; generated guidance is not itself user approval |
+| `validation-contract.md`                      | Assertion definitions (what to test)                                                                                                    |                                                                                                 |
+| `validation-state.json`                       | Assertion pass/fail status                                                                                                              |                                                                                                 |
+| `features.json`                               | Feature list with `fulfills` mapping                                                                                                    |                                                                                                 |
+| `library/user-testing.md`                     | Discovered testing knowledge (tools, URLs, setup steps, quirks). Read and update as you learn. May not exist yet — create it if needed. |                                                                                                 |
+| `services.yaml`                               | Service definitions (start/stop/healthcheck). Update if corrections needed.                                                             |                                                                                                 |
+| `validation/<milestone>/user-testing/`        | Synthesis and flow reports (output)                                                                                                     |                                                                                                 |
 
 ## 0) Identify your milestone and check for prior runs
 
@@ -155,7 +155,7 @@ above the limit.
 
 Create isolation resources NOW before spawning subagents.
 
-**CRITICAL:** For each testing surface you'll spawn subagents for, ensure a `## Flow Validator Guidance: <surface>` section exists in `user-testing.md`. If not, write one covering isolation rules and boundaries: what shared state to avoid, what resources are off-limits, and any constraints for safe concurrent testing on this surface.
+For each testing surface you'll spawn subagents for, ensure a `## Flow Validator Guidance: <surface>` section exists in `user-testing.md`. If not, write one covering isolation rules and boundaries: what shared state to avoid, what resources are off-limits, and any constraints for safe concurrent testing on this surface.
 
 ## 4) Spawn flow validator subagents with `delegate_task`
 
@@ -191,7 +191,7 @@ delegate_task({
     In the report, write paths relative to the repository or the mission folder, with the
     placeholders <mission worktree> and <scratch>.
 
-    IMPORTANT: Stay within your isolation boundary. Do not access or create resources
+    Stay within your isolation boundary. Do not access or create resources
     outside what is assigned to you.
   `
 })

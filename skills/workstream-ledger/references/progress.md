@@ -51,7 +51,7 @@ complete format. Before you end a turn or ask for approval, check whether it nee
 - **status:** a short plain-text headline, usually one sentence, that says where the outcome stands,
   for example "Built and tested; final integration remains." A phase label such as "In progress"
   is not enough.
-- **summary:** at most 80 words on where the whole workstream stands. Lead with the outcome for the
+- **summary:** a short paragraph on where the whole workstream stands, readable at a glance. Lead with the outcome for the
   user: what is established, what is still uncertain or at risk, and what that means for finishing.
   Do not reintroduce the project. Rewrite it as the state changes; do not archive old versions in
   history. Link each mentioned artifact the user can open from this ledger. Include its status when that

@@ -12,7 +12,7 @@ Your feature has been pre-assigned by the system and is named in your brief. The
 - `expectedBehavior` - What success looks like
 - `fulfills` - Validation contract assertion IDs (if present)
 
-**Your feature's `fulfills` field lists validation contract assertions that must be true after your work.** Read these assertions carefully before starting — they define what "done" means for your feature. Before completing, ensure that each assertion would pass. If you realize an assertion cannot be fulfilled given your current scope, flag it in your handoff.
+**Your feature's `fulfills` field lists validation contract assertions that must be true after your work.** Read these assertions before starting — they define what "done" means for your feature. Before completing, ensure that each assertion would pass. If you realize an assertion cannot be fulfilled given your current scope, flag it in your handoff.
 
 **Explicit technology choices are binding.** If the user or orchestrator specified a package, library, SDK, or tool for this mission or feature, you must use that exact choice. Do not swap in an alternative because it seems easier, is already installed, or avoids an allowlist problem. If the specified dependency is unavailable or blocked, return to the orchestrator instead of substituting.
 
@@ -40,7 +40,7 @@ Your feature has been pre-assigned by the system and is named in your brief. The
 
 **If manifest is broken:** Return to orchestrator with `returnToOrchestrator: true` - don't try to fix it yourself.
 
-## CRITICAL: Never Kill User Processes
+## Never Kill User Processes
 
 **FORBIDDEN commands:**
 
@@ -53,7 +53,7 @@ Your feature has been pre-assigned by the system and is named in your brief. The
 - Port-based kills using the manifest's declared `stop` command (these use declared ports)
 - Killing processes by PID that YOU started in this session
 
-Port conflict on a port NOT in the manifest? Return to orchestrator. NEVER kill the existing process.
+Port conflict on a port NOT in the manifest? Return to orchestrator. Do not kill the existing process: it may belong to the user or another project.
 
 ## Phase 1: Startup
 
@@ -65,25 +65,15 @@ Read these to understand the mission state:
 
 - `promise.md` - The accepted mission proposal representing the full scope and strategy agreed upon between orchestrator and user
 - `architecture.md` (top level of missionDir) - The system's authoritative architecture. Mandatory reading for you to understand how your work fits into the larger system.
-- `AGENTS.md` - Guidance from the orchestrator and user. **Includes Mission Boundaries (port ranges, external services, off-limits resources) that you must NEVER violate.** May be updated mid-run with new user instructions - always check for latest guidance.
+- `AGENTS.md` - Guidance from the orchestrator and user. **Includes Mission Boundaries (port ranges, external services, off-limits resources) that you must not violate: doing so can damage the user's system or other projects.** May be updated mid-run with new user instructions - always check for latest guidance.
 - If your feature has `fulfills`, read those specific assertions from `validation-contract.md` — they define the exact behavior your implementation must satisfy.
-- `services.yaml` - How to run commands and services (single source of truth for operations)
+- `services.yaml` - How to run commands and services (single source of truth for operations). Do not start services any other way. If an entry is broken, return to orchestrator.
 - `features.json` - Feature list (`jq '.features[:5] | map({id, description, status, milestone, skillName})' features.json`)
 - `git log --oneline -20` - Recent commit history to see what's been done
 
 Also available for reference:
 
 - `library/` - Other knowledge base files written by previous workers (organized by topic).
-
-(CRITICAL) The following documents are critical:
-
-- `AGENTS.md`:
-  - **Includes Mission Boundaries (port ranges, external services, off-limits resources) that you must NEVER violate.**
-  - This may be updated mid-mission with new user instructions - always check for latest guidance.
-- `services.yaml`:
-  - **Single source of truth for all commands and services.** Do not start services any other way. If an entry is broken, return to orchestrator.
-
-Ignoring these could be catastrophic for the mission's result. **Violating mission boundaries could damage the user's system or other projects.**
 
 ### 1.2 Initialize Environment
 
@@ -149,7 +139,7 @@ If you cannot read the file, stop and submit a handoff with `returnToOrchestrato
 
 ## Phase 3: Cleanup & Handoff
 
-After completing the work procedure, you MUST clean up and report.
+After completing the work procedure, clean up and report.
 
 ### 3.1 Final Validation
 
@@ -169,7 +159,7 @@ The manifest's `stop` commands use declared ports, so port-based kills are safe 
 
 Add each reusable service or command that future workers need to `services.yaml`.
 
-1. **If service uses a port**: the port MUST be hardcoded in ALL commands (`start`, `stop`, `healthcheck`) AND in the `port` field
+1. **If service uses a port**: the port must be hardcoded in all commands (`start`, `stop`, `healthcheck`) and in the `port` field
 2. **Add the service/command** with required fields:
 
 - For services: `start`, `stop`, `healthcheck` (port hardcoded in command string), `port` (for conflict detection - not auto-injected), `depends_on`
@@ -247,7 +237,7 @@ This feedback helps the orchestrator improve skills for future milestones. Be ho
 
 Set `returnToOrchestrator: true` when:
 
-- **Cannot complete work within mission boundaries** - if the feature requires violating boundaries (port range, off-limits resources), return immediately. NEVER violate boundaries.
+- **Cannot complete work within mission boundaries** - if the feature requires violating boundaries (port range, off-limits resources), return immediately instead of violating them.
 - **Service won't start or healthcheck fails** - manifest may be broken or external dependency missing
 - **Dependency or service that SHOULD exist is inaccessible** - if something that was working before (database, API, external service, file, etc.) is no longer accessible and you cannot figure out how to restore it after investigation, return immediately. Do not spin endlessly trying to fix infrastructure issues you can't resolve.
 - Blocked by missing dependency, unsatisfied preconditions, or unclear requirements
@@ -266,6 +256,6 @@ Instead:
 
 Reporting a clear, blocking failure (instead of deferring the unverifiable check) is what lets the blocker get fixed or escalated to the user.
 
-**CRITICAL: After returning your handoff, you MUST end your turn immediately. Do not continue with additional work, do not start another feature, do not make any further tool calls. Your session is complete once you return your handoff.**
+**After returning your handoff, end your turn. Do not continue with additional work, do not start another feature, do not make any further tool calls. Your session is complete once you return your handoff.**
 
 > In T3 Code, the ledger's `promise.md` and `plan.md` live in `{ledgerDir}`, which the brief names (`work/<id>/ledger/`). The mission runner contract is [runner.md](runner.md).

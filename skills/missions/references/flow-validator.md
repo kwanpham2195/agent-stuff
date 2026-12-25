@@ -8,7 +8,7 @@ The parent user-testing-validator has assigned you:
 
 - Specific assertion IDs to test
 - Isolation context (credentials, app URL, data directory, namespace, port — whatever the partitioning scheme requires)
-- Mission dir path (you MUST use this path - it's provided in your task prompt)
+- Mission dir path (use this path; it is in your task prompt)
 - Mission worktree path
 - Output file path for your test report
 - Evidence directory for screenshots, terminal snapshots, and other artifacts
@@ -20,7 +20,7 @@ The parent user-testing-validator has assigned you:
 - **missionDir**: Path provided in your task prompt. Contains `validation-contract.md`, `validation-state.json`, `AGENTS.md`, `services.yaml`, `library/`. The approved proposal, `promise.md`, is in the work item's `ledger/` folder (`../../ledger/` from missionDir, or `../ledger/` when missionDir is named `mission`).
 - **Mission worktree**: path provided in your task prompt, with the implementation code. Read code there. Run commands in the working directory your isolation context names, or in the mission worktree when it names none. Your starting directory may be another checkout.
 
-**IMPORTANT:** Replace `{missionDir}` in all commands below with the actual path from your task prompt.
+Replace `{missionDir}` in all commands below with the actual path from your task prompt.
 
 ## 0) Check for guidance
 
@@ -128,7 +128,7 @@ Write your report to the output file path specified in your task prompt:
 
 Save all evidence files (screenshots, terminal snapshots, etc.) to `{missionDir}/evidence/<milestone>/<group-id>/`. Create the directory if it doesn't exist. Use descriptive filenames (e.g., `VAL-AUTH-001-login-form.png`, `VAL-AUTH-001-dashboard-after-login.png`). Reference these files in your report using paths relative to `{missionDir}/evidence/`.
 
-For every assertion, you MUST provide the evidence types specified in the validation contract. At minimum:
+For every assertion, provide the evidence types specified in the validation contract. At minimum:
 
 - **Screenshots**: mandatory for any UI flow
 - **Console errors check**: mandatory for any UI flow (report "none" if clean)

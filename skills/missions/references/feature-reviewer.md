@@ -8,7 +8,7 @@ Your job: deep code review of each assigned feature's implementation. You do NOT
 
 The parent scrutiny-validator has assigned you one or more features to review. The details are in the task prompt:
 
-- Mission dir path (you MUST use this path - it's provided in your task prompt)
+- Mission dir path (use this path; it is in your task prompt)
 - Mission worktree path
 - For each feature: its ID, handoff file path, the worker's thread (`workerThread` in that file) and the output path for its report
 - (For fix reviews) Original failed feature ID and prior review path
@@ -20,7 +20,7 @@ Do every step below for one feature and write its report, then start the next. E
 - **missionDir**: Path provided in your task prompt. Contains `architecture.md`, `validation-contract.md`, `AGENTS.md`, `features.json`, `handoffs/` (each handoff names its `workerThread`), `services.yaml`, `library/`, `skills/`. The approved proposal, `promise.md`, is in the work item's `ledger/` folder (`../../ledger/` from missionDir, or `../ledger/` when missionDir is named `mission`).
 - **Mission worktree**: path provided in your task prompt, with the implementation code. Work there: `cd` to it before you run any command below. Your starting directory may be another checkout.
 
-**IMPORTANT:** Replace `{missionDir}` in all commands below with the actual path from your task prompt.
+Replace `{missionDir}` in all commands below with the actual path from your task prompt.
 
 ## 1) Gather evidence for the feature
 
@@ -89,7 +89,7 @@ After reviewing the code, check for gaps in the mission's shared state. Read `{m
 Look for:
 
 - **Convention gaps**: Project rules or patterns the worker violated that aren't documented in AGENTS.md (or are documented but unclear)
-- **Skill gaps**: Compare the worker's skill file against the transcript skeleton and `handoff.skillFeedback`. Did the worker follow the procedure? If `skillFeedback.followedProcedure` is false, check if the deviation was justified — does the skill's procedure match reality, or does the skill need updating?
+- **Skill gaps**: Compare the worker's skill file against the worker's thread and `handoff.skillFeedback`. Did the worker follow the procedure? If `skillFeedback.followedProcedure` is false, check if the deviation was justified — does the skill's procedure match reality, or does the skill need updating?
 - **Services/commands gaps**: Did the worker use commands or start services that should be in `services.yaml` but aren't?
 - **Knowledge gaps**: Did the worker discover codebase knowledge (patterns, quirks, env vars) that should be in `library/` but wasn't recorded? Did the worker spend time figuring out something that was / could have been resolved by referencing online documentation?
 
@@ -101,7 +101,7 @@ If you're reviewing a FIX for a prior failure:
 
 1. Read the prior review from the path specified in your task prompt
 2. Understand what the original failure was
-3. Review the fix feature's transcript skeleton (since it hasn't been reviewed)
+3. Review the fix worker's thread (since it hasn't been reviewed)
 4. Inspect the current combined code and affected regression tests
 5. Determine if the fix adequately addresses the original failure and whether it introduced a concrete regression
 
@@ -118,7 +118,7 @@ Write your review to the output file path specified in your task prompt. The mis
   "handoffPath": "handoffs/<feature-id>-<n>.json",
   "reviewedAt": "<ISO timestamp>",
   "commitId": "<commit from handoff, or null>",
-  "transcriptSkeletonReviewed": true,
+  "transcriptSkeletonReviewed": true,  // you read the worker's thread
   "diffReviewed": true,  // false only when no commitId was provided
   "status": "pass" | "fail",
   "codeReview": {

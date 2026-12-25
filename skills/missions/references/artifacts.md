@@ -16,7 +16,7 @@ Create the following artifacts in this order:
 3. `validation-state.json` — a json file tracking the state of each assertion in the validation contract.
 4. `features.json` — Decompose features using both the contract and the architecture document. Every `fulfills` ID must reference an assertion from the finalized contract.
 
-If you discover knowledge gaps during decomposition, pause and spawn research subagents to fill those gaps before proceeding.
+If you discover knowledge gaps during decomposition, pause and research those gaps before proceeding.
 
 Note: the approved proposal is the ledger's `promise.md` and `plan.md` in `work/<id>/ledger/` (see the `workstream-ledger` skill): `promise.md` holds what was agreed and `plan.md` holds the approach, milestones and infrastructure.
 
@@ -75,11 +75,11 @@ Evidence: screenshot(guest-view), screenshot(authed-view)
 
 Subagents should write their output to `{missionDir}/contract-work/`.
 
-Before writing the contract, identify all user-facing features (e.g., "login flow", "message composer", "checkout cart"). Spawn a subagent for each feature to investigate and enumerate all user interactions: What can a user DO with this feature? What do they see, click, type? What do they expect to happen? This user-centric framing surfaces both obvious functionality and subtle requirements that matter. Ensure no area is overlooked.
+Before writing the contract, identify all user-facing features (e.g., "login flow", "message composer", "checkout cart"). For each feature, investigate and enumerate all user interactions, with a subagent per area when an area is large and independent: What can a user DO with this feature? What do they see, click, type? What do they expect to happen? This user-centric framing surfaces both obvious functionality and subtle requirements that matter. Ensure no area is overlooked.
 
 **Each subagent's output quality is bounded by the context you give it.** Consider passing along the mission proposal, anything the user provided, and relevant findings from your earlier investigation and planning — whatever helps the subagent produce thorough results.
 
-**Per-feature assertions:** For each user-facing feature, enumerate assertions by walking through user flows with high fidelity — every interaction, state, and transition that makes up the feature's experience. The assertions should make the full shape of each flow clear. For example, if building a Slack clone, the message composer feature includes: typing a message, sending it, seeing it appear in the channel, editing it, deleting it, adding reactions, replying in a thread, mentioning users, etc. Beyond the primary interactions, watch for assumed behaviors — things users would take for granted because they follow naturally from the feature's design. For example: **consistency expectations** (the same entity in a different context should carry over all its behaviors — e.g., thread messages in a Slack clone must be interactable just like top-level messages) and **consequential behaviors** (one action has downstream effects users expect to just happen — e.g., changing a line item price in an invoicing app must recalculate the total AND update any percentage-based discounts). Enumerating these flows thoroughly is surprisingly hard, so please be diligent and take your time.
+**Per-feature assertions:** For each user-facing feature, enumerate assertions by walking through user flows with high fidelity — every interaction, state, and transition that makes up the feature's experience. The assertions should make the full shape of each flow clear. For example, if building a Slack clone, the message composer feature includes: typing a message, sending it, seeing it appear in the channel, editing it, deleting it, adding reactions, replying in a thread, mentioning users, etc. Beyond the primary interactions, watch for assumed behaviors — things users would take for granted because they follow naturally from the feature's design. For example: **consistency expectations** (the same entity in a different context should carry over all its behaviors — e.g., thread messages in a Slack clone must be interactable just like top-level messages) and **consequential behaviors** (one action has downstream effects users expect to just happen — e.g., changing a line item price in an invoicing app must recalculate the total AND update any percentage-based discounts).
 
 **Cross-feature assertions:** Flows spanning multiple features (e.g., user adds item to cart, logs out, logs back in, cart is preserved), entry points, & navigability. Include first-visit flow, reachability via actual navigation (not just direct URL), and any flows that span multiple features.
 
@@ -159,7 +159,7 @@ Field | Description
 
 **How to create:** Unlike the validation contract, you should author features.json directly. As the architect, YOU have the most complete understanding of the mission's requirements, and the approach that should be taken to fulfill those requirements. The process of translating contract assertions into features is critical for your understanding of the work and how it maps to the contract - and you are also best equipped with the architectural knowledge to do so. However, you can and should use subagents to review and audit the completed features.json for coverage and quality.
 
-**NEVER create features with skillName `scrutiny-validator` or `user-testing-validator`.** These validation features are auto-injected by the system when a milestone completes. If you create them manually, you will cause duplicate validation runs and confuse the mission runner.
+**Do not create features with skillName `scrutiny-validator` or `user-testing-validator`.** These validation features are auto-injected by the system when a milestone completes. If you create them manually, you will cause duplicate validation runs and confuse the mission runner.
 
 **Feature Order:** The system executes features in array order. When a feature completes, it moves to the bottom of the array.
 
@@ -169,7 +169,7 @@ Field | Description
 
 Operational guidance for workers (constraints, conventions, boundaries). Must include:
 
-• **Mission Boundaries** - port ranges, external services, off-limits resources. Workers must NEVER violate these.
+• **Mission Boundaries** - port ranges, external services, off-limits resources. Workers must not violate these: doing so can damage the user's system or other projects.
 • **Mission Directives** - everything the user or mission finalized as required for workers:
 
 - **Tools** - CLIs/tools workers must use
@@ -182,7 +182,7 @@ Operational guidance for workers (constraints, conventions, boundaries). Must in
 Example boundaries section:
 
 ```markdown
-## Mission Boundaries (NEVER VIOLATE)
+## Mission Boundaries
 
 **Port Range:** 3100-3199. Never start services outside this range.
 
@@ -220,13 +220,13 @@ Instructions for validators from the orchestrator/user. Validators must follow t
 
 Note: Operational details (commands, services, ports) belong in `services.yaml`. Boundaries define what's allowed; the manifest defines how to do it.
 
-IMPORTANT: Mission objectives belong in `promise.md` (the mission proposal) and `validation-contract.md`, NOT AGENTS.md.
+Mission objectives belong in `promise.md` (the mission proposal) and `validation-contract.md`, not AGENTS.md.
 
 ---
 
 ## Mission Runtime Files
 
-### services.yaml (CRITICAL)
+### services.yaml
 
 The **single source of truth** for all commands and services. Workers reference this for how to run things. It must be accurate and complete.
 
@@ -270,7 +270,7 @@ services:
 
 ```
 
-**CRITICAL: If the service runs on a port, the port must be hardcoded in ALL commands** (`start`, `stop`, `healthcheck`) AND in the `port` field. Workers use this to avoid port conflicts and to know which port to kill when stopping services.
+**If the service runs on a port, the port must be hardcoded in all commands** (`start`, `stop`, `healthcheck`) and in the `port` field. Workers use this to avoid port conflicts and to know which port to kill when stopping services.
 
 **Fields:**
 

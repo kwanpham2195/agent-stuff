@@ -39,6 +39,6 @@ For each item collect its link, what it changes for users, the evidence behind y
 
 ## Write the reply
 
-Give a catch-up of what changed since the user's last message, as [catch-up](../catch-up/SKILL.md) says. Count every waiting action item in it. Never drop one to fit the word budget. If nothing happened and nothing waits, say so and stop.
+Give a catch-up of what changed since the user's last message, as [catch-up](../catch-up/SKILL.md) says. Count every waiting action item in it. Never drop one to keep the reply short. If nothing happened and nothing waits, say so and stop.
 
 Then take the action items one at a time as [decisions](../decisions/SKILL.md) says, starting with the first in the same reply. A group is one decision. Use what you collected for each item, and keep proposals distinct from accepted decisions.

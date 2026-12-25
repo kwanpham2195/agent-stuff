@@ -15,7 +15,7 @@ Write one line: what we want, what blocks it, and who said it is blocked (docs, 
 
 ## 2. Research both ends of the timeline
 
-Spawn 2–3 fast research subagents, one per angle:
+Cover three angles. Use read-only subagents under [delegated execution](../delegated-execution/SKILL.md) when an angle needs a lot of separate reading, and read it yourself otherwise:
 - **Primary sources:** the actual source code, papers (recent and decades-old), specs, release notes.
 - **Prior art:** how competitors and other projects solved it, and what users ask for in issues.
 - **The mechanism:** trace the data path to the exact line where the limitation is enforced.
@@ -33,7 +33,7 @@ Done when you have 2–3 candidate approaches, including at least one that goes 
 
 ## 4. Plan from evidence
 
-Hand the research to one strong planning agent to synthesize a phased plan with a **measurable gate**: an eval, benchmark or test that decides go/no-go (follow [autoresearch](../autoresearch/SKILL.md) when the user explicitly runs a measure-change-measure loop). Start with a short spike that proves or kills the riskiest assumption.
+Turn the research into a phased plan with a **measurable gate**: an eval, benchmark or test that decides go/no-go (follow [autoresearch](../autoresearch/SKILL.md) when the user explicitly runs a measure-change-measure loop). Start with a short spike that proves or kills the riskiest assumption.
 
 Done when the plan names the gate, the spike and the evidence behind the recommendation.
 

@@ -80,7 +80,7 @@ Each step says what must be true before the next one starts.
    that cannot be done without touching other work, stop and ask. Never use `git reset`,
    `git restore` or a broad cleanup. The agent makes only the change, on a branch
    `autoresearch/<run-id>/<id>` from the baseline's commit, and leaves it uncommitted. With a time budget, the agent's brief gives the deadline: it stops all work, editing included, when the deadline passes and reports what it has; it bounds each measurement by the time left, and writes each sample to the file as it arrives. It measures as `notes` says, writes each metric's `value` and `delta`, analyzes its result as "Analysis" says
-   and reports its findings, its checkout path and branch in at most 4 sentences. When it cannot measure for a
+   and reports its findings, its checkout path and branch, without raw output. When it cannot measure for a
    reason outside its change, such as a broken command or a failing service, it fixes what it can
    and retries once; when the same blocker returns, the orchestrator asks the user, because more
    retries add no evidence. The orchestrator reads the diff, then compares the result with its
