@@ -52,8 +52,7 @@ discuss and wait. Complete authorized preparation before asking for a decision. 
 disclaimers or approval steps for hypothetical risk.
 
 When the user has lost track of ongoing work or asks for status, for example "I'm lost", "where
-were we?" or "catch me up", follow [next action](skills/references/next-action.md). A question about how to do a specific task is an
-ordinary request.
+were we?" or "catch me up", follow [next action](skills/references/next-action.md).
 
 Explicit current user instructions take precedence over this guide and skills within platform
 limits. If a skill changes or blocks the requested work, link the exact SKILL.md and quote the rule.
@@ -68,13 +67,10 @@ Name a dated file or folder you create `YYYYMMDD-<slug>`. Follow a repository's 
 
 When work needs planning or had two failed corrections of one issue, and before a substantial
 handback or consequential recommendation, read `skills/references/work-lifecycle.md`. For handoffs or
-findings costly to reconstruct, read `skills/references/saving-and-resuming.md`. Review follows
-[artifact review](skills/references/artifact-review.md). Save findings worth keeping to the workspace context record without
+findings costly to reconstruct, read `skills/references/saving-and-resuming.md`. Save findings worth keeping to the workspace context record without
 asking, including during read-only requests. Follow [artifact placement](skills/references/work-records.md#place-context-and-artifacts)
 for private findings. Do not write agent memory during read-only requests.
-Other writes during read-only requests need permission. When the user settles something lasting in
-chat, include a reply line that starts `Decided:` and names the subject and the choice in searchable
-words. Save it under [accepted decisions](skills/references/context-routing.md#accepted-decisions).
+Other writes during read-only requests need permission. Save lasting decisions under [accepted decisions](skills/references/context-routing.md#accepted-decisions).
 If you own a work item, save sources and closure as they are added.
 
 Verify against the agreed outcome and evidence. Ask for approvals and settings with

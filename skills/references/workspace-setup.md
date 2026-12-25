@@ -4,13 +4,6 @@ Read this to set up, link, share or join a workspace, or to choose where its iss
 work in a shared workspace, follow
 [shared workspace sync](saving-and-resuming.md#shared-workspace-sync).
 
-## First-time context setup
-
-Once workspace creation is authorized, follow
-[Initialize local context history](#initialize-local-context-history) to initialize
-`$AGENT_HOME/workspaces/<id>/`, record it in `$AGENT_HOME/workspaces.toml`, install Git hooks, and
-handle missing history.
-
 ## Initialize local context history
 
 Keep `$AGENT_HOME/workspaces/<id>/` in its own private Git repository, never tracked inside another
@@ -50,8 +43,6 @@ approval to create an issue.
 Attach a code root with `agentctl workspace link <id> <code root>`, then run `agentctl apply`. Detach
 it with `unlink`. `agentctl diff` previews changes without writing, and `agentctl doctor` checks
 links, hooks and instruction sizes.
-[Workspace instructions and skills](#workspace-instructions-and-skills) lists what
-lands in the code root.
 
 ## Workspace instructions and skills
 
@@ -60,9 +51,7 @@ in `$AGENT_HOME/workspaces/<id>/skills/<id>-<name>/SKILL.md`. Prefix every works
 with `<id>-` so it cannot shadow a global skill. Personal rules for that workspace live in
 `$AGENT_HOME/local/<id>/AGENTS.local.md` and never enter shared repositories.
 
-Run `agentctl workspace link <id> <code root>` and `agentctl apply` (see
-[Link workspace instructions](#link-workspace-instructions)) to project these files
-into a code root:
+`agentctl apply` projects these files into a code root:
 
 - `AGENTS.md` and `CLAUDE.md` link to `workspaces/<id>/AGENTS.md` when not tracked by Git.
 - When a Git code root tracks `AGENTS.md`, `agentctl apply` leaves it untouched, emits `SkipTracked`

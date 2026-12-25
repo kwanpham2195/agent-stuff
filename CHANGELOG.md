@@ -3,7 +3,7 @@
 ## Unreleased
 
 - Agents keep fewer records. A new unshared workspace has no `decisions.md`. Lasting rules go in the
-  file that owns them, commit messages say why, and a chat decision gets a `Decided:` line. Shared
+  file that owns them, and commit messages say why. Shared
   workspaces keep the log, and existing logs are kept. Agents save review and evidence files only
   when needed, and [`recall`](skills/recall/SKILL.md) can answer "what did we decide about X".
 

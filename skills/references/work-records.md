@@ -20,7 +20,6 @@ require a work record.
    `$AGENT_HOME/local/<workspace-id>/`.
    Private sources include transcripts, global memory, `USER.md` and other workspaces. Save shared
    project knowledge in workspace `memory/` within the user's grant.
-   Lasting decisions go where [accepted decisions](context-routing.md#accepted-decisions) says.
    Group related outcomes under the project layout below; within `work/<work-id>/`, use the work
    record layout. Route reusable knowledge beyond project references through workspace memory
    registration; use `knowledge/` when no memory repo is registered. `$AGENT_HOME/context/templates/`
@@ -54,16 +53,14 @@ This check reads one workspace and grants no cross-workspace access, takeover or
 ### Projects and bounded work
 
 A project is a long-lived goal delivered through multiple bounded work items, corresponding to a
-Linear project or Jira epic. A work item owns one outcome, roughly one PR, decision or report.
-Consolidation groups outcomes under a project; it does not merge separate outcomes into one work
-item. Small independent work needs no project.
+Linear project or Jira epic. A work item owns one outcome, roughly one PR, decision or report. Small independent work needs no project.
 
 Each project follows the work record contract below with `type: project` in
 `projects/<project-id>/index.md`. A project is distinct from a T3 project, which identifies a launch
 checkout.
 
 Set `project` on child work and `parent` on sub-issues. Resolve both in the same workspace. A parent
-belongs to the same project, and ancestry cannot form a cycle. Use a grouped view to list children.
+belongs to the same project, and ancestry cannot form a cycle.
 These links grant no dispatch or ownership authority.
 
 ### Work metadata and overview
@@ -76,8 +73,8 @@ work/<yyyymmdd>-<slug>/
   evidence/    # only what cannot be looked up or run again
 ```
 
-Create folders as needed. Save a file in `review/` only when the skill in use names one or the user
-asks for one. Otherwise answer in chat. An optional board can read the canonical index.
+Save a file in `review/` only when the skill in use names one or the user
+asks for one. Otherwise answer in chat.
 
 | Property                                     | Value                                                                                              |
 | -------------------------------------------- | -------------------------------------------------------------------------------------------------- |
@@ -91,11 +88,10 @@ asks for one. Otherwise answer in chat. An optional board can read the canonical
 | `workflow`                                   | Optional selected flow: `oneshot`, `rpi`, `prd` or `freeform`                                      |
 
 Write the goal, why it matters, observable done criteria and source links with their roles in the
-body. Use `open` while work remains. Old records may use the legacy status `ready-for-agent`. Close
+body. Old records may use the legacy status `ready-for-agent`. Close
 with `done` or `dropped` and add a Closure line with the date, evidence and approver. Then save lessons under
 [preserve reusable project knowledge](saving-and-resuming.md#preserve-reusable-project-knowledge).
-For a work item with a ledger, link its owning contract and plan from the index. Keep criteria and
-scope in their current authority.
+For a work item with a ledger, link its owning contract and plan from the index.
 
 Read progress, next actions, blockers, update times, commits, pull requests, CI results, thread
 activity and work lists from their owning systems. When a work item has a ledger, start a status
@@ -117,7 +113,7 @@ prune them at closure unless a review or recovery needs them.
 
 Commit when adding a decision, review artifact, evidence, source or closure. Legacy owners in
 `agent/state.md` or indexes with progress fields remain valid and keep their old fields until
-converted. Use the new contract for new records. Convert a legacy record the next time its owner
+converted. Convert a legacy record the next time its owner
 edits it: move intent, done-when and sources to `index.md`, save lasting decisions under
 [accepted decisions](context-routing.md#accepted-decisions), and delete `agent/state.md`.
 
@@ -130,11 +126,10 @@ If a workspace uses a board, reconcile manual status edits against evidence and 
 [resume and handoff](saving-and-resuming.md#resume-and-hand-off). A card drag grants no authority.
 Change the shared board configuration only when asked.
 
-Create only needed files. No mandatory separate PRD, design, plan, summary, or report. Keep one
+No mandatory separate PRD, design, plan, summary, or report. Keep one
 authority per scope, acceptance criterion, decision, and plan. Internal execution details may
 reference a reviewed plan's scope, phase order, criteria, and gates, but must not become a second
-independently maintained plan. A workspace review list may link review artifacts without becoming
-another authority.
+independently maintained plan.
 
 Existing unmigrated records keep their current authority. Migrate only with explicit permission, and
 never migrate another workspace automatically. Before migrating, check ownership, incoming links,
@@ -149,10 +144,9 @@ after you check its consumers and recovery needs and record each old and new pat
 hash. Folder separation grants neither access control nor publication permission.
 
 If the selected store or artifact destination is inaccessible, report the blocker and next action;
-do not duplicate durable state elsewhere. An interim inline response is allowed.
+do not duplicate durable state elsewhere.
 
-Reuse existing skill formats, permissions, review pauses, and handoff semantics. Developer-facing
-artifacts retain repository-required homes. Use the repository's existing glossary, including
+Reuse existing skill formats, permissions, review pauses, and handoff semantics. Use the repository's existing glossary, including
 `CONTEXT.md` when it owns domain vocabulary. For warranted repository ADRs, read
 [ADR format](adr-format.md); repository-specific rules take precedence. An accepted local PRD or
 design draft may remain local. Promote it to a shared repository or tracker only with authorization;
@@ -160,7 +154,6 @@ then link the authoritative destination from the local entry and do not maintain
 duplicate. When a tracker takes ownership, link it from the local record and read scope and status
 from the tracker. Publishing, attachment, assignment and status changes require authorization.
 Policy promotion also requires authorization. Local context commits follow the standing
-authorization in [commit local context changes](saving-and-resuming.md#commit-local-context-changes). Completed,
-verified documents follow the global local-commit policy and [commit](../commit/SKILL.md).
+authorization in [commit local context changes](saving-and-resuming.md#commit-local-context-changes).
 
-Private workspaces under `$AGENT_HOME/workspaces/` and `$AGENT_HOME/local/` are local working data and stays outside any public repository; this describes scope, not enforced filesystem isolation. Local storage does not imply local inference, and retrieved content may reach the configured model provider. Obsidian and other viewers are optional. This adds no sync or backup service.
+Private workspaces under `$AGENT_HOME/workspaces/` and `$AGENT_HOME/local/` are local working data and stays outside any public repository; this describes scope, not enforced filesystem isolation. Local storage does not imply local inference, and retrieved content may reach the configured model provider.

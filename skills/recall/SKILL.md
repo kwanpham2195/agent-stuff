@@ -27,7 +27,7 @@ settles it.
 
 1. The files that [accepted decisions](../references/context-routing.md#accepted-decisions) names,
    their `git log`, and any decision log.
-2. `t3_thread_search` when available, including `Decided:` lines.
+2. `t3_thread_search` when available.
 3. The session finder in step 3.
 
 Read the matching message and the one before it, which gives a short "yes" its meaning. Do not read
@@ -54,7 +54,6 @@ Answer with the decision, the user's words, the date and a link. Otherwise say "
      with `kind: "decision"` to find decisions, and confirm them in step 6. Report a missing,
      invalid or stale progress file as a gap.
    - Ask if ownership remains ambiguous. For workspace-wide recall, read only relevant records.
-     Follow the current task’s sources.
    - Copy each active limit from the record, such as `review round 2 of 2`, into your working
      summary before the next action. A pending task in a summary never overrides a limit.
 3. **Expand only for a gap.** Name the unresolved question before expanding.
@@ -71,7 +70,6 @@ Answer with the decision, the user's words, the date and a link. Otherwise say "
      set.
 4. **Select.** Choose sessions that the task record names, that ran during the relevant evidence
    window, or whose title matches the unresolved question. A recent timestamp alone is insufficient.
-   Skip the rest.
 5. **Read selected sessions through a bounded helper** under
    [delegated execution](../delegated-execution/SKILL.md): last turns and decisions only, no writes.
    Ask what was decided, what was started and not finished, and what the user said last. Inline
@@ -79,11 +77,9 @@ Answer with the decision, the user's words, the date and a link. Otherwise say "
 6. **Verify.** Check the claims you will act on against the repository (`git status`, `git log`,
    branch and checkout). Check live thread activity in T3. Verify thread links, issue IDs and paths
    against their owning sources.
-   - **Current decision.** In an unshared workspace, a current rule file wins over an
-     old log entry. In a shared log, follow
-     [accepted decisions](../references/context-routing.md#accepted-decisions) to resolve replaced ones.
+   - **Current decision.** Follow [read the decision log](../references/context-routing.md#read-the-decision-log).
    - **Citations.** For each decision or rule you rely on, open the cited line or section and
-     confirm it states the claim. Existence of the file is not enough. Move an unconfirmed claim to
+     confirm it states the claim. Move an unconfirmed claim to
      "unverified".
 7. **Brief and write back.**
    - **Report each item** as [catch-up](../catch-up/SKILL.md) says: state, last decision, open
@@ -115,5 +111,4 @@ reviewed", unless a record says they reviewed it. Group items that share one dec
   session.
 
 For an explicitly requested retrieval experiment, use the
-[frozen benchmark protocol](references/retrieval-benchmark.md). The BM25 prototype is optional and
-does not replace the record-first route or establish decision authority.
+[frozen benchmark protocol](references/retrieval-benchmark.md).
