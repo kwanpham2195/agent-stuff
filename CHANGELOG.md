@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Added [`compound`](skills/compound/SKILL.md), which runs only by name or from `retro`. It turns what a chat learned into lasting workspace docs.
+
 - Agents check workspace docs, past decisions and current code before answering questions about your systems.
 
 - Agents keep fewer records. A new unshared workspace has no `decisions.md`. Lasting rules go in the

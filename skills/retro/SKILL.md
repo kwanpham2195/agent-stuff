@@ -52,6 +52,8 @@ For each candidate, cite the public evidence, state the observed outcome, and in
 
 For instruction experiments, read [frozen comparisons](references/behavior-comparison.md). For recurring review, read [bounded review](references/recurring-review.md). Report source, static checks, behavioral results, deployment and later observation separately.
 
+5. Save lasting facts about the system, not about agent behavior, with [compound](../compound/SKILL.md).
+
 ## Reference
 
 ### Implementation vs review

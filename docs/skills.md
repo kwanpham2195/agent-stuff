@@ -6,7 +6,7 @@ matches. To install agent-stuff, start with the [README](../README.md).
 ## When a skill runs
 
 Most skills load when a task matches. These run only when you name them, or when another skill or
-guide sends the agent to them: `automation-memory`, `autoresearch`, `bro`, `correct`,
+guide sends the agent to them: `automation-memory`, `autoresearch`, `bro`, `compound`, `correct`,
 `create-verification-skill`, `cve-remediation`, `egm`, `guide-me`, `in-your-own-words`,
 `install-code-review`, `install-triage`, `ketchup`, `learn-review-guidelines`,
 `maintain-verification-skill`, `missions`, `onboard-project`, `pr-risk-assessment`,
@@ -42,6 +42,7 @@ Each `SKILL.md` has the full trigger and rules. In Claude Code, `simplify` repla
 | ----------------------------------------------- | ------------------------------------------------------------------------------------ |
 | [`bro`](../skills/bro/SKILL.md)                 | Explains the previous reply again in everyday words.                                 |
 | [`catch-up`](../skills/catch-up/SKILL.md)       | Gives a short status summary grouped by theme, for "catch me up" or "where are we".  |
+| [`compound`](../skills/compound/SKILL.md)       | Turns what a chat learned into lasting workspace docs.                               |
 | [`how`](../skills/how/SKILL.md)                 | Explains how code works, using pstack's `how` at a pinned revision.                  |
 | [`ketchup`](../skills/ketchup/SKILL.md)         | Catches you up since your last message, then takes waiting decisions one at a time.  |
 | [`recall`](../skills/recall/SKILL.md)           | Rebuilds workspace state after compaction or a new thread, and finds past decisions. |
