@@ -31,7 +31,7 @@ Read other notes only after resolving the owning workspace. When a session start
 sub-repository or worktree without code-root links, read the workspace `AGENTS.md`,
 `$AGENT_HOME/local/<workspace-id>/AGENTS.local.md` if present, and the front matter of
 `skills/*/SKILL.md` once; skip reading them again if `SessionStart` or startup instructions already
-loaded them. Use the request and action skill to set the depth of work. Look up small gaps directly.
+loaded them. Use the request and action skill to set the depth of work.
 
 ## Instruction precedence and approval
 
@@ -74,8 +74,7 @@ one active writer before updating it.
 
 At startup and when scope changes, read registered `MEMORY.md` and relevant topics for reusable
 project knowledge. In a shared workspace, follow the [read grant](#context-and-artifact-routing).
-Check consequential claims against the authoritative source. Keep plans, evidence and active work
-in workspace records.
+Check consequential claims against the authoritative source.
 
 Set up memory only when asked. Create `memory/MEMORY.md` in the workspace. Record approved read and
 write scope and its source in the workspace `AGENTS.md` for unshared workspaces only. For shared
@@ -93,7 +92,7 @@ the user. There, a current rule file wins over an old entry.
 Do not read a long log from start to end. List its entry titles, for example with
 `grep -nE '^#{2,3} ' decisions.md`. Read each entry whose title could govern
 the task or its actions, such as commit, push or publish. Search the log for those actions and for the
-repository, tool or feature name. Read relevant legacy `decisions/` files too. The latest applicable
+repository, tool or feature name. Read relevant legacy `decisions/` files too. The latest applicable accepted
 entry wins, so check for a newer one before relying on an entry. Before a step that is hard to undo,
 search again for that step.
 
@@ -136,6 +135,6 @@ or supersedes it. Flag a mismatch between the approver handle and commit author.
 against a known identity before relying on the decision. Entries without `Status` count as accepted
 only if they predate sharing.
 
-Append entries in order and preserve earlier text. Leave what changed to the commit message.
-Use the latest applicable accepted decision. Follow `Replaces` or legacy `supersedes` to identify the
-current decision. Treat replaced entries as history.
+Append entries in order and preserve earlier text. Use the latest applicable accepted decision.
+Follow `Replaces` or legacy `supersedes` to identify the
+current decision.

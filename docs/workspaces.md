@@ -18,7 +18,7 @@ default:
   `AGENTS.md`.
 
 Repository docs, issue trackers and accepted decision records stay authoritative for what they
-already hold. Small tasks stay inline.
+already hold.
 
 These references define how context works:
 
@@ -50,11 +50,3 @@ verify links, expanded rule sizes, workspace skill prefixes, and hook configurat
 [Share a reviewed snapshot](../skills/references/workspace-setup.md#share-a-workspace) through a private
 remote. Team members then join with `agentctl workspace join <id> <remote>` and link checkouts with
 `agentctl workspace link <id> <path>`.
-
-### Optional pieces
-
-- **Overview board.** You can build an Obsidian Base, a Kanban view over the work notes' properties,
-  to see all workspaces at once. This repository does not ship one. Without it, agents read the work
-  notes directly. The `obsidian-markdown` and `obsidian-bases` skills help you build one. Install
-  them separately.
-- **Formatting and writing checks.** Add them to the workspace repository when you need them.
