@@ -1,6 +1,7 @@
 ---
 name: wiki
 description: "Generate or incrementally update comprehensive codebase documentation for a repository. Use when the user asks to create, build, or refresh a repository wiki mapping architecture, subsystems, features, and history."
+disable-model-invocation: true
 ---
 
 # Wiki generation

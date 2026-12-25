@@ -1,6 +1,7 @@
 ---
 name: automation-memory
 description: "Inspect or change what a scheduled automation remembers between runs. Use when someone asks to see or correct automation memory, or asks why a run behaved a certain way. Not for editing the automation's prompt or schedule."
+disable-model-invocation: true
 ---
 
 # Automation memory

@@ -1,6 +1,7 @@
 ---
 name: product-description
 description: "Create or extend feature-by-feature product behavior documentation from source code, tests, and live verification. Use when the user requests a product-description or behavior-spec repository describing what users see and can do."
+disable-model-invocation: true
 ---
 
 # Product description repo

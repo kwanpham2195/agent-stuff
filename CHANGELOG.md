@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+- `automation-memory`, `onboard-project`, `product-description`, `setup-environment` and `wiki` no
+  longer load by themselves. Call them by name, such as `/wiki`. Guides that link to them still work.
+  [Skills](docs/skills.md#when-a-skill-runs) now lists every skill that you must call by name.
+
 - Agents now prefer a background subagent when you want to keep talking while a longer, well defined
   task runs. See [`delegated-execution`](skills/delegated-execution/SKILL.md).
 

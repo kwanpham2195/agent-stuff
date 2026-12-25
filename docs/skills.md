@@ -5,10 +5,14 @@ matches. To install agent-stuff, start with the [README](../README.md).
 
 ## When a skill runs
 
-Most skills load when a task matches. These run only when you name them: `bro`, `correct`,
-`create-verification-skill`, `egm`, `guide-me`, `in-your-own-words`, `ketchup`,
-`maintain-verification-skill`, `missions`, `pstack`, `reload`, `retro`, `sharpen`, `simplify`, `teach`,
-`visual-pr` and `workstream-ledger`.
+Most skills load when a task matches. These run only when you name them, or when another skill or
+guide sends the agent to them: `automation-memory`, `autoresearch`, `bro`, `correct`,
+`create-verification-skill`, `cve-remediation`, `egm`, `guide-me`, `in-your-own-words`,
+`install-code-review`, `install-triage`, `ketchup`, `learn-review-guidelines`,
+`maintain-verification-skill`, `missions`, `onboard-project`, `pr-risk-assessment`,
+`prepare-system-design-interview`, `product-description`, `pstack`, `readiness-fix`,
+`readiness-report`, `reload`, `retro`, `setup-environment`, `sharpen`, `simplify`, `statechart`,
+`teach`, `visual-pr`, `wiki` and `workstream-ledger`.
 Each `SKILL.md` has the full trigger and rules. In Claude Code, `simplify` replaces the bundled
 `/simplify`.
 

@@ -1,6 +1,7 @@
 ---
 name: setup-environment
 description: "Write, rehearse and save a setup script and one check per repository so a fresh T3 Code worktree reaches a working baseline before its agent starts. Use when the user asks to set up an environment or worktree setup, or when onboarding offers it."
+disable-model-invocation: true
 ---
 
 # Set up an environment

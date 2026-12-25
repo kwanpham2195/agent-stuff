@@ -1,6 +1,7 @@
 ---
 name: onboard-project
 description: "Onboard a new or existing codebase when the user asks to set up or onboard a project. Records the workspace mapping, the issue tracker choice and one documented check, then offers optional setup. Not for ordinary tasks in a repository that has no onboarding baseline yet."
+disable-model-invocation: true
 ---
 
 # Onboard project
