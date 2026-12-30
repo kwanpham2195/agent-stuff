@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Removed the `orbstack` skill. Agents already know the Docker and OrbStack commands it listed.
+
 - Vendor PDFs, API specs and other outside documents have a set place: the project's `reference/sources/`, with a short page beside it. [`compound`](skills/compound/SKILL.md) saves them too.
 
 - Added [`compound`](skills/compound/SKILL.md), which runs only by name or from `retro`. It turns what a chat learned into lasting workspace docs.

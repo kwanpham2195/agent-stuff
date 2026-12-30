@@ -160,7 +160,6 @@ To write or maintain agent instructions and skills, see
 | --------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------- |
 | [`apple-notes`](../skills/apple-notes/SKILL.md)                                         | Manages Apple Notes.                                                                |
 | [`apple-reminders`](../skills/apple-reminders/SKILL.md)                                 | Manages Apple Reminders.                                                            |
-| [`orbstack`](../skills/orbstack/SKILL.md)                                               | Checks and controls OrbStack and Docker on macOS.                                   |
 | [`prepare-system-design-interview`](../skills/prepare-system-design-interview/SKILL.md) | Prepares a system design interview with a candidate brief and an interviewer guide. |
 
 ## Software factory flows
@@ -195,7 +194,6 @@ Check this list before you use these skills. It covers tools, accounts, limits a
   and [`remindctl`](https://github.com/steipete/remindctl) command line tools.
 - `install-triage` needs Python 3, a Slack bot token, and a Linear API key or a Jira API token.
   Scheduled runs need a host scheduler, such as T3 Code's `schedule_task`.
-- `orbstack` needs macOS with [OrbStack](https://orbstack.dev).
 - `pull-request-layer-manifest` needs Python 3 for its validator and page renderer. It needs Node.js
   only to show the page inline through the `visual-explainer` renderer.
 - `security-review` reads npm and PyPI metadata with `npm`, `curl` and `jq` when the network is
